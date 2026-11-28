@@ -125,7 +125,6 @@
 
 .mp-shell-header .mp-lockup {
   flex: none;
-  gap: var(--mp-space-3);
   font-size: var(--mp-text-small);
   line-height: 1;
 }
@@ -249,10 +248,16 @@ html[data-settling~='corners'] .mp-shell-header[data-bare] > .mp-shell-inner {
 }
 
 /* The lockup's words give way to the mark where the row has no room for them: by width, and on a
-   page with a Back control, which takes the room. The link keeps its aria-label. */
+   page with a Back control, which takes the room. The link keeps its aria-label. The arch alone keeps its
+   whole box, centred, so its bar stays round. */
 @media (max-width: 599px) {
   .mp-shell-header[data-back] .mp-wordmark {
     display: none;
+  }
+
+  .mp-shell-header[data-back] .mp-lockup > .mp-mark {
+    margin-inline: 0;
+    translate: none;
   }
 }
 
@@ -260,11 +265,10 @@ html[data-settling~='corners'] .mp-shell-header[data-bare] > .mp-shell-inner {
   .mp-shell-header:has(.mp-shell-end > *) .mp-wordmark {
     display: none;
   }
-}
 
-@media (max-width: 480px) {
-  .mp-shell-header .mp-surface {
-    display: none;
+  .mp-shell-header:has(.mp-shell-end > *) .mp-lockup > .mp-mark {
+    margin-inline: 0;
+    translate: none;
   }
 }
 

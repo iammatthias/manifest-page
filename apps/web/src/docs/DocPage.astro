@@ -20,7 +20,7 @@ const isHome = document.path === '/';
 const title = isHome ? 'manifest.page' : `${document.title} · manifest.page`;
 ---
 
-<Shell title={title} description={document.description} canonical={document !== NOT_FOUND}>
+<Shell title={title} description={document.description} canonical={document !== NOT_FOUND} label={document.section === 'docs' ? 'Docs' : undefined}>
   <div class:list={{ 'doc-layout': group !== null }}>
     {
       group && (

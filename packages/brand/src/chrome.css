@@ -5,10 +5,12 @@
 @import './buttons.css';
 
 
+/* The lockup: README, Marks. The mark's margins and move take back its box's empty sides and foot. */
 .mp-lockup {
   display: flex;
-  align-items: center;
-  gap: var(--mp-space-3);
+  align-items: baseline;
+  gap: var(--mp-space-2);
+  min-width: 0;
   margin: 0;
   color: var(--mp-ink);
   text-decoration: none;
@@ -22,6 +24,8 @@
 .mp-lockup > .mp-mark {
   width: var(--mp-mark);
   height: var(--mp-mark);
+  margin-inline: calc(-0.175 * var(--mp-mark));
+  translate: 0 calc(0.095 * var(--mp-mark));
 }
 
 .mp-mark-frame {
@@ -37,35 +41,23 @@
 }
 
 .mp-wordmark {
-  font-family: var(--mp-font-body);
+  font-family: var(--mp-font-display);
   font-size: var(--mp-text-heading);
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
-.mp-wordmark-tld {
+.mp-wordmark-tld,
+.mp-surface {
   color: var(--mp-ink-muted);
 }
 
 .mp-surface {
   margin-inline-start: var(--mp-space-2);
-  font-family: var(--mp-font-body);
-  font-size: var(--mp-text-caption);
   font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--mp-ink-muted);
-}
-
-.mp-lockup {
-  min-width: 0;
 }
 
 @media (max-width: 480px) {
-  .mp-lockup {
-    gap: var(--mp-space-2);
-  }
-
   .mp-surface {
     display: none;
   }

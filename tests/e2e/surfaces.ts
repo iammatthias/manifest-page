@@ -15,7 +15,9 @@
 //      - paper brightens under the pointer, and pressed its gradient turns over and a dent shows;
 //      - a field's and a field's bar's edge is 3:1 against the ground and the field's fill, turns ink with
 //        focus, and draws no ring; every other focus ring is 3:1 against the ground;
-//      - forced colors: every part draws a real border, and the primary's is wider than a secondary's.
+//      - forced colors: every part draws a real border, and the primary's is wider than a secondary's;
+//      - the lockup: its words in the loaded Fraunces, the wordmark 500, the label (Docs, Studio) 400 at
+//        the wordmark's size in title case, muted, and hidden at 390.
 //   No sideways overflow at either width, and no console error or CSP violation.
 //
 //   BASE_PORT=… CDP_PORT_OFFSET=… CHROME_PATH=… OUT=dir bun tests/e2e/surfaces.ts
@@ -63,6 +65,38 @@ async function shoot(tab: Tab, name: string, before?: () => Promise<void>) {
   await tab.send('Emulation.setEmulatedMedia', { features: [] });
   await tab.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   console.log(`shot ${name}`);
+}
+
+/**
+ * The lockup in the header (README, Marks), at 1280 and at 390: the wordmark in Fraunces 500 with ".page"
+ * muted, drawn in the loaded Fraunces (a fallback serif looks plausible in a screenshot); the label, where
+ * the surface has one, in Fraunces 400 at the wordmark's size, title case, muted, and hidden on a phone.
+ */
+async function lockupCheck(tab: Tab, where: string, label: string | null) {
+  const read = () =>
+    tab.evaluate<{ family: string; weight: string; size: string; ink: string; tld: string; loaded: boolean; label: { text: string; family: string; weight: string; size: string; transform: string; color: string; drawn: boolean } | null }>(`(() => {
+      const word = document.querySelector('.mp-shell-header .mp-wordmark');
+      const w = getComputedStyle(word);
+      const s = word.querySelector('.mp-surface');
+      const l = s && getComputedStyle(s);
+      return {
+        family: w.fontFamily, weight: w.fontWeight, size: w.fontSize, ink: w.color, tld: getComputedStyle(word.querySelector('.mp-wordmark-tld')).color,
+        loaded: [...document.fonts].some((f) => f.family.replace(/["']/g, '') === 'Fraunces Variable' && f.status === 'loaded') && document.fonts.check(w.fontWeight + ' ' + w.fontSize + ' ' + w.fontFamily),
+        label: s && { text: s.textContent, family: l.fontFamily, weight: l.fontWeight, size: l.fontSize, transform: l.textTransform, color: l.color, drawn: s.getClientRects().length > 0 },
+      };
+    })()`);
+  await tab.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+  const wide = await read();
+  check(/^"?Fraunces Variable/.test(wide.family) && wide.weight === '500' && wide.size === '20px' && wide.loaded, `${where}: the wordmark is Fraunces 500 at 20px, and Fraunces is loaded (${wide.family}, ${wide.weight}, ${wide.size}, loaded ${wide.loaded})`);
+  check(wide.tld !== wide.ink, `${where}: ".page" is muted (${wide.tld} against ${wide.ink})`);
+  if (label === null) check(wide.label === null, `${where}: the lockup has no surface label`);
+  else {
+    const l = wide.label;
+    check(!!l && l.text === label && l.family === wide.family && l.weight === '400' && l.size === wide.size && l.transform === 'none' && l.color === wide.tld && l.drawn, `${where}: the label is "${label}" in Fraunces 400 at the wordmark's size, title case, muted (${JSON.stringify(l)})`);
+    await tab.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    check((await read()).label?.drawn === false, `${where}: the label is hidden at 390`);
+    await tab.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+  }
 }
 
 /** Colour arithmetic in the page: WCAG contrast of computed colours, fills read from a gradient's stops. */
@@ -288,12 +322,15 @@ try {
   for (const [name, path] of [['reader-home', '/'], ['docs', '/docs/publish'], ['about', '/about'], ['privacy', '/privacy'], ['contact', '/contact'], ['missing', '/not-a-page'], ['brand-kit', '/brand']] as const) {
     await tab.send('Page.navigate', { url: S.READER + path });
     await tab.until(`document.readyState === 'complete' && document.fonts.status === 'loaded'`, path);
+    if (CHECK && name !== 'brand-kit') await lockupCheck(tab, name, name === 'docs' ? 'Docs' : null);
     await shoot(tab, name);
   }
 
   await S.withPasskey(tab);
   await syntheticLargeBlob(tab);
   await S.openGate(tab);
+  await tab.until(`document.fonts.status === 'loaded'`, 'the fonts on the gate');
+  if (CHECK) await lockupCheck(tab, 'the gate', 'Studio');
   await shoot(tab, 'gate');
   await S.enter(tab, { publication: null });
   await shoot(tab, 'naming');

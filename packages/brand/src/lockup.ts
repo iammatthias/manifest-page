@@ -4,7 +4,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 export const BRAND_SEED = 12847;
 
 export interface LockupOptions {
-  /** The surface label shown after the wordmark, for example "Studio" or "Reader". */
+  /** The surface label shown after the wordmark, in title case: "Studio" or "Docs". The reader has none. */
   surface?: string;
   /** When set, the lockup is a link to this address. */
   href?: string;
@@ -49,7 +49,7 @@ export function createPublishedWith(doc: Document, href: string): HTMLElement {
   return line;
 }
 
-/** The mark, the wordmark and an optional surface label. Every surface header uses this. */
+/** The mark, the wordmark and an optional surface label (README, Marks; chrome.css draws them). Every surface header uses this. */
 export function createLockup(doc: Document, { surface, href, size = 24 }: LockupOptions = {}): HTMLElement {
   const lockup = doc.createElement(href === undefined ? 'p' : 'a');
   lockup.className = 'mp-lockup';

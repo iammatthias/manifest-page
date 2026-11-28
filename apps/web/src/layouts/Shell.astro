@@ -15,9 +15,11 @@ interface Props {
   chrome?: 'full' | 'canvas';
   /** False for an error page, which has no canonical address. */
   canonical?: boolean;
+  /** The lockup's surface label, in title case: "Docs" on the docs. */
+  label?: string | undefined;
 }
 
-const { title, description, chrome = 'full', canonical: hasCanonical = true } = Astro.props;
+const { title, description, chrome = 'full', canonical: hasCanonical = true, label } = Astro.props;
 const { surface, profile, url } = Astro.locals;
 const readerOrigin = originFor('reader', url, profile);
 const studioOrigin = originFor('studio', url, profile);
@@ -38,10 +40,7 @@ const registersServiceWorker = surface === 'studio';
             <div class={SHELL.start}>
               <a class="mp-lockup" href={readerOrigin + '/'} aria-label="manifest.page">
                 <Mark size={24} />
-                <span class="mp-wordmark">
-                  manifest<span class="mp-wordmark-tld">.page</span>
-                  {surface === 'studio' && <span class="mp-surface">Studio</span>}
-                </span>
+                <span class="mp-wordmark">manifest<span class="mp-wordmark-tld">.page</span>{label && <span class="mp-surface">{label}</span>}</span>
               </a>
             </div>
             <div class={SHELL.end}>
