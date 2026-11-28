@@ -8,7 +8,9 @@ import { join } from 'node:path';
 import type { KeyVault } from '@manifest/core/signer';
 import { EXIT, runCli, usage } from '../src/cli';
 
+/** The built command: `dist/manifest.mjs` under Node, or the standalone binary that MANIFEST_BIN names. */
 const DIST = join(import.meta.dir, '../dist/manifest.mjs');
+const built = (args: string[]) => (process.env.MANIFEST_BIN ? spawnSync(process.env.MANIFEST_BIN, args, { encoding: 'utf8' }) : spawnSync('node', [DIST, ...args], { encoding: 'utf8' }));
 
 function memoryVault(): KeyVault {
   const entries = new Map<string, string>();
@@ -54,7 +56,7 @@ describe('the one format', () => {
 
   test('the built command prints no notice on standard error', () => {
     const dir = mkdtempSync(join(tmpdir(), 'manifest-mode-'));
-    const run = spawnSync('node', [DIST, 'describe', '--dir', dir], { encoding: 'utf8' });
+    const run = built(['describe', '--dir', dir]);
     expect(run.status).toBe(EXIT.ok);
     expect(run.stderr).toBe('');
     expect(run.stdout).toContain('publication.prepareSign');

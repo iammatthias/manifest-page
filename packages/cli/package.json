@@ -1,5 +1,6 @@
 {
   "name": "@manifest/cli",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "bin": {
@@ -12,6 +13,7 @@
   },
   "scripts": {
     "build": "bun build src/main.ts --target=node --format=esm --outfile=dist/manifest.mjs",
+    "binaries": "bun scripts/binaries.ts",
     "test": "bun run build && bun test",
     "check": "tsc --noEmit && tsc --noEmit -p test"
   },

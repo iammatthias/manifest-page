@@ -19,7 +19,9 @@ import { responseErrors } from '../../core/test/schema';
 // Fails to compile when the directory store stops satisfying core's storage port.
 const directorySatisfiesPort = (store: ProjectDirectory): StudioStorePort => store;
 
+/** The built command: `dist/manifest.mjs` under Node, or the standalone binary that MANIFEST_BIN names. */
 const DIST = join(import.meta.dir, '../dist/manifest.mjs');
+const built = (args: string[]) => (process.env.MANIFEST_BIN ? spawnSync(process.env.MANIFEST_BIN, args, { encoding: 'utf8' }) : spawnSync('node', [DIST, ...args], { encoding: 'utf8' }));
 /** A link of the older format, from the conformance corpus. */
 const OLDER_LINK = readFileSync(join(import.meta.dir, '../../../spec/conformance/fixtures/valid.url.txt'), 'utf8').trim();
 
@@ -88,7 +90,7 @@ describe('publishing from the command line', () => {
 
   test('the same link verifies under Node with the bundled command', async () => {
     const { result } = await published();
-    const run = spawnSync('node', [DIST, 'verify', result.json().url], { encoding: 'utf8' });
+    const run = built(['verify', result.json().url]);
     expect(run.status).toBe(EXIT.ok);
     expect(run.stdout).toContain('The signature is valid for the publisher with fingerprint');
   });

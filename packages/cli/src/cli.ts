@@ -659,6 +659,7 @@ async function openVerifier(host: Host, profileName: ProfileName, now: () => str
 export function usage(): string {
   return [
     'manifest: write, sign and check manifest.page issues on this machine. It makes no network requests.',
+    'Signing needs the macOS keychain. On Linux the command checks links and files.',
     '',
     'Usage: manifest <command> [options] [--dir DIR] [--json]',
     '',
