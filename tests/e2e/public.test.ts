@@ -248,10 +248,13 @@ describe('security headers', () => {
 
 describe('no third-party origin', () => {
   const allowed = new Set(['manifest.localhost', 'studio.manifest.localhost', 'manifest.page', 'studio.manifest.page']);
+  /** The site's own source repository, which the command's install line and source build name. */
+  const repository = ['https://github.com/iammatthias/manifest-page', 'https://raw.githubusercontent.com/iammatthias/manifest-page/main/install.sh'];
+  const firstParty = (url: URL) => allowed.has(url.hostname) || repository.includes(url.href);
 
   test.each(DOCUMENTS)('%s references only manifest.page origins in both representations', async (path) => {
     for (const body of [await text(reader + path), await text(reader + path, MARKDOWN)]) {
-      expect(absoluteUrls(body).filter((url) => !allowed.has(url.hostname)).map((url) => url.href)).toEqual([]);
+      expect(absoluteUrls(body).filter((url) => !firstParty(url)).map((url) => url.href)).toEqual([]);
     }
   });
 });

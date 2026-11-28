@@ -5,13 +5,25 @@ path: /docs/agents
 nav: Publish from the command line
 ---
 
-The `manifest` command signs on macOS only. It checks links and files wherever Node or Bun runs. The command calls an issue an `edition`.
+The `manifest` command signs on macOS only. It checks links and files on macOS and Linux. The command calls an issue an `edition`.
 
 An agent can also publish in a browser: see [Publish an issue](/docs/publish). Studio and the command do not share a publisher, and a reader cannot tell their links apart. See [What a signature proves](/docs/signatures#passkeys-and-software-keys).
 
 ## Install the command
 
-The command is in the manifest.page repository, in `packages/cli`. It is not on npm.
+On macOS or Linux, run:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/iammatthias/manifest-page/main/install.sh | sh
+```
+
+The script installs the newest release to `~/.local/bin/manifest` after checking it against the release's `SHA256SUMS`.
+
+- To install somewhere else, set `MANIFEST_INSTALL_DIR`.
+- To install one version, name it: `sh -s -- 0.1.0`.
+- `manifest --version` prints the version.
+
+To build it from source instead, clone the [manifest.page repository](https://github.com/iammatthias/manifest-page). The command is in `packages/cli`. Then run:
 
 ```sh
 bun install
