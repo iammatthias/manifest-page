@@ -13,10 +13,10 @@ interface Props {
 
 const { theme } = Astro.props;
 const colors = ['mp-ground', 'mp-sunken', 'mp-ink', 'mp-ink-muted', 'mp-rule', 'mp-edge', 'mp-focus', 'mp-gold', 'mp-success', 'mp-danger', 'mp-scrim'];
-// Depth (README, "Depth"): the light and shadow that are a control's edge, the corner of each kind of part, and each depth a part takes.
-const depthColors = ['mp-lit', 'mp-lit-edge', 'mp-shade', 'mp-shade-edge', 'mp-float-lit', 'mp-float-lit-edge', 'mp-float-shade-edge'];
+// Paper (README, "Paper"): its colours, the corner of each kind of part, and the one shadow recipe in its three states.
+const paperColors = ['mp-paper', 'mp-paper-foot', 'mp-paper-sheet', 'mp-paper-hover', 'mp-paper-hover-foot', 'mp-paper-pressed', 'mp-paper-pressed-foot', 'mp-ink-paper', 'mp-ink-paper-foot', 'mp-field', 'mp-field-edge', 'mp-tint', 'mp-tint-strong'];
 const radii = ['pill', 'box'];
-const depths = ['-1.5', '-1', '0', '1', '2'];
+const lifts = ['mp-lift', 'mp-lift-float', 'mp-dent-shadow'];
 const type = [
   { token: 'mp-text-title', sample: 'Notes from the river path' },
   { token: 'mp-text-heading', sample: 'What we took' },
@@ -52,7 +52,7 @@ const themes = [
             <div class="bp-scheme" data-theme={scheme}>
               <p class="bp-caption">{scheme === 'light' ? 'Light' : 'Dark'}</p>
               <ul class="bp-swatches">
-                {[...colors, ...depthColors].map((token) => (
+                {[...colors, ...paperColors].map((token) => (
                   <li>
                     <span class="bp-swatch" data-token={token} />
                     <code class="bp-code">--{token}</code>
@@ -80,7 +80,7 @@ const themes = [
     </section>
 
     <section class="bp-section" aria-labelledby="bp-space">
-      <h2 class="bp-label" id="bp-space">Space, size, motion, radius, depth</h2>
+      <h2 class="bp-label" id="bp-space">Space, size, motion, radius, shadow</h2>
       <ul class="bp-list">
         {
           spaces.map((step) => (
@@ -93,7 +93,7 @@ const themes = [
       </ul>
       <dl class="bp-values">
         {
-          ['mp-leading', 'mp-leading-tight', 'mp-font-display', 'mp-font-body', 'mp-font-mono', 'mp-measure', 'mp-gutter', 'mp-inset', 'mp-control', 'mp-target', 'mp-tool', 'mp-icon', 'mp-mark', 'mp-quick', 'mp-calm', 'mp-ease', 'mp-layer-float', ...radii.map((name) => `mp-radius-${name}`), 'mp-reach', 'mp-reach-small'].map((token) => (
+          ['mp-leading', 'mp-leading-tight', 'mp-font-display', 'mp-font-body', 'mp-font-mono', 'mp-measure', 'mp-gutter', 'mp-inset', 'mp-control', 'mp-target', 'mp-tool', 'mp-icon', 'mp-mark', 'mp-quick', 'mp-calm', 'mp-ease', 'mp-layer-float', ...radii.map((name) => `mp-radius-${name}`)].map((token) => (
             <div>
               <dt><code class="bp-code">--{token}</code></dt>
               <dd data-token-value={token} />
@@ -105,7 +105,7 @@ const themes = [
         {radii.map((size) => <span class="bp-radius" data-radius={size}><code class="bp-code">--mp-radius-{size}</code></span>)}
       </div>
       <div class="bp-row">
-        {depths.map((depth) => <span class="bp-radius bp-depth mp-button" data-radius="pill" data-depth={depth}><code class="bp-code">--mp-depth: {depth}</code></span>)}
+        {lifts.map((lift) => <span class="bp-radius bp-lift" data-radius="box" data-lift={lift}><code class="bp-code">--{lift}</code></span>)}
       </div>
     </section>
 

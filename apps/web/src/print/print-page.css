@@ -296,11 +296,11 @@
 }
 
 .pp-figure-paper {
-  fill: var(--mp-surface);
+  fill: var(--mp-paper);
 }
 
 .pp-figure-hollow {
-  stroke: var(--mp-surface);
+  stroke: var(--mp-paper);
 }
 
 .pp-figure-swatch {

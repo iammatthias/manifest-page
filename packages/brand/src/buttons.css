@@ -2,15 +2,15 @@
  * manifest.page buttons: the one set of actions for every page on both origins. chrome.css imports
  * this, so the app screens (kit.css) and the public pages (base.css) both have it. Values come from tokens.css.
  *
- *   .mp-button                      secondary: stands out of the surface
- *   .mp-button.mp-button-primary    primary: stands twice as far out, with a heavier label, one per screen
+ *   .mp-button                      secondary: paper
+ *   .mp-button.mp-button-primary    primary: ink, with a heavier label, one per screen
  *   .mp-button.mp-button-text       a text action: underlined words with no box
  *   .mp-button.mp-button-danger     added to any of them for an action that deletes
  *
- * A button is the colour of the surface it sits on (--mp-surface) and has no line: the light at its
- * top left and the shadow at its bottom right are its edge, and a press pushes it in. depth.css draws
- * that and README.md ("Depth") holds the table. One corner radius, --mp-radius-pill, a pill. A text action has no side padding, so its words start where a boxed button's edge does. It
- * keeps the 44px target: its box is never narrower or shorter than that.
+ * A button is paper and has no line: its highlight and its shadow are its edge, it brightens under the
+ * pointer and a press turns it over; in a bar it is flat. depth.css draws that and README.md ("Paper")
+ * holds the table. One corner radius, --mp-radius-pill, a pill. A text action has no side padding, so
+ * its words start where a boxed button's edge does. It keeps the 44px target.
  */
 @import './depth.css';
 
@@ -24,9 +24,9 @@
   /* A 44px target with any pointer, as the accessibility requirements ask. */
   min-height: var(--mp-target);
   margin: 0;
-  /* One line of label makes 44px. The block padding keeps a wrapped label clear of a pressed button's shadow. */
+  /* One line of label makes 44px. */
   padding: var(--mp-space-3) var(--mp-space-4);
-  /* No line is drawn. The border keeps the box's size, and is the edge where shadows are not drawn (forced colors, disabled). */
+  /* No line is drawn. The border keeps the box's size, and is the edge in forced colors and when disabled. */
   border: 1px solid transparent;
   border-radius: var(--mp-radius-pill);
   color: var(--mp-ink);
@@ -44,6 +44,7 @@
 }
 
 .mp-button-primary {
+  color: var(--mp-ground);
   font-weight: 650;
 }
 
@@ -76,7 +77,7 @@
   text-decoration-thickness: 2px;
 }
 
-/* Disabled: flat, a dashed edge (depth.css), muted words at the ordinary weight. */
+/* Disabled: no paper, a dashed edge (depth.css), muted words at the ordinary weight. */
 .mp-button:is(:disabled, [aria-disabled='true']) {
   color: var(--mp-ink-muted);
   font-weight: 500;

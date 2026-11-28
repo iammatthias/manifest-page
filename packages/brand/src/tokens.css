@@ -7,8 +7,8 @@
  * are declared again on every [data-theme] element. test/contrast.test.ts measures every text and edge
  * pairing below in both schemes.
  *
- * The values are design language 3, "Grouped on tinted panels" (owner, 2026-11-25); each one is a row
- * of the rule table in README.md.
+ * The values are design language 4, "Paper" (owner, 2026-11-28); each one is a row of the rule table
+ * in README.md.
  */
 
 :root {
@@ -18,9 +18,9 @@
 :root,
 [data-theme] {
   /*
-   * The two fills (README, "Surfaces"): the ground, for the page, the bars, a sheet, a menu and the tool
-   * pill; and the sunken ground, a flat panel under each group (a list, the preset row) and a menu
-   * item under the pointer. Nothing else is filled.
+   * The fills (README, "Surfaces"): the ground, for the page; paper (below), for every part that
+   * stands; and the sunken ground, a flat panel under each group (a list, the preset row) and a menu
+   * item under the pointer.
    */
   --mp-ground: light-dark(#f5f3f0, #1a1815);
   --mp-sunken: light-dark(#ebe7e0, #12100e);
@@ -44,26 +44,46 @@
   --mp-danger: light-dark(#a8352a, #f29a8c);
 
   /*
-   * Depth (README, "Depth"). A control is the colour of the surface it sits on, with no line round it:
-   * light from the top left and shadow at the bottom right are its edge. Each is drawn twice, tight
-   * against the edge (-edge) and soft further out. They are white and ink (black on a dark surface)
-   * at an opacity, so they draw on whatever lies under them: the page, a sheet, a publication's ground.
-   * On a near-white surface the shadow carries the edge and on a near-black one the light does.
+   * Paper (README, "Paper"). A part that stands is paper: a gradient from --mp-paper at its top to
+   * --mp-paper-foot, a highlight inside its top and one small shadow under it. Hover brightens it,
+   * a press turns it over. A sheet's paper is flatter, so a long form does not darken toward its foot.
    */
-  --mp-lit: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.08));
-  --mp-lit-edge: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.4));
-  --mp-shade: light-dark(rgb(42 37 32 / 0.18), rgb(0 0 0 / 0.6));
-  --mp-shade-edge: light-dark(rgb(42 37 32 / 0.65), rgb(0 0 0 / 0.9));
+  --mp-paper: light-dark(#fdfcfa, #2d2925);
+  --mp-paper-foot: light-dark(#ebe6de, #24211d);
+  --mp-paper-sheet: light-dark(#f5f2ed, #292521);
+  --mp-paper-hover: light-dark(#ffffff, #33302b);
+  --mp-paper-hover-foot: light-dark(#f3f0eb, #29261f);
+  --mp-paper-pressed: light-dark(#e6e1d9, #1b1916);
+  --mp-paper-pressed-foot: light-dark(#efebe5, #211e1b);
   /*
-   * The same for a control that floats over content it does not know (the reader's menu over a
-   * publication's ground, Studio's corners over text and over Preview): a stronger edge, and a soft
-   * light that does not glow on a dark ground.
+   * The primary is ink: a dark gradient (a light one in the dark scheme) with a faint highlight. Under
+   * the pointer it lightens 10% toward the ground (in oklab); in a bar, flat, 14% and pressed 24%.
    */
-  --mp-float-lit: light-dark(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.1));
-  --mp-float-lit-edge: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.68));
-  --mp-float-shade-edge: light-dark(rgb(42 37 32 / 0.84), rgb(0 0 0 / 1));
-  /* What a control sits on, and so its own colour: the ground, or a panel's sunken ground. */
-  --mp-surface: var(--mp-ground);
+  --mp-ink-paper: light-dark(#47433e, #ffffff);
+  --mp-ink-paper-foot: light-dark(#2a2520, #e4dfd8);
+  --mp-ink-paper-hover: light-dark(#57534e, #e5e5e4);
+  --mp-ink-paper-hover-foot: light-dark(#3b3631, #cdc8c2);
+  --mp-ink-flat-hover: light-dark(#433e39, #c4c0b9);
+  --mp-ink-flat-pressed: light-dark(#55504b, #aeaaa4);
+  /* The edge is the paper's own: a highlight inside its top, a hairline of contact, a soft shadow under it. */
+  --mp-highlight: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.1));
+  --mp-ink-highlight: light-dark(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.7));
+  --mp-contact: light-dark(rgb(42 37 32 / 0.2), rgb(0 0 0 / 0.5));
+  --mp-paper-shadow: light-dark(rgb(42 37 32 / 0.26), rgb(0 0 0 / 0.65));
+  --mp-paper-fall: light-dark(rgb(42 37 32 / 0.22), rgb(0 0 0 / 0.6));
+  --mp-dent: light-dark(rgb(42 37 32 / 0.16), rgb(0 0 0 / 0.55));
+  /* What a bar holds is flat: a tint of ink under the pointer, a stronger one pressed. */
+  --mp-tint: light-dark(rgb(42 37 32 / 0.06), rgb(255 255 255 / 0.07));
+  --mp-tint-strong: light-dark(rgb(42 37 32 / 0.11), rgb(255 255 255 / 0.13));
+  /* A field: lighter paper set into the page, with an edge 3:1 on the ground, a sheet and its own fill. */
+  --mp-field: light-dark(#fffefd, #12100e);
+  --mp-field-edge: light-dark(#8a8378, #847d72);
+  /* The one shadow recipe: standing, floating (a longer fall added), and pressed. */
+  --mp-lift: inset 0 1px 0 var(--mp-highlight), 0 0 0 0.5px var(--mp-contact), 0 1px 3px var(--mp-paper-shadow);
+  --mp-lift-float: var(--mp-lift), 0 14px 32px -14px var(--mp-paper-fall);
+  --mp-lift-ink: inset 0 1px 0 var(--mp-ink-highlight), 0 0 0 0.5px var(--mp-contact), 0 1px 3px var(--mp-paper-shadow);
+  --mp-dent-shadow: inset 0 1px 2px var(--mp-dent), 0 0 0 0.5px var(--mp-contact);
+  --mp-ink-dent: inset 0 1px 2px rgb(0 0 0 / 0.35), 0 0 0 0.5px var(--mp-contact);
   /* What a sheet dims the page with: ink in the light scheme, black at half strength in the dark one. */
   --mp-scrim: light-dark(rgb(26 24 21 / 0.36), rgb(0 0 0 / 0.5));
 }
@@ -103,10 +123,6 @@
   --mp-radius-pill: 100px;
   --mp-radius-box: 12px;
 
-  /* How far a control's soft light and shadow reach at depth 1 (depth.css); a small part reaches less. */
-  --mp-reach: 3px;
-  --mp-reach-small: 2px;
-
   /* Controls draw at --mp-control and are hit at --mp-target. On touch screens they draw at full size. */
   --mp-control: 38px;
   --mp-target: 44px;
@@ -143,6 +159,17 @@
   --mp-bar-pad: calc(var(--mp-gutter) / 2);
   --mp-shell-height: calc(var(--mp-space-3) + var(--mp-bar));
   --mp-shell-block: calc(var(--mp-shell-height) + var(--mp-safe-top));
+}
+
+/* Gradients are interpolated in oklab where a browser can say so; elsewhere the preamble is left empty. */
+:root {
+  --mp-in-oklab: ;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --mp-in-oklab: in oklab;
+  }
 }
 
 [data-theme='light'] {

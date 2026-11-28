@@ -210,7 +210,7 @@
 .mp-prose .mp-treat-steps {
   margin-top: var(--mp-space-1);
 }
-/* A tile and a step are choices (forms.css, depth.css): shallow wells, the chosen one cut deep. */
+/* A tile and a step are choices (forms.css, depth.css): paper, the chosen one pressed with an ink edge. */
 .mp-prose .mp-treat-tile,
 .mp-prose .mp-treat-step {
   flex: none;
@@ -490,7 +490,7 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   max-width: 100%;
   height: var(--mp-control);
   padding-inline: var(--mp-space-1);
-  /* No line is drawn: the border is the edge in forced colors. A raised bar in the ground colour (depth.css), as a corner control stands. */
+  /* No line is drawn: the border is the edge in forced colors. A floating paper bar (depth.css); its tools are flat in it. */
   border: 1px solid transparent;
   border-radius: var(--mp-radius-pill);
   color: var(--mp-ink);
@@ -659,7 +659,7 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   box-sizing: border-box;
 }
 
-/* A field takes no ring here either: it is in its bar, which sinks while it has focus (forms.css). */
+/* A field takes no ring here either: its edge, or its bar's, turns ink while it has focus (depth.css). */
 .mp-popover :focus-visible:not(.mp-input) {
   outline: 2px solid var(--mp-focus);
   outline-offset: 2px;
@@ -667,15 +667,13 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
 
 /*
  * ---------- panel: a flat panel of the sunken ground under a group ----------
- * The second of the two fills (README, "Surfaces"): every list and the preset row. The tint groups
- * what is on it, with no line and no shadow, and a control on it takes the panel's colour so its
- * light still shows. Its transparent border is the panel's edge in forced colors, where the tint is
- * not drawn.
+ * Every list and the preset row (README, "Surfaces"). The tint groups what is on it, with no line and
+ * no shadow; paper on it is paper. Its transparent border is the panel's edge in forced colors, where
+ * the tint is not drawn.
  */
 
 .mp-list,
 .mp-look-presets {
-  --mp-surface: var(--mp-sunken);
   border: 1px solid transparent;
   border-radius: var(--mp-radius-box);
   background: var(--mp-sunken);

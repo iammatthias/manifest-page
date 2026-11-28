@@ -158,7 +158,7 @@ html[data-settling~='dock'] .mp-pill-dock {
   position: absolute;
   z-index: -1;
   inset: var(--mp-spill);
-  /* The surface's own colour, with no line: depth.css draws its light and shadow, stronger where it floats. */
+  /* Paper on its own, flat in a bar (depth.css). The border is the edge in forced colors and when disabled. */
   border: 1px solid transparent;
   border-radius: var(--mp-radius-pill);
 }
@@ -168,8 +168,9 @@ html[data-settling~='dock'] .mp-pill-dock {
   outline-offset: calc(2px - var(--mp-spill));
 }
 
-/* The one strong action in a corner, such as Publish: it stands further out (depth.css). */
+/* The one strong action in a corner, such as Publish: ink (depth.css). */
 .mp-corner-primary {
+  color: var(--mp-ground);
   font-weight: 650;
 }
 
@@ -191,7 +192,7 @@ html[data-settling~='dock'] .mp-pill-dock {
   width: max-content;
   max-width: min(24rem, calc(100vw - 2 * var(--mp-inset) - var(--mp-safe-left) - var(--mp-safe-right)));
   padding: var(--mp-space-1) var(--mp-space-3);
-  /* A sheet has no line: its light and shadow are its edge (depth.css). The border is the edge in forced colors. */
+  /* A sheet is paper (depth.css). The border is its edge in forced colors. */
   border: 1px solid transparent;
   border-radius: var(--mp-radius-box);
 }
@@ -199,23 +200,6 @@ html[data-settling~='dock'] .mp-pill-dock {
 /* A short line keeps its own width, so the icon, the line and the action share one row. */
 .mp-corner-end > .mp-corner-note > span {
   flex: 0 1 auto;
-}
-
-/*
- * A sheet is a part that lies over the page: the tool pill, a menu, a popover, a dialog, a short note.
- * It is the ground's own colour, a raised bar (depth.css), wherever it opens: one opened from a row
- * on a panel does not take the panel's colour. Controls inside it take the ground too.
- */
-.mp-menu,
-.mp-popover,
-.mp-dialog,
-.mp-note,
-.mp-corner-note,
-.mp-pill,
-.mp-pill-note,
-.mp-pub-notes {
-  --mp-surface: var(--mp-ground);
-  background-color: var(--mp-ground);
 }
 
 /* A short note floating over the page, such as the reader's status: the page places it. */
@@ -265,7 +249,7 @@ html[data-settling~='dock'] .mp-pill-dock {
   position: absolute;
   z-index: -1;
   inset: calc((var(--mp-target) - 32px) / 2) calc((var(--mp-tool) - 32px) / 2);
-  /* Flat until the pointer is on it, pushed in while pressed or on (depth.css). */
+  /* Flat: a tint under the pointer and pressed, ink when on (depth.css). */
   border-radius: var(--mp-radius-pill);
 }
 
@@ -278,7 +262,7 @@ html[data-settling~='dock'] .mp-pill-dock {
   outline-offset: -4px;
 }
 
-/* Disabled: muted ink at the ordinary weight, flat, with a dashed edge (depth.css). */
+/* Disabled: muted ink at the ordinary weight, no fill, with a dashed edge (depth.css). */
 :is(.mp-tool, .mp-icon-button, .mp-pill-button, .mp-button, .mp-corner-button, .mp-corner-control):is(:disabled, [aria-disabled='true']) {
   color: var(--mp-ink-muted);
   font-weight: 500;

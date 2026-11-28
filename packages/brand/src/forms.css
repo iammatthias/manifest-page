@@ -4,11 +4,11 @@
  *
  * The rules, each one measured in Chromium and WebKit (factory/trail.md, forms lane):
  *   - Every control is a 44px target (--mp-target), at every width.
- *   - Boxed fields share one radius (--mp-radius-box), have no line, and are pushed into the
- *     surface they sit on (depth.css, README "Depth").
+ *   - Boxed fields share one radius (--mp-radius-box): lighter paper set into the page with a solid
+ *     3:1 edge that turns ink with focus (depth.css, README "Paper").
  *   - Text a person types is --mp-text-body, 17px, readonly fields too: 16px or more, so iOS does not zoom.
- *   - One focus ring: 2px --mp-focus, 2px off the control. The title, the Markdown text and the
- *     checked state of a card are the only places without a ring box, see "No box" below.
+ *   - One focus ring: 2px --mp-focus, 2px off the control. A field shows focus by its ink edge; the
+ *     title and the Markdown text show none, see "No box" below.
  *   - A select draws its own chevron, as far from the border as its text is.
  *   - The label sits above its control: label.mp-label[for] and input#id, or fieldset > legend for
  *     a group. An error sits directly under the field: p.mp-field-error#id, with aria-invalid on
@@ -24,7 +24,7 @@
  *   .mp-switch           label.mp-switch > span + input[type=checkbox][role=switch]
  *   .mp-range            input[type=range] + output
  *   .mp-file-input       the hidden input behind a visible button.mp-button
- *   .mp-inline-form      a field and its button in one carved bar
+ *   .mp-inline-form      a field and its button in one field's bar
  */
 
 /* ---------- field: a label, a control, a hint and an error ---------- */
@@ -83,9 +83,8 @@
 }
 
 /*
- * A field and its button share one carved bar (owner, 2026-11-24: "3"). The bar is the field: it is
- * pushed in, and sinks further while the field has focus (depth.css). The field in it is flat, and the
- * button stands out of it.
+ * A field and its button share one bar (owner, 2026-11-24: "3"). The bar is the field: its paper and
+ * its edge, which turns ink while the field has focus (depth.css). The field and the button are flat in it.
  */
 .mp-inline-form {
   box-sizing: border-box;
@@ -95,9 +94,9 @@
   width: 100%;
   min-width: 0;
   padding: var(--mp-space-1);
-  border: 1px solid transparent;
+  border: 1px solid var(--mp-field-edge);
   border-radius: var(--mp-radius-pill);
-  background-color: var(--mp-surface);
+  background-color: var(--mp-field);
 }
 
 .mp-inline-form > .mp-input {
@@ -120,10 +119,9 @@
   min-height: var(--mp-target);
   margin: 0;
   padding: 0 var(--mp-space-3);
-  /* No line is drawn: the border keeps the box's size and is the edge in forced colors and when disabled. */
-  border: 1px solid transparent;
+  border: 1px solid var(--mp-field-edge);
   border-radius: var(--mp-radius-box);
-  background-color: var(--mp-surface);
+  background-color: var(--mp-field);
   color: var(--mp-ink);
   /* The size of writing (17px), readonly too: 16px or more, so phones do not zoom into the field. */
   font: 400 var(--mp-text-body) / 1.4 var(--mp-font-body);
@@ -180,13 +178,13 @@ select.mp-input {
 
 /* A readonly field keeps its text at full strength and takes the sunken ground. */
 .mp-input[readonly] {
-  --mp-surface: var(--mp-sunken);
+  background-color: var(--mp-sunken);
 }
 
-/* A disabled field is dim, flat and dashed (depth.css), and not selectable. */
+/* A disabled field is dim, has no fill and a dashed edge (depth.css), and is not selectable. */
 .mp-input:disabled {
   --mp-chevron: var(--mp-ink-muted);
-  --mp-surface: var(--mp-sunken);
+  background-color: transparent;
   color: var(--mp-ink-muted);
   cursor: not-allowed;
 }
@@ -194,8 +192,8 @@ select.mp-input {
 /* ---------- the one focus ring ---------- */
 
 /*
- * A field takes no ring (owner, 2026-11-24, on the gold ring round the naming field): it sinks deeper
- * while it has focus (depth.css) and holds the caret. Where shadows are not drawn it takes the ring.
+ * A field takes no ring (owner, 2026-11-24, on the gold ring round the naming field): its edge turns ink
+ * while it has focus (depth.css) and it holds the caret. In forced colors it takes the ring.
  */
 .mp-input:focus-visible {
   outline: none;
@@ -249,7 +247,7 @@ select.mp-input {
 .mp-switch:has(> input:disabled),
 .mp-choice:has(> input:disabled),
 .mp-choice:disabled,
-.mp-segmented > label:has(> input:disabled) {
+.mp-segmented > label:has(> input:disabled:not(:checked)) {
   color: var(--mp-ink-muted);
   cursor: not-allowed;
 }
@@ -280,7 +278,6 @@ select.mp-input {
   padding: var(--mp-space-2) var(--mp-space-2) var(--mp-space-3);
   border: 1px solid transparent;
   border-radius: var(--mp-radius-box);
-  background-color: var(--mp-surface);
   color: var(--mp-ink);
   font-size: var(--mp-text-small);
   cursor: pointer;
@@ -297,12 +294,7 @@ select.mp-input {
   cursor: inherit;
 }
 
-/* Chosen: pushed in (depth.css), with the check icon. A choice that is a button says so with aria-pressed. */
-.mp-choice:has(> input:disabled),
-.mp-choice:disabled {
-  --mp-surface: var(--mp-sunken);
-}
-
+/* Chosen: pressed paper with an ink edge (depth.css) and the check icon. A choice that is a button says so with aria-pressed. */
 .mp-choice-label {
   display: flex;
   align-items: center;
@@ -334,10 +326,9 @@ select.mp-input {
   color: var(--mp-ink);
 }
 
-/* ---------- segmented: one of two to four views, such as Sheet and Pages. A bar round its views, as high as the header's; the chosen one is pushed in. ---------- */
+/* ---------- segmented: one of two to four views, such as Sheet and Pages. A bar round its views, as high as the header's; the chosen one is ink. ---------- */
 
 .mp-segmented {
-  --mp-surface: var(--mp-ground);
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -345,11 +336,10 @@ select.mp-input {
   min-width: 0;
   height: var(--mp-bar);
   margin: 0;
-  /* The views stand as far in from the bar's ends as from its top and bottom, so a pushed-in view's pill sits inside the bar's. */
+  /* The views stand as far in from the bar's ends as from its top and bottom, so a chosen view's pill sits inside the bar's. */
   padding: 0 calc((var(--mp-bar) - var(--mp-target)) / 2 - 1px);
   border: 1px solid transparent;
   border-radius: var(--mp-radius-pill);
-  background-color: var(--mp-ground);
 }
 
 .mp-segmented > label {
@@ -361,7 +351,6 @@ select.mp-input {
   padding: 0 var(--mp-space-4);
   border: 1px solid transparent;
   border-radius: var(--mp-radius-pill);
-  background-color: var(--mp-surface);
   color: var(--mp-ink-muted);
   font: 500 var(--mp-text-small) / 1 var(--mp-font-body);
   white-space: nowrap;
@@ -383,10 +372,6 @@ select.mp-input {
   cursor: inherit;
 }
 
-.mp-segmented > label:has(> input:checked) {
-  color: var(--mp-ink);
-}
-
 /* ---------- switch: one setting that is on or off, its label first ---------- */
 
 .mp-switch {
@@ -406,9 +391,10 @@ select.mp-input {
   width: 2.5rem;
   height: 1.5rem;
   margin: 0;
+  /* A field's slot with a paper knob (depth.css). On, the slot is ink. */
+  border: 1px solid var(--mp-field-edge);
   border-radius: var(--mp-radius-pill);
-  /* A slot pushed into the surface, with a knob standing out of it (depth.css). On, the slot is ink. */
-  background: var(--mp-surface);
+  background: var(--mp-field);
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
@@ -418,21 +404,20 @@ select.mp-input {
 .mp-switch > input::before {
   content: '';
   position: absolute;
-  top: 3px;
-  left: 3px;
+  top: 2px;
+  left: 2px;
   width: calc(1.5rem - 6px);
   height: calc(1.5rem - 6px);
   border-radius: 50%;
-  background: var(--mp-surface);
   transition: transform var(--mp-quick) var(--mp-ease);
 }
 
 .mp-switch > input:checked {
+  border-color: var(--mp-ink);
   background: var(--mp-ink);
 }
 
 .mp-switch > input:checked::before {
-  background: var(--mp-ground);
   transform: translateX(1rem);
 }
 
@@ -519,14 +504,9 @@ textarea.mp-title-field {
   outline: none;
 }
 
-/* An image's description: a field (.mp-input) under the picture, as every field is, with no line. */
+/* An image's description: a field (.mp-input) under the picture, as every field is. */
 .mp-prose .mp-image-alt {
   margin: var(--mp-space-1) 0 0;
-}
-
-/* An image with no description: its field's shadow says so in the danger colour, as an invalid field's does; the words stay calm. */
-.mp-prose .mp-image-undescribed .mp-image-alt {
-  --mp-well-shade-edge: var(--mp-danger);
 }
 
 /* ---------- forced colors ---------- */

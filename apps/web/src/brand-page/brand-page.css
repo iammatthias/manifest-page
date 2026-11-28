@@ -125,13 +125,19 @@
 .bp-swatch[data-token='mp-success'] { background: var(--mp-success); }
 .bp-swatch[data-token='mp-danger'] { background: var(--mp-danger); }
 .bp-swatch[data-token='mp-scrim'] { background: var(--mp-scrim); }
-.bp-swatch[data-token='mp-lit'] { background: var(--mp-lit); }
-.bp-swatch[data-token='mp-lit-edge'] { background: var(--mp-lit-edge); }
-.bp-swatch[data-token='mp-shade'] { background: var(--mp-shade); }
-.bp-swatch[data-token='mp-shade-edge'] { background: var(--mp-shade-edge); }
-.bp-swatch[data-token='mp-float-lit'] { background: var(--mp-float-lit); }
-.bp-swatch[data-token='mp-float-lit-edge'] { background: var(--mp-float-lit-edge); }
-.bp-swatch[data-token='mp-float-shade-edge'] { background: var(--mp-float-shade-edge); }
+.bp-swatch[data-token='mp-paper'] { background: var(--mp-paper); }
+.bp-swatch[data-token='mp-paper-foot'] { background: var(--mp-paper-foot); }
+.bp-swatch[data-token='mp-paper-sheet'] { background: var(--mp-paper-sheet); }
+.bp-swatch[data-token='mp-paper-hover'] { background: var(--mp-paper-hover); }
+.bp-swatch[data-token='mp-paper-hover-foot'] { background: var(--mp-paper-hover-foot); }
+.bp-swatch[data-token='mp-paper-pressed'] { background: var(--mp-paper-pressed); }
+.bp-swatch[data-token='mp-paper-pressed-foot'] { background: var(--mp-paper-pressed-foot); }
+.bp-swatch[data-token='mp-ink-paper'] { background: var(--mp-ink-paper); }
+.bp-swatch[data-token='mp-ink-paper-foot'] { background: var(--mp-ink-paper-foot); }
+.bp-swatch[data-token='mp-field'] { background: var(--mp-field); }
+.bp-swatch[data-token='mp-field-edge'] { background: var(--mp-field-edge); }
+.bp-swatch[data-token='mp-tint'] { background: var(--mp-tint); }
+.bp-swatch[data-token='mp-tint-strong'] { background: var(--mp-tint-strong); }
 
 /* ---- type, space, radius ---- */
 
@@ -175,13 +181,11 @@
 
 .bp-radius[data-radius='pill'] { border-radius: var(--mp-radius-pill); }
 .bp-radius[data-radius='box'] { border-radius: var(--mp-radius-box); }
-/* --mp-depth at each value a part uses: a button's box with the number pinned, on the page's ground. */
-.bp-depth.bp-depth { width: 7rem; height: 3.5rem; border: 0; }
-.bp-depth.bp-depth[data-depth='-1.5'] { --mp-depth: -1.5; }
-.bp-depth.bp-depth[data-depth='-1'] { --mp-depth: -1; }
-.bp-depth.bp-depth[data-depth='0'] { --mp-depth: 0; }
-.bp-depth.bp-depth[data-depth='1'] { --mp-depth: 1; }
-.bp-depth.bp-depth[data-depth='2'] { --mp-depth: 2; }
+/* The one shadow recipe (depth.css) in its three states, on paper. */
+.bp-lift { background: var(--mp-paper); }
+.bp-lift[data-lift='mp-lift'] { box-shadow: var(--mp-lift); }
+.bp-lift[data-lift='mp-lift-float'] { box-shadow: var(--mp-lift-float); }
+.bp-lift[data-lift='mp-dent-shadow'] { background: var(--mp-paper-pressed); box-shadow: var(--mp-dent-shadow); }
 
 .bp-values {
   display: grid;

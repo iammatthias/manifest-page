@@ -7,10 +7,9 @@
  * | (writing / publish)"). So the header is two bars at the two ends of the page's column: the start bar
  * holds an optional Back control and the lockup (always a link to the reader's home), the end bar the
  * page's controls or links, flat in it. The writing page's floating header is the same two bars. The
- * footer is one bar round its links, centred under the column. All three are the one bar: raised, as
+ * footer is one bar round its links, centred under the column. All three are the one bar: paper, as
  * high, their links set alike (owner, 2026-11-27: "it looks weird having the headers and the footer
- * with different treatments"). No line is drawn between the bars and the page: depth.css draws their
- * light and shadow.
+ * with different treatments"). depth.css draws their paper; what a bar holds is flat in it.
  *
  * The container is the page's column, one measure and its gutters (--mp-shell-width), centred in the
  * window; the bars stand out past the column by --mp-bar-pad, so the lockup starts where the column's
@@ -78,7 +77,6 @@
   /* No line is drawn: the border keeps the box's size and is the edge in forced colors. */
   border: 1px solid transparent;
   border-radius: var(--mp-radius-pill);
-  background-color: var(--mp-ground);
 }
 
 /* ---------- header ---------- */
@@ -201,7 +199,7 @@
 
 /*
  * On the narrowest phones a control's caret gives up its room too, so the writing page's two bars stand
- * well apart (the mode control's word, "Markdown" the longest, stays): their light and shadow must not meet.
+ * well apart (the mode control's word, "Markdown" the longest, stays): their shadows must not meet.
  */
 @media (max-width: 359px) {
   .mp-shell-header .mp-corner-control .mp-icon[data-icon='caret'] {
@@ -291,11 +289,9 @@ html[data-settling~='corners'] .mp-shell-header[data-bare] > .mp-shell-inner {
 
 /*
  * ---------- notice: one line from the site itself, such as a newer version ----------
- * A sheet (depth.css), placed above the writing page's tool pill and Studio's own note. Every page has
- * this file, the public ones too, which load no kit.css, so it brings its own ground.
+ * A sheet (depth.css), placed above the writing page's tool pill and Studio's own note.
  */
 .mp-shell-notice {
-  --mp-surface: var(--mp-ground);
   position: fixed;
   z-index: 30;
   bottom: calc(148px + var(--mp-safe-bottom));
@@ -310,7 +306,6 @@ html[data-settling~='corners'] .mp-shell-header[data-bare] > .mp-shell-inner {
   padding: var(--mp-space-1) var(--mp-space-1) var(--mp-space-1) var(--mp-space-4);
   border: 1px solid transparent;
   border-radius: var(--mp-radius-box);
-  background: var(--mp-ground);
   color: var(--mp-ink);
   font-family: var(--mp-font-body);
   font-size: var(--mp-text-small);
