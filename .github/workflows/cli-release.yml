@@ -1,0 +1,117 @@
+# Builds the standalone `manifest` command and publishes it as a GitHub release.
+# Runs on a tag cli-v<version>, where <version> is packages/cli/package.json's version.
+name: CLI release
+
+on:
+  push:
+    tags: ['cli-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # The macOS builds are signed ad hoc with codesign, so the build runs on macOS.
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          # The binaries embed this Bun runtime.
+          bun-version: 1.4.4
+      - name: Check the tag names the package version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(bun -e 'console.log(require("./packages/cli/package.json").version)')
+          if [ "$TAG" != "cli-v$version" ]; then
+            echo "::error::Tag $TAG does not match packages/cli/package.json version $version."
+            exit 1
+          fi
+      - run: bun install --frozen-lockfile
+      - name: Test the command
+        run: bun run --cwd packages/cli test
+      - name: Build the binaries and SHA256SUMS
+        run: bun run --cwd packages/cli binaries
+      - name: Test the darwin-arm64 binary
+        working-directory: packages/cli
+        run: MANIFEST_BIN="$PWD/dist/release/manifest-darwin-arm64" bun test
+      - name: Publish and verify with the darwin-arm64 binary
+        working-directory: packages/cli
+        run: |
+          scripts/prove-macos.sh dist/release/manifest-darwin-arm64 "$RUNNER_TEMP/prove"
+          cp "$RUNNER_TEMP/prove/link.txt" "$RUNNER_TEMP/link.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: packages/cli/dist/release/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: link
+          path: ${{ runner.temp }}/link.txt
+          if-no-files-found: error
+
+  # Each other binary runs on its own platform before the release exists.
+  smoke:
+    needs: build
+    strategy:
+      matrix:
+        include:
+          - runner: macos-26-intel
+            asset: darwin-x64
+          - runner: ubuntu-24.04
+            asset: linux-x64
+          - runner: ubuntu-24.04-arm
+            asset: linux-arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: link
+          path: link
+      - name: Check, run and verify
+        env:
+          ASSET: manifest-${{ matrix.asset }}
+        run: |
+          cd release
+          grep " $ASSET\$" SHA256SUMS | shasum -a 256 -c -
+          chmod +x "$ASSET"
+          "./$ASSET" --version
+          "./$ASSET" verify "$(cat ../link/link.txt)"
+      - name: Publish and verify on Intel macOS
+        if: matrix.asset == 'darwin-x64'
+        run: packages/cli/scripts/prove-macos.sh release/manifest-darwin-x64 "$RUNNER_TEMP/prove"
+
+  release:
+    needs: smoke
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd release
+          sha256sum -c SHA256SUMS
+          chmod +x manifest-*
+          gh release create "$TAG" manifest-* SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "manifest ${TAG#cli-v}" \
+            --notes "Install: \`curl -fsSL https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/install.sh | sh\`. Signing needs macOS. The Linux builds check links and files."
