@@ -54,6 +54,12 @@ describe('the one format', () => {
     expect(p.keys()).toContain('logs');
   });
 
+  test('the built command prints its package version', () => {
+    const run = built(['--version']);
+    expect(run.status).toBe(EXIT.ok);
+    expect(run.stdout).toBe(`manifest ${JSON.parse(readFileSync(join(import.meta.dir, '../package.json'), 'utf8')).version}\n`);
+  });
+
   test('the built command prints no notice on standard error', () => {
     const dir = mkdtempSync(join(tmpdir(), 'manifest-mode-'));
     const run = built(['describe', '--dir', dir]);

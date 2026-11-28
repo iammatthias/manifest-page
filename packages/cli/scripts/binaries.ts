@@ -5,7 +5,7 @@
 // Asset names carry no version, so install.sh finds them in any release. Signing needs the macOS
 // keychain; the Linux builds check links and files.
 import { $ } from 'bun';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 /** Asset suffix, and the Bun target that builds it. The x64 builds use the baseline CPU target, so they run on CPUs without AVX2. */
@@ -35,5 +35,7 @@ for (const [name, target] of Object.entries(TARGETS)) {
   sums.push(`${hash}  ${file}`);
   console.log(`${file}  ${hash}`);
 }
+// `bun build --compile` leaves a temporary `.<hex>-00000000.bun-build` file in the package directory.
+for (const name of readdirSync(root)) if (/^\.[0-9a-f]+-0+\.bun-build$/.test(name)) rmSync(join(root, name));
 writeFileSync(join(out, 'SHA256SUMS'), `${sums.join('\n')}\n`);
 console.log(`Wrote ${Object.keys(TARGETS).length} binaries and SHA256SUMS to ${out}`);

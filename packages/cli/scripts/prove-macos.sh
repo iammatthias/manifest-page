@@ -5,7 +5,7 @@
 #
 # The key goes to a throwaway keychain file in <workdir>, never the login keychain: a `security`
 # shim on PATH appends that keychain to every call the command makes. On exit the keychain file is
-# deleted and the user's keychain search list is put back. The run fails if the number of
+# deleted. The run fails if the user's keychain search list changed, or if the number of
 # page.manifest.cli items in the login keychain changed.
 set -eu
 BIN=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
@@ -20,8 +20,11 @@ LOGIN_COUNT_BEFORE=$(/usr/bin/security dump-keychain login.keychain 2>/dev/null 
 
 cleanup() {
   /usr/bin/security delete-keychain "$KC" 2>/dev/null || true
-  # Put the search list back exactly as it was.
-  eval "/usr/bin/security list-keychains -d user -s $LIST_BEFORE"
+  # The run must leave the user's keychain search list as it found it.
+  if [ "$(/usr/bin/security list-keychains -d user)" != "$LIST_BEFORE" ]; then
+    echo "prove-macos: the keychain search list changed. It was: $LIST_BEFORE" >&2
+    exit 1
+  fi
 }
 trap cleanup EXIT
 
