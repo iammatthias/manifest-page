@@ -29,7 +29,8 @@
   width: var(--mp-mark);
   height: var(--mp-mark);
   margin-inline: calc(-0.175 * var(--mp-mark));
-  translate: 0 calc(0.095 * var(--mp-mark));
+  /* Down to the bar's middle, level with the words (measured: the row's lift less 0.8px). */
+  translate: 0 calc(0.29 * var(--mp-mark));
 }
 
 .mp-mark-frame {
