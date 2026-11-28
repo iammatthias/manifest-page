@@ -58,6 +58,7 @@
     },
     "packages/cli": {
       "name": "@manifest/cli",
+      "version": "0.1.0",
       "bin": {
         "manifest": "./dist/manifest.mjs",
       },
