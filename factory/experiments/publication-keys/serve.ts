@@ -26,6 +26,21 @@ Bun.serve({
       const file = Bun.file(dir + '../surfaces/' + picture[1]);
       return file.exists().then((found) => (found ? new Response(file, { headers: { 'content-type': 'image/png', 'cache-control': 'no-store' } }) : new Response('Not found', { status: 404 })));
     }
+    // The lockup study: the same shape, its pictures WebP and its two montages PNG.
+    if (path === '/lockup') return Response.redirect(new URL('/lockup/', request.url).href, 301);
+    if (path === '/lockup/')
+      return new Response(Bun.file(dir + '../lockup/index.html'), {
+        headers: {
+          'content-type': 'text/html; charset=utf-8',
+          'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
+          'cache-control': 'no-store',
+        },
+      });
+    const lockupPicture = path.match(/^\/lockup\/((?:shots|montages)\/[a-z0-9-]+\.(webp|png))$/);
+    if (lockupPicture) {
+      const file = Bun.file(dir + '../lockup/' + lockupPicture[1]);
+      return file.exists().then((found) => (found ? new Response(file, { headers: { 'content-type': `image/${lockupPicture[2]}`, 'cache-control': 'no-store' } }) : new Response('Not found', { status: 404 })));
+    }
     // The theme, feel and language studies are each one self-contained page (inline script, style, font and images), so they get their own policy.
     const study = ({ '/themes': '../themes/page.html', '/feel': '../feel/page.html', '/language': '../language/page.html', '/language/guide': '../language/brand-guide-draft.html' } as Record<string, string>)[new URL(request.url).pathname];
     if (study)
