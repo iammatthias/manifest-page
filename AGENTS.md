@@ -56,7 +56,7 @@ The specification package lives in `spec/` and stays byte-identical to the owner
 
 ## Shared styles
 
-`@manifest/brand` owns the brand tokens (`tokens.css`), the mark and wordmark lockup and the surface label (`chrome.css`), the page's header and footer bars (`shell.css`), every control, sheet and panel (`buttons.css`, `depth.css`, `forms.css`, `kit.css`, `studio.css`), the hill mark algorithm, and `createLockup`. Its README holds the design language's rule table (language 3, "Grouped on tinted panels"). Every surface takes its header, wordmark and mark from that package. Do not restyle the wordmark, redefine a token, give a component its own `<style>` block, or copy the hill algorithm inside another package. If a surface needs a shared style that the brand package lacks, add it there, as a row of the language if it is a new rule.
+`@manifest/brand` owns the brand tokens (`tokens.css`), the mark and wordmark lockup and the surface label (`chrome.css`), the page's header and footer bars (`shell.css`), every control, sheet and panel (`buttons.css`, `depth.css`, `forms.css`, `kit.css`, `studio.css`), the hill mark algorithm, and `createLockup`. Its README holds the design language's rule table (language 4, "Paper"). Every surface takes its header, wordmark and mark from that package. Do not restyle the wordmark, redefine a token, give a component its own `<style>` block, or copy the hill algorithm inside another package. If a surface needs a shared style that the brand package lacks, add it there, as a row of the language if it is a new rule.
 
 ## Checking layout
 
