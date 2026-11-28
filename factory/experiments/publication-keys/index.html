@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Publication keys test</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="/keys.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Publication keys test</h1>
+      <ol class="steps">
+        <li><button type="button" data-run="capabilities">Capabilities</button></li>
+        <li><button type="button" data-run="identity">Create identity</button></li>
+        <li><input data-title value="Field Notes" aria-label="Title" /> <button type="button" data-run="publication">Create publication key</button></li>
+        <li><button type="button" data-run="same-handle">Create with the identity's handle</button></li>
+        <li><button type="button" data-run="exclude">Create, excluding the identity</button></li>
+        <li><button type="button" data-run="signin">Sign in (no list)</button></li>
+        <li><button type="button" data-run="two-allowed">Write with two allowed</button></li>
+        <li><button type="button" data-run="read-and-write">Read and write together</button></li>
+        <li><button type="button" data-run="many">Create one more</button></li>
+        <li><button type="button" data-run="clear">Forget keys on this page</button></li>
+      </ol>
+      <h2>Keys</h2>
+      <ul class="keys" data-keys></ul>
+      <h2>Results</h2>
+      <ol class="log" data-log reversed></ol>
+    </main>
+    <script src="/keys.js"></script>
+  </body>
+</html>

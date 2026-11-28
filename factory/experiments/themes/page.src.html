@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Theme variation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+@font-face { font-family: 'Fraunces Variable'; font-style: normal; font-weight: 100 900; font-display: block; src: url(data:font/woff2;base64,__FRAUNCES__) format('woff2'); }
+:root { --bg: #f5f3f0; --fg: #2a2520; --muted: #5c564e; --line: #d6d0c6; --raised: #fff; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1a1815; --fg: #f5f3f0; --muted: #b8b1a7; --line: #3a362f; --raised: #24211d; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #1a1815; --fg: #f5f3f0; --muted: #b8b1a7; --line: #3a362f; --raised: #24211d; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 120px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.4 system-ui, -apple-system, sans-serif; }
+header.bar { background: var(--bg); border-bottom: 1px solid var(--line); padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+@media (min-width: 700px) { header.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; } }
+h1 { font-size: 15px; margin: 0 4px 0 0; font-weight: 600; }
+h2 { font-size: 15px; margin: 24px 0 2px; font-weight: 600; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 13px; color: var(--fg); background: transparent; border: 0; padding: 4px 9px; min-height: 32px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; min-height: 32px; }
+.jump { display: inline-flex; gap: 12px; font-size: 13px; }
+.jump a { color: var(--fg); }
+main { padding-block: 4px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.note { color: var(--muted); font-size: 13px; margin: 0 0 10px; max-width: 70ch; }
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+/* Mixer */
+.mixer { display: grid; gap: 12px; }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-content: start; align-items: start; }
+.controls .seg { justify-self: start; }
+.controls label, .controls .field { display: grid; gap: 2px; font-size: 12px; color: var(--muted); min-width: 0; }
+.controls select, .controls input[type="text"] { font: inherit; font-size: 15px; color: var(--fg); background: var(--raised); border: 1px solid var(--line); border-radius: 8px; min-height: 40px; padding: 0 8px; width: 100%; min-width: 0; }
+.controls .wide { grid-column: 1 / -1; }
+.pick { display: flex; gap: 6px; }
+.pick input[type="color"] { flex: none; width: 48px; height: 40px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); cursor: pointer; }
+.pick input[type="text"] { font-family: ui-monospace, monospace; text-transform: uppercase; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.swatches button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); padding: 0; cursor: pointer; background: var(--chip); }
+.swatches button[aria-pressed="true"] { outline: 2px solid var(--fg); outline-offset: 2px; }
+@media (min-width: 900px) {
+  .mixer { grid-template-columns: 250px minmax(0, 1fr); }
+  .mixer .controls { grid-template-columns: 1fr; position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow-y: auto; padding: 0 4px 4px 0; }
+  .mixer[data-sheet="full"] { grid-template-columns: minmax(0, 1fr); }
+  .mixer[data-sheet="full"] .controls { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); position: static; max-height: none; }
+}
+.mixer[data-sheet="phone"] .frame { max-width: 392px; margin-inline: auto; }
+.signed { margin: 8px 0 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); font: 12px/1.45 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Grounds derived from the accent, side by side */
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; margin: 0 0 10px; }
+.rules button { font: inherit; text-align: left; cursor: pointer; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px 9px; background: var(--t-bg); color: var(--t-fg); min-width: 0; }
+.rules button[aria-pressed="true"] { outline: 2px solid var(--fg); outline-offset: 2px; }
+.rules b { display: block; font: 400 22px/1.1 'Fraunces Variable', Georgia, serif; }
+.rules .link { color: var(--t-link); text-decoration: underline; font-size: 13px; }
+.rules .bar { display: block; height: 4px; margin: 6px 0; background: var(--t-mark); }
+.rules small { display: block; color: var(--t-muted); font-size: 11px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+
+/* How the picked accent is shown */
+.shades { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 4px 14px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.shades li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: center; }
+.shades .chip { width: 28px; height: 28px; border-radius: 6px; border: 4px solid var(--chip-on); background: var(--chip); }
+.shades b { color: var(--fg); font-weight: 600; }
+.shades code { font: 12px ui-monospace, monospace; }
+
+/* Layouts and presets */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 16px 12px; align-items: start; }
+.card { min-width: 0; }
+/* On a phone the cards sit side by side in one row that scrolls sideways, one card and the edge of the next in view. */
+@media (max-width: 699px) { .grid { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; margin-inline: -16px; padding: 0 16px 12px; overscroll-behavior-x: contain; } .grid .card { flex: 0 0 86%; scroll-snap-align: start; } }
+.cardhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 4px; }
+.cardhead h3 { font-size: 14px; margin: 0; font-weight: 600; }
+.cardhead button { font: inherit; font-size: 12px; color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 8px; min-height: 32px; padding: 0 10px; cursor: pointer; }
+.facts { margin: 6px 0 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.facts b { color: var(--fg); font-weight: 600; }
+.facts span { display: block; }
+.frame { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+/* A card shows the top of the sheet; the mixer shows all of it. */
+.grid .frame { max-height: 620px; }
+
+/* The publication's sheet. Every length comes from the body size --f, so the whole sheet scales with the reader's text size.
+   Spacing is one scale: --s1 to --s8 are 0.25, 0.5, 0.75, 1, 1.5, 2, 3 and 4 times --f.
+   The grid: the sheet's side margin --g is 16px on a phone and grows to 48px; the text column is --M wide and centred;
+   --L is the column's distance from either edge of the sheet. Every element sits on the column unless its layout says otherwise. */
+.pub { container-type: inline-size; --f: var(--pub-size, 15px);
+  --s1: calc(var(--f) * 0.25); --s2: calc(var(--f) * 0.5); --s3: calc(var(--f) * 0.75); --s4: var(--f); --s5: calc(var(--f) * 1.5); --s6: calc(var(--f) * 2); --s7: calc(var(--f) * 3); --s8: calc(var(--f) * 4);
+  background: var(--pub-bg); color: var(--pub-fg); font-family: var(--pub-font); font-size: var(--f); line-height: var(--pub-leading); }
+.pub-page { --M: calc(var(--f) * var(--pub-measure)); --g: clamp(16px, 8cqw - 16px, 48px); --L: max(var(--g), (100cqw - var(--M)) / 2);
+  padding: clamp(var(--s5), 7cqw, var(--s8)) var(--L) clamp(var(--s5), 5cqw, var(--s7)); }
+.pub :where(p, h3, h4, ul, blockquote) { margin: 0; }
+.pub-masthead { display: flex; align-items: center; justify-content: var(--pub-align); gap: 0.6em; margin: 0 0 var(--s6); }
+/* The mark's box is its ink, so the arch's left side stands on the column's edge. */
+.pub-mark { flex: none; height: 1.5em; width: calc(1.5em * 65 / 83); color: var(--pub-fg); }
+.pub-mark .sun { fill: var(--pub-sun); }
+.pub-name { font-family: var(--pub-head); font-size: 1em; font-weight: 600; font-variant-caps: all-small-caps; letter-spacing: 0.08em; line-height: 1.2; }
+.pub-dateline { display: flex; flex-wrap: wrap; justify-content: var(--pub-align); gap: 0 0.5em; margin: 0 0 var(--s2); color: var(--pub-muted); font-size: 0.8125em; line-height: 1.5; font-variant-numeric: tabular-nums; }
+/* Every layout: the entry's number takes the accent, so a text-only entry still shows it. */
+.pub-no { color: var(--pub-accent); font-weight: 600; }
+/* A title over 60 characters is set at three quarters of the size, so it stays a title and not a paragraph of display type. */
+.pub[data-title="long"] { --tl: 0.75; }
+.pub-title { font-family: var(--pub-head); font-size: calc(var(--pub-title) * var(--ts, 1) * var(--tl, 1)); font-weight: var(--pub-title-weight); line-height: 1.12; letter-spacing: -0.01em; text-align: var(--pub-align); text-wrap: balance; overflow-wrap: break-word; }
+/* The body's rhythm: space only ever sits above a block, so nothing doubles in flow, in a grid or in columns.
+   One line between blocks, one and a half around a picture, two above a heading and half below it. */
+.pub-body { margin-top: var(--s5); overflow-wrap: break-word; }
+/* Broadsheet's body is a row of runs, one per heading, so each can be set in columns of its own. */
+:is(.pub-body, .pub-run) > * + * { margin-top: var(--s4); }
+:is(.pub-body, .pub-run) > * + canvas, :is(.pub-body, .pub-run) > canvas + * { margin-top: var(--s5); }
+.pub-body > * + .pub-h { margin-top: var(--s6); }
+.pub-body > .pub-h + * { margin-top: var(--s2); }
+.pub-h { font-family: var(--pub-head); font-size: 1.2em; font-weight: var(--pub-title-weight); line-height: 1.25; text-wrap: balance; }
+.pub-body a { color: var(--pub-link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.pub-body ul { padding-inline-start: 1.25em; }
+.pub-body li + li { margin-top: var(--s1); }
+.pub-body blockquote { padding-inline-start: calc(var(--s4) - 3px); border-inline-start: 3px solid var(--pub-quote); color: var(--pub-muted); font-style: italic; }
+/* A picture is as wide as the text column and never taller than 70% of the window; it keeps its shape, so a tall one is narrower. */
+.pub canvas { display: block; --w: min(100%, 70vh * var(--ar, 1.5)); width: var(--w); height: auto; aspect-ratio: var(--ar, 1.5); background: var(--pub-bg); }
+.pub[data-align="center"] canvas { margin-inline: auto; }
+.pub canvas[data-kind="dither"] { image-rendering: pixelated; }
+.pub-closing { display: flex; flex-wrap: wrap; align-items: center; justify-content: var(--pub-align); gap: var(--s1) var(--s5); margin-top: var(--s7); padding-top: var(--s4); border-top: 1px solid var(--pub-border); color: var(--pub-muted); font-size: 0.8125em; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.pub-closing .sig { white-space: nowrap; color: var(--pub-fg); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+#mix .pub { --pub-size: 18px; }
+@media (max-width: 500px) { #mix .pub { --pub-size: 17px; } }
+
+/* Layouts. Each is keyed on data-layout and answers to the sheet's own width in em, so larger text gets the narrow form sooner. */
+
+/* Folio: a centred head with a rule under the name; the text stays flush left in the column. */
+.pub[data-layout="folio"] .pub-masthead { flex-direction: column; gap: var(--s2); padding-bottom: var(--s4); border-bottom: 1px solid var(--pub-border); }
+
+/* Broadsheet: nameplate, ruled strip, headline; one column, or two when both hold a full measure. */
+.pub[data-layout="broadsheet"] .pub-masthead { flex-direction: column; gap: var(--s1); margin: 0 0 var(--s3); }
+.pub[data-layout="broadsheet"] .pub-mark { --h: clamp(1.3em, 3.5cqw, 2.2em); height: var(--h); width: calc(var(--h) * 65 / 83); }
+/* The nameplate is sized from the page it heads, not the sheet, so it stays on one line when the page is one column. */
+.pub[data-layout="broadsheet"] .pub-name { font-size: clamp(1.9em, min(9cqw, var(--M) * 0.115), 4.2em); font-variant-caps: normal; letter-spacing: -0.015em; font-weight: var(--pub-title-weight); line-height: 1.05; text-align: center; text-wrap: balance; }
+.pub[data-layout="broadsheet"] .pub-dateline { justify-content: space-between; margin: 0 0 var(--s6); padding: var(--s2) 0; border-top: var(--s1) solid var(--pub-rule); border-bottom: 1px solid var(--pub-fg); color: var(--pub-fg); font-size: 0.75em; letter-spacing: 0.08em; text-transform: uppercase; }
+.pub[data-layout="broadsheet"] .dot { display: none; }
+.pub[data-layout="broadsheet"] .pub-title { --ts: 1.1; }
+@container (min-width: 64em) {
+  .pub[data-layout="broadsheet"]:not([data-short]) .pub-page { --M: calc(var(--f) * 60); }
+  /* Each run between headings is two columns; a heading sits across both under a rule. Nothing spans columns,
+     because engines disagree about balancing around a spanning block. */
+  .pub[data-layout="broadsheet"]:not([data-short]) .pub-run { columns: 2; column-gap: var(--s6); orphans: 2; widows: 2; }
+  /* The paragraph under a picture stays whole: WebKit otherwise leaves one line of it there. */
+  .pub[data-layout="broadsheet"]:not([data-short]) .pub-run > :is(blockquote, ul, canvas, canvas + p) { break-inside: avoid; }
+  .pub[data-layout="broadsheet"]:not([data-short]) .pub-h { padding-top: var(--s3); border-top: 1px solid var(--pub-border); }
+  .pub[data-layout="broadsheet"]:not([data-short]) .pub-body > .pub-h + * { margin-top: var(--s3); }
+}
+
+/* Margin: the number and date lead the head; when the sheet is wide, they and the section headings stand in a margin column,
+   flush right against the gutter, and everything else starts on the text column's left edge. */
+.pub[data-layout="margin"] .pub-dateline { align-items: baseline; }
+/* A number set large takes its word space from the layout, not the face: a monospace space is a whole cell. */
+.pub[data-layout="margin"] .pub-no { display: inline-flex; gap: 0.22em; font-family: var(--pub-head); font-size: calc(var(--f) * 1.5); font-weight: var(--pub-title-weight); line-height: 1.1; }
+.pub[data-layout="margin"] .pub-h { color: var(--pub-accent); font-size: 1em; line-height: inherit; }
+@container (min-width: 48em) {
+  .pub[data-layout="margin"] .pub-page { --M: calc(var(--f) * 42); }
+  .pub[data-layout="margin"] :is(.pub-head, .pub-body) { display: grid; grid-template-columns: calc(var(--f) * 9) minmax(0, 1fr); column-gap: var(--s6); align-items: start; }
+  .pub[data-layout="margin"] .pub-masthead { grid-column: 2; }
+  .pub[data-layout="margin"] .dot { display: none; }
+  .pub[data-layout="margin"] .pub-dateline { grid-column: 1; flex-direction: column; align-items: flex-end; align-self: baseline; margin: 0; text-align: right; }
+  .pub[data-layout="margin"] .pub-title { grid-column: 2; align-self: baseline; }
+  .pub[data-layout="margin"] .pub-body > * { grid-column: 2; }
+  /* A heading stands beside its first paragraph, on the same baseline. */
+  .pub[data-layout="margin"] .pub-body > .pub-h { grid-column: 1; align-self: baseline; text-align: right; }
+  .pub[data-layout="margin"] .pub-body > .pub-h + * { margin-top: var(--s6); }
+  .pub[data-layout="margin"] .pub-body > .pub-h + :is(p, ul, blockquote) { align-self: baseline; }
+  .pub[data-layout="margin"] .pub-body > .pub-h:first-child, .pub[data-layout="margin"] .pub-body > .pub-h:first-child + * { margin-top: 0; }
+  .pub[data-layout="margin"] .pub-closing { margin-left: calc(var(--f) * 11); }
+}
+
+/* Cover: a poster block in the accent from edge to edge, its contents on the text column; then the text. */
+.pub[data-layout="cover"] .pub-page { padding-top: 0; }
+.pub[data-layout="cover"] .pub-head { display: flex; flex-direction: column; min-height: min(calc(var(--f) * 30), 110cqw, 80vh); margin-inline: calc(-1 * var(--L)); padding: var(--s5) var(--L) var(--s6); background: var(--pub-fill); color: var(--pub-on-fill); }
+.pub[data-layout="cover"] .pub-masthead { margin: 0 0 var(--s8); }
+.pub[data-layout="cover"] .pub-mark { color: inherit; }
+.pub[data-layout="cover"] .pub-mark .sun { fill: currentColor; }
+.pub[data-layout="cover"] .pub-dateline { display: block; margin: auto 0 var(--s4); color: inherit; font-size: 1em; }
+.pub[data-layout="cover"] .pub-no { display: flex; gap: 0.22em; margin: 0 0 var(--s3); color: inherit; font-family: var(--pub-head); font-size: clamp(var(--s8), 24cqw, calc(var(--f) * 8)); font-weight: var(--pub-title-weight); line-height: 0.85; letter-spacing: -0.03em; }
+.pub[data-layout="cover"] .dot { display: none; }
+.pub[data-layout="cover"] time { display: block; font-size: 0.8125em; }
+.pub[data-layout="cover"] .pub-title { --ts: 1.3; line-height: 1.08; }
+.pub[data-layout="cover"] .pub-body { margin-top: var(--s6); }
+
+/* Letter: the date flush right, a subject line, the text, the name signed at the end. */
+.pub[data-layout="letter"] .pub-dateline { justify-content: flex-end; margin-bottom: var(--s7); }
+.pub[data-layout="letter"] .pub-title { --ts: 0.85; --tl: 0.85; line-height: 1.2; }
+.pub[data-layout="letter"] .pub-title::after { content: ""; display: block; width: var(--s7); height: 2px; margin-top: var(--s2); background: var(--pub-rule); }
+.pub[data-layout="letter"] .pub-body { margin-top: var(--s6); }
+.pub[data-layout="letter"] .pub-h { font-size: 1.1em; }
+.pub[data-layout="letter"] .pub-signoff { display: flex; align-items: center; gap: 0.6em; margin-top: var(--s6); }
+.pub[data-layout="letter"] .pub-signoff .pub-name { font-size: 1.4em; font-style: italic; font-weight: 400; font-variant-caps: normal; letter-spacing: 0; color: var(--pub-accent); }
+
+/* Card: a bordered sheet with a hard shadow in the accent. The column is the card's inside. */
+.pub[data-layout="card"] .pub-page { --pad: var(--s4); --M: calc(var(--f) * var(--pub-measure) + 2 * var(--pad) + 4px); margin: clamp(var(--s5), 7cqw, var(--s8)) var(--L) clamp(var(--s5), 5cqw, var(--s7)); padding: var(--pad); border: 2px solid var(--pub-fg); box-shadow: 0.3em 0.3em 0 var(--pub-rule); }
+@container (min-width: 36em) { .pub[data-layout="card"] .pub-page { --pad: var(--s6); } }
+/* The number and date stand in the card's corner once the name has room beside them; on a phone they sit under it. */
+.pub[data-layout="card"] .pub-masthead { margin: 0 0 var(--s2); }
+.pub[data-layout="card"] .pub-dateline { margin: 0; }
+@container (min-width: 26em) {
+  .pub[data-layout="card"] .pub-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s4); }
+  .pub[data-layout="card"] .pub-masthead { margin: 0; }
+  .pub[data-layout="card"] .pub-dateline { flex-direction: column; align-items: flex-end; line-height: 1.3; }
+  .pub[data-layout="card"] .dot { display: none; }
+}
+.pub[data-layout="card"] .pub-title { grid-column: 1 / -1; margin-top: var(--s5); padding-bottom: var(--s2); border-bottom: 2px solid var(--pub-fg); --ts: 0.85; }
+.pub[data-layout="card"] .pub-body { margin-top: var(--s4); }
+.pub[data-layout="card"] .pub-closing { margin-top: var(--s6); }
+
+/* Chapbook: a centred title page, then book text. The ornaments are drawn, not typed, so no reader hears them. */
+.pub[data-layout="chapbook"] { --orn: radial-gradient(circle closest-side, var(--pub-rule) 96%, transparent); --dot: calc(var(--f) * 0.4); }
+/* The title page's spaces are fixed, so the name, the title and the ornament keep their distances whatever the title's length. */
+.pub[data-layout="chapbook"] .pub-head { display: flex; flex-direction: column; align-items: center; padding: var(--s5) 0 var(--s7);
+  background: var(--orn) calc(50% - var(--s4)) 100% / var(--dot) var(--dot) no-repeat, var(--orn) 50% 100% / var(--dot) var(--dot) no-repeat, var(--orn) calc(50% + var(--s4)) 100% / var(--dot) var(--dot) no-repeat; }
+.pub[data-layout="chapbook"] .pub-masthead { flex-direction: column; gap: var(--s2); margin: 0 0 var(--s7); }
+.pub[data-layout="chapbook"] .pub-title { --ts: 1.1; }
+.pub[data-layout="chapbook"] .pub-body { margin-top: var(--s6); }
+.pub[data-layout="chapbook"] .pub-body > p + p { margin-top: 0; text-indent: 1.5em; }
+/* A two-line initial. Engines that can set an initial letter place it on the baseline grid; the others float it. */
+.pub[data-layout="chapbook"] .pub-body > p:first-of-type::first-letter { float: left; padding: 0.07em 0.09em 0 0; font-family: var(--pub-head); font-size: 3.25em; font-weight: var(--pub-title-weight); line-height: 0.82; color: var(--pub-mark); }
+.pub[data-layout="chapbook"] .pub-h { padding-top: var(--s5); font-size: 1.1em; font-variant-caps: all-small-caps; letter-spacing: 0.08em; text-align: center; background: var(--orn) 50% 0 / var(--dot) var(--dot) no-repeat; }
+.pub[data-layout="chapbook"] .pub-body > .pub-h + * { margin-top: var(--s3); }
+
+/* Plate: pictures run from edge to edge of the sheet; once the sheet has room for it, they reach four ems past the column on both sides. */
+/* A plate keeps its stated width; one that would be taller than the window allows is cropped to it, top and bottom alike. */
+.pub[data-layout="plate"] canvas { --w: 100cqw; margin-left: calc(50% - var(--w) / 2); aspect-ratio: auto; height: min(var(--w) / var(--ar, 1.5), 70vh); object-fit: cover; }
+@container (min-width: 42em) { .pub[data-layout="plate"] canvas { --w: calc(var(--M) + var(--s8) * 2); } }
+.pub[data-layout="plate"] .pub-masthead { margin-bottom: var(--s6); }
+.pub[data-layout="plate"] .pub-head canvas { margin-bottom: var(--s5); }
+.pub[data-layout="plate"] .pub-dateline { padding-top: var(--s3); border-top: var(--s1) solid var(--pub-rule); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>Theme variation</h1>
+  <div class="seg" id="length" role="group" aria-label="Sample length"></div>
+  <div class="seg" id="images" role="group" aria-label="Images in the sample"></div>
+  <div class="seg" id="heading" role="group" aria-label="Title of the sample"></div>
+  <div class="seg" id="image" role="group" aria-label="Image treatment"></div>
+  <div class="seg" id="view" role="group" aria-label="Shown as"></div>
+  <label class="check"><input type="checkbox" id="adjust" checked> Adjust the accent to the ground</label>
+  <nav class="jump" aria-label="Sections"><a href="#layouts-h">Layouts</a><a href="#presets-h">Presets</a></nav>
+</header>
+<main>
+  <p class="note">A study for the owner to pick from. Every sheet shows the same sample entry; the text is sample text and nothing here is signed. The images are drawn by the product's own treatment code in each theme's colours.</p>
+
+  <h2 id="mix-h">Mix the axes</h2>
+  <p class="note">Pick any accent. The ground is worked out from it, and can be replaced with a named ground or a colour of your own.</p>
+  <div class="mixer" id="mix">
+    <div class="controls" id="controls"></div>
+    <div class="card">
+      <div class="rules" id="rules" role="group" aria-label="Grounds worked out from the accent"></div>
+      <div class="frame"><article class="pub"></article></div>
+      <p class="facts"></p>
+      <ul class="shades" id="shades" aria-label="How the picked accent is shown"></ul>
+      <pre class="signed" id="signed" aria-label="What the link would sign"></pre>
+    </div>
+  </div>
+
+  <h2 id="layouts-h">Layouts</h2>
+  <p class="note">Nine page designs for one entry, in the look chosen above. A card is as narrow as a phone, so it shows the phone form; choose Use, then Full width, to see the wide form. Long entries are cut to the medium sample here.</p>
+  <div class="grid" id="layouts" tabindex="0" role="group" aria-label="Layouts"></div>
+
+  <h2 id="presets-h">Presets</h2>
+  <p class="note">Ten named looks, one per named ground, each with a layout. On a phone, swipe sideways through them. Use puts a preset in the mixer above.</p>
+  <div class="grid" id="presets" tabindex="0" role="group" aria-label="Presets"></div>
+
+  <h2>What the switches show</h2>
+  <p class="note"><b>Other scheme</b>: a reader may ask for light or dark, and the page then moves to the ground's counterpart. <b>A4 print</b>: paper is white, text is black, print uses its own typefaces, and today only the image takes the accent. Print sets its own page, so the layout there, with its marks in the accent, is a sketch of what carrying it over would give. <b>Adjust the accent to the ground</b> is the proposal: where the picked colour is too faint on the ground in front of it, it is replaced by one adjusted shade, the same hue at 4.5 to 1: for links and small text when the picked colour is under 4.5 to 1, and for rules, the drop cap, the sun and images when it is under 3 to 1. With it off the page shows today's rule: the signed colour is kept, links fall back to the text colour under 4.5 to 1 and images under 3 to 1.</p>
+  <p class="note">Photos: Monument Valley and a Denver street, Carol M. Highsmith, public domain (Library of Congress). Drawing: The Rhinoceros, Albrecht Dürer, 1515, public domain (National Gallery of Art).</p>
+</main>
+
+<script id="catalog" type="application/json">__CATALOG__</script>
+<script>__BUNDLE__</script>
+<script>
+'use strict';
+const C = JSON.parse(document.getElementById('catalog').textContent);
+const FONTS = { georgia: "Georgia, 'Times New Roman', serif", system: 'system-ui, sans-serif', mono: 'ui-monospace, monospace', fraunces: "'Fraunces Variable', Georgia, serif" };
+const PRINT = { label: 'white paper', scheme: 'light', bg: '#FFFFFF', fg: '#000000', muted: '#444444', border: '#999999' };
+const BRANDING_BYTES_TODAY = 22;
+const ratio = (a, b) => MP.contrastRatio(a, b);
+const fix = (n) => n.toFixed(1);
+const isHex = (s) => /^#[0-9A-F]{6}$/.test(s);
+
+/* A look: accent is any #RRGGBB; ground is 'auto-light', 'auto-dark', 'custom' or a named ground. */
+const fromPreset = (p) => ({ accent: C.accents[p.accent][C.grounds[p.ground].scheme] ?? C.grounds[p.ground].fg, ground: p.ground, groundColour: C.grounds[p.ground].bg, rule: 'tint', type: p.type, layout: p.layout, title: p.title });
+const PRESETS = C.presets.map((p) => ({ name: p.name, look: fromPreset(p) }));
+const TITLES = { usual: 'The last ferry of the season', long: 'The last ferry of the season leaves at twenty to four, and nine of us are on it with a flask and the dog', word: 'Crossings' };
+const state = { image: 'dots', view: 'screen', adjust: true, length: 'medium', images: 1, heading: 'usual', sheet: 'fit', mix: { ...PRESETS[0].look, ground: 'auto-light' } };
+const LENGTH_ORDER = ['short', 'medium', 'long'];
+
+/* The gray sources every treatment draws from: a 128 px tone map for dots and duotone, a 256 px two-tone bitmap for dither. */
+const ALTS = ['A desert valley with three buttes', 'Two street performers on a city pavement', 'An engraving of a rhinoceros'];
+const TONES = [];
+let tonesReady = false;
+Promise.all(__TONES__.map((src, i) => new Promise((done) => {
+  const image = new Image();
+  image.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = image.naturalWidth; c.height = image.naturalHeight;
+    const x = c.getContext('2d');
+    x.drawImage(image, 0, 0);
+    const gray = MP.lightnessOf(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+    TONES[i] = { tone: MP.resizeGray(gray, 128, Math.round((128 * gray.height) / gray.width)), dither: MP.DITHERS.atkinson(gray, 2) };
+    done();
+  };
+  image.src = src;
+}))).then(() => { tonesReady = true; render(); });
+
+/* The ground a look names, and the ground a reader sees after asking for the other scheme. */
+function groundOf(look) {
+  if (look.ground === 'auto-light' || look.ground === 'auto-dark') {
+    const scheme = look.ground.slice(5);
+    return { ...MP.deriveGround(look.accent, look.rule, scheme), label: `${MP.RULES[look.rule].label.toLowerCase()} of the accent`, other: () => ({ ...MP.deriveGround(look.accent, look.rule, scheme === 'light' ? 'dark' : 'light'), label: `${MP.RULES[look.rule].label.toLowerCase()} of the accent` }) };
+  }
+  if (look.ground === 'custom') {
+    const g = MP.groundFromColour(look.groundColour);
+    return { ...g, label: g.bg === look.groundColour ? `own colour ${g.bg}` : `own colour ${look.groundColour}, moved to ${g.bg} so text reaches 7 to 1`, other: () => ({ ...MP.counterpartOf(g), label: 'the same hue in the other scheme' }) };
+  }
+  const g = C.grounds[look.ground];
+  return { ...g, other: () => C.grounds[g.counterpart] };
+}
+
+/* How an accent is shown on a ground. Proposed: one adjusted shade where the picked colour is too faint for its use. Today: kept, with fallbacks to the text colour. */
+function shadesOf(accent, colours) {
+  if (state.adjust) { const s = MP.shadesFor(accent, colours); return { ...s, rule: s.mark }; }
+  return { text: ratio(accent, colours.bg) >= 4.5 ? accent : colours.fg, mark: MP.markColor({ accent, ground: colours.bg, ink: colours.fg }), rule: accent, fill: accent, onFill: MP.onFill(accent, [colours.bg, colours.fg]) };
+}
+
+/* What a look resolves to in the current view. */
+function resolve(look) {
+  const own = groundOf(look);
+  const type = C.types[look.type];
+  const colours = state.view === 'print' ? PRINT : state.view === 'other' ? own.other() : own;
+  const shades = shadesOf(look.accent, colours);
+  const print = state.view === 'print';
+  return { own, colours, shades, type, layout: C.layouts[look.layout], title: C.titles[look.title],
+    // Print sets links, the quote bar and the mark's sun in black today.
+    link: print ? colours.fg : shades.text,
+    sun: print ? colours.fg : shades.rule,
+    quote: print ? colours.border : shades.rule,
+    head: print ? "'Noto Sans', system-ui, sans-serif" : FONTS[type.heading],
+    body: print ? "'Noto Serif', Georgia, serif" : FONTS[type.body],
+    titleWeight: print ? 700 : type.titleWeight };
+}
+
+/* The sheet's DOM. Source order is reading order in every layout; two layouts need their own order (letter, plate). */
+const MARK = '<svg class="pub-mark" viewBox="17.5 7.5 65 83" fill="none" aria-hidden="true"><path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" stroke="currentColor" stroke-width="5"/><line x1="20" y1="88" x2="80" y2="88" stroke="currentColor" stroke-width="5"/><path d="M 20 72 C 30 62, 40 68, 50 65 C 60 62, 70 70, 80 66 L 80 88 L 20 88 Z" fill="currentColor"/><circle class="sun" cx="50" cy="46" r="10"/></svg>';
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const inline = (s) => esc(s).replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+function blockHTML([kind, content]) {
+  if (kind === 'img') return `<canvas role="img" data-tone="${content}" aria-label="${ALTS[content]}, drawn in the theme's colours"></canvas>`;
+  if (kind === 'h2') return `<h4 class="pub-h">${inline(content)}</h4>`;
+  if (kind === 'quote') return `<blockquote><p>${inline(content)}</p></blockquote>`;
+  if (kind === 'ul') return `<ul>${content.map((item) => `<li>${inline(item)}</li>`).join('')}</ul>`;
+  return `<p>${inline(content)}</p>`;
+}
+function sheetHTML(layout, length, images, heading) {
+  const blocks = MP.SAMPLE[length].filter((b) => b[0] !== 'img' || b[1] < images);
+  const masthead = `<div class="pub-masthead">${MARK}<p class="pub-name">Harbour Notes</p></div>`;
+  const dateline = '<p class="pub-dateline"><span class="pub-no"><span>No.</span> <span>12</span></span><span class="dot" aria-hidden="true">·</span><time>23 November 2026</time></p>';
+  const title = `<h3 class="pub-title">${esc(TITLES[heading])}</h3>`;
+  // Plate lifts a picture above the title only when the entry opens with it, so the writer's order is kept.
+  const lead = layout === 'plate' && blocks[0]?.[0] === 'img' ? blockHTML(blocks.shift()) : '';
+  const head = layout === 'letter' ? dateline + title : masthead + lead + dateline + title;
+  const signoff = layout === 'letter' ? `<div class="pub-signoff"><p class="pub-name">Harbour Notes</p>${MARK}</div>` : '';
+  // Broadsheet sets each run of blocks between headings in columns of its own, so the reader groups them.
+  let body = blocks.map(blockHTML).join('');
+  if (layout === 'broadsheet') {
+    const runs = [[]];
+    for (const block of blocks) { if (block[0] === 'h2') runs.push(block, []); else runs.at(-1).push(block); }
+    body = runs.map((run) => (run[0] === 'h2' ? blockHTML(run) : run.length ? `<div class="pub-run">${run.map(blockHTML).join('')}</div>` : '')).join('');
+  }
+  return `<div class="pub-page"><header class="pub-head">${head}</header><div class="pub-body">${body}</div>${signoff}<footer class="pub-closing"><span>No. 12 · 23 November 2026</span><span>Signature valid · <span class="sig">7QK4 M2XD</span></span></footer></div>`;
+}
+
+// Redrawing every treated image is the slow part of a render (about twenty sheets of canvases). While a
+// colour is being dragged, only the CSS colours follow, once per frame; the images are redrawn when the drag rests.
+let drawCanvases = true;
+let liveFrame = 0;
+let liveRest = 0;
+function renderLive() {
+  if (!liveFrame) liveFrame = requestAnimationFrame(() => { liveFrame = 0; drawCanvases = false; render(); drawCanvases = true; });
+  clearTimeout(liveRest);
+  liveRest = setTimeout(render, 180);
+}
+
+function paintSheet(pub, look, length) {
+  const key = `${look.layout}/${length}/${state.images}/${state.heading}/${tonesReady}`;
+  if (pub.dataset.key !== key) {
+    pub.innerHTML = sheetHTML(look.layout, length, state.images, state.heading);
+    pub.dataset.key = key;
+    // Each picture's shape is known before it is drawn, so the page does not move when it arrives.
+    if (tonesReady) for (const canvas of pub.querySelectorAll('canvas')) { const t = TONES[Number(canvas.dataset.tone)].tone; canvas.style.setProperty('--ar', String(t.width / t.height)); }
+  }
+  const r = resolve(look);
+  const set = (name, value) => pub.style.setProperty(name, value);
+  set('--pub-bg', r.colours.bg); set('--pub-fg', r.colours.fg); set('--pub-muted', r.colours.muted); set('--pub-border', r.colours.border);
+  set('--pub-link', r.link); set('--pub-accent', r.shades.text); set('--pub-mark', r.shades.mark); set('--pub-rule', r.shades.rule); set('--pub-sun', r.sun); set('--pub-quote', r.quote);
+  set('--pub-fill', r.shades.fill); set('--pub-on-fill', r.shades.onFill);
+  set('--pub-font', r.body); set('--pub-head', r.head); set('--pub-title-weight', r.titleWeight);
+  set('--pub-measure', r.layout.measure); set('--pub-leading', r.layout.leading); set('--pub-align', r.layout.align);
+  set('--pub-title', r.title.size.replace('vw', 'cqw'));
+  pub.dataset.layout = look.layout;
+  pub.dataset.align = r.layout.align;
+  // The reader would count the words: a very short entry never splits into columns.
+  pub.toggleAttribute('data-short', length === 'short');
+  pub.dataset.title = TITLES[state.heading].length > 60 ? 'long' : 'usual';
+  if (drawCanvases) for (const canvas of pub.querySelectorAll('canvas')) drawImage(canvas, r);
+  return r;
+}
+
+function drawImage(canvas, r) {
+  if (!tonesReady) return;
+  const dither = state.image === 'dither';
+  const source = TONES[Number(canvas.dataset.tone)][dither ? 'dither' : 'tone'];
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const width = dither ? source.width : Math.min(1400, Math.max(64, Math.round(canvas.clientWidth * dpr)));
+  const height = Math.max(1, Math.round((width * source.height) / source.width));
+  const drawable = dither ? { kind: 'dither', tones: 2 } : { kind: state.image };
+  const pixels = MP.paint(drawable, source, width, height, { mark: MP.rgbOf(r.shades.mark), ground: MP.rgbOf(r.colours.bg) });
+  canvas.width = width; canvas.height = height;
+  canvas.dataset.kind = state.image;
+  canvas.getContext('2d').putImageData(new ImageData(pixels, width, height), 0, 0);
+}
+
+const groundLabel = (look) => (look.ground === 'auto-light' ? 'Light, from the accent' : look.ground === 'auto-dark' ? 'Dark, from the accent' : look.ground === 'custom' ? 'Own colour' : C.grounds[look.ground].label);
+const groundBytes = (look) => (look.ground.startsWith('auto') ? C.groundBytes.derived : look.ground === 'custom' ? C.groundBytes.custom : C.grounds[look.ground].bytes);
+const bytesOf = (look) => groundBytes(look) + C.types[look.type].bytes + C.layouts[look.layout].bytes + C.titles[look.title].bytes;
+
+function facts(el, look, r) {
+  const lines = [];
+  lines.push(`<span><b>${groundLabel(look)}</b> ground, accent <b>${look.accent}</b>, <b>${C.types[look.type].label}</b> type, <b>${C.layouts[look.layout].label}</b> layout, <b>${C.titles[look.title].label}</b> title</span>`);
+  if (state.view === 'other') lines.push(`<span>Reader asked for ${r.colours.scheme}: shown on ${r.colours.label} ${r.colours.bg}.</span>`);
+  if (state.view === 'print') lines.push('<span>On white A4. Print sets its own typefaces and black text.</span>');
+  if (state.view === 'screen' && look.ground === 'custom') lines.push(`<span>Ground: ${r.own.label}.</span>`);
+  lines.push(`<span>Contrast on ${r.colours.bg}: text ${fix(ratio(r.colours.fg, r.colours.bg))}, small text ${fix(ratio(r.colours.muted, r.colours.bg))}, accent as picked ${fix(ratio(look.accent, r.colours.bg))}, accent as shown in links ${fix(ratio(r.link, r.colours.bg))} to 1</span>`);
+  const extra = bytesOf(look);
+  lines.push(`<span>Link cost: about ${BRANDING_BYTES_TODAY + extra} bytes${extra ? `, ${extra} more than a look of today` : ', the same as today'}</span>`);
+  el.innerHTML = lines.join('');
+}
+
+/* The picked colour and each colour shown in its place, with ratios, on this ground, the other scheme and white paper. */
+function shadeList(look) {
+  const host = document.getElementById('shades');
+  host.textContent = '';
+  const own = groundOf(look);
+  const row = (colour, on, label) => {
+    const li = document.createElement('li');
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.style.setProperty('--chip', colour); chip.style.setProperty('--chip-on', on);
+    const text = document.createElement('span');
+    text.innerHTML = `<b>${label}</b><br><code>${colour}</code> on <code>${on}</code>, ${ratio(colour, on).toFixed(2)} to 1`;
+    li.append(chip, text); host.append(li);
+  };
+  const on = (colours, where) => {
+    const s = shadesOf(look.accent, colours);
+    row(look.accent, colours.bg, `Picked, ${where}`);
+    row(s.text, colours.bg, `Links, number, small accent text, ${where}`);
+    row(s.rule, colours.bg, `Rules, drop cap, sun, images, ${where}`);
+    row(s.onFill, s.fill, `Text on a filled block, ${where}`);
+  };
+  on(own, 'this ground');
+  on(own.other(), 'other scheme');
+  on(PRINT, 'white A4');
+}
+
+function signedText(look) {
+  const derived = look.ground.startsWith('auto');
+  const palette = derived || look.ground === 'custom' ? groundOf(look).bg : look.ground;
+  const branding = { version: 1, palette, typeface: look.type, layout: look.layout, accent: look.accent, publisherMark: true };
+  let text = 'Signed in the link (recommended):\n' + JSON.stringify(branding);
+  if (derived) text += `\nThe ground was worked out from the accent in Studio (rule: ${look.rule}) and travels as a colour in the existing palette member, 5 bytes. The alternative signs "palette":"${look.ground.slice(5)}" and has every reader work the ground out: 3 to 4 bytes fewer, and the rule becomes part of the format.`;
+  if (look.ground === 'custom') text += '\nThe ground colour travels in the existing palette member, 5 bytes.';
+  if (look.title !== 'standard') text += `\nplus a new member, "title": "${look.title}" (not in today's record)`;
+  return text;
+}
+
+/* Controls */
+function seg(id, key, options) {
+  const host = document.getElementById(id);
+  for (const [value, label] of options) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label; b.dataset.value = String(value);
+    b.addEventListener('click', () => { state[key] = value; render(); });
+    host.append(b);
+  }
+}
+seg('length', 'length', [['short', 'Short'], ['medium', 'Medium'], ['long', 'Long']]);
+seg('images', 'images', [[0, 'No image'], [1, 'One image'], [3, 'Several']]);
+seg('heading', 'heading', [['usual', 'Usual title'], ['long', 'Long'], ['word', 'One word']]);
+seg('image', 'image', [['dots', 'Dots'], ['dither', 'Dither'], ['duotone', 'Duotone']]);
+seg('view', 'view', [['screen', 'Screen'], ['other', 'Other scheme'], ['print', 'A4 print']]);
+document.getElementById('adjust').addEventListener('change', (e) => { state.adjust = e.target.checked; render(); });
+
+const AXES = [['type', 'Type', C.types], ['layout', 'Layout', C.layouts], ['title', 'Title size', C.titles]];
+const ui = {};
+{
+  const host = document.getElementById('controls');
+  const field = (label, html, wide) => { const el = document.createElement(html.includes('<select') && !html.includes('<input') ? 'label' : 'div'); el.className = wide ? 'field wide' : 'field'; el.innerHTML = `<span>${label}</span>${html}`; host.append(el); return el; };
+
+  ui.preset = field('Preset', '<select></select>').querySelector('select');
+  ui.preset.append(new Option('Custom', ''));
+  for (const p of PRESETS) ui.preset.append(new Option(p.name, p.name));
+  ui.preset.addEventListener('change', () => { const p = PRESETS.find((x) => x.name === ui.preset.value); if (p) { state.mix = { ...p.look }; render(); } });
+
+  const accent = field('Accent', '<span class="pick"><input type="color" aria-label="Accent colour"><input type="text" maxlength="7" spellcheck="false" autocapitalize="characters" aria-label="Accent as #RRGGBB"></span><span>Suggestions</span><span class="swatches" data-set="named"></span><span>Hard cases</span><span class="swatches" data-set="hard"></span>');
+  ui.accentPick = accent.querySelector('input[type="color"]'); ui.accentHex = accent.querySelector('input[type="text"]');
+  ui.named = accent.querySelector('[data-set="named"]'); ui.hard = accent.querySelector('[data-set="hard"]');
+  const setAccent = (hex) => { if (isHex(hex)) { state.mix.accent = hex; renderLive(); } };
+  ui.accentPick.addEventListener('input', () => setAccent(ui.accentPick.value.toUpperCase()));
+  ui.accentHex.addEventListener('input', () => setAccent(ui.accentHex.value.trim().toUpperCase()));
+  const swatch = (host2, label, colourOf) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.title = label; b.setAttribute('aria-label', `${label} accent`);
+    b.colourOf = colourOf;
+    b.addEventListener('click', () => setAccent(colourOf()));
+    host2.append(b);
+  };
+  // A suggestion is the named accent's shade for the scheme of the ground in use; Ink is the text colour.
+  for (const [id, a] of Object.entries(C.accents)) swatch(ui.named, a.label, () => { const g = groundOf(state.mix); return a[g.scheme] ?? g.fg; });
+  for (const [hex, label] of C.hardCases) swatch(ui.hard, label, () => hex);
+
+  ui.ground = field('Ground', '<select></select>').querySelector('select');
+  const auto = document.createElement('optgroup'); auto.label = 'From the accent';
+  auto.append(new Option('Light, from the accent', 'auto-light'), new Option('Dark, from the accent', 'auto-dark'));
+  const named = document.createElement('optgroup'); named.label = 'Named grounds';
+  for (const [id, g] of Object.entries(C.grounds)) named.append(new Option(g.label + (g.scheme === 'dark' ? ' (dark)' : ''), id));
+  const own = document.createElement('optgroup'); own.label = 'Your own';
+  own.append(new Option('Own colour', 'custom'));
+  ui.ground.append(auto, named, own);
+  ui.ground.addEventListener('change', () => { if (ui.ground.value === 'custom') state.mix.groundColour = groundOf(state.mix).bg; state.mix.ground = ui.ground.value; render(); });
+
+  ui.rule = field('Rule for the ground', '<select></select>').querySelector('select');
+  for (const [id, rule] of Object.entries(MP.RULES)) ui.rule.append(new Option(rule.label, id));
+  ui.rule.addEventListener('change', () => { state.mix.rule = ui.rule.value; render(); });
+  ui.ruleField = ui.rule.closest('.field');
+
+  const custom = field('Own ground colour', '<span class="pick"><input type="color" aria-label="Ground colour"><input type="text" maxlength="7" spellcheck="false" autocapitalize="characters" aria-label="Ground as #RRGGBB"></span>');
+  ui.customField = custom; ui.groundPick = custom.querySelector('input[type="color"]'); ui.groundHex = custom.querySelector('input[type="text"]');
+  const setGround = (hex) => { if (isHex(hex)) { state.mix.groundColour = hex; renderLive(); } };
+  ui.groundPick.addEventListener('input', () => setGround(ui.groundPick.value.toUpperCase()));
+  ui.groundHex.addEventListener('input', () => setGround(ui.groundHex.value.trim().toUpperCase()));
+
+  for (const [key, label, options] of AXES) {
+    const s = field(label, '<select></select>').querySelector('select');
+    for (const [id, o] of Object.entries(options)) s.append(new Option(o.label + (o.status === 'today' ? '' : ' · new'), id));
+    s.addEventListener('change', () => { state.mix[key] = s.value; render(); });
+    ui[key] = s;
+  }
+  field('Sheet width', '<span class="seg" id="sheet" role="group" aria-label="Sheet width"></span>');
+  seg('sheet', 'sheet', [['fit', 'Fit'], ['phone', 'Phone'], ['full', 'Full width']]);
+}
+
+/* The candidate rules side by side, light and dark, for the accent picked. */
+const ruleTiles = [];
+for (const scheme of ['light', 'dark']) for (const [id, rule] of Object.entries(MP.RULES)) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.innerHTML = '<b>Aa</b><span class="link">a link</span><span class="bar"></span><small></small>';
+  b.addEventListener('click', () => { state.mix.rule = id; state.mix.ground = `auto-${scheme}`; render(); });
+  document.getElementById('rules').append(b);
+  ruleTiles.push({ b, id, scheme, label: `${rule.label}, ${scheme}` });
+}
+
+function card(host, name, action) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = '<div class="cardhead"><h3></h3><button type="button">Use</button></div><div class="frame"><article class="pub"></article></div><p class="facts"></p>';
+  el.querySelector('h3').textContent = name;
+  el.querySelector('button').setAttribute('aria-label', `Use ${name} in the mixer`);
+  el.querySelector('button').addEventListener('click', () => { action(); render(); document.getElementById('mix-h').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  host.append(el);
+  return { pub: el.querySelector('.pub'), facts: el.querySelector('.facts') };
+}
+const layoutCards = Object.entries(C.layouts).map(([id, layout]) => ({ id, layout, ...card(document.getElementById('layouts'), layout.label + (layout.status === 'today' ? '' : ' · new'), () => { state.mix.layout = id; }) }));
+const presetCards = PRESETS.map((preset) => ({ preset, ...card(document.getElementById('presets'), preset.name, () => { state.mix = { ...preset.look }; }) }));
+
+function render() {
+  for (const id of ['length', 'images', 'heading', 'image', 'view', 'sheet']) for (const b of document.getElementById(id).children) b.setAttribute('aria-pressed', String(b.dataset.value === String(state[id])));
+  const look = state.mix;
+  const mix = document.getElementById('mix');
+  mix.dataset.sheet = state.sheet;
+  for (const [key] of AXES) ui[key].value = look[key];
+  ui.ground.value = look.ground; ui.rule.value = look.rule;
+  ui.ruleField.hidden = !look.ground.startsWith('auto');
+  ui.customField.hidden = look.ground !== 'custom';
+  ui.accentPick.value = look.accent.toLowerCase();
+  if (document.activeElement !== ui.accentHex) ui.accentHex.value = look.accent;
+  ui.groundPick.value = look.groundColour.toLowerCase();
+  if (document.activeElement !== ui.groundHex) ui.groundHex.value = look.groundColour;
+  for (const b of [...ui.named.children, ...ui.hard.children]) { const colour = b.colourOf(); b.style.setProperty('--chip', colour); b.setAttribute('aria-pressed', String(colour === look.accent)); }
+  const match = PRESETS.find((p) => Object.keys(p.look).every((key) => key === 'rule' || key === 'groundColour' || p.look[key] === look[key]));
+  ui.preset.value = match ? match.name : '';
+
+  for (const tile of ruleTiles) {
+    const g = MP.deriveGround(look.accent, tile.id, tile.scheme);
+    const set = (name, value) => tile.b.style.setProperty(name, value);
+    set('--t-bg', g.bg); set('--t-fg', g.fg); set('--t-muted', g.muted); const shade = MP.shadesFor(look.accent, g); set('--t-link', shade.text); set('--t-mark', shade.mark);
+    tile.b.querySelector('small').textContent = `${tile.label} ${g.bg} · text ${fix(ratio(g.fg, g.bg))} · accent ${fix(ratio(look.accent, g.bg))}`;
+    tile.b.setAttribute('aria-pressed', String(look.ground === `auto-${tile.scheme}` && look.rule === tile.id));
+    tile.b.setAttribute('aria-label', `${tile.label}: ground ${g.bg}`);
+  }
+
+  facts(mix.querySelector('.facts'), look, paintSheet(mix.querySelector('.pub'), look, state.length));
+  shadeList(look);
+  document.getElementById('signed').textContent = signedText(look);
+
+  const cardLength = LENGTH_ORDER[Math.min(LENGTH_ORDER.indexOf(state.length), 1)];
+  for (const c of layoutCards) {
+    const shown = { ...look, layout: c.id };
+    paintSheet(c.pub, shown, cardLength);
+    c.facts.innerHTML = `<span>${c.layout.line}</span><span><b>Best for</b> ${c.layout.best}</span><span><b>Phone</b> ${c.layout.phone}</span><span><b>A4</b> ${c.layout.print}</span><span><b>Link</b> ${c.layout.bytes ? `${c.layout.bytes} bytes more than today` : 'no bytes more than today'}${c.layout.dom === 'dom' ? ' · needs its own page order in the reader' : ''}</span>`;
+  }
+  for (const c of presetCards) facts(c.facts, c.preset.look, paintSheet(c.pub, c.preset.look, cardLength));
+}
+
+let resizing = 0;
+window.addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(render, 150); });
+document.fonts.ready.then(render);
+render();
+</script>
+</body>
+</html>

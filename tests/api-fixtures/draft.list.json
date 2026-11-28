@@ -1,0 +1,190 @@
+{
+  "operation": "draft.list",
+  "cases": [
+    {
+      "name": "lists the first page",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.list",
+        "requestId": "b42e385a-e18d-4614-8b73-c3b3a5a2825d",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "publicationId": null,
+          "cursor": null,
+          "limit": 1
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.list",
+        "requestId": "b42e385a-e18d-4614-8b73-c3b3a5a2825d",
+        "ok": true,
+        "data": {
+          "items": [
+            {
+              "id": "7991632b-3d3d-4d8a-a9c8-78c206f5adc9",
+              "publicationId": "cpgrvRMc4B2-BEX0VDegFLvGjqMWeXW_GvXDGB2RNdg",
+              "title": "Issue two",
+              "revision": 0,
+              "updatedAt": "2026-11-21T10:00:09.000Z"
+            }
+          ],
+          "nextCursor": "eyJmaWx0ZXIiOm51bGwsImxpc3QiOiJkcmFmdCIsIm9mZnNldCI6MSwicHJvamVjdElkIjoiMzkxNzdkZTgtYjdlZC00ZTI1LWI1MDItZThiMjUxZmExOWIwIiwicmV2aXNpb24iOjV9",
+          "projectRevision": 5
+        }
+      }
+    },
+    {
+      "name": "lists the next page",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.list",
+        "requestId": "ab48849f-b6a0-4f67-ab12-b0915ab3f24c",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "publicationId": null,
+          "cursor": "eyJmaWx0ZXIiOm51bGwsImxpc3QiOiJkcmFmdCIsIm9mZnNldCI6MSwicHJvamVjdElkIjoiMzkxNzdkZTgtYjdlZC00ZTI1LWI1MDItZThiMjUxZmExOWIwIiwicmV2aXNpb24iOjV9",
+          "limit": 1
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.list",
+        "requestId": "ab48849f-b6a0-4f67-ab12-b0915ab3f24c",
+        "ok": true,
+        "data": {
+          "items": [
+            {
+              "id": "925d026c-62e3-4c94-8aa8-d1e290be0089",
+              "publicationId": "cpgrvRMc4B2-BEX0VDegFLvGjqMWeXW_GvXDGB2RNdg",
+              "title": "Issue one",
+              "revision": 1,
+              "updatedAt": "2026-11-21T10:00:06.000Z"
+            }
+          ],
+          "nextCursor": null,
+          "projectRevision": 5
+        }
+      }
+    },
+    {
+      "name": "a cursor from another filter fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.list",
+        "requestId": "a53390aa-9111-42d4-aeea-aa7c37b1c70d",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "publicationId": "cpgrvRMc4B2-BEX0VDegFLvGjqMWeXW_GvXDGB2RNdg",
+          "cursor": "eyJmaWx0ZXIiOm51bGwsImxpc3QiOiJkcmFmdCIsIm9mZnNldCI6MSwicHJvamVjdElkIjoiMzkxNzdkZTgtYjdlZC00ZTI1LWI1MDItZThiMjUxZmExOWIwIiwicmV2aXNpb24iOjV9",
+          "limit": 1
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.list",
+        "requestId": "a53390aa-9111-42d4-aeea-aa7c37b1c70d",
+        "ok": false,
+        "error": {
+          "code": "INVALID_CURSOR",
+          "message": "the cursor belongs to another list, filter or project revision",
+          "retryable": false,
+          "fieldPath": "/params/cursor",
+          "diagnosticCode": null,
+          "resolution": "restart-query",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "lists drafts with and without a publication",
+      "expect": "conforming",
+      "deviation": "nullable-draft-publication",
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.list",
+        "requestId": "6ad6275f-d637-4a18-9107-06edac413fa4",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "publicationId": null,
+          "cursor": null,
+          "limit": 50
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.list",
+        "requestId": "6ad6275f-d637-4a18-9107-06edac413fa4",
+        "ok": true,
+        "data": {
+          "items": [
+            {
+              "id": "aa373b36-ee90-4b4b-a41f-9215f23fac7c",
+              "publicationId": null,
+              "title": "",
+              "revision": 0,
+              "updatedAt": "2026-11-21T10:00:11.000Z"
+            },
+            {
+              "id": "7991632b-3d3d-4d8a-a9c8-78c206f5adc9",
+              "publicationId": "cpgrvRMc4B2-BEX0VDegFLvGjqMWeXW_GvXDGB2RNdg",
+              "title": "Issue two",
+              "revision": 0,
+              "updatedAt": "2026-11-21T10:00:09.000Z"
+            },
+            {
+              "id": "925d026c-62e3-4c94-8aa8-d1e290be0089",
+              "publicationId": "cpgrvRMc4B2-BEX0VDegFLvGjqMWeXW_GvXDGB2RNdg",
+              "title": "Issue one",
+              "revision": 1,
+              "updatedAt": "2026-11-21T10:00:06.000Z"
+            }
+          ],
+          "nextCursor": null,
+          "projectRevision": 6
+        }
+      }
+    },
+    {
+      "name": "only the drafts of one publication",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.list",
+        "requestId": "2b6f03f7-847c-42f9-b29c-a84eb8f3a2a3",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "publicationId": "bbp9T84kDfMygBZHIFBGgSNeB8bYExkhhigVUStD8-Q",
+          "cursor": null,
+          "limit": 50
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.list",
+        "requestId": "2b6f03f7-847c-42f9-b29c-a84eb8f3a2a3",
+        "ok": true,
+        "data": {
+          "items": [
+            {
+              "id": "aa373b36-ee90-4b4b-a41f-9215f23fac7c",
+              "publicationId": "bbp9T84kDfMygBZHIFBGgSNeB8bYExkhhigVUStD8-Q",
+              "title": "Loose",
+              "revision": 3,
+              "updatedAt": "2026-11-21T10:00:18.000Z"
+            }
+          ],
+          "nextCursor": null,
+          "projectRevision": 10
+        }
+      }
+    }
+  ]
+}

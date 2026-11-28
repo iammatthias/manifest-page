@@ -1,0 +1,11 @@
+{
+  "description": "An image without alt text keeps an empty alt",
+  "constructs": [
+    "image"
+  ],
+  "markdown": "![](asset:InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0)\n",
+  "assets": [
+    "InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0"
+  ],
+  "html": "<p><img data-asset=\"InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0\" alt=\"\"></p>"
+}

@@ -1,0 +1,178 @@
+{
+  "operation": "publication.update",
+  "format": 2,
+  "cases": [
+    {
+      "name": "saves a new name locally; the next head signs it",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.update",
+        "requestId": "51bb7413-759e-4d48-a53b-f166c588d38b",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+          "expectedRevision": 0,
+          "title": "Renamed",
+          "description": "A zine about walking.",
+          "branding": {
+            "version": 1,
+            "palette": "night",
+            "typeface": "mono",
+            "layout": "folio",
+            "accent": "#6102A7",
+            "publisherMark": true
+          }
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.update",
+        "requestId": "51bb7413-759e-4d48-a53b-f166c588d38b",
+        "ok": true,
+        "data": {
+          "publication": {
+            "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+            "title": "Renamed",
+            "publication": {
+              "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+              "seed": "iUYZxsIwU_8qkY_hF79EddRecA2bOoiYIuF8kbZz-js",
+              "title": "Renamed",
+              "description": "A zine about walking.",
+              "branding": {
+                "version": 1,
+                "palette": "night",
+                "typeface": "mono",
+                "layout": "folio",
+                "accent": "#6102A7",
+                "publisherMark": true
+              },
+              "rssEnabled": false,
+              "settingsRevision": 1,
+              "frozenPublicationHash": "k1q8INacXoBnSP71z1BpHWaNasdY13TaJHyYbut1o0c",
+              "head": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU"
+            },
+            "log": {
+              "headHash": "UEJ01NHtMVJROZ7wKn7msL7nTS2r9mV8n_3Ztlgp97g",
+              "revision": 1,
+              "size": 1,
+              "signed": true,
+              "provenSize": 1,
+              "standing": "proven",
+              "coveredSize": 1,
+              "needsSignature": true,
+              "settingsWait": true,
+              "origin": "published",
+              "heldFrom": 0,
+              "newestEditionId": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU",
+              "expired": [],
+              "deleted": [],
+              "unsigned": null
+            }
+          },
+          "projectRevision": 8
+        }
+      }
+    },
+    {
+      "name": "a version 2 update takes no rssEnabled",
+      "expect": "invalid-request",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.update",
+        "requestId": "7af81628-1de4-4358-a330-ef72c42009a5",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+          "expectedRevision": 0,
+          "title": "Renamed",
+          "description": "A zine about walking.",
+          "branding": {
+            "version": 1,
+            "palette": "night",
+            "typeface": "mono",
+            "layout": "folio",
+            "accent": "#6102A7",
+            "publisherMark": true
+          },
+          "rssEnabled": true
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.update",
+        "requestId": "7af81628-1de4-4358-a330-ef72c42009a5",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "unknown member",
+          "retryable": false,
+          "fieldPath": "/params/rssEnabled",
+          "diagnosticCode": null,
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "clears the default expiry locally; the next head signs it",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.update",
+        "requestId": "e36aba7d-0309-4f82-893e-664d97193355",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "publicationId": "QhHm_UOl6rCRmz-Y-meDUIqGvjwOAFlFR1okQVEMlh8",
+          "expectedRevision": 0,
+          "title": "Fades",
+          "description": "",
+          "branding": {
+            "version": 1,
+            "palette": "paper",
+            "typeface": "serif",
+            "layout": "folio",
+            "accent": "#DDFF35",
+            "publisherMark": true
+          },
+          "expiry": null
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.update",
+        "requestId": "e36aba7d-0309-4f82-893e-664d97193355",
+        "ok": true,
+        "data": {
+          "publication": {
+            "publicationId": "QhHm_UOl6rCRmz-Y-meDUIqGvjwOAFlFR1okQVEMlh8",
+            "title": "Fades",
+            "publication": {
+              "publicationId": "QhHm_UOl6rCRmz-Y-meDUIqGvjwOAFlFR1okQVEMlh8",
+              "seed": "6owDqYmjvagKFuvA_UI9uWDuRfH-yARWuhpiBD0prpg",
+              "title": "Fades",
+              "description": "",
+              "branding": {
+                "version": 1,
+                "palette": "paper",
+                "typeface": "serif",
+                "layout": "folio",
+                "accent": "#DDFF35",
+                "publisherMark": true
+              },
+              "rssEnabled": false,
+              "settingsRevision": 1,
+              "frozenPublicationHash": null,
+              "head": null
+            },
+            "log": null
+          },
+          "projectRevision": 14
+        }
+      }
+    }
+  ]
+}

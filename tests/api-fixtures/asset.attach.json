@@ -1,0 +1,269 @@
+{
+  "operation": "asset.attach",
+  "cases": [
+    {
+      "name": "Markdown that does not show the image fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "asset.attach",
+        "requestId": "93da4df9-c256-4646-9019-dde0957ded30",
+        "params": {
+          "projectId": "cfdb5e98-03ac-44aa-b965-ecb68a12b6e1",
+          "draftId": "da260e55-d9e2-44ab-aa5c-3b879ace0fd4",
+          "asset": {
+            "v": 1,
+            "kind": "asset",
+            "mediaType": "image/png",
+            "width": 40,
+            "height": 30,
+            "byteLength": 2294,
+            "data": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAIvUlEQVR4nBWXIc-CUABFT3IEAzORHMHATCRHMDATyREMzERyBAMzvcQIBmYiOYKBmV5yBAMzveQIBmYiOYKB-Su-fX_h7u7ccwFGMIYJGDCFGczBhgUsYQUerGEDWwhhB3s4gIAEjnCCHM5wgStIuMEdHqDgCS94Qwcf-MIPQGOkMdaYaBgaU42ZxlzD1lhoLDVWGp7GWmOjsdUINXYae42DhtBINI4aJ41c46xx0bhqSI2bxl3joaE0nhovjbdGp_HR-Gr8NEBnpDPWmegYOlOdmc5cx9ZZ6Cx1Vjqezlpno7PVCXV2Onudg47QSXSOOiedXOesc9G56kidm85d56GjdJ46L523Tqfz0fnq_HT-8x0ZjA0mBobB1GBmMDewDRYGS4OVgWewNtgYbA1Cg53B3uBgIAwSg6PBySA3OBtcDK4G0uBmcDd4GCiDp8HL4G3QGXwMvgY_AzAZmYxNJiaGydRkZjI3sU0WJkuTlYlnsjbZmGxNQpOdyd7kYCJMEpOjyckkNzmbXEyuJtLkZnI3eZgok6fJy-Rt0pl8TL4mPxOwGFmMLSYWhsXUYmYxt7AtFhZLi5WFZ7G22FhsLUKLncXe4mAhLBKLo8XJIrc4W1wsrhbS4mZxt3hYKIunxcvibdFZfCy-Fj-L__qObMY2ExvDZmozs5nb2DYLm6XNysazWdtsbLY2oc3OZm9zsBE2ic3R5mST25xtLjZXG2lzs7nbPGyUzdPmZfO26Ww-Nl-bnw04jBzGDhMHw2HqMHOYO9gOC4elw8rBc1g7bBy2DqHDzmHvcHAQDonD0eHkkDucHS4OVwfpcHO4OzwclMPT4eXwdugcPg5fh58DuIxcxi4TF8Nl6jJzmbvYLguXpcvKxXNZu2xcti6hy85l73JwES6Jy9Hl5JK7nF0uLlcX6XJzubs8XJTL0-Xl8nbpXD4uX5efyz8dRh5jj4mH4TH1mHnMPWyPhcfSY-Xheaw9Nh5bj9Bj57H3OHgIj8Tj6HHyyD3OHhePq4f0uHncPR4eyuPp8fJ4e3QeH4-vx88DfEY-Y5-Jj-Ez9Zn5zH1sn4XP0mfl4_msfTY-W5_QZ-ez9zn4CJ_E5-hz8sl9zj4Xn6uP9Ln53H0ePsrn6fPyeft0Ph-fr8_PBwJGAeOASYARMA2YBcwD7IBFwDJgFeAFrAM2AduAMGAXsA84BIiAJOAYcArIA84Bl4BrgAy4BdwDHgEq4BnwCngHdAGfgG_AL-AfvqOQccgkxAiZhsxC5iF2yCJkGbIK8ULWIZuQbUgYsgvZhxxCREgScgw5heQh55BLyDVEhtxC7iGPEBXyDHmFvEO6kE_IN-QXAhGjiHHEJMKImEbMIuYRdsQiYhmxivAi1hGbiG1EGLGL2EccIkREEnGMOEXkEeeIS8Q1QkbcIu4RjwgV8Yx4RbwjuohPxDfiFwExo5hxzCTGiJnGzGLmMXbMImYZs4rxYtYxm5htTBizi9nHHGJETBJzjDnF5DHnmEvMNUbG3GLuMY8YFfOMecW8Y7qYT8w35hfzv20jwVgwERiCqWAmmAtswUKwFKwEnmAt2Ai2glCwE-wFB4EQJIKj4CTIBWfBRXAVSMFNcBc8BErwFLwEb0En-Ai-gp8AUkYp45RJipEyTZmlzFPslEXKMmWV4qWsUzYp25QwZZeyTzmkiJQk5ZhySslTzimXlGuKTLml3FMeKSrlmfJKead0KZ-Ub8ovBTJGGeOMSYaRMc2YZcwz7IxFxjJjleFlrDM2GduMMGOXsc84ZIiMJOOYccrIM84Zl4xrhsy4ZdwzHhkq45nxynhndBmfjG_GL-NfHUY545xJjpEzzZnlzHPsnEXOMmeV4-WsczY525wwZ5ezzznkiJwk55hzyslzzjmXnGuOzLnl3HMeOSrnmfPKeed0OZ-cb84vBwpGBeOCSYFRMC2YFcwL7IJFwbJgVeAVrAs2BduCsGBXsC84FIiCpOBYcCrIC84Fl4JrgSy4FdwLHgWq4FnwKngXdAWfgm_BrwBKRiXjkkmJUTItmZXMS-ySRcmyZFXilaxLNiXbkrBkV7IvOZSIkqTkWHIqyUvOJZeSa4ksuZXcSx4lquRZ8ip5l3Qln5Jvya_k38xGkrFkIjEkU8lMMpfYkoVkKVlJPMlaspFsJaFkJ9lLDhIhSSRHyUmSS86Si-QqkZKb5C55SJTkKXlJ3pJO8pF8JT8JVIwqxhWTCqNiWjGrmFfYFYuKZcWqwqtYV2wqthVhxa5iX3GoEBVJxbHiVJFXnCsuFdcKWXGruFc8KlTFs-JV8a7oKj4V34pfBdSMasY1kxqjZlozq5nX2DWLmmXNqsarWddsarY1Yc2uZl9zqBE1Sc2x5lST15xrLjXXGllzq7nXPGpUzbPmVfOu6Wo-Nd-aX82_-I4UY8VEYSimiplirrAVC8VSsVJ4irVio9gqQsVOsVccFEKRKI6KkyJXnBUXxVUhFTfFXfFQKMVT8VK8FZ3io_gqfgpoGDWMGyYNRsO0YdYwb7AbFg3LhlWD17Bu2DRsG8KGXcO-4dAgGpKGY8OpIW84N1warg2y4dZwb3g0qIZnw6vh3dA1fBq-Db8GaBm1jFsmLUbLtGXWMm-xWxYty5ZVi9eybtm0bFvCll3LvuXQIlqSlmPLqSVvObdcWq4tsuXWcm95tKiWZ8ur5d3StXxavi2_lv9fMeoYd0w6jI5px6xj3mF3LDqWHasOr2PdsenYdoQdu459x6FDdCQdx45TR95x7rh0XDtkx63j3vHoUB3PjlfHu6Pr-HR8O34d0DPqGfdMeoyeac-sZ95j9yx6lj2rHq9n3bPp2faEPbuefc-hR_QkPceeU0_ec-659Fx7ZM-t597z6FE9z55Xz7un6_n0fHt-PTAwGhgPTAaMgenAbGA-YA8sBpYDqwFvYD2wGdgOhAO7gf3AYUAMJAPHgdNAPnAeuAxcB-TAbeA-8BhQA8-B18B7oBv4DHwHfgN_Tx9EbVoSFjwAAAAASUVORK5CYII"
+          },
+          "alt": "The river at dawn",
+          "expectedRevision": 0,
+          "markdown": "# Issue one\n\nThe river.\n"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "asset.attach",
+        "requestId": "93da4df9-c256-4646-9019-dde0957ded30",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "the Markdown does not show this image",
+          "retryable": false,
+          "fieldPath": "/params/markdown",
+          "diagnosticCode": "asset-not-shown",
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "alt text that differs from the Markdown fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "asset.attach",
+        "requestId": "02d5573c-13cc-48d1-818f-bfeff4fd118a",
+        "params": {
+          "projectId": "cfdb5e98-03ac-44aa-b965-ecb68a12b6e1",
+          "draftId": "da260e55-d9e2-44ab-aa5c-3b879ace0fd4",
+          "asset": {
+            "v": 1,
+            "kind": "asset",
+            "mediaType": "image/png",
+            "width": 40,
+            "height": 30,
+            "byteLength": 2294,
+            "data": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAIvUlEQVR4nBWXIc-CUABFT3IEAzORHMHATCRHMDATyREMzERyBAMzvcQIBmYiOYKBmV5yBAMzveQIBmYiOYKB-Su-fX_h7u7ccwFGMIYJGDCFGczBhgUsYQUerGEDWwhhB3s4gIAEjnCCHM5wgStIuMEdHqDgCS94Qwcf-MIPQGOkMdaYaBgaU42ZxlzD1lhoLDVWGp7GWmOjsdUINXYae42DhtBINI4aJ41c46xx0bhqSI2bxl3joaE0nhovjbdGp_HR-Gr8NEBnpDPWmegYOlOdmc5cx9ZZ6Cx1Vjqezlpno7PVCXV2Onudg47QSXSOOiedXOesc9G56kidm85d56GjdJ46L523Tqfz0fnq_HT-8x0ZjA0mBobB1GBmMDewDRYGS4OVgWewNtgYbA1Cg53B3uBgIAwSg6PBySA3OBtcDK4G0uBmcDd4GCiDp8HL4G3QGXwMvgY_AzAZmYxNJiaGydRkZjI3sU0WJkuTlYlnsjbZmGxNQpOdyd7kYCJMEpOjyckkNzmbXEyuJtLkZnI3eZgok6fJy-Rt0pl8TL4mPxOwGFmMLSYWhsXUYmYxt7AtFhZLi5WFZ7G22FhsLUKLncXe4mAhLBKLo8XJIrc4W1wsrhbS4mZxt3hYKIunxcvibdFZfCy-Fj-L__qObMY2ExvDZmozs5nb2DYLm6XNysazWdtsbLY2oc3OZm9zsBE2ic3R5mST25xtLjZXG2lzs7nbPGyUzdPmZfO26Ww-Nl-bnw04jBzGDhMHw2HqMHOYO9gOC4elw8rBc1g7bBy2DqHDzmHvcHAQDonD0eHkkDucHS4OVwfpcHO4OzwclMPT4eXwdugcPg5fh58DuIxcxi4TF8Nl6jJzmbvYLguXpcvKxXNZu2xcti6hy85l73JwES6Jy9Hl5JK7nF0uLlcX6XJzubs8XJTL0-Xl8nbpXD4uX5efyz8dRh5jj4mH4TH1mHnMPWyPhcfSY-Xheaw9Nh5bj9Bj57H3OHgIj8Tj6HHyyD3OHhePq4f0uHncPR4eyuPp8fJ4e3QeH4-vx88DfEY-Y5-Jj-Ez9Zn5zH1sn4XP0mfl4_msfTY-W5_QZ-ez9zn4CJ_E5-hz8sl9zj4Xn6uP9Ln53H0ePsrn6fPyeft0Ph-fr8_PBwJGAeOASYARMA2YBcwD7IBFwDJgFeAFrAM2AduAMGAXsA84BIiAJOAYcArIA84Bl4BrgAy4BdwDHgEq4BnwCngHdAGfgG_AL-AfvqOQccgkxAiZhsxC5iF2yCJkGbIK8ULWIZuQbUgYsgvZhxxCREgScgw5heQh55BLyDVEhtxC7iGPEBXyDHmFvEO6kE_IN-QXAhGjiHHEJMKImEbMIuYRdsQiYhmxivAi1hGbiG1EGLGL2EccIkREEnGMOEXkEeeIS8Q1QkbcIu4RjwgV8Yx4RbwjuohPxDfiFwExo5hxzCTGiJnGzGLmMXbMImYZs4rxYtYxm5htTBizi9nHHGJETBJzjDnF5DHnmEvMNUbG3GLuMY8YFfOMecW8Y7qYT8w35hfzv20jwVgwERiCqWAmmAtswUKwFKwEnmAt2Ai2glCwE-wFB4EQJIKj4CTIBWfBRXAVSMFNcBc8BErwFLwEb0En-Ai-gp8AUkYp45RJipEyTZmlzFPslEXKMmWV4qWsUzYp25QwZZeyTzmkiJQk5ZhySslTzimXlGuKTLml3FMeKSrlmfJKead0KZ-Ub8ovBTJGGeOMSYaRMc2YZcwz7IxFxjJjleFlrDM2GduMMGOXsc84ZIiMJOOYccrIM84Zl4xrhsy4ZdwzHhkq45nxynhndBmfjG_GL-NfHUY545xJjpEzzZnlzHPsnEXOMmeV4-WsczY525wwZ5ezzznkiJwk55hzyslzzjmXnGuOzLnl3HMeOSrnmfPKeed0OZ-cb84vBwpGBeOCSYFRMC2YFcwL7IJFwbJgVeAVrAs2BduCsGBXsC84FIiCpOBYcCrIC84Fl4JrgSy4FdwLHgWq4FnwKngXdAWfgm_BrwBKRiXjkkmJUTItmZXMS-ySRcmyZFXilaxLNiXbkrBkV7IvOZSIkqTkWHIqyUvOJZeSa4ksuZXcSx4lquRZ8ip5l3Qln5Jvya_k38xGkrFkIjEkU8lMMpfYkoVkKVlJPMlaspFsJaFkJ9lLDhIhSSRHyUmSS86Si-QqkZKb5C55SJTkKXlJ3pJO8pF8JT8JVIwqxhWTCqNiWjGrmFfYFYuKZcWqwqtYV2wqthVhxa5iX3GoEBVJxbHiVJFXnCsuFdcKWXGruFc8KlTFs-JV8a7oKj4V34pfBdSMasY1kxqjZlozq5nX2DWLmmXNqsarWddsarY1Yc2uZl9zqBE1Sc2x5lST15xrLjXXGllzq7nXPGpUzbPmVfOu6Wo-Nd-aX82_-I4UY8VEYSimiplirrAVC8VSsVJ4irVio9gqQsVOsVccFEKRKI6KkyJXnBUXxVUhFTfFXfFQKMVT8VK8FZ3io_gqfgpoGDWMGyYNRsO0YdYwb7AbFg3LhlWD17Bu2DRsG8KGXcO-4dAgGpKGY8OpIW84N1warg2y4dZwb3g0qIZnw6vh3dA1fBq-Db8GaBm1jFsmLUbLtGXWMm-xWxYty5ZVi9eybtm0bFvCll3LvuXQIlqSlmPLqSVvObdcWq4tsuXWcm95tKiWZ8ur5d3StXxavi2_lv9fMeoYd0w6jI5px6xj3mF3LDqWHasOr2PdsenYdoQdu459x6FDdCQdx45TR95x7rh0XDtkx63j3vHoUB3PjlfHu6Pr-HR8O34d0DPqGfdMeoyeac-sZ95j9yx6lj2rHq9n3bPp2faEPbuefc-hR_QkPceeU0_ec-659Fx7ZM-t597z6FE9z55Xz7un6_n0fHt-PTAwGhgPTAaMgenAbGA-YA8sBpYDqwFvYD2wGdgOhAO7gf3AYUAMJAPHgdNAPnAeuAxcB-TAbeA-8BhQA8-B18B7oBv4DHwHfgN_Tx9EbVoSFjwAAAAASUVORK5CYII"
+          },
+          "alt": "A river",
+          "expectedRevision": 0,
+          "markdown": "# Issue one\n\n![The river at dawn](asset:GocoTQG_6G3CpEVQsypOayfeMCC3TYx-RAgzRPPWzII)\n\nThe river.\n"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "asset.attach",
+        "requestId": "02d5573c-13cc-48d1-818f-bfeff4fd118a",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "the Markdown does not show this image with this alt text",
+          "retryable": false,
+          "fieldPath": "/params/alt",
+          "diagnosticCode": "alt-mismatch",
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "an asset whose size does not match its bytes fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "asset.attach",
+        "requestId": "ca98e500-3d6f-47a2-9442-7fbac937a297",
+        "params": {
+          "projectId": "cfdb5e98-03ac-44aa-b965-ecb68a12b6e1",
+          "draftId": "da260e55-d9e2-44ab-aa5c-3b879ace0fd4",
+          "asset": {
+            "v": 1,
+            "kind": "asset",
+            "mediaType": "image/png",
+            "width": 41,
+            "height": 30,
+            "byteLength": 2294,
+            "data": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAIvUlEQVR4nBWXIc-CUABFT3IEAzORHMHATCRHMDATyREMzERyBAMzvcQIBmYiOYKBmV5yBAMzveQIBmYiOYKB-Su-fX_h7u7ccwFGMIYJGDCFGczBhgUsYQUerGEDWwhhB3s4gIAEjnCCHM5wgStIuMEdHqDgCS94Qwcf-MIPQGOkMdaYaBgaU42ZxlzD1lhoLDVWGp7GWmOjsdUINXYae42DhtBINI4aJ41c46xx0bhqSI2bxl3joaE0nhovjbdGp_HR-Gr8NEBnpDPWmegYOlOdmc5cx9ZZ6Cx1Vjqezlpno7PVCXV2Onudg47QSXSOOiedXOesc9G56kidm85d56GjdJ46L523Tqfz0fnq_HT-8x0ZjA0mBobB1GBmMDewDRYGS4OVgWewNtgYbA1Cg53B3uBgIAwSg6PBySA3OBtcDK4G0uBmcDd4GCiDp8HL4G3QGXwMvgY_AzAZmYxNJiaGydRkZjI3sU0WJkuTlYlnsjbZmGxNQpOdyd7kYCJMEpOjyckkNzmbXEyuJtLkZnI3eZgok6fJy-Rt0pl8TL4mPxOwGFmMLSYWhsXUYmYxt7AtFhZLi5WFZ7G22FhsLUKLncXe4mAhLBKLo8XJIrc4W1wsrhbS4mZxt3hYKIunxcvibdFZfCy-Fj-L__qObMY2ExvDZmozs5nb2DYLm6XNysazWdtsbLY2oc3OZm9zsBE2ic3R5mST25xtLjZXG2lzs7nbPGyUzdPmZfO26Ww-Nl-bnw04jBzGDhMHw2HqMHOYO9gOC4elw8rBc1g7bBy2DqHDzmHvcHAQDonD0eHkkDucHS4OVwfpcHO4OzwclMPT4eXwdugcPg5fh58DuIxcxi4TF8Nl6jJzmbvYLguXpcvKxXNZu2xcti6hy85l73JwES6Jy9Hl5JK7nF0uLlcX6XJzubs8XJTL0-Xl8nbpXD4uX5efyz8dRh5jj4mH4TH1mHnMPWyPhcfSY-Xheaw9Nh5bj9Bj57H3OHgIj8Tj6HHyyD3OHhePq4f0uHncPR4eyuPp8fJ4e3QeH4-vx88DfEY-Y5-Jj-Ez9Zn5zH1sn4XP0mfl4_msfTY-W5_QZ-ez9zn4CJ_E5-hz8sl9zj4Xn6uP9Ln53H0ePsrn6fPyeft0Ph-fr8_PBwJGAeOASYARMA2YBcwD7IBFwDJgFeAFrAM2AduAMGAXsA84BIiAJOAYcArIA84Bl4BrgAy4BdwDHgEq4BnwCngHdAGfgG_AL-AfvqOQccgkxAiZhsxC5iF2yCJkGbIK8ULWIZuQbUgYsgvZhxxCREgScgw5heQh55BLyDVEhtxC7iGPEBXyDHmFvEO6kE_IN-QXAhGjiHHEJMKImEbMIuYRdsQiYhmxivAi1hGbiG1EGLGL2EccIkREEnGMOEXkEeeIS8Q1QkbcIu4RjwgV8Yx4RbwjuohPxDfiFwExo5hxzCTGiJnGzGLmMXbMImYZs4rxYtYxm5htTBizi9nHHGJETBJzjDnF5DHnmEvMNUbG3GLuMY8YFfOMecW8Y7qYT8w35hfzv20jwVgwERiCqWAmmAtswUKwFKwEnmAt2Ai2glCwE-wFB4EQJIKj4CTIBWfBRXAVSMFNcBc8BErwFLwEb0En-Ai-gp8AUkYp45RJipEyTZmlzFPslEXKMmWV4qWsUzYp25QwZZeyTzmkiJQk5ZhySslTzimXlGuKTLml3FMeKSrlmfJKead0KZ-Ub8ovBTJGGeOMSYaRMc2YZcwz7IxFxjJjleFlrDM2GduMMGOXsc84ZIiMJOOYccrIM84Zl4xrhsy4ZdwzHhkq45nxynhndBmfjG_GL-NfHUY545xJjpEzzZnlzHPsnEXOMmeV4-WsczY525wwZ5ezzznkiJwk55hzyslzzjmXnGuOzLnl3HMeOSrnmfPKeed0OZ-cb84vBwpGBeOCSYFRMC2YFcwL7IJFwbJgVeAVrAs2BduCsGBXsC84FIiCpOBYcCrIC84Fl4JrgSy4FdwLHgWq4FnwKngXdAWfgm_BrwBKRiXjkkmJUTItmZXMS-ySRcmyZFXilaxLNiXbkrBkV7IvOZSIkqTkWHIqyUvOJZeSa4ksuZXcSx4lquRZ8ip5l3Qln5Jvya_k38xGkrFkIjEkU8lMMpfYkoVkKVlJPMlaspFsJaFkJ9lLDhIhSSRHyUmSS86Si-QqkZKb5C55SJTkKXlJ3pJO8pF8JT8JVIwqxhWTCqNiWjGrmFfYFYuKZcWqwqtYV2wqthVhxa5iX3GoEBVJxbHiVJFXnCsuFdcKWXGruFc8KlTFs-JV8a7oKj4V34pfBdSMasY1kxqjZlozq5nX2DWLmmXNqsarWddsarY1Yc2uZl9zqBE1Sc2x5lST15xrLjXXGllzq7nXPGpUzbPmVfOu6Wo-Nd-aX82_-I4UY8VEYSimiplirrAVC8VSsVJ4irVio9gqQsVOsVccFEKRKI6KkyJXnBUXxVUhFTfFXfFQKMVT8VK8FZ3io_gqfgpoGDWMGyYNRsO0YdYwb7AbFg3LhlWD17Bu2DRsG8KGXcO-4dAgGpKGY8OpIW84N1warg2y4dZwb3g0qIZnw6vh3dA1fBq-Db8GaBm1jFsmLUbLtGXWMm-xWxYty5ZVi9eybtm0bFvCll3LvuXQIlqSlmPLqSVvObdcWq4tsuXWcm95tKiWZ8ur5d3StXxavi2_lv9fMeoYd0w6jI5px6xj3mF3LDqWHasOr2PdsenYdoQdu459x6FDdCQdx45TR95x7rh0XDtkx63j3vHoUB3PjlfHu6Pr-HR8O34d0DPqGfdMeoyeac-sZ95j9yx6lj2rHq9n3bPp2faEPbuefc-hR_QkPceeU0_ec-659Fx7ZM-t597z6FE9z55Xz7un6_n0fHt-PTAwGhgPTAaMgenAbGA-YA8sBpYDqwFvYD2wGdgOhAO7gf3AYUAMJAPHgdNAPnAeuAxcB-TAbeA-8BhQA8-B18B7oBv4DHwHfgN_Tx9EbVoSFjwAAAAASUVORK5CYII"
+          },
+          "alt": "The river at dawn",
+          "expectedRevision": 0,
+          "markdown": "# Issue one\n\n![The river at dawn](asset:GocoTQG_6G3CpEVQsypOayfeMCC3TYx-RAgzRPPWzII)\n\nThe river.\n"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "asset.attach",
+        "requestId": "ca98e500-3d6f-47a2-9442-7fbac937a297",
+        "ok": false,
+        "error": {
+          "code": "UNSAFE_CONTENT",
+          "message": "the asset fails the raster check: dimensions",
+          "retryable": false,
+          "fieldPath": "/params/asset",
+          "diagnosticCode": "asset-dimensions",
+          "resolution": "edit-source",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "attaches an image with its Markdown",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "asset.attach",
+        "requestId": "4f30731b-0dab-4c16-8ccd-e89b838927a3",
+        "params": {
+          "projectId": "cfdb5e98-03ac-44aa-b965-ecb68a12b6e1",
+          "draftId": "da260e55-d9e2-44ab-aa5c-3b879ace0fd4",
+          "asset": {
+            "v": 1,
+            "kind": "asset",
+            "mediaType": "image/png",
+            "width": 40,
+            "height": 30,
+            "byteLength": 2294,
+            "data": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAIvUlEQVR4nBWXIc-CUABFT3IEAzORHMHATCRHMDATyREMzERyBAMzvcQIBmYiOYKBmV5yBAMzveQIBmYiOYKB-Su-fX_h7u7ccwFGMIYJGDCFGczBhgUsYQUerGEDWwhhB3s4gIAEjnCCHM5wgStIuMEdHqDgCS94Qwcf-MIPQGOkMdaYaBgaU42ZxlzD1lhoLDVWGp7GWmOjsdUINXYae42DhtBINI4aJ41c46xx0bhqSI2bxl3joaE0nhovjbdGp_HR-Gr8NEBnpDPWmegYOlOdmc5cx9ZZ6Cx1Vjqezlpno7PVCXV2Onudg47QSXSOOiedXOesc9G56kidm85d56GjdJ46L523Tqfz0fnq_HT-8x0ZjA0mBobB1GBmMDewDRYGS4OVgWewNtgYbA1Cg53B3uBgIAwSg6PBySA3OBtcDK4G0uBmcDd4GCiDp8HL4G3QGXwMvgY_AzAZmYxNJiaGydRkZjI3sU0WJkuTlYlnsjbZmGxNQpOdyd7kYCJMEpOjyckkNzmbXEyuJtLkZnI3eZgok6fJy-Rt0pl8TL4mPxOwGFmMLSYWhsXUYmYxt7AtFhZLi5WFZ7G22FhsLUKLncXe4mAhLBKLo8XJIrc4W1wsrhbS4mZxt3hYKIunxcvibdFZfCy-Fj-L__qObMY2ExvDZmozs5nb2DYLm6XNysazWdtsbLY2oc3OZm9zsBE2ic3R5mST25xtLjZXG2lzs7nbPGyUzdPmZfO26Ww-Nl-bnw04jBzGDhMHw2HqMHOYO9gOC4elw8rBc1g7bBy2DqHDzmHvcHAQDonD0eHkkDucHS4OVwfpcHO4OzwclMPT4eXwdugcPg5fh58DuIxcxi4TF8Nl6jJzmbvYLguXpcvKxXNZu2xcti6hy85l73JwES6Jy9Hl5JK7nF0uLlcX6XJzubs8XJTL0-Xl8nbpXD4uX5efyz8dRh5jj4mH4TH1mHnMPWyPhcfSY-Xheaw9Nh5bj9Bj57H3OHgIj8Tj6HHyyD3OHhePq4f0uHncPR4eyuPp8fJ4e3QeH4-vx88DfEY-Y5-Jj-Ez9Zn5zH1sn4XP0mfl4_msfTY-W5_QZ-ez9zn4CJ_E5-hz8sl9zj4Xn6uP9Ln53H0ePsrn6fPyeft0Ph-fr8_PBwJGAeOASYARMA2YBcwD7IBFwDJgFeAFrAM2AduAMGAXsA84BIiAJOAYcArIA84Bl4BrgAy4BdwDHgEq4BnwCngHdAGfgG_AL-AfvqOQccgkxAiZhsxC5iF2yCJkGbIK8ULWIZuQbUgYsgvZhxxCREgScgw5heQh55BLyDVEhtxC7iGPEBXyDHmFvEO6kE_IN-QXAhGjiHHEJMKImEbMIuYRdsQiYhmxivAi1hGbiG1EGLGL2EccIkREEnGMOEXkEeeIS8Q1QkbcIu4RjwgV8Yx4RbwjuohPxDfiFwExo5hxzCTGiJnGzGLmMXbMImYZs4rxYtYxm5htTBizi9nHHGJETBJzjDnF5DHnmEvMNUbG3GLuMY8YFfOMecW8Y7qYT8w35hfzv20jwVgwERiCqWAmmAtswUKwFKwEnmAt2Ai2glCwE-wFB4EQJIKj4CTIBWfBRXAVSMFNcBc8BErwFLwEb0En-Ai-gp8AUkYp45RJipEyTZmlzFPslEXKMmWV4qWsUzYp25QwZZeyTzmkiJQk5ZhySslTzimXlGuKTLml3FMeKSrlmfJKead0KZ-Ub8ovBTJGGeOMSYaRMc2YZcwz7IxFxjJjleFlrDM2GduMMGOXsc84ZIiMJOOYccrIM84Zl4xrhsy4ZdwzHhkq45nxynhndBmfjG_GL-NfHUY545xJjpEzzZnlzHPsnEXOMmeV4-WsczY525wwZ5ezzznkiJwk55hzyslzzjmXnGuOzLnl3HMeOSrnmfPKeed0OZ-cb84vBwpGBeOCSYFRMC2YFcwL7IJFwbJgVeAVrAs2BduCsGBXsC84FIiCpOBYcCrIC84Fl4JrgSy4FdwLHgWq4FnwKngXdAWfgm_BrwBKRiXjkkmJUTItmZXMS-ySRcmyZFXilaxLNiXbkrBkV7IvOZSIkqTkWHIqyUvOJZeSa4ksuZXcSx4lquRZ8ip5l3Qln5Jvya_k38xGkrFkIjEkU8lMMpfYkoVkKVlJPMlaspFsJaFkJ9lLDhIhSSRHyUmSS86Si-QqkZKb5C55SJTkKXlJ3pJO8pF8JT8JVIwqxhWTCqNiWjGrmFfYFYuKZcWqwqtYV2wqthVhxa5iX3GoEBVJxbHiVJFXnCsuFdcKWXGruFc8KlTFs-JV8a7oKj4V34pfBdSMasY1kxqjZlozq5nX2DWLmmXNqsarWddsarY1Yc2uZl9zqBE1Sc2x5lST15xrLjXXGllzq7nXPGpUzbPmVfOu6Wo-Nd-aX82_-I4UY8VEYSimiplirrAVC8VSsVJ4irVio9gqQsVOsVccFEKRKI6KkyJXnBUXxVUhFTfFXfFQKMVT8VK8FZ3io_gqfgpoGDWMGyYNRsO0YdYwb7AbFg3LhlWD17Bu2DRsG8KGXcO-4dAgGpKGY8OpIW84N1warg2y4dZwb3g0qIZnw6vh3dA1fBq-Db8GaBm1jFsmLUbLtGXWMm-xWxYty5ZVi9eybtm0bFvCll3LvuXQIlqSlmPLqSVvObdcWq4tsuXWcm95tKiWZ8ur5d3StXxavi2_lv9fMeoYd0w6jI5px6xj3mF3LDqWHasOr2PdsenYdoQdu459x6FDdCQdx45TR95x7rh0XDtkx63j3vHoUB3PjlfHu6Pr-HR8O34d0DPqGfdMeoyeac-sZ95j9yx6lj2rHq9n3bPp2faEPbuefc-hR_QkPceeU0_ec-659Fx7ZM-t597z6FE9z55Xz7un6_n0fHt-PTAwGhgPTAaMgenAbGA-YA8sBpYDqwFvYD2wGdgOhAO7gf3AYUAMJAPHgdNAPnAeuAxcB-TAbeA-8BhQA8-B18B7oBv4DHwHfgN_Tx9EbVoSFjwAAAAASUVORK5CYII"
+          },
+          "alt": "The river at dawn",
+          "expectedRevision": 0,
+          "markdown": "# Issue one\n\n![The river at dawn](asset:GocoTQG_6G3CpEVQsypOayfeMCC3TYx-RAgzRPPWzII)\n\nThe river.\n"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "asset.attach",
+        "requestId": "4f30731b-0dab-4c16-8ccd-e89b838927a3",
+        "ok": true,
+        "data": {
+          "draft": {
+            "id": "da260e55-d9e2-44ab-aa5c-3b879ace0fd4",
+            "publicationId": "1u3n9ADwWzjZCjOEDrlEg8fogTCvZnwohMDfUD88kK8",
+            "title": "Issue one",
+            "markdown": "# Issue one\n\n![The river at dawn](asset:GocoTQG_6G3CpEVQsypOayfeMCC3TYx-RAgzRPPWzII)\n\nThe river.\n",
+            "assetHashes": [
+              "GocoTQG_6G3CpEVQsypOayfeMCC3TYx-RAgzRPPWzII"
+            ],
+            "revision": 1,
+            "createdAt": "2026-11-21T10:00:04.000Z",
+            "updatedAt": "2026-11-21T10:00:06.000Z"
+          },
+          "projectRevision": 4,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "name": "a stale draft revision fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "asset.attach",
+        "requestId": "cdb19280-2d1e-4615-b45f-fb7ab51ddd71",
+        "params": {
+          "projectId": "cfdb5e98-03ac-44aa-b965-ecb68a12b6e1",
+          "draftId": "da260e55-d9e2-44ab-aa5c-3b879ace0fd4",
+          "asset": {
+            "v": 1,
+            "kind": "asset",
+            "mediaType": "image/png",
+            "width": 40,
+            "height": 30,
+            "byteLength": 2294,
+            "data": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAIvUlEQVR4nBWXIc-CUABFT3IEAzORHMHATCRHMDATyREMzERyBAMzvcQIBmYiOYKBmV5yBAMzveQIBmYiOYKB-Su-fX_h7u7ccwFGMIYJGDCFGczBhgUsYQUerGEDWwhhB3s4gIAEjnCCHM5wgStIuMEdHqDgCS94Qwcf-MIPQGOkMdaYaBgaU42ZxlzD1lhoLDVWGp7GWmOjsdUINXYae42DhtBINI4aJ41c46xx0bhqSI2bxl3joaE0nhovjbdGp_HR-Gr8NEBnpDPWmegYOlOdmc5cx9ZZ6Cx1Vjqezlpno7PVCXV2Onudg47QSXSOOiedXOesc9G56kidm85d56GjdJ46L523Tqfz0fnq_HT-8x0ZjA0mBobB1GBmMDewDRYGS4OVgWewNtgYbA1Cg53B3uBgIAwSg6PBySA3OBtcDK4G0uBmcDd4GCiDp8HL4G3QGXwMvgY_AzAZmYxNJiaGydRkZjI3sU0WJkuTlYlnsjbZmGxNQpOdyd7kYCJMEpOjyckkNzmbXEyuJtLkZnI3eZgok6fJy-Rt0pl8TL4mPxOwGFmMLSYWhsXUYmYxt7AtFhZLi5WFZ7G22FhsLUKLncXe4mAhLBKLo8XJIrc4W1wsrhbS4mZxt3hYKIunxcvibdFZfCy-Fj-L__qObMY2ExvDZmozs5nb2DYLm6XNysazWdtsbLY2oc3OZm9zsBE2ic3R5mST25xtLjZXG2lzs7nbPGyUzdPmZfO26Ww-Nl-bnw04jBzGDhMHw2HqMHOYO9gOC4elw8rBc1g7bBy2DqHDzmHvcHAQDonD0eHkkDucHS4OVwfpcHO4OzwclMPT4eXwdugcPg5fh58DuIxcxi4TF8Nl6jJzmbvYLguXpcvKxXNZu2xcti6hy85l73JwES6Jy9Hl5JK7nF0uLlcX6XJzubs8XJTL0-Xl8nbpXD4uX5efyz8dRh5jj4mH4TH1mHnMPWyPhcfSY-Xheaw9Nh5bj9Bj57H3OHgIj8Tj6HHyyD3OHhePq4f0uHncPR4eyuPp8fJ4e3QeH4-vx88DfEY-Y5-Jj-Ez9Zn5zH1sn4XP0mfl4_msfTY-W5_QZ-ez9zn4CJ_E5-hz8sl9zj4Xn6uP9Ln53H0ePsrn6fPyeft0Ph-fr8_PBwJGAeOASYARMA2YBcwD7IBFwDJgFeAFrAM2AduAMGAXsA84BIiAJOAYcArIA84Bl4BrgAy4BdwDHgEq4BnwCngHdAGfgG_AL-AfvqOQccgkxAiZhsxC5iF2yCJkGbIK8ULWIZuQbUgYsgvZhxxCREgScgw5heQh55BLyDVEhtxC7iGPEBXyDHmFvEO6kE_IN-QXAhGjiHHEJMKImEbMIuYRdsQiYhmxivAi1hGbiG1EGLGL2EccIkREEnGMOEXkEeeIS8Q1QkbcIu4RjwgV8Yx4RbwjuohPxDfiFwExo5hxzCTGiJnGzGLmMXbMImYZs4rxYtYxm5htTBizi9nHHGJETBJzjDnF5DHnmEvMNUbG3GLuMY8YFfOMecW8Y7qYT8w35hfzv20jwVgwERiCqWAmmAtswUKwFKwEnmAt2Ai2glCwE-wFB4EQJIKj4CTIBWfBRXAVSMFNcBc8BErwFLwEb0En-Ai-gp8AUkYp45RJipEyTZmlzFPslEXKMmWV4qWsUzYp25QwZZeyTzmkiJQk5ZhySslTzimXlGuKTLml3FMeKSrlmfJKead0KZ-Ub8ovBTJGGeOMSYaRMc2YZcwz7IxFxjJjleFlrDM2GduMMGOXsc84ZIiMJOOYccrIM84Zl4xrhsy4ZdwzHhkq45nxynhndBmfjG_GL-NfHUY545xJjpEzzZnlzHPsnEXOMmeV4-WsczY525wwZ5ezzznkiJwk55hzyslzzjmXnGuOzLnl3HMeOSrnmfPKeed0OZ-cb84vBwpGBeOCSYFRMC2YFcwL7IJFwbJgVeAVrAs2BduCsGBXsC84FIiCpOBYcCrIC84Fl4JrgSy4FdwLHgWq4FnwKngXdAWfgm_BrwBKRiXjkkmJUTItmZXMS-ySRcmyZFXilaxLNiXbkrBkV7IvOZSIkqTkWHIqyUvOJZeSa4ksuZXcSx4lquRZ8ip5l3Qln5Jvya_k38xGkrFkIjEkU8lMMpfYkoVkKVlJPMlaspFsJaFkJ9lLDhIhSSRHyUmSS86Si-QqkZKb5C55SJTkKXlJ3pJO8pF8JT8JVIwqxhWTCqNiWjGrmFfYFYuKZcWqwqtYV2wqthVhxa5iX3GoEBVJxbHiVJFXnCsuFdcKWXGruFc8KlTFs-JV8a7oKj4V34pfBdSMasY1kxqjZlozq5nX2DWLmmXNqsarWddsarY1Yc2uZl9zqBE1Sc2x5lST15xrLjXXGllzq7nXPGpUzbPmVfOu6Wo-Nd-aX82_-I4UY8VEYSimiplirrAVC8VSsVJ4irVio9gqQsVOsVccFEKRKI6KkyJXnBUXxVUhFTfFXfFQKMVT8VK8FZ3io_gqfgpoGDWMGyYNRsO0YdYwb7AbFg3LhlWD17Bu2DRsG8KGXcO-4dAgGpKGY8OpIW84N1warg2y4dZwb3g0qIZnw6vh3dA1fBq-Db8GaBm1jFsmLUbLtGXWMm-xWxYty5ZVi9eybtm0bFvCll3LvuXQIlqSlmPLqSVvObdcWq4tsuXWcm95tKiWZ8ur5d3StXxavi2_lv9fMeoYd0w6jI5px6xj3mF3LDqWHasOr2PdsenYdoQdu459x6FDdCQdx45TR95x7rh0XDtkx63j3vHoUB3PjlfHu6Pr-HR8O34d0DPqGfdMeoyeac-sZ95j9yx6lj2rHq9n3bPp2faEPbuefc-hR_QkPceeU0_ec-659Fx7ZM-t597z6FE9z55Xz7un6_n0fHt-PTAwGhgPTAaMgenAbGA-YA8sBpYDqwFvYD2wGdgOhAO7gf3AYUAMJAPHgdNAPnAeuAxcB-TAbeA-8BhQA8-B18B7oBv4DHwHfgN_Tx9EbVoSFjwAAAAASUVORK5CYII"
+          },
+          "alt": "The river at dawn",
+          "expectedRevision": 0,
+          "markdown": "# Issue one\n\n![The river at dawn](asset:GocoTQG_6G3CpEVQsypOayfeMCC3TYx-RAgzRPPWzII)\n\nThe river.\n"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "asset.attach",
+        "requestId": "cdb19280-2d1e-4615-b45f-fb7ab51ddd71",
+        "ok": false,
+        "error": {
+          "code": "STALE_REVISION",
+          "message": "draft stale revision",
+          "retryable": false,
+          "fieldPath": null,
+          "diagnosticCode": "stale-revision",
+          "resolution": "reload",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "attaches an image drawn as dots (an asset of version 2)",
+      "expect": "conforming",
+      "deviation": "asset-version-2",
+      "request": {
+        "apiVersion": 1,
+        "operation": "asset.attach",
+        "requestId": "10ec21ed-1c9d-48c1-a985-9a569817f4c1",
+        "params": {
+          "projectId": "cfdb5e98-03ac-44aa-b965-ecb68a12b6e1",
+          "draftId": "da260e55-d9e2-44ab-aa5c-3b879ace0fd4",
+          "expectedRevision": 2,
+          "asset": {
+            "v": 2,
+            "kind": "asset",
+            "mediaType": "image/png",
+            "width": 8,
+            "height": 8,
+            "byteLength": 160,
+            "data": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAZ0lEQVR4nAXBoQEAAAjDsIkJBAKBQOzYnk4iCYsSLUasOBEhGZsybcasORMjFS6q6GKKLa5IITVuqulmmm2uSSMNHmroYYYdbsggLV5q6WWWXW7JIh0-6uhjjj3uyCEFhwodJmy4kPCOGicB3I27cQAAAABJRU5ErkJggg",
+            "treatment": {
+              "kind": "dots"
+            },
+            "external": null
+          },
+          "alt": "Dots",
+          "markdown": "# Issue one\n\n![Dots](asset:i6PSejUTpInjoeGNuI3gdNJZQdvhxBWZdcyKkr7zqzM)\n\nThe river.\n"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "asset.attach",
+        "requestId": "10ec21ed-1c9d-48c1-a985-9a569817f4c1",
+        "ok": true,
+        "data": {
+          "draft": {
+            "id": "da260e55-d9e2-44ab-aa5c-3b879ace0fd4",
+            "publicationId": "1u3n9ADwWzjZCjOEDrlEg8fogTCvZnwohMDfUD88kK8",
+            "title": "Issue one",
+            "markdown": "# Issue one\n\n![Dots](asset:i6PSejUTpInjoeGNuI3gdNJZQdvhxBWZdcyKkr7zqzM)\n\nThe river.\n",
+            "assetHashes": [
+              "i6PSejUTpInjoeGNuI3gdNJZQdvhxBWZdcyKkr7zqzM"
+            ],
+            "revision": 3,
+            "createdAt": "2026-11-21T10:00:04.000Z",
+            "updatedAt": "2026-11-21T10:00:11.000Z"
+          },
+          "projectRevision": 6,
+          "diagnostics": []
+        }
+      }
+    }
+  ]
+}

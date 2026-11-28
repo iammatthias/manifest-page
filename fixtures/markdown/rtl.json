@@ -1,0 +1,9 @@
+{
+  "description": "Hebrew, Arabic and mixed-direction passages",
+  "constructs": [
+    "rtl"
+  ],
+  "markdown": "שלום עולם\n\nمرحبا بالعالم\n\nMixed English עברית end.\n",
+  "assets": [],
+  "html": "<p>שלום עולם</p><p>مرحبا بالعالم</p><p>Mixed English עברית end.</p>"
+}

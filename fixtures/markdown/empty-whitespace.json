@@ -1,0 +1,9 @@
+{
+  "description": "A whitespace-only document compiles to empty HTML",
+  "constructs": [
+    "empty-document"
+  ],
+  "markdown": "\n\n   \n",
+  "assets": [],
+  "html": ""
+}

@@ -1,0 +1,20 @@
+---
+import ReaderPage from '../reader/ReaderPage.astro';
+import { originFor, rpIdFor } from '../surfaces';
+
+const { profile, url } = Astro.locals;
+// A shared /read link is almost always an issue, and its preview reads only this fixed head: the fragment
+// never reaches the server. The reader titles each screen from script (the issue, a refusal, Open a file).
+---
+
+<ReaderPage
+  title="An issue on manifest.page"
+  description="Your browser checks the publisher's signature, then shows the issue."
+>
+  <div data-reader data-studio-origin={originFor('studio', url, profile)} data-rp-id={rpIdFor(url, profile)}></div>
+  <noscript>
+    <p class="mr-noscript">This page needs JavaScript.</p>
+  </noscript>
+</ReaderPage>
+
+<script src="../reader/mount.ts"></script>

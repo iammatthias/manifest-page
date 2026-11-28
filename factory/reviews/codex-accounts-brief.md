@@ -1,0 +1,20 @@
+# Conformance review brief: several publishers in one browser
+
+Goal: the owner is building manifest.page. Studio now holds several publishers in one browser, each with its own passkey, local project and session, and a login that discovers the passkey instead of naming it. This needs an independent correctness check against the owner's written design. It is a correctness review of the owner's own code. Do not edit source files or anything under `spec/`. Write only the report, `factory/reviews/codex-accounts.md`, under 200 lines.
+
+Review a snapshot, not the shared checkout: `git archive b0864f2b | tar -x -C <a new empty directory>`, run `bun install --frozen-lockfile` there, and name the revision in the report. Do not use ports 8787, 4321 or 8871. Stop any process you start by its PID. Use Chromium's virtual authenticator against a local build only (`bun run preview` in the snapshot on a port of your choosing; see `tests/e2e/studio.ts` for how the journeys drive it). Send nothing to staging.manifest.page except plain GET requests. Your weekly budget is limited, so prefer a few decisive checks per item over broad sweeps.
+
+The contract is `factory/protocol-v2/DESIGN.md` section 33 (33.1 to 33.16) and `factory/amendments.md`. Where the design and the code differ, report it; do not decide which is right.
+
+Code: `apps/web/src/studio/accounts.ts`, `signin.ts`, `login.ts`, `watch.ts`, `remove-account.ts`, `passkey-note.ts`, `Gate.svelte`, `PasskeysDialog.svelte`, `apps/web/src/bridge/bridge.ts`, `packages/core/src/ports/one-project.ts`, `packages/adapters-browser/src/storage/one-key.ts`, and the journeys `tests/e2e/accounts-*.ts`. The model and its tests are `packages/core/test/v2/accounts-model.ts` and `accounts-model.test.ts`.
+
+1. The one-key rule S1 (33.9). Confirm no sequence of create, sign in, restore, bridge add, remove and delete can leave two publishers in one browser sharing a key id or a credential id, and that a restore or sign-in that would break it is refused with the words 33.3 or 33.4 give. Name the sequence if you find one.
+2. Sessions (33.2, 33.6). Confirm a tab holds only one publisher's key, that Lock in one tab locks every tab, that the idle lock fires at 30 minutes of no input and not before, and that Switch account locks before the passkey picker opens. State the observed timing.
+3. The login (33.3, 33.5). Confirm the gate names no publisher before the person asks to sign in, that sign-in uses discovery with no allow list, and that a passkey whose publisher this browser does not hold becomes a new local project rather than being merged into an existing one.
+4. Remove and Delete (33.7). Confirm Remove clears only the open publisher's records from this browser, that Delete signals deletion only for passkeys this browser created, and that neither is described on screen as withdrawing links already shared.
+5. The bridge (33.1 and 33.16). Confirm the `scope` hook in `bridge.ts` runs before both approve and perform, and that a bridge request can act only on the publisher whose session is open in that tab.
+6. Migration (33.11). Confirm a browser holding the earlier single-publisher records opens as 33.11 says, with no record lost or doubled.
+
+Known and recorded, so do not spend budget rediscovering them: a Lock that lands between a prompt's answer and its commit, and two Locks racing (millisecond windows); `tests/e2e/settings-screens.ts`, outside the chain, still plants a pre-33 key; the bridge's add uses a time-based name when no publisher name is known. Already checked by non-author Claude reviews: `factory/reviews/design-review-33-2026-11-25.md`, `design-review-33b-2026-11-25.md`, `build-review-33-2026-11-25.md`, `build-review-33b-2026-11-25.md`. Read them only to avoid duplicating a finding.
+
+For each problem: severity, file and line, the steps or input that show it with the observed result, and the design clause. One line for each item checked and found correct. State what you could not check. Record the model and thread identifier at the top of the report.

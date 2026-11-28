@@ -1,0 +1,60 @@
+{
+  "operation": "project.delete",
+  "cases": [
+    {
+      "name": "a scope digest from another state fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "project.delete",
+        "requestId": "6a7346c8-3cdf-4e83-b140-03f1bc14672b",
+        "params": {
+          "projectId": "b04bc4f2-7437-4fe2-8260-7f162ead0622",
+          "expectedRevision": 1,
+          "scopeDigest": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "project.delete",
+        "requestId": "6a7346c8-3cdf-4e83-b140-03f1bc14672b",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "the scope digest does not describe this project; open it again",
+          "retryable": false,
+          "fieldPath": "/params/scopeDigest",
+          "diagnosticCode": "scope-mismatch",
+          "resolution": "reopen",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "deletes the opened project and its unreferenced records",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "project.delete",
+        "requestId": "052cd986-7b52-4ca8-ac91-3253b509dfa9",
+        "params": {
+          "projectId": "b04bc4f2-7437-4fe2-8260-7f162ead0622",
+          "expectedRevision": 1,
+          "scopeDigest": "X9womKl0PIiR-32N8NFgGm06_HJc3r0WL99j7xSk0a0"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "project.delete",
+        "requestId": "052cd986-7b52-4ca8-ac91-3253b509dfa9",
+        "ok": true,
+        "data": {
+          "removed": true,
+          "reclaimedBytes": 396
+        }
+      }
+    }
+  ]
+}

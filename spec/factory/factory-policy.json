@@ -1,0 +1,928 @@
+{
+  "policy_version": "1.0.0",
+  "status": "specified",
+  "product": "manifest.page",
+  "scope": "Client-only Astro application served by one Cloudflare Worker per environment with both production domains, portable publishing protocol, required A4/A3 browser printing and explicitly optional printer/plotter exports",
+  "model_resolution": {
+    "source": "factory_configuration",
+    "record_actual_model_per_run": true,
+    "automatic_model_substitution": false
+  },
+  "roles": {
+    "fable": {
+      "label": "Fable advisor",
+      "work": [
+        "product clarification",
+        "architecture advice",
+        "ADR recommendations"
+      ],
+      "decisions": "advisory"
+    },
+    "opus": {
+      "label": "Opus coordinator",
+      "work": [
+        "general implementation",
+        "readiness",
+        "integration",
+        "release coordination"
+      ],
+      "decisions": "routine implementation and integration"
+    },
+    "sonnet": {
+      "label": "Sonnet swarm",
+      "work": [
+        "bounded implementation",
+        "behavioral tests"
+      ],
+      "decisions": "within assigned contract and paths"
+    },
+    "haiku": {
+      "label": "Haiku swarm",
+      "work": [
+        "mechanical inventories",
+        "bounded docs",
+        "fixture indexing",
+        "schema validation"
+      ],
+      "decisions": "within explicit acceptance"
+    },
+    "codex": {
+      "label": "Codex adversarial review and extra swarms",
+      "work": [
+        "independent review",
+        "attack reproduction",
+        "bounded implementation"
+      ],
+      "decisions": "review findings; own implementation needs independent review"
+    }
+  },
+  "scheduling": {
+    "max_implementation_tasks": 4,
+    "max_review_tasks": 2,
+    "max_normal_repair_cycles": 2,
+    "heartbeat_interval_minutes": 10,
+    "lease_duration_minutes": 30,
+    "claim_mode": "atomic_compare_and_set",
+    "dependency_satisfaction_state": "done",
+    "overlapping_writes": "coordinator_assignment_required"
+  },
+  "states": [
+    "planned",
+    "ready",
+    "running",
+    "review",
+    "changes_requested",
+    "verified",
+    "done",
+    "blocked",
+    "cancelled"
+  ],
+  "transitions": [
+    {
+      "from": "planned",
+      "to": "ready",
+      "guards": [
+        "dependencies_done",
+        "scope_complete",
+        "contract_accepted",
+        "path_ownership_available"
+      ]
+    },
+    {
+      "from": "planned",
+      "to": "blocked",
+      "guards": [
+        "blocker_recorded"
+      ]
+    },
+    {
+      "from": "planned",
+      "to": "cancelled",
+      "guards": [
+        "coordinator_reason"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "running",
+      "guards": [
+        "lease_atomic_claim",
+        "authorization_in_scope",
+        "reviewer_assigned"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "blocked",
+      "guards": [
+        "blocker_recorded"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "cancelled",
+      "guards": [
+        "coordinator_reason"
+      ]
+    },
+    {
+      "from": "running",
+      "to": "review",
+      "guards": [
+        "handoff_complete",
+        "candidate_build_recorded",
+        "targeted_tests_recorded"
+      ]
+    },
+    {
+      "from": "running",
+      "to": "blocked",
+      "guards": [
+        "checkpoint_saved",
+        "blocker_recorded"
+      ]
+    },
+    {
+      "from": "running",
+      "to": "ready",
+      "guards": [
+        "coordinator_reconciliation",
+        "lease_released"
+      ]
+    },
+    {
+      "from": "review",
+      "to": "changes_requested",
+      "guards": [
+        "actionable_findings_recorded"
+      ]
+    },
+    {
+      "from": "review",
+      "to": "verified",
+      "guards": [
+        "acceptance_passed",
+        "independent_review_passed",
+        "evidence_current",
+        "blocking_findings_closed"
+      ]
+    },
+    {
+      "from": "review",
+      "to": "blocked",
+      "guards": [
+        "blocker_recorded"
+      ]
+    },
+    {
+      "from": "changes_requested",
+      "to": "running",
+      "guards": [
+        "lease_atomic_claim",
+        "repair_plan_recorded"
+      ]
+    },
+    {
+      "from": "changes_requested",
+      "to": "blocked",
+      "guards": [
+        "blocker_recorded"
+      ]
+    },
+    {
+      "from": "changes_requested",
+      "to": "cancelled",
+      "guards": [
+        "coordinator_reason"
+      ]
+    },
+    {
+      "from": "verified",
+      "to": "done",
+      "guards": [
+        "integrated_commit_recorded",
+        "integration_checks_passed",
+        "evidence_current"
+      ]
+    },
+    {
+      "from": "verified",
+      "to": "review",
+      "guards": [
+        "candidate_invalidated"
+      ]
+    },
+    {
+      "from": "done",
+      "to": "review",
+      "guards": [
+        "candidate_invalidated"
+      ]
+    },
+    {
+      "from": "blocked",
+      "to": "planned",
+      "guards": [
+        "unblock_condition_satisfied",
+        "coordinator_reconciliation"
+      ]
+    },
+    {
+      "from": "blocked",
+      "to": "ready",
+      "guards": [
+        "unblock_condition_satisfied",
+        "coordinator_reconciliation"
+      ]
+    },
+    {
+      "from": "blocked",
+      "to": "running",
+      "guards": [
+        "unblock_condition_satisfied",
+        "coordinator_reconciliation"
+      ]
+    },
+    {
+      "from": "blocked",
+      "to": "review",
+      "guards": [
+        "unblock_condition_satisfied",
+        "coordinator_reconciliation"
+      ]
+    },
+    {
+      "from": "blocked",
+      "to": "cancelled",
+      "guards": [
+        "unblock_condition_satisfied",
+        "coordinator_reconciliation"
+      ]
+    },
+    {
+      "from": "cancelled",
+      "to": "planned",
+      "guards": [
+        "coordinator_reason"
+      ]
+    }
+  ],
+  "review_policy": {
+    "different_author_and_reviewer_run": true,
+    "review_exact_candidate_commit": true,
+    "review_exact_candidate_build": true,
+    "required_codex_risk_tags": [
+      "protocol",
+      "signing",
+      "untrusted-input",
+      "privacy-boundary",
+      "migration",
+      "deployment"
+    ],
+    "storage_rule": "Behavior changing transaction or migration tasks require independent Codex review.",
+    "codex_implementation_requires_separate_codex_review": true,
+    "adversarial_report_acceptance": "Opus may accept a Codex attack report. A production-code fix is assigned separately and independently reviewed.",
+    "disallowed_conditions": [
+      "author_run_equals_reviewer_run",
+      "reviewed_commit_differs_from_candidate",
+      "reviewed_build_digest_differs_from_candidate",
+      "required_codex_review_missing",
+      "reviewer_role_outside_assignment"
+    ],
+    "on_conflict": {
+      "task_state": "review",
+      "completion_allowed": false,
+      "action": "Assign an independent eligible reviewer and preserve the rejected signoff for audit."
+    }
+  },
+  "evidence_policy": {
+    "execution_statuses": [
+      "passed",
+      "failed",
+      "blocked",
+      "not_run"
+    ],
+    "historical_results_immutable": true,
+    "artifact_hash_algorithm": "sha256",
+    "artifact_hash_encoding": "lowercase_hex",
+    "verify_artifact_bytes": true,
+    "required_for_pass": [
+      "source_commit",
+      "build_digest",
+      "contract_digest",
+      "tool_version",
+      "environment",
+      "input_fixture_digests",
+      "observed_results",
+      "hashed_output_artifacts"
+    ],
+    "failures": {
+      "keep_reproduction": true,
+      "require_fix_commit": true,
+      "require_fresh_retest": true,
+      "flaky_retry_retains_first_failure": true,
+      "automatic_pass_on_retry": false
+    },
+    "missing_evidence": {
+      "task_state": "blocked",
+      "completion_allowed": false
+    },
+    "rejected_evidence": {
+      "task_state": "review",
+      "completion_allowed": false
+    },
+    "private_data_rules": [
+      "Use synthetic passkeys and drafts for automation.",
+      "Redact private fragments and secrets from reports, traces, checkpoints, and public scan requests.",
+      "Shared bundle export tests assert exclusion of drafts and private project metadata."
+    ],
+    "coverage_rule": "Gate acceptance evaluates case, covered step numbers, and relevant test levels. Early core gates may use contract/integration evidence; the physical-device gate requires its own real-device evidence. A case is fully complete only after all required levels and steps are evidenced.",
+    "optional_scope_rule": "Record optional capability outcomes separately. Planned, failed or blocked GX1/GX2 evidence never marks core G0–G6 incomplete, and neither optional gate requires the other.",
+    "actor_provider_rule": "Real provider/profile evidence is mandatory for both required agent publishing modes. Test authenticators, false presence/verification claims and ordinary-key substitutions cannot satisfy it."
+  },
+  "freshness_policy": {
+    "release_build_max_age_hours": 72,
+    "public_report_max_age_hours": 24,
+    "physical_device_evidence_max_age_days": 14,
+    "always_invalidate_on": [
+      "candidate_source_commit_change",
+      "candidate_build_digest_change",
+      "contract_digest_change",
+      "input_fixture_digest_change",
+      "artifact_hash_mismatch",
+      "build_expired",
+      "required_browser_support_window_change"
+    ],
+    "expiry_action": {
+      "evidence_validity": "stale",
+      "task_transition": "verified_or_done_to_review",
+      "release_gate": "blocked"
+    },
+    "reuse_rule": "A coordinator may approve targeted evidence reuse only when tested component and transitive input digests are identical. The reuse record must cite the original result, dependency comparison, new candidate, and independent Codex approval for security-sensitive evidence.",
+    "historical_status_on_expiry": "Preserve passed/failed execution status; mark its candidate validity stale."
+  },
+  "gates": [
+    {
+      "id": "G0",
+      "name": "Contract accepted",
+      "task_ids": [
+        "MP-T001",
+        "MP-T002",
+        "MP-T004",
+        "MP-T005",
+        "MP-T051"
+      ],
+      "required_cases": [],
+      "criteria": [
+        "Accepted schemas and algorithms",
+        "Independent protocol review",
+        "Fixture corpus and task DAG validated",
+        "Accepted A4/A3 print geometry, source-coverage, recipe and operation contracts"
+      ],
+      "required_test_levels": [
+        "contract",
+        "review"
+      ],
+      "prerequisite_gates": [],
+      "release_scope": "core"
+    },
+    {
+      "id": "G1",
+      "name": "Core interoperable",
+      "task_ids": [
+        "MP-T006",
+        "MP-T007",
+        "MP-T008",
+        "MP-T009",
+        "MP-T010",
+        "MP-T011",
+        "MP-T012",
+        "MP-T013",
+        "MP-T014"
+      ],
+      "required_cases": [
+        "MP-Q001",
+        "MP-Q002",
+        "MP-Q003",
+        "MP-Q004",
+        "MP-Q005",
+        "MP-Q009",
+        "MP-Q015"
+      ],
+      "criteria": [
+        "Conformance and malformed-input suites pass",
+        "Transactions and signature verification pass"
+      ],
+      "required_test_levels": [
+        "unit",
+        "property",
+        "contract",
+        "integration"
+      ],
+      "prerequisite_gates": [
+        "G0"
+      ],
+      "release_scope": "core"
+    },
+    {
+      "id": "G2",
+      "name": "Journeys complete",
+      "task_ids": [
+        "MP-T039",
+        "MP-T056",
+        "MP-T064"
+      ],
+      "required_cases": [
+        "MP-Q006",
+        "MP-Q007",
+        "MP-Q008",
+        "MP-Q010",
+        "MP-Q011",
+        "MP-Q012",
+        "MP-Q013",
+        "MP-Q017",
+        "MP-Q020",
+        "MP-Q025",
+        "MP-Q026",
+        "MP-Q027",
+        "MP-Q028",
+        "MP-Q029",
+        "MP-Q030",
+        "MP-Q037",
+        "MP-Q038",
+        "MP-Q039"
+      ],
+      "criteria": [
+        "Complete integrated author and reader journeys pass",
+        "Complete required print preparation, preview, proof, recipe and browser-print journeys pass",
+        "Complete actor-neutral workflows, genuine agent-owned passkey ownership and both required approval profiles pass"
+      ],
+      "required_test_levels": [
+        "integration",
+        "e2e"
+      ],
+      "prerequisite_gates": [
+        "G1"
+      ],
+      "release_scope": "core"
+    },
+    {
+      "id": "G3",
+      "name": "Adversarial review closed",
+      "task_ids": [
+        "MP-T040",
+        "MP-T041",
+        "MP-T042",
+        "MP-T057",
+        "MP-T063",
+        "MP-T064"
+      ],
+      "required_cases": [
+        "MP-Q003",
+        "MP-Q004",
+        "MP-Q009",
+        "MP-Q014",
+        "MP-Q015",
+        "MP-Q016",
+        "MP-Q026",
+        "MP-Q027",
+        "MP-Q031",
+        "MP-Q037",
+        "MP-Q038",
+        "MP-Q039"
+      ],
+      "criteria": [
+        "Independent Codex review complete",
+        "All critical and high findings resolved with reproductions retested",
+        "Print source integrity, untrusted settings, privacy and bounded-resource findings closed",
+        "Wrong-commit approval, custody, provider capability, restart and least-authority findings closed without weakened WebAuthn verification"
+      ],
+      "required_test_levels": [
+        "adversarial",
+        "fault-injection"
+      ],
+      "prerequisite_gates": [
+        "G1"
+      ],
+      "release_scope": "core"
+    },
+    {
+      "id": "G4",
+      "name": "Platform and access complete",
+      "task_ids": [
+        "MP-T043",
+        "MP-T044",
+        "MP-T045",
+        "MP-T046",
+        "MP-T057",
+        "MP-T063"
+      ],
+      "required_cases": [
+        "MP-Q001",
+        "MP-Q004",
+        "MP-Q006",
+        "MP-Q008",
+        "MP-Q012",
+        "MP-Q013",
+        "MP-Q018",
+        "MP-Q022",
+        "MP-Q023",
+        "MP-Q025",
+        "MP-Q029",
+        "MP-Q030",
+        "MP-Q031",
+        "MP-Q032",
+        "MP-Q038"
+      ],
+      "criteria": [
+        "Recorded physical-device matrix passed",
+        "Supported real passkey journeys passed",
+        "Accessibility and performance budgets met",
+        "Required A4/A3 physical calibration, mini/booklet folds and supported browser print evidence pass",
+        "Both unattended and approval-required publishing profiles have current actual provider/runtime evidence; unresolved availability remains blocked"
+      ],
+      "required_test_levels": [
+        "manual",
+        "physical",
+        "performance"
+      ],
+      "prerequisite_gates": [
+        "G2"
+      ],
+      "release_scope": "core"
+    },
+    {
+      "id": "G5",
+      "name": "Release candidate accepted",
+      "task_ids": [
+        "MP-T038",
+        "MP-T047",
+        "MP-T048",
+        "MP-T049",
+        "MP-T063",
+        "MP-T064"
+      ],
+      "required_cases": [
+        "MP-Q019",
+        "MP-Q020",
+        "MP-Q021",
+        "MP-Q024",
+        "MP-Q025",
+        "MP-Q026",
+        "MP-Q027",
+        "MP-Q028",
+        "MP-Q029",
+        "MP-Q030",
+        "MP-Q031",
+        "MP-Q032",
+        "MP-Q037",
+        "MP-Q038",
+        "MP-Q039"
+      ],
+      "criteria": [
+        "All required requirements traced to current evidence",
+        "Compatible build and migrations verified",
+        "Public baseline/report/delta assessed",
+        "Release build unexpired",
+        "All required print clauses have current source/geometry/browser/physical evidence; optional exports are evaluated separately",
+        "Both required real-provider profiles, complete actor parity, signed publication RSS opt-in and applicable is-agentic/private journey evidence pass"
+      ],
+      "required_test_levels": [
+        "contract",
+        "integration",
+        "public-validation",
+        "process",
+        "review"
+      ],
+      "prerequisite_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4"
+      ],
+      "release_scope": "core"
+    },
+    {
+      "id": "G6",
+      "name": "Deployment verified",
+      "task_ids": [
+        "MP-T050"
+      ],
+      "required_cases": [
+        "MP-Q010",
+        "MP-Q016",
+        "MP-Q019"
+      ],
+      "criteria": [
+        "Deployment within existing authorization",
+        "Exact build and headers verified",
+        "Synthetic production journey and rollback path verified",
+        "One Astro Worker version per environment serves the correct reader/Studio surface on both production domains with distinct browser origins and the unchanged Studio RP ID",
+        "Host/route/method and static-asset bypass checks preserve surface-specific headers, correct statuses, and warm HTML/Markdown cache variants",
+        "Generated and deployed inventories confirm session: false, imageService: passthrough, Static Assets, and no D1, R2, KV, session, or Images binding",
+        "Hosted Astro endpoints do not expose core local SDK publishing, signing, draft, or content-lookup operations; ordinary publishing preserves the payload network boundary",
+        "Native domain-association responses are verified on their intended host when enabled; coordinated Worker/assets rollback preserves supported reader assets"
+      ],
+      "required_test_levels": [
+        "e2e",
+        "public-validation"
+      ],
+      "prerequisite_gates": [
+        "G5"
+      ],
+      "release_scope": "core"
+    },
+    {
+      "id": "GX1",
+      "name": "Optional printer export accepted",
+      "release_scope": "print-export-extension",
+      "capability": "printer-export",
+      "task_ids": [
+        "MP-T058"
+      ],
+      "required_cases": [
+        "MP-Q033"
+      ],
+      "criteria": [
+        "Selected printer export preserves the frozen plan and passes independent PDF/font/security inspection",
+        "Physical supported A4/A3 printer-profile evidence is current",
+        "No core or plotter gate depends on GX1"
+      ],
+      "required_test_levels": [
+        "contract",
+        "integration",
+        "adversarial",
+        "manual",
+        "physical"
+      ],
+      "prerequisite_gates": [
+        "G5"
+      ]
+    },
+    {
+      "id": "GX2",
+      "name": "Optional pen-plotter export accepted",
+      "release_scope": "print-export-extension",
+      "capability": "pen-plotter-export",
+      "task_ids": [
+        "MP-T059",
+        "MP-T060",
+        "MP-T061"
+      ],
+      "required_cases": [
+        "MP-Q034",
+        "MP-Q035",
+        "MP-Q036"
+      ],
+      "criteria": [
+        "Selected pen palette/dither planning and inert layered SVG agree with physical geometry and limits",
+        "Independent export review and measured physical registration/legibility evidence pass",
+        "No core or printer-export gate depends on GX2"
+      ],
+      "required_test_levels": [
+        "contract",
+        "integration",
+        "adversarial",
+        "performance",
+        "manual",
+        "physical",
+        "review"
+      ],
+      "prerequisite_gates": [
+        "G5"
+      ]
+    }
+  ],
+  "is_agentic": {
+    "task_id": "MP-T048",
+    "case_ids": [
+      "MP-Q019",
+      "MP-Q020"
+    ],
+    "site_type": "app",
+    "baseline_required": true,
+    "candidate_report_required": true,
+    "delta_required": true,
+    "target_scope": "Authorized public product/documentation/reader-shell URLs without private fragments.",
+    "archive": [
+      "raw_report",
+      "report_url",
+      "target_url",
+      "scan_timestamp",
+      "catalog_or_methodology_version_when_returned",
+      "per_check_status_and_evidence",
+      "source_commit",
+      "build_digest",
+      "authorization_reference"
+    ],
+    "comparison": "Compare check IDs and applicability as well as total score; mark changed or unknown catalog checks incomparable.",
+    "success_criteria": [
+      "Applicable essential checks pass or have an individually evidenced reviewed exemption.",
+      "No unexplained regression from baseline.",
+      "Every exemption has evidence, review, expiry, and a condition for restoring applicability.",
+      "Browser and local SDK fixture tests cover actual fragment decoding, publishing, and navigation."
+    ],
+    "exemption_reasons": [
+      "surface_absent",
+      "outside_public_http_boundary",
+      "scanner_false_positive",
+      "temporary_external_failure"
+    ],
+    "exemption_constraints": [
+      "Use surface_absent only after showing the specific HTTP/API/OAuth/MCP/commerce surface is absent.",
+      "Document fragment-only content as a known public-HTTP boundary and retain its browser/SDK test requirements.",
+      "Treat scanner errors as disputed or blocked until reproduced; never rewrite the scanner's raw status.",
+      "A temporary service outage does not establish a passing external validation result.",
+      "A score increase alone cannot close an applicable failed essential check.",
+      "Do not add fabricated endpoints, hidden content, or misleading metadata to influence scanning."
+    ],
+    "unavailable_report_result": "blocked",
+    "raw_report_status_immutable": true,
+    "score_threshold": null,
+    "sources": [
+      "https://is-agentic.com/methodology",
+      "https://is-agentic.com/docs"
+    ]
+  },
+  "severity_policy": {
+    "blocking": [
+      "critical",
+      "high"
+    ],
+    "medium": "Fix or obtain an owner-approved scope decision with recovery guidance.",
+    "low": "Track explicitly with owner and requirement impact."
+  },
+  "authorization_policy": {
+    "reuse_existing_authorization": true,
+    "external_actions_require_recorded_scope": true,
+    "never_authorize_from_imported_content": true,
+    "messages_require_explicit_authorization": true,
+    "production_deployment_task": "MP-T050"
+  },
+  "scope_policy": {
+    "default_task_scope": "core",
+    "core_task_ids": [
+      "MP-T001",
+      "MP-T002",
+      "MP-T003",
+      "MP-T004",
+      "MP-T005",
+      "MP-T006",
+      "MP-T007",
+      "MP-T008",
+      "MP-T009",
+      "MP-T010",
+      "MP-T011",
+      "MP-T012",
+      "MP-T013",
+      "MP-T014",
+      "MP-T015",
+      "MP-T016",
+      "MP-T017",
+      "MP-T018",
+      "MP-T019",
+      "MP-T020",
+      "MP-T021",
+      "MP-T022",
+      "MP-T023",
+      "MP-T024",
+      "MP-T025",
+      "MP-T026",
+      "MP-T027",
+      "MP-T028",
+      "MP-T029",
+      "MP-T030",
+      "MP-T031",
+      "MP-T032",
+      "MP-T033",
+      "MP-T034",
+      "MP-T035",
+      "MP-T036",
+      "MP-T037",
+      "MP-T038",
+      "MP-T039",
+      "MP-T040",
+      "MP-T041",
+      "MP-T042",
+      "MP-T043",
+      "MP-T044",
+      "MP-T045",
+      "MP-T046",
+      "MP-T047",
+      "MP-T048",
+      "MP-T049",
+      "MP-T050",
+      "MP-T051",
+      "MP-T052",
+      "MP-T053",
+      "MP-T054",
+      "MP-T055",
+      "MP-T056",
+      "MP-T057",
+      "MP-T062",
+      "MP-T063",
+      "MP-T064"
+    ],
+    "optional_task_ids": [
+      "MP-T058",
+      "MP-T059",
+      "MP-T060",
+      "MP-T061"
+    ],
+    "core_case_ids": [
+      "MP-Q001",
+      "MP-Q002",
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q005",
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q012",
+      "MP-Q013",
+      "MP-Q014",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q018",
+      "MP-Q019",
+      "MP-Q020",
+      "MP-Q021",
+      "MP-Q022",
+      "MP-Q023",
+      "MP-Q024",
+      "MP-Q025",
+      "MP-Q026",
+      "MP-Q027",
+      "MP-Q028",
+      "MP-Q029",
+      "MP-Q030",
+      "MP-Q031",
+      "MP-Q032",
+      "MP-Q037",
+      "MP-Q038",
+      "MP-Q039"
+    ],
+    "optional_case_ids": [
+      "MP-Q033",
+      "MP-Q034",
+      "MP-Q035",
+      "MP-Q036"
+    ],
+    "core_gate_ids": [
+      "G0",
+      "G1",
+      "G2",
+      "G3",
+      "G4",
+      "G5",
+      "G6"
+    ],
+    "optional_gate_ids": [
+      "GX1",
+      "GX2"
+    ],
+    "core_feature_completion_gate": "G5",
+    "core_deployment_gate": "G6",
+    "optional_scope": "print-export-extension",
+    "optional_requirement_prefixes": [
+      "MP-PEX-"
+    ],
+    "optional_activation": "Record the selected capability in the release scope before scheduling its implementation; unselected optional work remains planned.",
+    "core_depends_on_optional": false,
+    "optional_gates_independent": true,
+    "unselected_or_blocked_optional_work_blocks_core": false,
+    "shared_requirement_evidence": "A shared optional clause closes in aggregate only after all its named capability portions pass; each GX gate evaluates its own capability portion and never waits for the other GX gate."
+  },
+  "required_actor_profiles": {
+    "ownership_and_approval_are_independent": true,
+    "profiles": [
+      "agent-owned-unattended",
+      "agent-owned-approval-required"
+    ],
+    "both_required_for_core_completion": true,
+    "real_provider_evidence_required": true,
+    "provider_acceptance_status": "unresolved",
+    "disallowed_substitutions": [
+      "ordinary-key-fallback",
+      "fabricated-UP-UV",
+      "virtual-authenticator-only",
+      "experimental-provider-presumed-production"
+    ],
+    "runtime_capability_rule": "Describe actual provider/runtime behavior. If a required profile is unavailable, preserve the blocker; do not claim completion or weaken proof verification.",
+    "required_task_ids": [
+      "MP-T062",
+      "MP-T063",
+      "MP-T064"
+    ],
+    "required_case_ids": [
+      "MP-Q037",
+      "MP-Q038",
+      "MP-Q039"
+    ]
+  }
+}

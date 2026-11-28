@@ -1,0 +1,77 @@
+---
+import Head from '../components/Head.astro';
+import Mark from '../components/Mark.astro';
+import RegisterServiceWorker from '../sw/Register.astro';
+import { SHELL } from '@manifest/brand';
+import { originFor } from '../surfaces';
+import { FOOTER_LINKS } from '../site-links';
+import '../styles/base.css';
+import '@manifest/brand/shell.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** `canvas` drops the header, footer and page padding, for a full-viewport surface. */
+  chrome?: 'full' | 'canvas';
+  /** False for an error page, which has no canonical address. */
+  canonical?: boolean;
+}
+
+const { title, description, chrome = 'full', canonical: hasCanonical = true } = Astro.props;
+const { surface, profile, url } = Astro.locals;
+const readerOrigin = originFor('reader', url, profile);
+const studioOrigin = originFor('studio', url, profile);
+// Documents carry no script, so they read the same with JavaScript off. The reader and Studio app
+// pages register the service worker, which then stores the documents too.
+const registersServiceWorker = surface === 'studio';
+---
+<!doctype html>
+<html lang="en" data-surface={surface}>
+  <head>
+    <Head title={title} description={description} canonical={hasCanonical} />
+  </head>
+  <body class={SHELL.page}>
+    {
+      chrome === 'full' && (
+        <header class={SHELL.header}>
+          <div class={SHELL.inner}>
+            <div class={SHELL.start}>
+              <a class="mp-lockup" href={readerOrigin + '/'} aria-label="manifest.page">
+                <Mark size={24} />
+                <span class="mp-wordmark">
+                  manifest<span class="mp-wordmark-tld">.page</span>
+                  {surface === 'studio' && <span class="mp-surface">Studio</span>}
+                </span>
+              </a>
+            </div>
+            <div class={SHELL.end}>
+              <nav class={SHELL.nav} aria-label="Primary">
+                <a href={readerOrigin + '/docs'}>Docs</a>
+                <a href={studioOrigin + '/'}>Studio</a>
+              </nav>
+            </div>
+          </div>
+        </header>
+      )
+    }
+    {
+      chrome === 'canvas' ? (
+        <slot />
+      ) : (
+        <Fragment>
+          <main class:list={[SHELL.inner, SHELL.main]}>
+            <slot />
+          </main>
+          <footer class={SHELL.footer}>
+            <div class={SHELL.inner}>
+              <nav class={SHELL.links} aria-label="Site">
+                {FOOTER_LINKS.map((link) => <a href={readerOrigin + link.path}>{link.label}</a>)}
+              </nav>
+            </div>
+          </footer>
+        </Fragment>
+      )
+    }
+    {registersServiceWorker && <RegisterServiceWorker />}
+  </body>
+</html>

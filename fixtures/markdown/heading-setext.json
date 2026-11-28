@@ -1,0 +1,9 @@
+{
+  "description": "Setext headings",
+  "constructs": [
+    "heading"
+  ],
+  "markdown": "Title\n=====\n\nSub\n---\n",
+  "assets": [],
+  "html": "<h1 id=\"zine-title\">Title</h1><h2 id=\"zine-sub\">Sub</h2>"
+}

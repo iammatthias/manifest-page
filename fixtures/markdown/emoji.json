@@ -1,0 +1,9 @@
+{
+  "description": "Emoji, ZWJ sequences and flags",
+  "constructs": [
+    "emoji"
+  ],
+  "markdown": "Party 🎉 family 👨‍👩‍👧 flag 🇯🇵\n",
+  "assets": [],
+  "html": "<p>Party 🎉 family 👨‍👩‍👧 flag 🇯🇵</p>"
+}

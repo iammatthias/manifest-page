@@ -1,0 +1,4439 @@
+[
+  {
+    "id": "MP-T001",
+    "title": "Accept product scope and record architecture decisions",
+    "phase": "contract",
+    "depends_on": [],
+    "owner_role": "fable",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Resolve the feature-complete v1 scope against the accepted client-only constraints.",
+      "Record origin separation, inert Markdown output, limits, supported platforms, and deferred native migration."
+    ],
+    "tests": [
+      "Scope review against the PRD",
+      "ADR completeness check"
+    ],
+    "artifact_paths": [
+      "docs/decisions/",
+      "docs/PRD.md"
+    ],
+    "risk_tags": [
+      "product",
+      "architecture"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-OPS-005",
+      "MP-PRO-001",
+      "MP-PRO-002",
+      "MP-SEC-010"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q004",
+      "MP-Q014",
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q019",
+      "MP-Q024"
+    ]
+  },
+  {
+    "id": "MP-T002",
+    "title": "Freeze publication protocol and trust boundaries",
+    "phase": "contract",
+    "depends_on": [
+      "MP-T001"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Specify stable IDs, canonical records, Merkle snapshot construction, authorization, and self-contained verification.",
+      "Identify exact allowed algorithms, origin/RP rules, key-history semantics, and limits."
+    ],
+    "tests": [
+      "MP-Q002",
+      "MP-Q003",
+      "MP-Q004",
+      "Protocol adversarial desk review"
+    ],
+    "artifact_paths": [
+      "docs/PROTOCOL.md"
+    ],
+    "risk_tags": [
+      "protocol",
+      "signing",
+      "privacy-boundary"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-001",
+      "MP-API-002",
+      "MP-API-003",
+      "MP-ARC-002",
+      "MP-PRO-010",
+      "MP-PRO-011",
+      "MP-PRO-012",
+      "MP-PRO-013",
+      "MP-PRO-014"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q002",
+      "MP-Q015",
+      "MP-Q020"
+    ]
+  },
+  {
+    "id": "MP-T003",
+    "title": "Establish Astro and TypeScript workspace",
+    "phase": "foundation",
+    "depends_on": [
+      "MP-T001"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Create one Astro application in apps/web with separately bundled Studio, reader, public pages, and reusable core packages; produce one Cloudflare Worker with bundled Static Assets per environment.",
+      "Pin dependencies and provide reproducible local build and targeted test commands.",
+      "Pin @astrojs/cloudflare and configure session: false plus imageService: passthrough explicitly; retain both production hostnames on the same Worker and distinct reader/Studio origins."
+    ],
+    "tests": [
+      "Workspace build",
+      "Package-boundary import checks",
+      "Inspect generated Worker and asset outputs for a single deployment per environment and explicit session/image configuration"
+    ],
+    "artifact_paths": [
+      "package.json",
+      "apps/web/",
+      "packages/",
+      "tooling/"
+    ],
+    "risk_tags": [
+      "architecture"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-ARC-001",
+      "MP-ARC-002",
+      "MP-ARC-005",
+      "MP-DAT-001",
+      "MP-OPS-001",
+      "MP-OPS-004",
+      "MP-PRO-001",
+      "MP-PRO-002"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q002",
+      "MP-Q004",
+      "MP-Q006",
+      "MP-Q010",
+      "MP-Q012",
+      "MP-Q014",
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q019",
+      "MP-Q020",
+      "MP-Q022",
+      "MP-Q023",
+      "MP-Q024"
+    ]
+  },
+  {
+    "id": "MP-T004",
+    "title": "Publish record and operation schemas",
+    "phase": "contract",
+    "depends_on": [
+      "MP-T002"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Define versioned JSON Schemas for every public record, operation input/result, error, project export, and reader-library export.",
+      "Reject unknown critical versions and define compatible extension handling."
+    ],
+    "tests": [
+      "Schema validation",
+      "Schema-to-operation coverage"
+    ],
+    "artifact_paths": [
+      "schemas/",
+      "docs/API.md"
+    ],
+    "risk_tags": [
+      "protocol",
+      "migration"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-AGT-003",
+      "MP-API-001",
+      "MP-API-002",
+      "MP-API-003",
+      "MP-API-004",
+      "MP-API-006",
+      "MP-API-016",
+      "MP-API-017",
+      "MP-API-019",
+      "MP-API-025",
+      "MP-API-027",
+      "MP-API-029",
+      "MP-ARC-002",
+      "MP-ARC-003",
+      "MP-DRF-008"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q002",
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q005",
+      "MP-Q007",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q013",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q019",
+      "MP-Q020",
+      "MP-Q021",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T005",
+    "title": "Create independent protocol conformance corpus",
+    "phase": "foundation",
+    "depends_on": [
+      "MP-T002",
+      "MP-T004"
+    ],
+    "owner_role": "codex",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Produce deterministic valid and invalid fixtures with known canonical bytes, hashes, roots, signatures, and expected results.",
+      "Cover Unicode, ordering, integer boundaries, odd tree sizes, and malformed assertions."
+    ],
+    "tests": [
+      "MP-Q002",
+      "MP-Q003",
+      "MP-Q004",
+      "Independent fixture reproduction"
+    ],
+    "artifact_paths": [
+      "fixtures/protocol/",
+      "tooling/reference/"
+    ],
+    "risk_tags": [
+      "protocol",
+      "signing"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-016",
+      "MP-ARC-003",
+      "MP-PRO-010",
+      "MP-PRO-011",
+      "MP-PRO-012",
+      "MP-PRO-013",
+      "MP-PRO-014",
+      "MP-PRO-040",
+      "MP-PRO-041",
+      "MP-QA-001"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q002",
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q015",
+      "MP-Q021"
+    ]
+  },
+  {
+    "id": "MP-T006",
+    "title": "Implement canonical record encoding and hashing",
+    "phase": "core",
+    "depends_on": [
+      "MP-T003",
+      "MP-T004",
+      "MP-T005"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Implement the agreed UTF-8 canonical JSON, type/domain separation, SHA-256, and Base64url rules.",
+      "Reject duplicate-key and numeric ambiguity before accepting input."
+    ],
+    "tests": [
+      "MP-Q002",
+      "Conformance corpus",
+      "Property-based encoding tests"
+    ],
+    "artifact_paths": [
+      "packages/core/src/encoding/",
+      "packages/core/test/encoding/"
+    ],
+    "risk_tags": [
+      "protocol",
+      "untrusted-input"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-PRO-005",
+      "MP-PRO-010",
+      "MP-PRO-011",
+      "MP-PRO-012",
+      "MP-PRO-013",
+      "MP-PRO-014",
+      "MP-PRO-020",
+      "MP-SEC-001",
+      "MP-SEC-005"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q002",
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q015"
+    ]
+  },
+  {
+    "id": "MP-T007",
+    "title": "Implement Merkle snapshots and membership proofs",
+    "phase": "core",
+    "depends_on": [
+      "MP-T006"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Create and verify roots and proofs for all supported tree sizes.",
+      "Bind supplied indices, tree size, node kinds, and snapshot identity while respecting structural limits."
+    ],
+    "tests": [
+      "MP-Q003",
+      "Proof mutation cases",
+      "Boundary tree sizes"
+    ],
+    "artifact_paths": [
+      "packages/core/src/tree/",
+      "packages/core/test/tree/"
+    ],
+    "risk_tags": [
+      "protocol",
+      "untrusted-input"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-CAT-001",
+      "MP-PRO-004",
+      "MP-PRO-040",
+      "MP-PRO-041",
+      "MP-SEC-001",
+      "MP-SEC-005"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q002",
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q007",
+      "MP-Q011",
+      "MP-Q015",
+      "MP-Q022"
+    ]
+  },
+  {
+    "id": "MP-T008",
+    "title": "Implement browser passkey adapter",
+    "phase": "identity",
+    "depends_on": [
+      "MP-T004",
+      "MP-T006"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Create credentials and authorize exact commitments at studio.manifest.page.",
+      "Preserve complete assertion bytes, explicit user interaction, cancellation, and capability errors."
+    ],
+    "tests": [
+      "MP-Q001",
+      "MP-Q004",
+      "Virtual authenticator registration/assertion"
+    ],
+    "artifact_paths": [
+      "packages/browser/src/passkeys/",
+      "packages/browser/test/passkeys/"
+    ],
+    "risk_tags": [
+      "signing",
+      "privacy-boundary"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-010",
+      "MP-API-011",
+      "MP-API-012",
+      "MP-API-013",
+      "MP-ARC-005",
+      "MP-PRO-001",
+      "MP-PRO-002",
+      "MP-PRO-005",
+      "MP-PRO-030",
+      "MP-PRO-031",
+      "MP-PRO-032",
+      "MP-PUB-001",
+      "MP-PUB-002",
+      "MP-SEC-006"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q002",
+      "MP-Q004",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q012",
+      "MP-Q015",
+      "MP-Q016"
+    ]
+  },
+  {
+    "id": "MP-T009",
+    "title": "Implement assertion and publisher verification",
+    "phase": "identity",
+    "depends_on": [
+      "MP-T005",
+      "MP-T008"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Verify origin, RP hash, challenge binding, required flags, public-key anchor, and signature encoding.",
+      "Return structured verification results without granting trust to unmatched records."
+    ],
+    "tests": [
+      "MP-Q001",
+      "MP-Q004",
+      "Malformed DER and key fixtures"
+    ],
+    "artifact_paths": [
+      "packages/core/src/auth/",
+      "packages/core/test/auth/"
+    ],
+    "risk_tags": [
+      "signing",
+      "untrusted-input"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-PRO-030",
+      "MP-PRO-031",
+      "MP-PRO-032",
+      "MP-PRO-070",
+      "MP-PUB-001",
+      "MP-PUB-002",
+      "MP-RDR-002",
+      "MP-RDR-003",
+      "MP-SEC-001",
+      "MP-SEC-005",
+      "MP-SEC-006"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q002",
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q010",
+      "MP-Q012",
+      "MP-Q014",
+      "MP-Q015"
+    ]
+  },
+  {
+    "id": "MP-T010",
+    "title": "Implement credential authorization history",
+    "phase": "identity",
+    "depends_on": [
+      "MP-T007",
+      "MP-T009"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Support the protocol's signed credential additions and transitions while preserving founding identity.",
+      "Verify authorization relative to the supplied history and label freshness appropriately."
+    ],
+    "tests": [
+      "MP-Q001",
+      "MP-Q004",
+      "Historical delegation and fork fixtures"
+    ],
+    "artifact_paths": [
+      "packages/core/src/identity/",
+      "packages/core/test/identity/"
+    ],
+    "risk_tags": [
+      "protocol",
+      "signing"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-026",
+      "MP-LOC-007",
+      "MP-PRO-030",
+      "MP-PRO-031",
+      "MP-PRO-032",
+      "MP-PUB-005",
+      "MP-SEC-007"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q004",
+      "MP-Q009",
+      "MP-Q012",
+      "MP-Q021"
+    ]
+  },
+  {
+    "id": "MP-T011",
+    "title": "Implement bundle framing and codec",
+    "phase": "core",
+    "depends_on": [
+      "MP-T006",
+      "MP-T007",
+      "MP-T009"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Encode and decode complete fragment bundles with selected content records and proofs.",
+      "Keep compression choices outside record identity and preserve exact signed content.",
+      "Implement the distinct unsigned DraftShare codec with draft:true and kind:draft; preserve canonical framing and reject cross-decoding as a signed bundle."
+    ],
+    "tests": [
+      "MP-Q010",
+      "MP-Q015",
+      "Codec round trips and corrupt streams"
+    ],
+    "artifact_paths": [
+      "packages/core/src/bundle/",
+      "packages/core/test/bundle/"
+    ],
+    "risk_tags": [
+      "protocol",
+      "untrusted-input"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-AGT-004",
+      "MP-API-015",
+      "MP-API-025",
+      "MP-API-028",
+      "MP-API-033",
+      "MP-DAT-009",
+      "MP-DRF-003",
+      "MP-DRF-004",
+      "MP-PRO-010",
+      "MP-PRO-011",
+      "MP-PRO-012",
+      "MP-PRO-013",
+      "MP-PRO-014",
+      "MP-PRO-050",
+      "MP-PRO-070",
+      "MP-RDR-001",
+      "MP-SEC-001",
+      "MP-SEC-005"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q002",
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q013",
+      "MP-Q014",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q019",
+      "MP-Q020",
+      "MP-Q022",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T012",
+    "title": "Enforce bundle and resource budgets",
+    "phase": "core",
+    "depends_on": [
+      "MP-T011"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Warn at 8,192 URL characters and reject beyond 32,768; cap expansion at 1 MiB, included records at 512, and tree leaves at 65,536.",
+      "Bound parser depth and expensive work; expose responsive failure and cancellation.",
+      "Apply DRAFTS.md size, asset, decoding, URL and resource limits independently of trust labels; unsigned input remains untrusted."
+    ],
+    "tests": [
+      "MP-Q015",
+      "Expansion bomb corpus",
+      "Boundary values for every budget"
+    ],
+    "artifact_paths": [
+      "packages/core/src/limits/",
+      "packages/core/test/limits/"
+    ],
+    "risk_tags": [
+      "untrusted-input"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-015",
+      "MP-API-033",
+      "MP-DRF-003",
+      "MP-DRF-004",
+      "MP-EDT-011",
+      "MP-PRO-050",
+      "MP-PRO-070",
+      "MP-QA-006",
+      "MP-RDR-001",
+      "MP-SEC-001",
+      "MP-SEC-005"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q002",
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q010",
+      "MP-Q013",
+      "MP-Q014",
+      "MP-Q015",
+      "MP-Q022",
+      "MP-Q023",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T013",
+    "title": "Implement origin-scoped IndexedDB persistence",
+    "phase": "storage",
+    "depends_on": [
+      "MP-T003",
+      "MP-T004"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Implement separate author-project and reader-library stores using the accepted schemas.",
+      "Provide atomic versioned migrations and recoverable quota/unavailable-storage errors."
+    ],
+    "tests": [
+      "MP-Q005",
+      "MP-Q021",
+      "Storage migration fixtures"
+    ],
+    "artifact_paths": [
+      "packages/browser/src/storage/",
+      "packages/browser/test/storage/"
+    ],
+    "risk_tags": [
+      "storage",
+      "migration",
+      "privacy-boundary"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-022",
+      "MP-ARC-007",
+      "MP-ARC-008",
+      "MP-CAT-005",
+      "MP-CAT-006",
+      "MP-DAT-001",
+      "MP-DAT-002",
+      "MP-DAT-006",
+      "MP-DAT-007",
+      "MP-DRF-001",
+      "MP-EDT-001",
+      "MP-EDT-012",
+      "MP-LOC-001",
+      "MP-LOC-002",
+      "MP-LOC-008",
+      "MP-LOC-009",
+      "MP-OPS-002",
+      "MP-OPS-003",
+      "MP-PRO-001",
+      "MP-PRO-002"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q004",
+      "MP-Q005",
+      "MP-Q007",
+      "MP-Q009",
+      "MP-Q011",
+      "MP-Q012",
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q021",
+      "MP-Q022",
+      "MP-Q025"
+    ]
+  },
+  {
+    "id": "MP-T014",
+    "title": "Implement local revisions and atomic commits",
+    "phase": "storage",
+    "depends_on": [
+      "MP-T013"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Compare expected local revisions on saves and publication commits.",
+      "Prevent concurrent-tab lost updates and preserve the last consistent project after failure."
+    ],
+    "tests": [
+      "MP-Q005",
+      "MP-Q009",
+      "Transactional fault injection"
+    ],
+    "artifact_paths": [
+      "packages/browser/src/transactions/",
+      "packages/browser/test/transactions/"
+    ],
+    "risk_tags": [
+      "storage"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-026",
+      "MP-ARC-010",
+      "MP-DAT-002",
+      "MP-LOC-003",
+      "MP-PRO-060",
+      "MP-PUB-009"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q005",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q012",
+      "MP-Q021"
+    ]
+  },
+  {
+    "id": "MP-T015",
+    "title": "Implement publisher and publication SDK operations",
+    "phase": "sdk",
+    "depends_on": [
+      "MP-T008",
+      "MP-T010",
+      "MP-T014"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Expose publisher creation and stable publication create/update operations through the documented local contract.",
+      "Keep draft metadata changes separate from immutable published records.",
+      "Implement project.list, publication.list, publisher.read and revision-bound local enumeration without UI access to storage internals; reject stale or foreign cursors."
+    ],
+    "tests": [
+      "MP-Q001",
+      "Operation schema conformance",
+      "Unauthorized relationship cases"
+    ],
+    "artifact_paths": [
+      "packages/sdk/src/publishers/",
+      "packages/sdk/src/publications/"
+    ],
+    "risk_tags": [
+      "signing",
+      "protocol"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-001",
+      "MP-API-002",
+      "MP-API-003",
+      "MP-API-027",
+      "MP-API-029",
+      "MP-DRF-006",
+      "MP-LOC-001",
+      "MP-LOC-002",
+      "MP-PRO-005",
+      "MP-PUB-001",
+      "MP-PUB-002",
+      "MP-PUB-003"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q002",
+      "MP-Q004",
+      "MP-Q005",
+      "MP-Q007",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q012",
+      "MP-Q015",
+      "MP-Q020",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T016",
+    "title": "Implement draft SDK and autosave",
+    "phase": "sdk",
+    "depends_on": [
+      "MP-T004",
+      "MP-T014"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Expose Markdown draft read/write with explicit revisions and save acknowledgements.",
+      "Preserve drafts on reload and display actionable failures when persistence fails.",
+      "Implement draft.list, scoped draft.delete and session-only draft.restore; preserve immutable editions and use revision guards.",
+      "Keep draft persistence local by default and expose explicit opt-in draft-share export/import with collision-safe local IDs and revision checks."
+    ],
+    "tests": [
+      "MP-Q005",
+      "MP-Q009",
+      "Autosave failure and reopen cases"
+    ],
+    "artifact_paths": [
+      "packages/sdk/src/drafts/",
+      "packages/sdk/test/drafts/"
+    ],
+    "risk_tags": [
+      "storage"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-001",
+      "MP-API-002",
+      "MP-API-003",
+      "MP-API-022",
+      "MP-API-027",
+      "MP-API-029",
+      "MP-API-032",
+      "MP-API-033",
+      "MP-ARC-009",
+      "MP-DAT-006",
+      "MP-DAT-007",
+      "MP-DRF-001",
+      "MP-DRF-002",
+      "MP-DRF-006",
+      "MP-DRF-008",
+      "MP-EDT-001",
+      "MP-EDT-012",
+      "MP-LOC-008"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q002",
+      "MP-Q005",
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q009",
+      "MP-Q011",
+      "MP-Q012",
+      "MP-Q013",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q020",
+      "MP-Q021",
+      "MP-Q022",
+      "MP-Q023",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T017",
+    "title": "Build supported Markdown fixture corpus",
+    "phase": "authoring",
+    "depends_on": [
+      "MP-T004"
+    ],
+    "owner_role": "haiku",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Inventory each supported Markdown construct and define semantic round-trip expectations.",
+      "Include Unicode, nested lists, links, images, pasted content, and unsupported formatting cases."
+    ],
+    "tests": [
+      "Fixture schema validation",
+      "Dialect coverage review"
+    ],
+    "artifact_paths": [
+      "fixtures/markdown/",
+      "docs/MARKDOWN.md"
+    ],
+    "risk_tags": [
+      "content"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-ARC-013",
+      "MP-ARC-014",
+      "MP-CNT-001",
+      "MP-CNT-002",
+      "MP-EDT-002",
+      "MP-EDT-003",
+      "MP-EDT-004",
+      "MP-EDT-005",
+      "MP-EDT-006"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q006",
+      "MP-Q014",
+      "MP-Q018"
+    ]
+  },
+  {
+    "id": "MP-T018",
+    "title": "Implement rich and source editor adapter",
+    "phase": "authoring",
+    "depends_on": [
+      "MP-T016",
+      "MP-T017"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Provide rich/source editing over the accepted Markdown contract with selection and undo behavior.",
+      "Preserve supported semantics through toggling, paste, reopen, and keyboard composition."
+    ],
+    "tests": [
+      "MP-Q006",
+      "Editor interaction tests"
+    ],
+    "artifact_paths": [
+      "apps/web/src/studio/editor/",
+      "apps/web/test/studio/editor/"
+    ],
+    "risk_tags": [
+      "accessibility",
+      "content"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-A11Y-001",
+      "MP-A11Y-002",
+      "MP-A11Y-003",
+      "MP-A11Y-004",
+      "MP-A11Y-009",
+      "MP-AGT-002",
+      "MP-ARC-001",
+      "MP-ARC-013",
+      "MP-ARC-014",
+      "MP-CNT-001",
+      "MP-CNT-002",
+      "MP-EDT-002",
+      "MP-EDT-003",
+      "MP-EDT-004",
+      "MP-EDT-005",
+      "MP-EDT-006"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q006",
+      "MP-Q010",
+      "MP-Q014",
+      "MP-Q018",
+      "MP-Q019",
+      "MP-Q020"
+    ]
+  },
+  {
+    "id": "MP-T019",
+    "title": "Implement inert HTML publication renderer",
+    "phase": "authoring",
+    "depends_on": [
+      "MP-T004",
+      "MP-T017"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Compile supported Markdown to the controlled HTML subset and preserve the agreed rendering version.",
+      "Exclude author scripts, raw HTML, CSS, SVG, embeds, and unsafe URL/attribute behavior."
+    ],
+    "tests": [
+      "MP-Q006",
+      "MP-Q014",
+      "Malicious Markdown and HTML corpus"
+    ],
+    "artifact_paths": [
+      "packages/core/src/render/",
+      "packages/core/test/render/"
+    ],
+    "risk_tags": [
+      "untrusted-input",
+      "privacy-boundary"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-ARC-004",
+      "MP-ARC-013",
+      "MP-ARC-014",
+      "MP-ARC-015",
+      "MP-CNT-001",
+      "MP-CNT-002",
+      "MP-CNT-003",
+      "MP-CNT-004",
+      "MP-DRF-005",
+      "MP-EDT-002",
+      "MP-EDT-003",
+      "MP-EDT-004",
+      "MP-EDT-005",
+      "MP-EDT-006",
+      "MP-PRO-003",
+      "MP-PRO-080",
+      "MP-RDR-007",
+      "MP-SEC-002",
+      "MP-SEC-003"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q010",
+      "MP-Q013",
+      "MP-Q014",
+      "MP-Q016",
+      "MP-Q018",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T020",
+    "title": "Implement preview and controlled publication themes",
+    "phase": "authoring",
+    "depends_on": [
+      "MP-T018",
+      "MP-T019"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Render publication branding and previews from controlled theme values.",
+      "Use the same exported content that preparation will freeze; maintain readable defaults and accessible controls."
+    ],
+    "tests": [
+      "MP-Q007",
+      "MP-Q014",
+      "Theme token validation",
+      "Preview comparison"
+    ],
+    "artifact_paths": [
+      "apps/web/src/studio/preview/",
+      "packages/themes/"
+    ],
+    "risk_tags": [
+      "untrusted-input",
+      "accessibility"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-A11Y-007",
+      "MP-A11Y-008",
+      "MP-ARC-016",
+      "MP-ARC-017",
+      "MP-CNT-006",
+      "MP-CNT-007",
+      "MP-CNT-008",
+      "MP-EDT-007",
+      "MP-PUB-004"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q010",
+      "MP-Q018"
+    ]
+  },
+  {
+    "id": "MP-T021",
+    "title": "Implement local raster import and optimization",
+    "phase": "authoring",
+    "depends_on": [
+      "MP-T004",
+      "MP-T012"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Constrain inputs to 20 MiB and 20 megapixels, then re-encode at no more than 1,024 pixels on the longest edge and 16 KiB per image.",
+      "Allow at most three images per edition, provide alternatives/alt text, and enforce the assembled URL budget."
+    ],
+    "tests": [
+      "MP-Q013",
+      "MP-Q014",
+      "MP-Q015",
+      "Raster decoder and metadata fixtures"
+    ],
+    "artifact_paths": [
+      "packages/browser/src/images/",
+      "apps/web/src/studio/media/"
+    ],
+    "risk_tags": [
+      "untrusted-input",
+      "privacy-boundary",
+      "accessibility"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-028",
+      "MP-API-032",
+      "MP-ARC-015",
+      "MP-CNT-005",
+      "MP-DRF-008",
+      "MP-EDT-008",
+      "MP-EDT-009",
+      "MP-PRO-081",
+      "MP-SEC-009"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q013",
+      "MP-Q014",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q020",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T022",
+    "title": "Implement immutable edition preparation",
+    "phase": "publishing",
+    "depends_on": [
+      "MP-T007",
+      "MP-T014",
+      "MP-T015",
+      "MP-T016",
+      "MP-T019",
+      "MP-T020",
+      "MP-T021"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Freeze edition records, selected catalog, expected local revision, and commitment in a prepared result.",
+      "Return preview, validation, included-content inventory, and share-size estimate; invalidate stale preparation.",
+      "Freeze and hash the complete DATA.md preparation binding, including outputFormat and null draft bindings for catalog-only preparation; expose the exact prepared preview through the local API."
+    ],
+    "tests": [
+      "MP-Q007",
+      "MP-Q009",
+      "Preparation tamper tests"
+    ],
+    "artifact_paths": [
+      "packages/sdk/src/preparation/",
+      "packages/sdk/test/preparation/"
+    ],
+    "risk_tags": [
+      "protocol",
+      "signing",
+      "storage"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-AGT-005",
+      "MP-API-008",
+      "MP-API-009",
+      "MP-API-010",
+      "MP-API-011",
+      "MP-API-012",
+      "MP-API-013",
+      "MP-API-023",
+      "MP-API-024",
+      "MP-API-028",
+      "MP-API-029",
+      "MP-API-030",
+      "MP-ARC-004",
+      "MP-CAT-004",
+      "MP-CNT-008",
+      "MP-DRF-007",
+      "MP-EDT-007",
+      "MP-EDT-010",
+      "MP-EDT-011",
+      "MP-LOC-003",
+      "MP-PRO-004",
+      "MP-PRO-060",
+      "MP-PUB-007"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q015",
+      "MP-Q018",
+      "MP-Q020",
+      "MP-Q022",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T023",
+    "title": "Implement passkey publishing and local commit",
+    "phase": "publishing",
+    "depends_on": [
+      "MP-T009",
+      "MP-T010",
+      "MP-T011",
+      "MP-T014",
+      "MP-T022"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Authorize the exact prepared commitment, verify the proof, and atomically commit immutable publication records.",
+      "Handle cancellation, duplicate completion, and stale local revisions without silent publication or data loss."
+    ],
+    "tests": [
+      "MP-Q004",
+      "MP-Q008",
+      "MP-Q009",
+      "Publish transaction fault injection"
+    ],
+    "artifact_paths": [
+      "packages/sdk/src/publishing/",
+      "packages/sdk/test/publishing/"
+    ],
+    "risk_tags": [
+      "signing",
+      "storage",
+      "privacy-boundary"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-AGT-005",
+      "MP-API-008",
+      "MP-API-009",
+      "MP-API-010",
+      "MP-API-011",
+      "MP-API-012",
+      "MP-API-013",
+      "MP-API-023",
+      "MP-API-024",
+      "MP-API-028",
+      "MP-API-029",
+      "MP-API-030",
+      "MP-ARC-010",
+      "MP-CAT-001",
+      "MP-DAT-002",
+      "MP-DRF-007",
+      "MP-EDT-010",
+      "MP-EDT-011",
+      "MP-LOC-003",
+      "MP-PRO-004",
+      "MP-PRO-060",
+      "MP-PUB-008",
+      "MP-PUB-009",
+      "MP-PUB-010"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q005",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q011",
+      "MP-Q015",
+      "MP-Q020",
+      "MP-Q021",
+      "MP-Q022",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T024",
+    "title": "Implement bundle inspect import and export",
+    "phase": "sdk",
+    "depends_on": [
+      "MP-T011",
+      "MP-T012",
+      "MP-T014",
+      "MP-T023"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Inspect and verify bundles before import and merge only supported verified published records.",
+      "Export selected published content with required proofs while excluding drafts, private project metadata, and unrelated records.",
+      "Support up to four ephemeral verified inspection sessions with local LRU eviction; pass session handles to catalog.list, reader.select and bundle.export without persisting a collection item, and return MISSING_CONTENT after eviction.",
+      "Inspect, export and stage draft imports through the distinct draft contract; preview before apply and never admit drafts to verified published-content storage."
+    ],
+    "tests": [
+      "MP-Q010",
+      "MP-Q015",
+      "MP-Q022",
+      "Idempotent import and conflicting records"
+    ],
+    "artifact_paths": [
+      "packages/sdk/src/bundles/",
+      "packages/sdk/test/bundles/"
+    ],
+    "risk_tags": [
+      "protocol",
+      "untrusted-input",
+      "privacy-boundary"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-014",
+      "MP-API-015",
+      "MP-API-018",
+      "MP-API-025",
+      "MP-API-031",
+      "MP-API-033",
+      "MP-ARC-007",
+      "MP-ARC-008",
+      "MP-CAT-004",
+      "MP-DAT-009",
+      "MP-DRF-002",
+      "MP-DRF-003",
+      "MP-DRF-004",
+      "MP-DRF-005",
+      "MP-DRF-006",
+      "MP-DRF-008",
+      "MP-EDT-011",
+      "MP-PRO-004",
+      "MP-PRO-006",
+      "MP-PRO-020",
+      "MP-PRO-050",
+      "MP-PRO-070",
+      "MP-PUB-010",
+      "MP-RDR-002",
+      "MP-RDR-003",
+      "MP-RDR-006",
+      "MP-RDR-008",
+      "MP-RDR-009",
+      "MP-RDR-010"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q002",
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q005",
+      "MP-Q007",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q012",
+      "MP-Q013",
+      "MP-Q014",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q020",
+      "MP-Q021",
+      "MP-Q022",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T025",
+    "title": "Implement author project backup and restore",
+    "phase": "storage",
+    "depends_on": [
+      "MP-T014",
+      "MP-T015",
+      "MP-T016",
+      "MP-T024"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Export and restore the full author working project with explicit schema/version validation.",
+      "Keep author backup distinct from reader-library and shared-edition exports; preserve usable data through restore failure.",
+      "Implement DATA.md JCS BackupEnvelope body/checksum and exact .manifest-project framing, 32 MiB expanded/40 MiB compressed caps, declared inventory limits, staged preview, checksum/revision-bound atomic apply, and explicit unencrypted-draft disclosure; exports contain no private passkey key."
+    ],
+    "tests": [
+      "MP-Q012",
+      "MP-Q021",
+      "Restore interruption and merge cases"
+    ],
+    "artifact_paths": [
+      "packages/sdk/src/projects/",
+      "apps/web/src/studio/backup/"
+    ],
+    "risk_tags": [
+      "storage",
+      "migration",
+      "privacy-boundary"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-005",
+      "MP-API-021",
+      "MP-ARC-008",
+      "MP-ARC-011",
+      "MP-ARC-012",
+      "MP-DAT-001",
+      "MP-DAT-003",
+      "MP-DAT-004",
+      "MP-LOC-004",
+      "MP-LOC-005",
+      "MP-LOC-006",
+      "MP-LOC-007",
+      "MP-PUB-006",
+      "MP-SEC-007"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q005",
+      "MP-Q012",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q021",
+      "MP-Q022"
+    ]
+  },
+  {
+    "id": "MP-T026",
+    "title": "Implement signed manifest and catalog SDK",
+    "phase": "sdk",
+    "depends_on": [
+      "MP-T007",
+      "MP-T015",
+      "MP-T024"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Expose snapshot-bound publication and edition catalog pagination through the local contract.",
+      "Preserve signed ordering, distinguish available bodies from references, and surface local forks/freshness honestly.",
+      "Implement catalog.prepare and catalog.publish for reordered selections of existing signed editions without creating an edition; bind settings, authority and snapshot head, and preserve full manifest semantics during sparse exports."
+    ],
+    "tests": [
+      "MP-Q011",
+      "Cursor snapshot mismatch cases",
+      "Manifest binding tests"
+    ],
+    "artifact_paths": [
+      "packages/sdk/src/catalog/",
+      "packages/sdk/test/catalog/"
+    ],
+    "risk_tags": [
+      "protocol",
+      "untrusted-input"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-007",
+      "MP-API-014",
+      "MP-API-023",
+      "MP-API-024",
+      "MP-API-029",
+      "MP-API-031",
+      "MP-CAT-001",
+      "MP-CAT-002",
+      "MP-CAT-003",
+      "MP-CAT-004",
+      "MP-CAT-007",
+      "MP-LOC-003",
+      "MP-PRO-004",
+      "MP-PRO-006",
+      "MP-PRO-020"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q002",
+      "MP-Q003",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q020",
+      "MP-Q022"
+    ]
+  },
+  {
+    "id": "MP-T027",
+    "title": "Implement verified browser reader",
+    "phase": "reader",
+    "depends_on": [
+      "MP-T012",
+      "MP-T019",
+      "MP-T024"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Open complete fragment URLs in a fresh browser, verify before presenting trusted authorship, and render semantic DOM.",
+      "Contain invalid content and show structured, recoverable verification errors.",
+      "Render /draft#d= payloads through bounded inert preview with an enduring Unsigned draft label; lazy-load its Markdown compiler separately and meet the 150 KiB gzip draft-preview JavaScript budget alongside the 100 KiB signed-reader budget."
+    ],
+    "tests": [
+      "MP-Q010",
+      "MP-Q014",
+      "MP-Q015",
+      "MP-Q016"
+    ],
+    "artifact_paths": [
+      "apps/web/src/reader/",
+      "apps/web/test/reader/"
+    ],
+    "risk_tags": [
+      "untrusted-input",
+      "privacy-boundary",
+      "accessibility"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-031",
+      "MP-API-033",
+      "MP-ARC-001",
+      "MP-ARC-004",
+      "MP-ARC-015",
+      "MP-CNT-003",
+      "MP-CNT-004",
+      "MP-CNT-005",
+      "MP-DRF-005",
+      "MP-DRF-007",
+      "MP-DRF-008",
+      "MP-PRO-003",
+      "MP-PRO-080",
+      "MP-PRO-081",
+      "MP-PRO-084",
+      "MP-RDR-001",
+      "MP-RDR-002",
+      "MP-RDR-003",
+      "MP-RDR-004",
+      "MP-RDR-005",
+      "MP-RDR-006",
+      "MP-RDR-007",
+      "MP-RDR-010",
+      "MP-SEC-002",
+      "MP-SEC-003",
+      "MP-SEC-006",
+      "MP-SEC-009"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q004",
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q012",
+      "MP-Q013",
+      "MP-Q014",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q018",
+      "MP-Q019",
+      "MP-Q020",
+      "MP-Q022",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T028",
+    "title": "Implement reader collection and navigation",
+    "phase": "reader",
+    "depends_on": [
+      "MP-T013",
+      "MP-T026",
+      "MP-T027"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Persist reader-selected verified editions at manifest.page and paginate within supplied snapshots.",
+      "Provide previous/next, missing-content recovery, and separate reader-library import/export.",
+      "Implement library.list, library.export/import, reader.preferences, explicit removal, and reachability-safe collection storage; collection backup contains public reader data and excludes author drafts."
+    ],
+    "tests": [
+      "MP-Q011",
+      "MP-Q012",
+      "Reader reload and library merge cases"
+    ],
+    "artifact_paths": [
+      "apps/web/src/reader/library/",
+      "apps/web/src/reader/navigation/"
+    ],
+    "risk_tags": [
+      "storage",
+      "accessibility"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-007",
+      "MP-API-014",
+      "MP-API-021",
+      "MP-API-022",
+      "MP-API-027",
+      "MP-API-031",
+      "MP-ARC-008",
+      "MP-ARC-011",
+      "MP-ARC-012",
+      "MP-CAT-002",
+      "MP-CAT-003",
+      "MP-CAT-005",
+      "MP-CAT-006",
+      "MP-CAT-007",
+      "MP-DAT-001",
+      "MP-DAT-005",
+      "MP-DAT-007",
+      "MP-LOC-004",
+      "MP-LOC-005",
+      "MP-LOC-006",
+      "MP-LOC-008",
+      "MP-PRO-006",
+      "MP-RDR-008"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q003",
+      "MP-Q005",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q012",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q020",
+      "MP-Q021",
+      "MP-Q022"
+    ]
+  },
+  {
+    "id": "MP-T029",
+    "title": "Implement complete studio workspace",
+    "phase": "authoring",
+    "depends_on": [
+      "MP-T018",
+      "MP-T020",
+      "MP-T023",
+      "MP-T025",
+      "MP-T026"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Connect publisher, publication, drafts, catalog ordering, preview, prepare, and publish into complete user journeys.",
+      "Expose save state, byte budget, passkey status, and backup actions through named controls.",
+      "Provide explicit draft-share controls and studio/import#d import preview; share only selected draft content/settings/assets and preserve existing work."
+    ],
+    "tests": [
+      "MP-Q005",
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q011",
+      "MP-Q012"
+    ],
+    "artifact_paths": [
+      "apps/web/src/studio/workspace/"
+    ],
+    "risk_tags": [
+      "accessibility",
+      "content"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-A11Y-001",
+      "MP-A11Y-002",
+      "MP-A11Y-003",
+      "MP-A11Y-004",
+      "MP-A11Y-005",
+      "MP-A11Y-006",
+      "MP-AGT-002",
+      "MP-API-027",
+      "MP-API-030",
+      "MP-API-032",
+      "MP-API-033",
+      "MP-ARC-009",
+      "MP-CNT-008",
+      "MP-DRF-001",
+      "MP-DRF-002",
+      "MP-DRF-006",
+      "MP-DRF-007",
+      "MP-DRF-008",
+      "MP-EDT-001",
+      "MP-EDT-012",
+      "MP-LOC-001",
+      "MP-LOC-002",
+      "MP-PRO-084",
+      "MP-PUB-001",
+      "MP-PUB-002",
+      "MP-PUB-003",
+      "MP-PUB-005",
+      "MP-PUB-007",
+      "MP-PUB-008"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q004",
+      "MP-Q005",
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q012",
+      "MP-Q013",
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q018",
+      "MP-Q019",
+      "MP-Q020",
+      "MP-Q022",
+      "MP-Q023",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T030",
+    "title": "Complete publication and application visual system",
+    "phase": "experience",
+    "depends_on": [
+      "MP-T020",
+      "MP-T027",
+      "MP-T029"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Apply the accepted editorial/zine design system across studio, reader, and empty/error states.",
+      "Verify typography, generated imprint, responsive layout, contrast, focus, and reduced motion."
+    ],
+    "tests": [
+      "MP-Q018",
+      "Visual fixture review at supported widths"
+    ],
+    "artifact_paths": [
+      "packages/themes/",
+      "apps/web/src/studio/styles/",
+      "apps/web/src/reader/styles/"
+    ],
+    "risk_tags": [
+      "accessibility"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-A11Y-005",
+      "MP-A11Y-006",
+      "MP-A11Y-007",
+      "MP-A11Y-008",
+      "MP-ARC-016",
+      "MP-ARC-017",
+      "MP-CNT-006",
+      "MP-CNT-007",
+      "MP-CNT-008",
+      "MP-PRO-005",
+      "MP-PUB-004",
+      "MP-RDR-004",
+      "MP-RDR-005"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q002",
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q010",
+      "MP-Q018",
+      "MP-Q022"
+    ]
+  },
+  {
+    "id": "MP-T031",
+    "title": "Implement offline application assets and updates",
+    "phase": "platform",
+    "depends_on": [
+      "MP-T027",
+      "MP-T029"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Support the documented offline operations with narrowly scoped application-asset caching.",
+      "Handle app updates and cached-version transitions without exposing fragments or corrupting local projects."
+    ],
+    "tests": [
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q021",
+      "Offline and update fault cases"
+    ],
+    "artifact_paths": [
+      "apps/web/src/studio/offline/",
+      "apps/web/src/reader/offline/"
+    ],
+    "risk_tags": [
+      "storage",
+      "privacy-boundary",
+      "migration"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-ARC-007",
+      "MP-DAT-008",
+      "MP-DAT-009",
+      "MP-LOC-009",
+      "MP-OPS-002",
+      "MP-OPS-003",
+      "MP-PRO-082",
+      "MP-PRO-083",
+      "MP-SEC-008"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q005",
+      "MP-Q012",
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q021",
+      "MP-Q022"
+    ]
+  },
+  {
+    "id": "MP-T032",
+    "title": "Complete error capability and recovery interfaces",
+    "phase": "experience",
+    "depends_on": [
+      "MP-T024",
+      "MP-T025",
+      "MP-T029"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Map every public error to a visible explanation, recoverable action, and programmatic result.",
+      "Cover unavailable passkeys/storage, cancellation, quota, stale preparation, missing content, and unsupported versions.",
+      "Expose project.selectBranch for authority, snapshot and publication-specific edition branches; accept only locally verified applicable heads, require explicit choice/revision, preserve all branches, and invalidate affected preparations."
+    ],
+    "tests": [
+      "MP-Q008",
+      "MP-Q012",
+      "MP-Q015",
+      "Error-to-control coverage"
+    ],
+    "artifact_paths": [
+      "apps/web/src/studio/recovery/",
+      "apps/web/src/reader/recovery/"
+    ],
+    "risk_tags": [
+      "accessibility"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-015",
+      "MP-API-022",
+      "MP-API-025",
+      "MP-API-026",
+      "MP-ARC-010",
+      "MP-CAT-005",
+      "MP-CAT-006",
+      "MP-DAT-006",
+      "MP-DAT-007",
+      "MP-DAT-008",
+      "MP-LOC-007",
+      "MP-LOC-008",
+      "MP-OPS-002",
+      "MP-OPS-003",
+      "MP-OPS-006",
+      "MP-PRO-006",
+      "MP-PRO-020",
+      "MP-PUB-006",
+      "MP-PUB-009",
+      "MP-RDR-006",
+      "MP-RDR-010",
+      "MP-SEC-007"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q002",
+      "MP-Q005",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q012",
+      "MP-Q014",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q019",
+      "MP-Q020",
+      "MP-Q021"
+    ]
+  },
+  {
+    "id": "MP-T033",
+    "title": "Complete keyboard and accessible interaction paths",
+    "phase": "experience",
+    "depends_on": [
+      "MP-T028",
+      "MP-T029",
+      "MP-T030",
+      "MP-T032"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Provide semantic landmarks, named controls, source textarea, focus management, and status announcements.",
+      "Finish every required journey with keyboard-only navigation before manual assistive-technology review."
+    ],
+    "tests": [
+      "MP-Q018",
+      "Automated accessibility checks",
+      "Keyboard journey suite"
+    ],
+    "artifact_paths": [
+      "apps/web/test/studio/accessibility/",
+      "apps/web/test/reader/accessibility/"
+    ],
+    "risk_tags": [
+      "accessibility"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-A11Y-001",
+      "MP-A11Y-002",
+      "MP-A11Y-003",
+      "MP-A11Y-004",
+      "MP-A11Y-005",
+      "MP-A11Y-006",
+      "MP-A11Y-007",
+      "MP-A11Y-008",
+      "MP-A11Y-009",
+      "MP-AGT-002",
+      "MP-ARC-016",
+      "MP-ARC-017",
+      "MP-CNT-006",
+      "MP-CNT-007",
+      "MP-QA-005",
+      "MP-RDR-004",
+      "MP-RDR-005"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q010",
+      "MP-Q018",
+      "MP-Q019",
+      "MP-Q020",
+      "MP-Q022"
+    ]
+  },
+  {
+    "id": "MP-T034",
+    "title": "Build public Astro product and documentation pages",
+    "phase": "public-site",
+    "depends_on": [
+      "MP-T003",
+      "MP-T004"
+    ],
+    "owner_role": "haiku",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Render useful public HTML for product, format, help, about, privacy, and contact routes.",
+      "Provide accurate metadata, navigation, app site-type declaration, and sitemap.",
+      "Place public page routes, Markdown representations, and permitted HTTP handlers in the shared apps/web Astro project; leave publication bodies and private draft state in the client."
+    ],
+    "tests": [
+      "MP-Q019",
+      "Initial HTML assertions",
+      "Public link validation"
+    ],
+    "artifact_paths": [
+      "apps/web/src/pages/",
+      "apps/web/src/layouts/"
+    ],
+    "risk_tags": [
+      "content",
+      "accessibility"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-AGT-001",
+      "MP-ARC-006",
+      "MP-OPS-006",
+      "MP-PRO-084",
+      "MP-SEC-008",
+      "MP-SEC-010"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q004",
+      "MP-Q010",
+      "MP-Q014",
+      "MP-Q016",
+      "MP-Q019",
+      "MP-Q022"
+    ]
+  },
+  {
+    "id": "MP-T035",
+    "title": "Implement shared Astro Worker routing, negotiation, and headers",
+    "phase": "public-site",
+    "depends_on": [
+      "MP-T027",
+      "MP-T034"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Serve public HTML/Markdown with correct content types, Vary behavior, statuses, and recoverable 404s.",
+      "Enforce studio/reader origin policy, static asset routing, and documented security headers.",
+      "Serve manifest.page and studio.manifest.page from one Astro/Cloudflare Worker version, selecting the correct surface at shared paths such as / and rejecting unsupported hosts or wrong-surface routes.",
+      "Run hostname, representation, and surface-header checks before relevant static-asset responses, including direct HTML paths and adapter asset fallback; apply assets.run_worker_first where required.",
+      "Keep the 49 core SDK operations local; Astro API endpoints implement only specified stateless HTTP behavior. An adopted RSS renderer uses this same Worker and retains its explicit optional consent and processing boundary.",
+      "Set session: false and imageService: passthrough, inspect generated bindings, and confirm the required deployment has no D1, R2, KV, session, or Images binding."
+    ],
+    "tests": [
+      "MP-Q016",
+      "MP-Q019",
+      "Header and cache variation tests",
+      "Host × route × method matrix for both production-equivalent hosts, unsupported hosts, and wrong-surface routes",
+      "Direct HTML, static fallback, and warm-cache probes preserve host-specific shells, security headers, MIME types, and Vary: Accept",
+      "Generated configuration and resource inventory confirms one Worker with Static Assets and no unintended session/image or content-storage bindings"
+    ],
+    "artifact_paths": [
+      "apps/web/src/server/",
+      "deployment/",
+      "apps/web/src/middleware.ts",
+      "apps/web/astro.config.mjs",
+      "apps/web/wrangler.jsonc"
+    ],
+    "risk_tags": [
+      "deployment",
+      "privacy-boundary"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-AGT-001",
+      "MP-AGT-003",
+      "MP-ARC-005",
+      "MP-ARC-006",
+      "MP-DAT-009",
+      "MP-OPS-001",
+      "MP-PRO-001",
+      "MP-PRO-002",
+      "MP-PRO-082",
+      "MP-PRO-083",
+      "MP-SEC-004"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": true,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q004",
+      "MP-Q014",
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q019",
+      "MP-Q020",
+      "MP-Q022"
+    ]
+  },
+  {
+    "id": "MP-T036",
+    "title": "Publish SDK schema and agent documentation",
+    "phase": "public-site",
+    "depends_on": [
+      "MP-T004",
+      "MP-T023",
+      "MP-T024",
+      "MP-T026",
+      "MP-T034"
+    ],
+    "owner_role": "haiku",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Document actual local operations, errors, schema downloads, fragment decoding, and passkey interaction.",
+      "Publish llms.txt and navigable usage guidance consistent with implemented contracts.",
+      "Deliver the working local CLI for inspect, verify, catalog, export and project validation using files/stdin, JSON output and stable exit statuses; full URLs remain decoder data and private fragments never enter remote tools.",
+      "Describe the local SDK and browser bridge separately from Astro HTTP endpoints; docs must not imply hosted publishing, signing, draft persistence, or hash-based content lookup."
+    ],
+    "tests": [
+      "MP-Q019",
+      "Documentation-to-schema coverage",
+      "Link and stale API checks"
+    ],
+    "artifact_paths": [
+      "apps/web/src/content/docs/",
+      "apps/web/public/llms.txt"
+    ],
+    "risk_tags": [
+      "content"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-AGT-003",
+      "MP-AGT-004",
+      "MP-API-004",
+      "MP-API-006",
+      "MP-API-017",
+      "MP-API-018",
+      "MP-API-019"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q002",
+      "MP-Q010",
+      "MP-Q016",
+      "MP-Q019",
+      "MP-Q020"
+    ]
+  },
+  {
+    "id": "MP-T037",
+    "title": "Implement documented browser agent bridge",
+    "phase": "agents",
+    "depends_on": [
+      "MP-T023",
+      "MP-T024",
+      "MP-T026"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Expose the accepted local SDK through a documented browser bridge with equivalent validation and results.",
+      "Enforce the trusted provider and approval policy for passkey authorization, including qualified unattended and approval-required modes, while preserving browser-activation requirements and the Studio/reader capability boundary.",
+      "Keep bridge operations local to the authorized client/runtime; HTTP endpoints and incoming URLs cannot invoke signing, publish a draft, or grant author-store access."
+    ],
+    "tests": [
+      "MP-Q020",
+      "MP-Q008",
+      "Bridge authorization and hostile-input cases"
+    ],
+    "artifact_paths": [
+      "packages/browser/src/agent-bridge/",
+      "packages/browser/test/agent-bridge/"
+    ],
+    "risk_tags": [
+      "signing",
+      "untrusted-input",
+      "privacy-boundary"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-A11Y-009",
+      "MP-AGT-002",
+      "MP-AGT-004",
+      "MP-AGT-005",
+      "MP-API-001",
+      "MP-API-002",
+      "MP-API-003",
+      "MP-API-004",
+      "MP-API-006",
+      "MP-API-017",
+      "MP-API-019",
+      "MP-API-028",
+      "MP-API-030",
+      "MP-API-033",
+      "MP-DRF-008"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q002",
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q013",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q018",
+      "MP-Q019",
+      "MP-Q020",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T038",
+    "title": "Validate factory task and evidence contracts",
+    "phase": "factory",
+    "depends_on": [
+      "MP-T001",
+      "MP-T004"
+    ],
+    "owner_role": "haiku",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Validate dependency references, lifecycle transitions, ownership, independent review, and evidence structure.",
+      "Reject fabricated or missing completion evidence and provide resumable checkpoint/handoff records."
+    ],
+    "tests": [
+      "MP-Q024",
+      "Task DAG validation",
+      "Invalid transition and evidence fixtures"
+    ],
+    "artifact_paths": [
+      "factory/schemas/",
+      "factory/templates/",
+      "factory/validate/"
+    ],
+    "risk_tags": [
+      "process"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-FAC-001",
+      "MP-FAC-002",
+      "MP-FAC-003",
+      "MP-FAC-004",
+      "MP-FAC-005",
+      "MP-FAC-006",
+      "MP-FAC-007",
+      "MP-FAC-008",
+      "MP-FAC-009",
+      "MP-FAC-010",
+      "MP-QA-008"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q024"
+    ]
+  },
+  {
+    "id": "MP-T039",
+    "title": "Build integrated browser journey suite",
+    "phase": "verification",
+    "depends_on": [
+      "MP-T028",
+      "MP-T029",
+      "MP-T031",
+      "MP-T032",
+      "MP-T033",
+      "MP-T037"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Run the complete draft-to-published-link-to-fresh-reader flow across automated browser projects.",
+      "Include backup/restore, included-edition navigation, editing round trips, cancellation, and error recovery.",
+      "Cover unsigned draft share, fresh-reader preview, explicit studio import and subsequent user-verified publication as separate trust transitions."
+    ],
+    "tests": [
+      "MP-Q005",
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q012",
+      "MP-Q018",
+      "MP-Q020"
+    ],
+    "artifact_paths": [
+      "tests/e2e/",
+      "tests/browser-projects/"
+    ],
+    "risk_tags": [
+      "verification"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-AGT-007",
+      "MP-API-020",
+      "MP-DRF-007",
+      "MP-DRF-008",
+      "MP-EDT-010",
+      "MP-QA-002"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q004",
+      "MP-Q005",
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q012",
+      "MP-Q013",
+      "MP-Q020",
+      "MP-Q022",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T040",
+    "title": "Conduct independent protocol and signing attack review",
+    "phase": "verification",
+    "depends_on": [
+      "MP-T009",
+      "MP-T010",
+      "MP-T012",
+      "MP-T023",
+      "MP-T024"
+    ],
+    "owner_role": "codex",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Attack the exact candidate revision using the protocol matrix and minimized reproducible inputs.",
+      "Close or assign every finding with severity, affected requirement, and required fix evidence."
+    ],
+    "tests": [
+      "MP-Q001",
+      "MP-Q002",
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q015"
+    ],
+    "artifact_paths": [
+      "evidence/adversarial/protocol/",
+      "tests/regressions/protocol/"
+    ],
+    "risk_tags": [
+      "protocol",
+      "signing",
+      "untrusted-input"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-OPS-004",
+      "MP-PRO-010",
+      "MP-PRO-011",
+      "MP-PRO-012",
+      "MP-PRO-013",
+      "MP-PRO-014",
+      "MP-PRO-020",
+      "MP-PRO-030",
+      "MP-PRO-031",
+      "MP-PRO-032",
+      "MP-PRO-040",
+      "MP-PRO-041",
+      "MP-PRO-070",
+      "MP-PRO-084",
+      "MP-QA-001",
+      "MP-QA-003",
+      "MP-QA-009",
+      "MP-SEC-001",
+      "MP-SEC-005"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q002",
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q012",
+      "MP-Q014",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q019",
+      "MP-Q021",
+      "MP-Q023",
+      "MP-Q024"
+    ]
+  },
+  {
+    "id": "MP-T041",
+    "title": "Conduct independent rendering and privacy review",
+    "phase": "verification",
+    "depends_on": [
+      "MP-T021",
+      "MP-T027",
+      "MP-T028",
+      "MP-T031",
+      "MP-T035",
+      "MP-T037"
+    ],
+    "owner_role": "codex",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Attempt content execution, origin crossing, unwanted network requests, fragment leakage, and unsafe import behavior.",
+      "Verify shared exports exclude drafts and unrelated private project data.",
+      "Attack draft/published type confusion, unsafe draft Markdown/media, misleading signature labels, draft fragment leakage and automatic import side effects.",
+      "Probe hostname confusion, direct/prerendered HTML access, static asset fallback, and cross-host or cross-representation cache reuse against the shared Worker; verify that local SDK mutations are absent from its public HTTP surface."
+    ],
+    "tests": [
+      "MP-Q013",
+      "MP-Q014",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q022",
+      "Shared-Worker host, static-asset bypass, and cache-partition attack cases"
+    ],
+    "artifact_paths": [
+      "evidence/adversarial/rendering/",
+      "tests/regressions/rendering/"
+    ],
+    "risk_tags": [
+      "untrusted-input",
+      "privacy-boundary"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-033",
+      "MP-ARC-005",
+      "MP-ARC-007",
+      "MP-CNT-003",
+      "MP-CNT-004",
+      "MP-CNT-005",
+      "MP-DAT-001",
+      "MP-DAT-009",
+      "MP-DRF-002",
+      "MP-DRF-003",
+      "MP-DRF-004",
+      "MP-DRF-005",
+      "MP-DRF-007",
+      "MP-OPS-004",
+      "MP-OPS-006",
+      "MP-PRO-001",
+      "MP-PRO-002",
+      "MP-PRO-003",
+      "MP-PRO-080",
+      "MP-PRO-081",
+      "MP-PRO-082",
+      "MP-PRO-083",
+      "MP-QA-003",
+      "MP-QA-009",
+      "MP-RDR-007",
+      "MP-SEC-002",
+      "MP-SEC-003",
+      "MP-SEC-004",
+      "MP-SEC-008",
+      "MP-SEC-009",
+      "MP-SEC-010"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q012",
+      "MP-Q013",
+      "MP-Q014",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q019",
+      "MP-Q021",
+      "MP-Q022",
+      "MP-Q023",
+      "MP-Q024",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T042",
+    "title": "Conduct storage crash quota and concurrency review",
+    "phase": "verification",
+    "depends_on": [
+      "MP-T025",
+      "MP-T031",
+      "MP-T039"
+    ],
+    "owner_role": "codex",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Inject storage errors, tab races, interrupted imports/commits, migrations, and update boundaries.",
+      "Demonstrate recovery to the highest acknowledged consistent state or the documented recoverable error."
+    ],
+    "tests": [
+      "MP-Q005",
+      "MP-Q009",
+      "MP-Q012",
+      "MP-Q021"
+    ],
+    "artifact_paths": [
+      "evidence/adversarial/storage/",
+      "tests/regressions/storage/"
+    ],
+    "risk_tags": [
+      "storage",
+      "migration"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-005",
+      "MP-API-021",
+      "MP-API-026",
+      "MP-ARC-009",
+      "MP-ARC-010",
+      "MP-ARC-011",
+      "MP-ARC-012",
+      "MP-CAT-005",
+      "MP-CAT-006",
+      "MP-DAT-002",
+      "MP-DAT-003",
+      "MP-DAT-004",
+      "MP-DAT-005",
+      "MP-DAT-006",
+      "MP-DRF-001",
+      "MP-DRF-006",
+      "MP-EDT-001",
+      "MP-EDT-012",
+      "MP-LOC-004",
+      "MP-LOC-005",
+      "MP-LOC-006",
+      "MP-LOC-008",
+      "MP-LOC-009",
+      "MP-OPS-002",
+      "MP-OPS-003",
+      "MP-PRO-060",
+      "MP-PUB-009",
+      "MP-QA-003",
+      "MP-QA-009",
+      "MP-RDR-008"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q005",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q012",
+      "MP-Q014",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q021",
+      "MP-Q022",
+      "MP-Q023",
+      "MP-Q024",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T043",
+    "title": "Verify real-device passkey lifecycle",
+    "phase": "verification",
+    "depends_on": [
+      "MP-T039",
+      "MP-T040"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Complete the supported physical-device registration, authorization, cancellation, credential-addition, and project-restore journeys.",
+      "Record exact browser/OS/authenticator configurations and any unsupported capability behavior."
+    ],
+    "tests": [
+      "MP-Q001",
+      "MP-Q004",
+      "MP-Q008",
+      "MP-Q012",
+      "Physical-device matrix"
+    ],
+    "artifact_paths": [
+      "evidence/devices/passkeys/"
+    ],
+    "risk_tags": [
+      "signing",
+      "verification"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-AGT-007",
+      "MP-API-010",
+      "MP-API-011",
+      "MP-API-012",
+      "MP-API-013",
+      "MP-DAT-003",
+      "MP-DAT-004",
+      "MP-DAT-008",
+      "MP-LOC-007",
+      "MP-OPS-005",
+      "MP-PRO-030",
+      "MP-PRO-031",
+      "MP-PRO-032",
+      "MP-PUB-001",
+      "MP-PUB-002",
+      "MP-PUB-005",
+      "MP-PUB-006",
+      "MP-PUB-008",
+      "MP-QA-004",
+      "MP-SEC-006",
+      "MP-SEC-007"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": true,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q004",
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q012",
+      "MP-Q015",
+      "MP-Q017",
+      "MP-Q019",
+      "MP-Q020",
+      "MP-Q021",
+      "MP-Q022",
+      "MP-Q024"
+    ]
+  },
+  {
+    "id": "MP-T044",
+    "title": "Verify real mobile editing and URL sharing",
+    "phase": "verification",
+    "depends_on": [
+      "MP-T039",
+      "MP-T041"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Exercise iPhone/Android keyboards, IME, selection, autocorrect, dictation, viewport changes, clipboard, and files.",
+      "Test actual selected share targets at warning and hard-limit tiers and preserve precise failure guidance.",
+      "Verify draft URL/file share and explicit import round trips on the recorded mobile/browser matrix, including oversized and truncated links."
+    ],
+    "tests": [
+      "MP-Q006",
+      "MP-Q013",
+      "MP-Q022",
+      "Physical mobile journeys"
+    ],
+    "artifact_paths": [
+      "evidence/devices/mobile-editing/",
+      "evidence/devices/sharing/"
+    ],
+    "risk_tags": [
+      "accessibility",
+      "verification"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-A11Y-005",
+      "MP-A11Y-006",
+      "MP-AGT-007",
+      "MP-CNT-005",
+      "MP-CNT-008",
+      "MP-DRF-002",
+      "MP-DRF-008",
+      "MP-EDT-001",
+      "MP-EDT-002",
+      "MP-EDT-003",
+      "MP-EDT-004",
+      "MP-EDT-005",
+      "MP-EDT-006",
+      "MP-EDT-008",
+      "MP-EDT-009",
+      "MP-EDT-012",
+      "MP-OPS-005",
+      "MP-PRO-050",
+      "MP-PUB-010",
+      "MP-QA-002",
+      "MP-QA-004",
+      "MP-RDR-009"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": true,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q004",
+      "MP-Q005",
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q012",
+      "MP-Q013",
+      "MP-Q014",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q018",
+      "MP-Q019",
+      "MP-Q020",
+      "MP-Q022",
+      "MP-Q024",
+      "MP-Q025",
+      "MP-Q026"
+    ]
+  },
+  {
+    "id": "MP-T045",
+    "title": "Complete manual accessibility assessment",
+    "phase": "verification",
+    "depends_on": [
+      "MP-T033",
+      "MP-T039"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Complete reader and author journeys with the required screen readers, keyboard, zoom/reflow, and touch access.",
+      "Record WCAG 2.2 AA findings and close all release-blocking access failures."
+    ],
+    "tests": [
+      "MP-Q018",
+      "VoiceOver",
+      "TalkBack",
+      "NVDA",
+      "Keyboard and zoom checklist"
+    ],
+    "artifact_paths": [
+      "evidence/accessibility/"
+    ],
+    "risk_tags": [
+      "accessibility",
+      "verification"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-A11Y-001",
+      "MP-A11Y-002",
+      "MP-A11Y-003",
+      "MP-A11Y-004",
+      "MP-A11Y-005",
+      "MP-A11Y-006",
+      "MP-A11Y-007",
+      "MP-A11Y-008",
+      "MP-A11Y-009",
+      "MP-AGT-002",
+      "MP-QA-005",
+      "MP-RDR-004",
+      "MP-RDR-005"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": true,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q006",
+      "MP-Q010",
+      "MP-Q018",
+      "MP-Q019",
+      "MP-Q020",
+      "MP-Q022"
+    ]
+  },
+  {
+    "id": "MP-T046",
+    "title": "Measure performance and bundle budgets",
+    "phase": "verification",
+    "depends_on": [
+      "MP-T039",
+      "MP-T041"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Measure the pinned benchmark corpus on recorded desktop/mobile profiles and publish median/p95 evidence.",
+      "Meet reader/editor payload, response, autosave, resource, and URL-sharing budgets or obtain an explicit scope decision."
+    ],
+    "tests": [
+      "MP-Q015",
+      "MP-Q022",
+      "MP-Q023",
+      "Benchmark reproducibility"
+    ],
+    "artifact_paths": [
+      "benchmarks/",
+      "evidence/performance/"
+    ],
+    "risk_tags": [
+      "verification"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-QA-006"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q015",
+      "MP-Q023"
+    ]
+  },
+  {
+    "id": "MP-T047",
+    "title": "Verify compatibility and independent decoding",
+    "phase": "verification",
+    "depends_on": [
+      "MP-T005",
+      "MP-T024",
+      "MP-T025",
+      "MP-T039"
+    ],
+    "owner_role": "codex",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Verify the same fixture hashes and signatures through an independent reference path.",
+      "Demonstrate previous supported bundle versions and project migrations survive the candidate update."
+    ],
+    "tests": [
+      "MP-Q002",
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q021",
+      "Independent implementation comparison"
+    ],
+    "artifact_paths": [
+      "tooling/reference/",
+      "evidence/compatibility/"
+    ],
+    "risk_tags": [
+      "protocol",
+      "migration"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-API-016",
+      "MP-API-018",
+      "MP-API-020",
+      "MP-API-029",
+      "MP-ARC-002",
+      "MP-ARC-003",
+      "MP-LOC-009",
+      "MP-OPS-004",
+      "MP-PRO-010",
+      "MP-PRO-011",
+      "MP-PRO-012",
+      "MP-PRO-013",
+      "MP-PRO-014",
+      "MP-PRO-040",
+      "MP-PRO-041",
+      "MP-QA-001"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q001",
+      "MP-Q002",
+      "MP-Q003",
+      "MP-Q004",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q014",
+      "MP-Q015",
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q020",
+      "MP-Q021",
+      "MP-Q023",
+      "MP-Q024"
+    ]
+  },
+  {
+    "id": "MP-T048",
+    "title": "Verify public agent-readiness requirements",
+    "phase": "verification",
+    "depends_on": [
+      "MP-T035",
+      "MP-T036",
+      "MP-T039"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Run authorized public staging/site checks and archive the applicable Is Agentic report with evidence and timestamp.",
+      "Validate public HTML, Markdown negotiation, controls, errors, and documentation while testing fragment operation locally.",
+      "Capture authorized is-agentic baseline and candidate reports, exact build/source/timestamp/report URL and raw check evidence; produce per-check deltas and individually reviewed expiring applicability exemptions, with unavailable reports recorded as blocked.",
+      "Probe the single-Worker host/route/method matrix, direct/static document paths, and warm HTML/Markdown cache variants on authorized synthetic staging hosts before closing MP-Q019."
+    ],
+    "tests": [
+      "MP-Q019",
+      "MP-Q020",
+      "Applicable Is Agentic checks",
+      "Public route probes",
+      "Shared-Worker origin selection and static/negotiated representation probes"
+    ],
+    "artifact_paths": [
+      "evidence/agent-readiness/"
+    ],
+    "risk_tags": [
+      "deployment",
+      "verification"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-A11Y-009",
+      "MP-AGT-001",
+      "MP-AGT-003",
+      "MP-AGT-004",
+      "MP-AGT-006",
+      "MP-ARC-006",
+      "MP-QA-007"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": true,
+    "acceptance_case_ids": [
+      "MP-Q016",
+      "MP-Q018",
+      "MP-Q019",
+      "MP-Q020"
+    ]
+  },
+  {
+    "id": "MP-T049",
+    "title": "Accept feature-complete release candidate",
+    "phase": "release",
+    "depends_on": [
+      "MP-T038",
+      "MP-T040",
+      "MP-T041",
+      "MP-T042",
+      "MP-T043",
+      "MP-T044",
+      "MP-T045",
+      "MP-T046",
+      "MP-T047",
+      "MP-T048",
+      "MP-T057",
+      "MP-T064"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Confirm every required feature has passing evidence on the integrated revision and close critical/high findings.",
+      "Record reproducible build, dependency/license review, support matrix, compatibility, rollback plan, and authorized release scope.",
+      "Record the single-Worker deployment manifest, both intended production hostnames, generated configuration, and expected Static Assets-only resource bindings for the release candidate."
+    ],
+    "tests": [
+      "G0",
+      "G1",
+      "G2",
+      "G3",
+      "G4",
+      "G5",
+      "Requirements-to-evidence completeness"
+    ],
+    "artifact_paths": [
+      "release/release-manifest.json",
+      "release/notes.md",
+      "release/rollback.md"
+    ],
+    "risk_tags": [
+      "release",
+      "deployment"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-AGT-006",
+      "MP-AGT-007",
+      "MP-FAC-001",
+      "MP-FAC-002",
+      "MP-FAC-003",
+      "MP-FAC-004",
+      "MP-FAC-005",
+      "MP-FAC-006",
+      "MP-FAC-007",
+      "MP-FAC-008",
+      "MP-FAC-009",
+      "MP-FAC-010",
+      "MP-OPS-004",
+      "MP-OPS-005",
+      "MP-QA-002",
+      "MP-QA-007",
+      "MP-QA-008",
+      "MP-QA-009"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q005",
+      "MP-Q006",
+      "MP-Q007",
+      "MP-Q008",
+      "MP-Q009",
+      "MP-Q010",
+      "MP-Q011",
+      "MP-Q012",
+      "MP-Q014",
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q019",
+      "MP-Q020",
+      "MP-Q021",
+      "MP-Q022",
+      "MP-Q023",
+      "MP-Q024"
+    ]
+  },
+  {
+    "id": "MP-T050",
+    "title": "Deploy authorized release and verify rollback path",
+    "phase": "release",
+    "depends_on": [
+      "MP-T049"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Deploy only within the recorded authorization, verify exact build/header delivery, and run synthetic production smoke checks.",
+      "Verify rollback or forward-fix recovery preserves compatible local data and prior edition reading.",
+      "Deploy the same Astro Worker version and bundled assets behind manifest.page and studio.manifest.page, with staging isolated as its own deployment and credential/origin profile.",
+      "Verify hostname selection, static-bypass protection, method/status behavior, HTML/Markdown MIME and Vary headers, and warmed cache separation on the actual deployment.",
+      "Inspect deployed resources to confirm no D1, R2, KV, session, or Images binding was provisioned; verify host-specific AASA metadata without redirects when the native association capability is enabled.",
+      "Exercise coordinated Worker/assets rollback while retaining supported assets and compatible local data; confirm ordinary publishing sends no publication payload to an Astro endpoint."
+    ],
+    "tests": [
+      "G6",
+      "MP-Q010",
+      "MP-Q016",
+      "MP-Q019",
+      "Deployment and rollback verification",
+      "Production host × route × method and static-asset bypass matrix",
+      "Generated/deployed binding inventory and exact code/assets version comparison",
+      "Host-specific native association response check when enabled"
+    ],
+    "artifact_paths": [
+      "release/deployments/",
+      "evidence/production/"
+    ],
+    "risk_tags": [
+      "deployment",
+      "release"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-FAC-010",
+      "MP-OPS-001",
+      "MP-OPS-005",
+      "MP-PRO-082",
+      "MP-PRO-083",
+      "MP-SEC-004"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": true,
+    "acceptance_case_ids": [
+      "MP-Q004",
+      "MP-Q014",
+      "MP-Q016",
+      "MP-Q017",
+      "MP-Q019",
+      "MP-Q024"
+    ]
+  },
+  {
+    "id": "MP-T051",
+    "title": "Freeze print contracts and independent layout fixtures",
+    "phase": "contract",
+    "release_scope": "core",
+    "depends_on": [
+      "MP-T004",
+      "MP-T017"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Freeze PRINT.md's A4/A3 integer geometry, source binding, local recipe, prepared plan, diagnostics and four-operation contracts without changing signed edition identity.",
+      "Publish independent fixtures for exact dimensions, mini-eight placement/rotation, padded booklet ordering, reading pages, immutable source coverage and print error categories.",
+      "Record pinned fonts, shaping/layout versions, stylesheet ownership, supported writing systems and capability boundaries; make print exports a separately selectable extension."
+    ],
+    "tests": [
+      "Validate print request/response, recipe and layout-plan fixtures against the frozen schemas, including unknown-field and source-binding rejection.",
+      "Independently calculate A4/A3 panel bounds, all eight mini positions and booklet first/last/middle-sheet expectations before implementation exists."
+    ],
+    "artifact_paths": [
+      "packages/core/src/print/contracts/",
+      "packages/core/test/print/fixtures/",
+      "docs/print/"
+    ],
+    "risk_tags": [
+      "architecture",
+      "untrusted-input"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-PRT-001",
+      "MP-PRT-002",
+      "MP-PRT-003",
+      "MP-PRT-019",
+      "MP-PRT-020",
+      "MP-PRT-024",
+      "MP-PRT-027"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q027",
+      "MP-Q028",
+      "MP-Q029",
+      "MP-Q030",
+      "MP-Q031",
+      "MP-Q032"
+    ]
+  },
+  {
+    "id": "MP-T052",
+    "title": "Implement bounded typography and full-source pagination",
+    "phase": "core",
+    "release_scope": "core",
+    "depends_on": [
+      "MP-T019",
+      "MP-T051"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Create a portable print composition model from the selected verified edition's inert source and allowed assets, retaining a complete ordered coverage map to the original content.",
+      "Use pinned font metrics and shaping with explicit script support, widow/orphan and heading rules, breakable block policies and a bounded fit search.",
+      "Respect the minimum approved type size and content/page/resource limits; return actionable overset or unsupported-layout diagnostics without dropping, summarizing or rewriting content."
+    ],
+    "tests": [
+      "Run fixture-level layout checks for paragraphs, headings, lists, tables, code, links, image captions and defined fallback representations.",
+      "Check source-order coverage, duplicates, missing ranges, combining marks, bidi/CJK cases, unbreakable runs and highly compressible long content.",
+      "Terminate repeated reflow, cancellation and resource-boundary inputs within declared budgets while preserving the source digest."
+    ],
+    "artifact_paths": [
+      "packages/core/src/print/composition/",
+      "packages/core/test/print/composition/"
+    ],
+    "risk_tags": [
+      "content",
+      "untrusted-input",
+      "verification"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-PRT-001",
+      "MP-PRT-007",
+      "MP-PRT-008",
+      "MP-PRT-009",
+      "MP-PRT-010",
+      "MP-PRT-022",
+      "MP-PRT-023",
+      "MP-PRT-024",
+      "MP-PRT-027"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q027",
+      "MP-Q028",
+      "MP-Q029",
+      "MP-Q030",
+      "MP-Q031"
+    ]
+  },
+  {
+    "id": "MP-T053",
+    "title": "Implement print styles, covers and image crop planning",
+    "phase": "experience",
+    "release_scope": "core",
+    "depends_on": [
+      "MP-T020",
+      "MP-T021",
+      "MP-T052"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Implement the Literary, Dispatch and Gallery app-owned styles, covers and derived publication branding through approved typography and layout tokens.",
+      "Implement image contain/cover behavior, normalized focal points and bounded zoom, with source-aware preview and retained-pixel PPI calculations.",
+      "Enforce physical safe areas and actual text/image frame bounds; provide legibility and image-density diagnostics with explicit user choices."
+    ],
+    "tests": [
+      "Compare the same synthetic edition across all three styles at A4 and A3 using pinned-font visual fixtures and content coverage assertions.",
+      "Check edge/corner focal points, extreme aspect ratios, maximum zoom, zero/invalid crop geometry and effective-PPI boundary calculations.",
+      "Verify cover/colophon/branding allocations and safe bounds preserve the selected edition and remain usable in monochrome output."
+    ],
+    "artifact_paths": [
+      "packages/core/src/print/styles/",
+      "packages/core/src/print/images/",
+      "packages/core/test/print/styles/"
+    ],
+    "risk_tags": [
+      "content",
+      "accessibility"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-PRT-008",
+      "MP-PRT-009",
+      "MP-PRT-011",
+      "MP-PRT-012",
+      "MP-PRT-013",
+      "MP-PRT-014",
+      "MP-PRT-015",
+      "MP-PRT-027"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q027",
+      "MP-Q028",
+      "MP-Q029",
+      "MP-Q031",
+      "MP-Q032"
+    ]
+  },
+  {
+    "id": "MP-T054",
+    "title": "Implement A4/A3 imposition and print preflight",
+    "phase": "core",
+    "release_scope": "core",
+    "depends_on": [
+      "MP-T051",
+      "MP-T052",
+      "MP-T053"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Build exact-unit mini-eight, padded four-to-thirty-two-page booklet and one-to-sixty-four-page reading plans for A4 and A3.",
+      "Keep logical pagination separate from imposed sheet coordinates, page rotations, guide geometry and duplex instructions.",
+      "Preflight every plan for source completeness, page capacity, safe bounds, retained PPI, readability and declared limits; produce stable diagnostics and a complete readable fallback.",
+      "Generate content-free numbered orientation proofs and a 100 mm calibration ruler through the same geometry/imposition path, including before any publication is selected."
+    ],
+    "tests": [
+      "Check independent expected sheet maps for every supported booklet page count, including blank padding, covers and inverse reading-order reconstruction.",
+      "Verify mini-eight top/bottom rows, rotations, quarter creases and central slit; verify exact A4/A3 units and physical extent without cumulative float drift.",
+      "Test short, exact-fit and overset editions, conflicting layout constraints, safe-bound crossings and stale proof/preflight bindings."
+    ],
+    "artifact_paths": [
+      "packages/core/src/print/imposition/",
+      "packages/core/src/print/preflight/",
+      "packages/core/test/print/geometry/"
+    ],
+    "risk_tags": [
+      "content",
+      "untrusted-input"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-PRT-002",
+      "MP-PRT-003",
+      "MP-PRT-004",
+      "MP-PRT-005",
+      "MP-PRT-006",
+      "MP-PRT-007",
+      "MP-PRT-010",
+      "MP-PRT-013",
+      "MP-PRT-014",
+      "MP-PRT-015",
+      "MP-PRT-016",
+      "MP-PRT-018",
+      "MP-PRT-022",
+      "MP-PRT-023",
+      "MP-PRT-025",
+      "MP-PRT-027"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q027",
+      "MP-Q028",
+      "MP-Q029",
+      "MP-Q030",
+      "MP-Q031",
+      "MP-Q032"
+    ]
+  },
+  {
+    "id": "MP-T055",
+    "title": "Implement local print API and portable recipes",
+    "phase": "sdk",
+    "release_scope": "core",
+    "depends_on": [
+      "MP-T024",
+      "MP-T054"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Implement print.prepare, print.preview, print.proof and print.open with exact source/recipe/layout bindings, typed errors and documented reader/studio capability behavior.",
+      "Keep recipes unsigned, portable and in memory unless explicitly exported as .manifest-print; revalidate the source after reload, reject unsafe settings/stale identities/expired sessions, and add no hidden state to closed project/collection backup schemas.",
+      "Keep preparation, preview and proof generation free of privileged gestures; require the actual supported user interaction for browser print opening and report its final physical outcome as unknown.",
+      "Provide bounded sessions, cancellation, offline use after required assets are cached and agent-visible parity without a content upload or signing operation."
+    ],
+    "tests": [
+      "Run local contract/integration tests for all four operations, source substitution, session eviction, recipe import/versioning and stale-plan rejection.",
+      "Verify cancellation, unavailable fonts/assets, resource exhaustion and unavailable print capabilities produce stable errors with preserved local work.",
+      "Assert print.open invocation and afterprint/cancel behavior never report that paper or a file was successfully produced."
+    ],
+    "artifact_paths": [
+      "packages/core/src/print/api/",
+      "packages/browser-adapter/src/print/",
+      "packages/core/test/print/api/"
+    ],
+    "risk_tags": [
+      "untrusted-input",
+      "privacy-boundary",
+      "architecture"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-PRT-001",
+      "MP-PRT-016",
+      "MP-PRT-017",
+      "MP-PRT-018",
+      "MP-PRT-019",
+      "MP-PRT-020",
+      "MP-PRT-022",
+      "MP-PRT-023",
+      "MP-PRT-024",
+      "MP-PRT-025",
+      "MP-PRT-026"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q027",
+      "MP-Q028",
+      "MP-Q030",
+      "MP-Q031",
+      "MP-Q032"
+    ]
+  },
+  {
+    "id": "MP-T056",
+    "title": "Integrate accessible print studio and browser print views",
+    "phase": "experience",
+    "release_scope": "core",
+    "depends_on": [
+      "MP-T027",
+      "MP-T029",
+      "MP-T031",
+      "MP-T033",
+      "MP-T055"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Deliver reading-order and imposed previews, A4/A3 format/style controls, crop controls, diagnostics, numbered/calibration proofs and browser print action through the public UI.",
+      "Expose all non-gesture preparation and selection controls through the documented local API/agent bridge, with equivalent errors and source bindings.",
+      "Keep print tooling lazy, offline-capable after asset availability, cancellable and within declared budgets; isolate application controls from printed content and preserve local settings.",
+      "Provide keyboard and assistive-technology access, accurate loading/error/unknown-outcome states, and clear actual-size/duplex instructions without embedding the full private fragment in printed links or marks."
+    ],
+    "tests": [
+      "Exercise integrated source selection, format/style/crop changes, local recipe round trip, reading/imposed previews and proof generation on the supported browser matrix.",
+      "Check keyboard controls, accessible preview descriptions, live diagnostic announcements, cancellation and recovery without source mutation.",
+      "Verify print-media styles, sheet bounds, correct view selection, lazy-load/network behavior and browser print invocation under real activation constraints."
+    ],
+    "artifact_paths": [
+      "apps/web/src/reader/print/",
+      "apps/web/src/studio/print/",
+      "packages/browser-adapter/test/print/",
+      "tests/e2e/print/"
+    ],
+    "risk_tags": [
+      "accessibility",
+      "privacy-boundary",
+      "verification"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-PRT-002",
+      "MP-PRT-004",
+      "MP-PRT-005",
+      "MP-PRT-006",
+      "MP-PRT-011",
+      "MP-PRT-012",
+      "MP-PRT-013",
+      "MP-PRT-014",
+      "MP-PRT-016",
+      "MP-PRT-017",
+      "MP-PRT-018",
+      "MP-PRT-019",
+      "MP-PRT-021",
+      "MP-PRT-022",
+      "MP-PRT-023",
+      "MP-PRT-024",
+      "MP-PRT-025",
+      "MP-PRT-026",
+      "MP-PRT-028"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q027",
+      "MP-Q028",
+      "MP-Q029",
+      "MP-Q030",
+      "MP-Q031",
+      "MP-Q032"
+    ]
+  },
+  {
+    "id": "MP-T057",
+    "title": "Verify print integrity, adversarial cases and physical folds",
+    "phase": "verification",
+    "release_scope": "core",
+    "depends_on": [
+      "MP-T039",
+      "MP-T041",
+      "MP-T056"
+    ],
+    "owner_role": "codex",
+    "reviewer_role": "opus",
+    "acceptance": [
+      "Execute MP-Q027 through MP-Q032 with independent source/geometry checks, adversarial recipe/content inputs and exact candidate evidence.",
+      "Record physical A4/A3 calibration, mini folds and supported duplex booklet proofs with page order/orientation, safe bounds and typography reviewed against PRINT.md's release criteria.",
+      "Verify browser/platform limitations, accessibility, mobile resource budgets, cancellation and privacy; preserve blocked device/printer checks as blocked.",
+      "Close all blocking findings through separate fixes and fresh review; do not treat a digital preview or successful print invocation as physical print evidence."
+    ],
+    "tests": [
+      "MP-Q027",
+      "MP-Q028",
+      "MP-Q029",
+      "MP-Q030",
+      "MP-Q031",
+      "MP-Q032",
+      "Independent adversarial report, exact-build browser results and photographed/measured physical proof records."
+    ],
+    "artifact_paths": [
+      "tests/print/",
+      "evidence/print/",
+      "reviews/print/"
+    ],
+    "risk_tags": [
+      "untrusted-input",
+      "privacy-boundary",
+      "verification"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-PRT-001",
+      "MP-PRT-002",
+      "MP-PRT-003",
+      "MP-PRT-004",
+      "MP-PRT-005",
+      "MP-PRT-006",
+      "MP-PRT-007",
+      "MP-PRT-008",
+      "MP-PRT-009",
+      "MP-PRT-010",
+      "MP-PRT-011",
+      "MP-PRT-012",
+      "MP-PRT-013",
+      "MP-PRT-014",
+      "MP-PRT-015",
+      "MP-PRT-016",
+      "MP-PRT-017",
+      "MP-PRT-018",
+      "MP-PRT-019",
+      "MP-PRT-020",
+      "MP-PRT-021",
+      "MP-PRT-022",
+      "MP-PRT-023",
+      "MP-PRT-024",
+      "MP-PRT-025",
+      "MP-PRT-026",
+      "MP-PRT-027",
+      "MP-PRT-028"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": true,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q027",
+      "MP-Q028",
+      "MP-Q029",
+      "MP-Q030",
+      "MP-Q031",
+      "MP-Q032"
+    ]
+  },
+  {
+    "id": "MP-T058",
+    "title": "Deliver optional vector printer export and physical proof",
+    "phase": "experience",
+    "release_scope": "print-export-extension",
+    "depends_on": [
+      "MP-T055",
+      "MP-T056",
+      "MP-T057"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Implement the optional local downloadable printer export capability with vector/selectable text, licensed embedded fonts, exact page dimensions and declared printer profile/preflight behavior.",
+      "Preserve source, layout, guides, source identity and safe bounds; validate exported bytes independently and handle unsupported font/script/output capabilities explicitly.",
+      "Meet extension input/resource/cancellation/privacy rules and complete MP-Q033's physical printer proof before GX1 approval.",
+      "Keep printer export optional: unavailable or unselected export support does not prevent core browser printing or G5 completion."
+    ],
+    "tests": [
+      "MP-Q033",
+      "Inspect the exported PDF with an independent parser and renderer for page geometry, text extraction, fonts, source coverage and unsafe/external actions.",
+      "Measure a physical calibration/printed specimen from the supported A4/A3 printer profile and retain exact export/candidate evidence."
+    ],
+    "artifact_paths": [
+      "packages/print-export/src/pdf/",
+      "packages/print-export/test/pdf/",
+      "evidence/print-export/printer/"
+    ],
+    "risk_tags": [
+      "untrusted-input",
+      "privacy-boundary",
+      "verification"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-PEX-001",
+      "MP-PEX-002",
+      "MP-PEX-003",
+      "MP-PEX-010",
+      "MP-PEX-011",
+      "MP-PEX-012",
+      "MP-PEX-013",
+      "MP-PEX-014"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": true,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q033",
+      "MP-Q034",
+      "MP-Q035",
+      "MP-Q036"
+    ]
+  },
+  {
+    "id": "MP-T059",
+    "title": "Implement optional pen palette and multicolor dither planning",
+    "phase": "core",
+    "release_scope": "print-export-extension",
+    "depends_on": [
+      "MP-T053",
+      "MP-T054"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Implement explicit physical pen palettes and the versioned multicolor dithering/quantization policy in a bounded local computation path.",
+      "Use physical pen mark geometry, paper/background assumptions and actual cropped source pixels; expose per-pen previews, mark/path estimates and quality diagnostics.",
+      "Keep output deterministic for the documented seed/version/settings, cancellable and within density, path-count, memory and time limits."
+    ],
+    "tests": [
+      "MP-Q034",
+      "Check palette membership, color separation, seeded reproducibility, physical mark extents and retained-crop geometry on independent small-image fixtures.",
+      "Exercise all-black/all-white/transparency/gradient fixtures, unavailable pens, extreme density, duplicate palette entries and cancellation."
+    ],
+    "artifact_paths": [
+      "packages/print-export/src/dither/",
+      "packages/print-export/src/plotter-plan/",
+      "packages/print-export/test/dither/"
+    ],
+    "risk_tags": [
+      "content",
+      "verification"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-PEX-001",
+      "MP-PEX-004",
+      "MP-PEX-005",
+      "MP-PEX-006",
+      "MP-PEX-007",
+      "MP-PEX-009",
+      "MP-PEX-011",
+      "MP-PEX-014"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q033",
+      "MP-Q034",
+      "MP-Q035",
+      "MP-Q036"
+    ]
+  },
+  {
+    "id": "MP-T060",
+    "title": "Implement optional layered plotter SVG export",
+    "phase": "experience",
+    "release_scope": "print-export-extension",
+    "depends_on": [
+      "MP-T055",
+      "MP-T059"
+    ],
+    "owner_role": "sonnet",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Produce bounded local SVG files with physical dimensions, explicit pen layers, safe path/stroke geometry and the documented pen/path ordering.",
+      "Convert supported text to licensed font outlines with a visible semantic reading equivalent; reject unsafe external resources, script, foreignObject and unsupported geometry.",
+      "Match the preview and per-pen statistics to the exported paths, provide independent conformance inspection and preserve original edition/source identity.",
+      "Export files for user-controlled plotting without automatic connection, movement or machine commands."
+    ],
+    "tests": [
+      "MP-Q035",
+      "Parse exported SVG independently, reconstruct bounds/layers/pen sequence, and compare path and mark statistics with the plan.",
+      "Attack imported settings and generated attributes, enforce stroke-envelope bounds and resource caps, and verify cancellation leaves no partial successful export."
+    ],
+    "artifact_paths": [
+      "packages/print-export/src/svg/",
+      "packages/print-export/test/svg/",
+      "apps/web/src/studio/plotter-export/"
+    ],
+    "risk_tags": [
+      "untrusted-input",
+      "privacy-boundary",
+      "content"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-PEX-001",
+      "MP-PEX-006",
+      "MP-PEX-007",
+      "MP-PEX-008",
+      "MP-PEX-009",
+      "MP-PEX-010",
+      "MP-PEX-011",
+      "MP-PEX-012",
+      "MP-PEX-014"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q033",
+      "MP-Q034",
+      "MP-Q035",
+      "MP-Q036"
+    ]
+  },
+  {
+    "id": "MP-T061",
+    "title": "Verify optional pen-plotter output and physical registration",
+    "phase": "verification",
+    "release_scope": "print-export-extension",
+    "depends_on": [
+      "MP-T059",
+      "MP-T060"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Execute independent MP-Q034–MP-Q036 integration, security and physical plotting checks for the selected supported device/pen profile.",
+      "Record per-pen registration, color/density behavior, glyph/mark legibility, physical extents, path ordering and measured vs estimated output statistics.",
+      "Require exact candidate, export, paper/pen/profile, calibration and measured artifact evidence; unavailable hardware remains blocked for GX2 only.",
+      "Keep GX2 approval independent from GX1 printer export and all core completion/deployment gates."
+    ],
+    "tests": [
+      "MP-Q034",
+      "MP-Q035",
+      "MP-Q036",
+      "Independent SVG/path review followed by user-controlled physical plotting and measured registration/legibility evidence."
+    ],
+    "artifact_paths": [
+      "tests/print-export/plotter/",
+      "evidence/print-export/plotter/",
+      "reviews/print-export/"
+    ],
+    "risk_tags": [
+      "untrusted-input",
+      "verification"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-PEX-001",
+      "MP-PEX-006",
+      "MP-PEX-009",
+      "MP-PEX-012",
+      "MP-PEX-013",
+      "MP-PEX-014"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": true,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q033",
+      "MP-Q034",
+      "MP-Q035",
+      "MP-Q036"
+    ]
+  },
+  {
+    "id": "MP-T062",
+    "title": "Implement actor-neutral passkey custody and capability contracts",
+    "phase": "agents",
+    "release_scope": "core",
+    "depends_on": [
+      "MP-T004",
+      "MP-T008",
+      "MP-T015",
+      "MP-T023",
+      "MP-T037"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Implement HUMAN-AGENTS.md's distinct actor ownership and approval-policy concepts through the documented SDK and provider adapter; agents can own founding passkeys and publication projects.",
+      "Report actual registration/assertion/provider capabilities and limitations, including both required publishing profiles, with source-bound assurance/audit receipts.",
+      "Preserve ordinary WebAuthn origin/RP/challenge/UP/UV verification and immutable publishing semantics; unavailable provider behavior remains explicitly unavailable.",
+      "Keep private keys under genuine passkey-provider custody, outside source/project exports, logs, model context and factory checkpoints; define recoverable project/provider lifecycle behavior."
+    ],
+    "tests": [
+      "Validate actor/approval/custody/capability schemas and stale/unsupported provider responses at the adapter boundary.",
+      "Check founding-key identity, public capability/assurance receipts, key-material exclusion and restart/recovery contracts using clearly labeled fixtures.",
+      "Confirm synthetic or virtual authenticator fixtures cannot set real-provider acceptance or satisfy the release profile gate."
+    ],
+    "artifact_paths": [
+      "packages/core/src/actors/",
+      "packages/core/src/identity/",
+      "packages/signer-adapter/",
+      "packages/core/test/actors/"
+    ],
+    "risk_tags": [
+      "protocol",
+      "signing",
+      "privacy-boundary",
+      "architecture"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-ACT-001",
+      "MP-ACT-002",
+      "MP-ACT-005",
+      "MP-ACT-007",
+      "MP-ACT-009",
+      "MP-ACT-010"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q037",
+      "MP-Q038",
+      "MP-Q039"
+    ]
+  },
+  {
+    "id": "MP-T063",
+    "title": "Verify both real-provider agent publishing profiles",
+    "phase": "verification",
+    "release_scope": "core",
+    "depends_on": [
+      "MP-T039",
+      "MP-T043",
+      "MP-T062"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Implement and verify agent-owned fully unattended registration and publishing from an empty project with no Manifest credential, under recorded standing authorization and genuine supported passkey-provider semantics.",
+      "Implement and verify the separately selected approval-required path, binding approval to the exact prepared commit and rejecting wrong-commit, expired, reused or cancelled approvals.",
+      "For both profiles, start from a new identity, author/revise/publish, open in a fresh reader, restart, publish a second edition, verify lineage, and exercise supported credential addition/retirement/recovery plus identical idempotence, revision and cancellation behavior.",
+      "Pass both actual provider/profile journeys before core release. Provider availability is currently unresolved; experimental candidates, mocked UP/UV flags, CDP authenticators, ordinary signing keys and unsupported declarations cannot close this task."
+    ],
+    "tests": [
+      "MP-Q037",
+      "MP-Q038",
+      "Record real provider/version/runtime configuration and exact positive/negative assertion evidence for both required publishing profiles.",
+      "Reproduce wrong-commit approval, stale preparation, cancellation, duplicate retry and process restart failures; independently verify successful assertion bytes."
+    ],
+    "artifact_paths": [
+      "packages/signer-adapter/test/providers/",
+      "tests/agents/publishing/",
+      "evidence/agents/providers/",
+      "reviews/agents/publishing/"
+    ],
+    "risk_tags": [
+      "protocol",
+      "signing",
+      "privacy-boundary",
+      "verification",
+      "architecture"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-ACT-002",
+      "MP-ACT-003",
+      "MP-ACT-004",
+      "MP-ACT-005",
+      "MP-ACT-006",
+      "MP-ACT-007",
+      "MP-ACT-010",
+      "MP-ACT-014"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": true,
+    "requires_authorized_external_target": false,
+    "acceptance_case_ids": [
+      "MP-Q037",
+      "MP-Q038",
+      "MP-Q039"
+    ]
+  },
+  {
+    "id": "MP-T064",
+    "title": "Verify full actor parity, publication RSS opt-in and public validation",
+    "phase": "agents",
+    "release_scope": "core",
+    "depends_on": [
+      "MP-T048",
+      "MP-T056",
+      "MP-T062",
+      "MP-T063"
+    ],
+    "owner_role": "opus",
+    "reviewer_role": "codex",
+    "acceptance": [
+      "Complete equivalent human/agent access to identity, publication, draft, asset, prepare/publish, read/catalog, backup/recovery, print and installed export workflows through the documented UI/SDK/CLI surfaces.",
+      "Keep actor ownership separate from approval policy and apply identical untrusted-content, authority, byte/resource and audit boundaries to each runtime.",
+      "Implement the required signed per-publication RSS opt-in/default-off contract and validate scope isolation; RSS feed generation, hosting and discovery remain independently selected capabilities.",
+      "Capture current authorized is-agentic evidence plus private real-provider journey evidence for both required profiles; public crawlability alone cannot establish authenticated publishing parity.",
+      "Preserve explicit capability failures and unresolved provider/environment blockers; no role is silently restricted to read-only behavior or switched to an ordinary-key fallback."
+    ],
+    "tests": [
+      "MP-Q039",
+      "Run the supported actor/approval-mode/surface matrix through real service contracts, including unsigned draft transfer and core print numeric controls.",
+      "Check default-off signed RSS policy, explicit enable/disable, foreign-publication isolation, old signed snapshots and separate capability discovery.",
+      "Retain exact-build public validation reports, applicable per-check deltas and private synthetic-data end-to-end evidence."
+    ],
+    "artifact_paths": [
+      "packages/core/src/agents/",
+      "packages/core/src/publication/",
+      "tests/agents/parity/",
+      "tests/rss-policy/",
+      "evidence/agents/parity/",
+      "evidence/public-validation/"
+    ],
+    "risk_tags": [
+      "protocol",
+      "signing",
+      "privacy-boundary",
+      "architecture",
+      "verification"
+    ],
+    "state": "planned",
+    "requirement_ids": [
+      "MP-ACT-001",
+      "MP-ACT-006",
+      "MP-ACT-008",
+      "MP-ACT-009",
+      "MP-ACT-011",
+      "MP-ACT-012",
+      "MP-ACT-013",
+      "MP-ACT-014",
+      "MP-RSS-001",
+      "MP-RSS-002",
+      "MP-RSS-003",
+      "MP-RSS-004"
+    ],
+    "evidence": [],
+    "current_owner_run": null,
+    "reviewer_run": null,
+    "base_commit": null,
+    "contract_version": "manifest-v1-draft",
+    "attempt_count": 0,
+    "blocker": null,
+    "requires_independent_review": true,
+    "requires_physical_device": false,
+    "requires_authorized_external_target": true,
+    "acceptance_case_ids": [
+      "MP-Q037",
+      "MP-Q038",
+      "MP-Q039"
+    ]
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "description": "A fourth distinct asset exceeds the edition limit",
+  "constructs": [
+    "image"
+  ],
+  "markdown": "![a](asset:InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0)\n![b](asset:FVpwpzqsgKFeoeG2Jr5IvxRLX-OCIV9o7B7e1AQk6yU)\n![c](asset:TxlvCkSm4e9_LWbDUP3iAmU4OvlEKYBJQQL3uzPqXI4)\n![d](asset:3CBi_YPs0aptzsq730UyOzlCU1xqLskyNvop2rntPRA)\n",
+  "assets": [
+    "InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0",
+    "FVpwpzqsgKFeoeG2Jr5IvxRLX-OCIV9o7B7e1AQk6yU",
+    "TxlvCkSm4e9_LWbDUP3iAmU4OvlEKYBJQQL3uzPqXI4",
+    "3CBi_YPs0aptzsq730UyOzlCU1xqLskyNvop2rntPRA"
+  ],
+  "diagnostics": [
+    {
+      "code": "limit-exceeded",
+      "start": [
+        4,
+        1
+      ],
+      "end": [
+        4,
+        56
+      ]
+    }
+  ]
+}

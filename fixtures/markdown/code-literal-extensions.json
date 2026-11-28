@@ -1,0 +1,10 @@
+{
+  "description": "Excluded syntax inside code stays text",
+  "constructs": [
+    "fenced-code",
+    "code-literal"
+  ],
+  "markdown": "```\n| a | b |\n|---|---|\n- [ ] $$x$$ ~~no~~ :::note\n```\n",
+  "assets": [],
+  "html": "<pre><code>| a | b |\n|---|---|\n- [ ] $$x$$ ~~no~~ :::note\n</code></pre>"
+}

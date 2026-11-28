@@ -1,0 +1,9 @@
+{
+  "description": "Duplicate, accented, non-Latin and empty headings get unique ids",
+  "constructs": [
+    "heading"
+  ],
+  "markdown": "# Notes\n\n# Notes\n\n# Ünïcödé Café\n\n# 日本語\n\n#\n",
+  "assets": [],
+  "html": "<h1 id=\"zine-notes\">Notes</h1><h1 id=\"zine-notes-2\">Notes</h1><h1 id=\"zine-unicode-cafe\">Ünïcödé Café</h1><h1 id=\"zine-section\">日本語</h1><h1 id=\"zine-section-2\"></h1>"
+}

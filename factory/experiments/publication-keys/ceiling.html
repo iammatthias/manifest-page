@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Passkey ceiling test</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="/keys.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Passkey ceiling test</h1>
+      <ol class="steps">
+        <li><button type="button" data-step="create">Create passkey</button></li>
+        <li><button type="button" data-size="262144">Write 256 KB</button> <button type="button" data-step="read">Read</button></li>
+        <li><button type="button" data-size="524288">Write 512 KB</button> then Read</li>
+        <li><button type="button" data-size="1048576">Write 1 MB</button> then Read</li>
+        <li><button type="button" data-size="2097152">Write 2 MB</button> then Read</li>
+        <li><button type="button" data-size="4194304">Write 4 MB</button> then Read</li>
+        <li><button type="button" data-size="8388608">Write 8 MB</button> then Read</li>
+        <li><button type="button" data-size="16777216">Write 16 MB</button> then Read</li>
+        <li><button type="button" data-size="33554432">Write 32 MB</button> then Read</li>
+        <li><button type="button" data-size="67108864">Write 64 MB</button> then Read</li>
+        <li><button type="button" data-size="134217728">Write 128 MB</button> then Read</li>
+        <li><button type="button" data-size="268435456">Write 256 MB</button> then Read</li>
+        <li><button type="button" data-step="link">Copy link for another device</button></li>
+        <li><button type="button" data-step="clean">Remove passkey</button></li>
+      </ol>
+      <h2>Answer</h2>
+      <p data-answer>Not known yet.</p>
+      <p><button type="button" data-step="copy">Copy report</button></p>
+      <h2>Results</h2>
+      <ol class="log" data-log reversed></ol>
+    </main>
+    <script src="/ceiling.js"></script>
+  </body>
+</html>

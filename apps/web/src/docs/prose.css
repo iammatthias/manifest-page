@@ -1,0 +1,230 @@
+/* The public documents. Headings stay small so the text leads. Values come from @manifest/brand tokens. */
+
+.doc {
+  max-width: var(--mp-measure);
+}
+
+.doc > * + * {
+  margin-top: var(--mp-space-4);
+}
+
+.doc-lead {
+  color: var(--mp-ink-muted);
+}
+
+/* The docs tree: a column beside the text when there is room, one closed line that opens it otherwise. */
+.doc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mp-space-4);
+}
+
+.doc-tree {
+  display: none;
+}
+
+.doc-groups,
+.doc-groups ul {
+  padding: 0;
+  list-style: none;
+}
+
+.doc-groups {
+  font-size: var(--mp-text-small);
+}
+
+.doc-groups > li + li {
+  margin-top: var(--mp-space-5);
+}
+
+.doc-group-label {
+  display: block;
+  margin-bottom: var(--mp-space-2);
+  font-weight: 650;
+}
+
+.doc-groups a {
+  display: block;
+  padding-block: var(--mp-space-1);
+  color: var(--mp-ink-muted);
+  text-decoration: none;
+}
+
+.doc-groups a:hover {
+  color: var(--mp-ink);
+}
+
+.doc-groups a[aria-current='page'] {
+  color: var(--mp-ink);
+  text-decoration: underline;
+}
+
+.doc-menu {
+  font-size: var(--mp-text-small);
+}
+
+.doc-menu summary {
+  padding-block: var(--mp-space-2);
+  cursor: pointer;
+}
+
+.doc-menu nav {
+  padding-block: var(--mp-space-2) var(--mp-space-5);
+}
+
+/* On a phone the links are far enough apart to select with a finger. */
+.doc-menu .doc-groups a {
+  padding-block: var(--mp-space-2);
+}
+
+@media (min-width: 60rem) {
+  /* The docs' content is the tree and the column, so the page's bars are that wide (shell.css). */
+  :root:has(.doc-tree) {
+    --mp-shell-width: calc(12.5rem + var(--mp-space-7) + var(--mp-measure) + 2 * var(--mp-gutter));
+  }
+
+  .doc-layout {
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    gap: var(--mp-space-7);
+    align-items: start;
+  }
+
+  .doc-tree {
+    display: block;
+  }
+
+  .doc-menu {
+    display: none;
+  }
+}
+
+.doc-crumb {
+  display: flex;
+  gap: var(--mp-space-2);
+  font-size: var(--mp-text-small);
+  color: var(--mp-ink-muted);
+}
+
+.doc-crumb a {
+  text-decoration: none;
+}
+
+.doc-crumb + h1 {
+  margin-top: var(--mp-space-1);
+}
+
+.doc-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--mp-space-4) var(--mp-space-6);
+  margin-top: var(--mp-space-7);
+  padding-top: var(--mp-space-4);
+  font-size: var(--mp-text-small);
+}
+
+.doc-pager a {
+  text-decoration: none;
+}
+
+.doc-pager span {
+  display: block;
+  color: var(--mp-ink-muted);
+}
+
+.doc-pager-next {
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mp-space-3) var(--mp-space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.prose > * + * {
+  margin-top: var(--mp-space-4);
+}
+
+/* A document's headings are its text's size in the body face at 650, apart by space. */
+.prose h2,
+.prose h3 {
+  font-family: var(--mp-font-body);
+  font-size: var(--mp-text-body);
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.prose h2 {
+  margin-top: var(--mp-space-6);
+}
+
+.prose h3 {
+  margin-top: var(--mp-space-5);
+}
+
+.prose ul,
+.prose ol {
+  padding-inline-start: var(--mp-space-5);
+}
+
+.prose li + li {
+  margin-top: var(--mp-space-2);
+}
+
+/* Code is set at the size of the text around it, so it adds no size to the scale. */
+.prose code {
+  font-family: var(--mp-font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* A block of code is a panel: the sunken ground, 12px corners, no line. */
+.prose pre {
+  padding: var(--mp-space-3) var(--mp-space-4);
+  overflow-x: auto;
+  border-radius: var(--mp-radius-box);
+  background: var(--mp-sunken);
+  font-size: var(--mp-text-small);
+  line-height: 1.5;
+}
+
+.prose pre code {
+  overflow-wrap: normal;
+}
+
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: var(--mp-text-small);
+}
+
+.prose th,
+.prose td {
+  padding: var(--mp-space-2) var(--mp-space-3) var(--mp-space-2) 0;
+  border-bottom: 1px solid var(--mp-rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th,
+.prose :is(strong, b) {
+  font-weight: 650;
+}
+
+/* Content first: the shell's page padding is larger than a document needs. */
+main:has(.doc) {
+  padding-block: var(--mp-space-5) var(--mp-space-7);
+}
+
+/* An identifier in a table stays on one line. A wide table scrolls inside its own box. */
+.prose td code {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}

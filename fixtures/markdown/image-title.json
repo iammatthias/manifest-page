@@ -1,0 +1,24 @@
+{
+  "description": "manifest-html/1 images carry no title",
+  "constructs": [
+    "image"
+  ],
+  "markdown": "![x](asset:InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0 \"Title\")\n",
+  "assets": [
+    "InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0"
+  ],
+  "diagnostics": [
+    {
+      "code": "unsupported-syntax",
+      "construct": "image-title",
+      "start": [
+        1,
+        1
+      ],
+      "end": [
+        1,
+        64
+      ]
+    }
+  ]
+}

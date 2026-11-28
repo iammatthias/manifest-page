@@ -1,0 +1,22 @@
+{
+  "description": "GFM tables",
+  "constructs": [
+    "table"
+  ],
+  "markdown": "| a | b |\n| - | - |\n| 1 | 2 |\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "unsupported-syntax",
+      "construct": "table",
+      "start": [
+        1,
+        1
+      ],
+      "end": [
+        3,
+        10
+      ]
+    }
+  ]
+}

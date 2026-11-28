@@ -1,0 +1,9 @@
+{
+  "description": "An empty fenced block",
+  "constructs": [
+    "fenced-code"
+  ],
+  "markdown": "```\n```\n",
+  "assets": [],
+  "html": "<pre><code></code></pre>"
+}

@@ -1,0 +1,11 @@
+{
+  "description": "Headings hold phrasing content",
+  "constructs": [
+    "heading",
+    "emphasis",
+    "inline-code"
+  ],
+  "markdown": "## The *best* `code`\n",
+  "assets": [],
+  "html": "<h2 id=\"zine-the-best-code\">The <em>best</em> <code>code</code></h2>"
+}

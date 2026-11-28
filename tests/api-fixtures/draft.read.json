@@ -1,0 +1,102 @@
+{
+  "operation": "draft.read",
+  "cases": [
+    {
+      "name": "reads the draft",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.read",
+        "requestId": "2909dcce-d512-44d6-96eb-3c2e02a392cd",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "draftId": "925d026c-62e3-4c94-8aa8-d1e290be0089"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.read",
+        "requestId": "2909dcce-d512-44d6-96eb-3c2e02a392cd",
+        "ok": true,
+        "data": {
+          "draft": {
+            "id": "925d026c-62e3-4c94-8aa8-d1e290be0089",
+            "publicationId": "cpgrvRMc4B2-BEX0VDegFLvGjqMWeXW_GvXDGB2RNdg",
+            "title": "Issue one",
+            "markdown": "# Issue one\n\nWe walked to the river.\n",
+            "assetHashes": [],
+            "revision": 0,
+            "createdAt": "2026-11-21T10:00:04.000Z",
+            "updatedAt": "2026-11-21T10:00:04.000Z"
+          },
+          "projectRevision": 3,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "name": "an unknown draft fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.read",
+        "requestId": "35511d39-219f-4583-b9e4-c1b66dd5c3e9",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "draftId": "00000000-0000-4000-8000-000000000000"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.read",
+        "requestId": "35511d39-219f-4583-b9e4-c1b66dd5c3e9",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "no such draft",
+          "retryable": false,
+          "fieldPath": "/params/draftId",
+          "diagnosticCode": "draft-not-found",
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "reads a draft with no publication",
+      "expect": "conforming",
+      "deviation": "nullable-draft-publication",
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.read",
+        "requestId": "322580c4-a3ac-4020-abcb-3266e20b2385",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "draftId": "aa373b36-ee90-4b4b-a41f-9215f23fac7c"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.read",
+        "requestId": "322580c4-a3ac-4020-abcb-3266e20b2385",
+        "ok": true,
+        "data": {
+          "draft": {
+            "id": "aa373b36-ee90-4b4b-a41f-9215f23fac7c",
+            "publicationId": null,
+            "title": "",
+            "markdown": "Written before any publication.\n",
+            "assetHashes": [],
+            "revision": 0,
+            "createdAt": "2026-11-21T10:00:11.000Z",
+            "updatedAt": "2026-11-21T10:00:11.000Z"
+          },
+          "projectRevision": 6,
+          "diagnostics": []
+        }
+      }
+    }
+  ]
+}

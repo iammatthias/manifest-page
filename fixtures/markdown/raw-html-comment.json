@@ -1,0 +1,21 @@
+{
+  "description": "A Markdown comment is raw HTML",
+  "constructs": [
+    "raw-html"
+  ],
+  "markdown": "Text\n\n<!-- note -->\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "raw-html",
+      "start": [
+        3,
+        1
+      ],
+      "end": [
+        3,
+        14
+      ]
+    }
+  ]
+}

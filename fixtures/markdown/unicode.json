@@ -1,0 +1,9 @@
+{
+  "description": "Accented, CJK and Hangul text",
+  "constructs": [
+    "unicode"
+  ],
+  "markdown": "Ünïcödé — “quotes” ½ 中文 한국어\n",
+  "assets": [],
+  "html": "<p>Ünïcödé — “quotes” ½ 中文 한국어</p>"
+}

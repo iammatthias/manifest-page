@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://manifest.page/schemas/v1/draft.schema.json",
+  "title": "Manifest explicit unsigned draft transfer v1",
+  "$defs": {
+    "DraftAsset": {
+      "type": "object",
+      "properties": {
+        "hash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "record": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Asset"
+        }
+      },
+      "required": [
+        "hash",
+        "record"
+      ],
+      "additionalProperties": false
+    },
+    "DraftShare": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "draft"
+        },
+        "draft": {
+          "const": true
+        },
+        "createdAt": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Timestamp"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "markdown": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1048576
+        },
+        "publication": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "description": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 1024
+            },
+            "branding": {
+              "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Branding"
+            }
+          },
+          "required": [
+            "title",
+            "description",
+            "branding"
+          ],
+          "additionalProperties": false
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DraftAsset"
+          },
+          "minItems": 0,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "draft",
+        "createdAt",
+        "title",
+        "markdown",
+        "publication",
+        "assets"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/$defs/DraftShare",
+  "$comment": "Unsigned source transfer. No publisher identity or verification. Byte, raster, asset-reference and content-preview rules are in DRAFTS.md."
+}

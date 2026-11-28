@@ -1,0 +1,32 @@
+{
+  "description": "Each inline tag is reported",
+  "constructs": [
+    "raw-html"
+  ],
+  "markdown": "Hello <span>there</span>.\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "raw-html",
+      "start": [
+        1,
+        7
+      ],
+      "end": [
+        1,
+        13
+      ]
+    },
+    {
+      "code": "raw-html",
+      "start": [
+        1,
+        18
+      ],
+      "end": [
+        1,
+        25
+      ]
+    }
+  ]
+}

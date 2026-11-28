@@ -1,0 +1,363 @@
+/* ===== The study page: its own frame around the screens. Nothing here reaches inside a screen except the frame emulation at the end. ===== */
+
+body.study {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--mp-sunken);
+  color: var(--mp-ink);
+  font: 400 1rem / 1.5 var(--mp-font-body);
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+.study *,
+.study *::before,
+.study *::after {
+  box-sizing: border-box;
+}
+
+.wrap {
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+}
+
+.top {
+  padding-block: max(20px, env(safe-area-inset-top)) 8px;
+}
+
+.pick {
+  margin: 0;
+  font: 400 1.75rem / 1.15 var(--mp-font-display);
+}
+
+.how {
+  margin: 6px 0 0;
+  max-width: 40rem;
+  color: var(--mp-ink-muted);
+  font-size: 0.9375rem;
+}
+
+/* The switch stays at the top while the screens scroll under it. */
+.bar {
+  position: sticky;
+  z-index: 50;
+  top: 0;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left)));
+  padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-left)) 10px;
+  background: var(--mp-sunken);
+}
+
+.bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.choose {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choose label {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 52px;
+  height: 44px;
+  padding-inline: 12px;
+  border-radius: 100px;
+  background: var(--mp-ground);
+  color: var(--mp-ink-muted);
+  font: 600 1.0625rem / 1 var(--mp-font-body);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.choose label:has(input:checked) {
+  background: var(--mp-ink);
+  color: var(--mp-ground);
+}
+
+.choose label:has(input:focus-visible) {
+  outline: 2px solid var(--mp-focus);
+  outline-offset: 2px;
+}
+
+.choose input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.scheme {
+  margin-inline-start: auto;
+}
+
+.scheme label {
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.now-name {
+  margin: 8px 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.now-name .key {
+  font: 400 1.25rem / 1 var(--mp-font-display);
+}
+
+/* ---------- one language's card: its idea, its counts, its rules ---------- */
+
+.about {
+  margin: 12px 0 20px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--mp-ground);
+}
+
+.about h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font: 400 1.375rem / 1.2 var(--mp-font-display);
+}
+
+.about .key {
+  font-size: 1.75rem;
+}
+
+.idea {
+  margin: 6px 0 0;
+  max-width: 44rem;
+}
+
+.counts {
+  margin: 8px 0 0;
+  color: var(--mp-ink-muted);
+  font-size: 0.875rem;
+}
+
+.counts b {
+  color: var(--mp-ink);
+  font-weight: 600;
+}
+
+.rules,
+.common {
+  margin-top: 10px;
+}
+
+.rules > summary,
+.common > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.rules > summary::-webkit-details-marker,
+.common > summary::-webkit-details-marker {
+  display: none;
+}
+
+.rules > summary::before,
+.common > summary::before {
+  content: '+';
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--mp-sunken);
+  font-weight: 600;
+  line-height: 1;
+}
+
+:is(.rules, .common)[open] > summary::before {
+  content: '\2212';
+}
+
+.table {
+  overflow-x: auto;
+}
+
+.rules table {
+  width: 100%;
+  min-width: 18rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.rules th,
+.rules td {
+  padding: 8px 10px 8px 0;
+  border-top: 1px solid var(--mp-rule);
+  text-align: start;
+  vertical-align: top;
+}
+
+.rules th {
+  width: 7.5rem;
+  font-weight: 600;
+}
+
+.common ul,
+.bends {
+  margin: 4px 0 0;
+  padding-inline-start: 1.25rem;
+  font-size: 0.9375rem;
+}
+
+.bends {
+  margin-top: 8px;
+  color: var(--mp-ink-muted);
+  font-size: 0.875rem;
+}
+
+/* ---------- the screens ---------- */
+
+.lang[hidden] {
+  display: none;
+}
+
+.screens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 28px 20px;
+  padding-bottom: max(40px, env(safe-area-inset-bottom));
+}
+
+.frame {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  margin: 0;
+}
+
+.frame > figcaption {
+  justify-self: stretch;
+  max-width: 390px;
+  margin-inline: auto;
+  width: 100%;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.frame > figcaption .n {
+  display: inline-block;
+  min-width: 1.6em;
+  color: var(--mp-ink-muted);
+  font-weight: 400;
+}
+
+/*
+ * A screen: a phone-sized window of the product. It is the container the product's width queries ask
+ * (product.ts turns them into container queries), and its layout containment holds the product's fixed
+ * parts (corner controls, the tool pill, a sheet) inside it.
+ */
+.screen.mp-app {
+  position: relative;
+  /* container-type applies size and style containment only; layout containment holds the fixed parts in. */
+  contain: layout paint;
+  container: screen / size;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 390px);
+  height: 720px;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  outline: 1px solid var(--mp-rule);
+}
+
+.screen.mp-app > main {
+  overflow: hidden;
+}
+
+/* On a phone a screen is the phone's own width, edge to edge, so it lays out exactly as the product does there. */
+@media (max-width: 479px) {
+  .screens {
+    margin-inline: calc(-1 * max(16px, env(safe-area-inset-left)));
+  }
+
+  .frame > figcaption {
+    padding-inline: max(16px, env(safe-area-inset-left));
+  }
+
+  .screen.mp-app {
+    width: 100%;
+    border-radius: 0;
+  }
+}
+
+/*
+ * ---------- the browser's top layer, drawn inside a screen ----------
+ * The product opens a sheet with showModal() and a menu with showPopover(); both go to the top layer,
+ * which would escape a frame. Here a sheet is <dialog open> with a scrim drawn under it, and a menu is
+ * placed under its control with anchor positioning (top and right first, for a browser without it).
+ * These stand in for the browser, so they sit in the product's layer and a language can restyle them.
+ */
+@layer product {
+  .screen .s-scrim {
+    position: absolute;
+    z-index: 20;
+    inset: 0;
+    background: rgb(26 24 21 / 0.36);
+  }
+
+  .screen dialog.mp-dialog[open] {
+    z-index: 21;
+    inset-block: 0;
+    inset-inline: 0;
+  }
+
+  .screen .mp-menu {
+    z-index: 22;
+  }
+
+  .screen .s-anchor-mode {
+    anchor-name: --mode;
+  }
+
+  .screen .s-anchor-more {
+    anchor-name: --more;
+  }
+
+  .screen .s-menu-mode {
+    top: 60px;
+    right: 96px;
+  }
+
+  .screen .s-menu-more {
+    top: 60px;
+    right: 12px;
+  }
+
+  @supports (anchor-name: --a) {
+    .screen .s-menu-mode {
+      position-anchor: --mode;
+      top: calc(anchor(bottom) + 2px);
+      right: anchor(right);
+    }
+
+    .screen .s-menu-more {
+      position-anchor: --more;
+      top: calc(anchor(bottom) + 2px);
+      right: anchor(right);
+    }
+  }
+}

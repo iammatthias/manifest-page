@@ -1,0 +1,65 @@
+{
+  "operation": "publication.prepareClose",
+  "format": 2,
+  "cases": [
+    {
+      "name": "prepares the ceremony that deletes a published publication",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.prepareClose",
+        "requestId": "8b0661aa-a178-45ae-be3e-59a3b02ff394",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "publicationId": "vGtBWFWoJLt0l5A-FpSUlyILVcuOC438qW3Z1sbpix4"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.prepareClose",
+        "requestId": "8b0661aa-a178-45ae-be3e-59a3b02ff394",
+        "ok": true,
+        "data": {
+          "ceremony": {
+            "ceremonyId": "a0HggGl7xCVsqe2Gob9-sg",
+            "kind": "close",
+            "publicationId": "vGtBWFWoJLt0l5A-FpSUlyILVcuOC438qW3Z1sbpix4",
+            "credentialId": "s64WJoAtmyj2RK_gfofIwg",
+            "challenge": "xf4sYADJ7_W1fHJymytUeFtQocf4rqmLyCGPIIk0McA",
+            "input": {
+              "purpose": "publication-close",
+              "commitmentHash": "1N2cUoWJL9KafhYAocjB_IV5_RUGW9vHoCPtgHOaqC4",
+              "keyId": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+              "nonce": "bxdgAaqxFjJUpGOPToV2ioywuTsjFdJOEO5XHPEHDTI"
+            },
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "name": "nothing to sign for a publication never published",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.prepareClose",
+        "requestId": "69cbec1b-3664-4a33-b034-2f9b4852434c",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "publicationId": "PQD0ONbq5EF1YEKAfhNOBVdPZtGPZY6xfQKiamVnE9A"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.prepareClose",
+        "requestId": "69cbec1b-3664-4a33-b034-2f9b4852434c",
+        "ok": true,
+        "data": {
+          "ceremony": null
+        }
+      }
+    }
+  ]
+}

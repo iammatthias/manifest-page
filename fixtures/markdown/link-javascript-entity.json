@@ -1,0 +1,21 @@
+{
+  "description": "A javascript: link spelled with a character reference",
+  "constructs": [
+    "unsafe-link"
+  ],
+  "markdown": "[a](javascript&#58;alert(1))\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "unsafe-link",
+      "start": [
+        1,
+        1
+      ],
+      "end": [
+        1,
+        29
+      ]
+    }
+  ]
+}

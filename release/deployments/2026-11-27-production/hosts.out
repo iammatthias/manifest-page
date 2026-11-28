@@ -1,0 +1,7 @@
+Studio https://studio.manifest.page, reader https://manifest.page
+ok   Studio shows the first-visit gate
+ok   Create a passkey, then the first publication, lands on the writing page
+ok   the link is on the reader origin (https://manifest.page/read#v=2&..., 671 characters)
+ok   the reader verifies it: "Signature valid for publisher 970b 1187 e95a."
+ok   the reader shows the title "Two origins"
+ok   no console error or CSP violation

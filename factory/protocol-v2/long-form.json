@@ -1,0 +1,881 @@
+{
+  "empty": 895,
+  "at100": {
+    "chars": 1132,
+    "path": 4
+  },
+  "at1000": {
+    "chars": 1323,
+    "path": 8
+  },
+  "toneMap": 2560,
+  "pointers": [
+    {
+      "n": 2,
+      "list": 73,
+      "tree": 74,
+      "chain": 37,
+      "addresses": 123
+    },
+    {
+      "n": 5,
+      "list": 174,
+      "tree": 141,
+      "chain": 37,
+      "addresses": 242
+    },
+    {
+      "n": 10,
+      "list": 344,
+      "tree": 175,
+      "chain": 37,
+      "addresses": 442
+    },
+    {
+      "n": 20,
+      "list": 684,
+      "tree": 209,
+      "chain": 37,
+      "addresses": 831
+    },
+    {
+      "n": 40,
+      "list": 1365,
+      "tree": 243,
+      "chain": 37,
+      "addresses": 1574
+    }
+  ],
+  "single": [
+    {
+      "carrier": "QR (2,953)",
+      "byImages": [
+        364,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "carrier": "4,000 (iMessage, Slack, Discord)",
+      "byImages": [
+        587,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "carrier": "8,192 link",
+      "byImages": [
+        1680,
+        640,
+        9,
+        0
+      ]
+    },
+    {
+      "carrier": "32 KB link",
+      "byImages": [
+        8840,
+        7588,
+        6502,
+        5537
+      ]
+    },
+    {
+      "carrier": "file",
+      "byImages": [
+        33962,
+        33962,
+        33934,
+        33934
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "words": 5000,
+      "images": 0,
+      "carrier": "8,192 link",
+      "list": {
+        "parts": 3,
+        "total": 23844,
+        "largest": 8077,
+        "verifyMs": 5,
+        "proofShare": 13
+      },
+      "tree": {
+        "parts": 3,
+        "total": 23838,
+        "largest": 8067
+      },
+      "chain": {
+        "parts": 3,
+        "total": 21441,
+        "largest": 8169
+      },
+      "addresses": {
+        "parts": 3,
+        "total": 24064,
+        "largest": 8146
+      },
+      "store": 15589,
+      "storeSafari": 15589
+    },
+    {
+      "words": 5000,
+      "images": 0,
+      "carrier": "32 KB link",
+      "list": {
+        "parts": 1,
+        "total": 19624,
+        "largest": 19624,
+        "verifyMs": 2.1,
+        "proofShare": 5
+      },
+      "tree": {
+        "parts": 1,
+        "total": 19623,
+        "largest": 19623
+      },
+      "chain": {
+        "parts": 1,
+        "total": 19624,
+        "largest": 19624
+      },
+      "addresses": {
+        "parts": 1,
+        "total": 19633,
+        "largest": 19633
+      },
+      "store": 15589,
+      "storeSafari": 15589
+    },
+    {
+      "words": 5000,
+      "images": 0,
+      "carrier": "file",
+      "list": {
+        "parts": 1,
+        "total": 14695,
+        "largest": 14695,
+        "verifyMs": 2,
+        "proofShare": 4
+      },
+      "tree": {
+        "parts": 1,
+        "total": 14694,
+        "largest": 14694
+      },
+      "chain": {
+        "parts": 1,
+        "total": 14693,
+        "largest": 14693
+      },
+      "addresses": {
+        "parts": 1,
+        "total": 14695,
+        "largest": 14695
+      },
+      "store": 15589,
+      "storeSafari": 15589
+    },
+    {
+      "words": 5000,
+      "images": 5,
+      "carrier": "8,192 link",
+      "list": {
+        "parts": 7,
+        "total": 50713,
+        "largest": 8131,
+        "verifyMs": 11.8,
+        "proofShare": 17
+      },
+      "tree": {
+        "parts": 7,
+        "total": 49915,
+        "largest": 8163
+      },
+      "chain": {
+        "parts": 6,
+        "total": 42511,
+        "largest": 8089
+      },
+      "addresses": {
+        "parts": 8,
+        "total": 53543,
+        "largest": 8173
+      },
+      "store": 30775,
+      "storeSafari": 35240
+    },
+    {
+      "words": 5000,
+      "images": 5,
+      "carrier": "32 KB link",
+      "list": {
+        "parts": 2,
+        "total": 41574,
+        "largest": 24885,
+        "verifyMs": 4.9,
+        "proofShare": 5
+      },
+      "tree": {
+        "parts": 2,
+        "total": 41569,
+        "largest": 24883
+      },
+      "chain": {
+        "parts": 2,
+        "total": 40318,
+        "largest": 24835
+      },
+      "addresses": {
+        "parts": 2,
+        "total": 41702,
+        "largest": 24949
+      },
+      "store": 30775,
+      "storeSafari": 35240
+    },
+    {
+      "words": 5000,
+      "images": 5,
+      "carrier": "file",
+      "list": {
+        "parts": 2,
+        "total": 31125,
+        "largest": 18636,
+        "verifyMs": 4.4,
+        "proofShare": 5
+      },
+      "tree": {
+        "parts": 2,
+        "total": 31127,
+        "largest": 18637
+      },
+      "chain": {
+        "parts": 2,
+        "total": 30185,
+        "largest": 18601
+      },
+      "addresses": {
+        "parts": 2,
+        "total": 31226,
+        "largest": 18688
+      },
+      "store": 30775,
+      "storeSafari": 35240
+    },
+    {
+      "words": 5000,
+      "images": 15,
+      "carrier": "8,192 link",
+      "list": {
+        "parts": 15,
+        "total": 105096,
+        "largest": 7873,
+        "verifyMs": 22.5,
+        "proofShare": 23
+      },
+      "tree": {
+        "parts": 15,
+        "total": 98327,
+        "largest": 7419
+      },
+      "chain": {
+        "parts": 14,
+        "total": 80876,
+        "largest": 8156
+      },
+      "addresses": {
+        "parts": 15,
+        "total": 107505,
+        "largest": 8034
+      },
+      "store": 58447,
+      "storeSafari": 71842
+    },
+    {
+      "words": 5000,
+      "images": 15,
+      "carrier": "32 KB link",
+      "list": {
+        "parts": 5,
+        "total": 83998,
+        "largest": 17633,
+        "verifyMs": 11,
+        "proofShare": 7
+      },
+      "tree": {
+        "parts": 5,
+        "total": 83777,
+        "largest": 17589
+      },
+      "chain": {
+        "parts": 5,
+        "total": 77730,
+        "largest": 16369
+      },
+      "addresses": {
+        "parts": 5,
+        "total": 84454,
+        "largest": 17724
+      },
+      "store": 58447,
+      "storeSafari": 71842
+    },
+    {
+      "words": 5000,
+      "images": 15,
+      "carrier": "file",
+      "list": {
+        "parts": 5,
+        "total": 62873,
+        "largest": 13201,
+        "verifyMs": 8.9,
+        "proofShare": 7
+      },
+      "tree": {
+        "parts": 5,
+        "total": 62707,
+        "largest": 13166
+      },
+      "chain": {
+        "parts": 5,
+        "total": 58171,
+        "largest": 12252
+      },
+      "addresses": {
+        "parts": 5,
+        "total": 63214,
+        "largest": 13267
+      },
+      "store": 58447,
+      "storeSafari": 71842
+    },
+    {
+      "words": 10000,
+      "images": 0,
+      "carrier": "8,192 link",
+      "list": {
+        "parts": 6,
+        "total": 43754,
+        "largest": 8002,
+        "verifyMs": 8.5,
+        "proofShare": 16
+      },
+      "tree": {
+        "parts": 6,
+        "total": 43275,
+        "largest": 8167
+      },
+      "chain": {
+        "parts": 5,
+        "total": 36794,
+        "largest": 8170
+      },
+      "addresses": {
+        "parts": 6,
+        "total": 44369,
+        "largest": 8107
+      },
+      "store": 25668,
+      "storeSafari": 25668
+    },
+    {
+      "words": 10000,
+      "images": 0,
+      "carrier": "32 KB link",
+      "list": {
+        "parts": 2,
+        "total": 34497,
+        "largest": 31831,
+        "verifyMs": 4.3,
+        "proofShare": 6
+      },
+      "tree": {
+        "parts": 2,
+        "total": 34506,
+        "largest": 31840
+      },
+      "chain": {
+        "parts": 2,
+        "total": 33479,
+        "largest": 31802
+      },
+      "addresses": {
+        "parts": 2,
+        "total": 34641,
+        "largest": 31908
+      },
+      "store": 25668,
+      "storeSafari": 25668
+    },
+    {
+      "words": 10000,
+      "images": 0,
+      "carrier": "file",
+      "list": {
+        "parts": 1,
+        "total": 24694,
+        "largest": 24694,
+        "verifyMs": 3,
+        "proofShare": 3
+      },
+      "tree": {
+        "parts": 1,
+        "total": 24690,
+        "largest": 24690
+      },
+      "chain": {
+        "parts": 1,
+        "total": 24694,
+        "largest": 24694
+      },
+      "addresses": {
+        "parts": 1,
+        "total": 24689,
+        "largest": 24689
+      },
+      "store": 25668,
+      "storeSafari": 25668
+    },
+    {
+      "words": 10000,
+      "images": 5,
+      "carrier": "8,192 link",
+      "list": {
+        "parts": 10,
+        "total": 71233,
+        "largest": 8015,
+        "verifyMs": 13.6,
+        "proofShare": 19
+      },
+      "tree": {
+        "parts": 10,
+        "total": 69068,
+        "largest": 8047
+      },
+      "chain": {
+        "parts": 9,
+        "total": 58082,
+        "largest": 8168
+      },
+      "addresses": {
+        "parts": 10,
+        "total": 72549,
+        "largest": 8150
+      },
+      "store": 41494,
+      "storeSafari": 45959
+    },
+    {
+      "words": 10000,
+      "images": 5,
+      "carrier": "32 KB link",
+      "list": {
+        "parts": 2,
+        "total": 55960,
+        "largest": 31763,
+        "verifyMs": 5.3,
+        "proofShare": 4
+      },
+      "tree": {
+        "parts": 2,
+        "total": 55967,
+        "largest": 31768
+      },
+      "chain": {
+        "parts": 2,
+        "total": 54628,
+        "largest": 31715
+      },
+      "addresses": {
+        "parts": 2,
+        "total": 56098,
+        "largest": 31833
+      },
+      "store": 41494,
+      "storeSafari": 45959
+    },
+    {
+      "words": 10000,
+      "images": 5,
+      "carrier": "file",
+      "list": {
+        "parts": 2,
+        "total": 41932,
+        "largest": 25300,
+        "verifyMs": 5.2,
+        "proofShare": 3
+      },
+      "tree": {
+        "parts": 2,
+        "total": 41934,
+        "largest": 25300
+      },
+      "chain": {
+        "parts": 2,
+        "total": 40921,
+        "largest": 25262
+      },
+      "addresses": {
+        "parts": 2,
+        "total": 42031,
+        "largest": 25349
+      },
+      "store": 41494,
+      "storeSafari": 45959
+    },
+    {
+      "words": 10000,
+      "images": 15,
+      "carrier": "8,192 link",
+      "list": {
+        "parts": 18,
+        "total": 129442,
+        "largest": 8186,
+        "verifyMs": 24.6,
+        "proofShare": 24
+      },
+      "tree": {
+        "parts": 16,
+        "total": 116398,
+        "largest": 8173
+      },
+      "chain": {
+        "parts": 15,
+        "total": 97806,
+        "largest": 7901
+      },
+      "addresses": {
+        "parts": 19,
+        "total": 135649,
+        "largest": 8191
+      },
+      "store": 69893,
+      "storeSafari": 83288
+    },
+    {
+      "words": 10000,
+      "images": 15,
+      "carrier": "32 KB link",
+      "list": {
+        "parts": 5,
+        "total": 99204,
+        "largest": 21421,
+        "verifyMs": 10,
+        "proofShare": 6
+      },
+      "tree": {
+        "parts": 5,
+        "total": 98978,
+        "largest": 21376
+      },
+      "chain": {
+        "parts": 5,
+        "total": 92853,
+        "largest": 19879
+      },
+      "addresses": {
+        "parts": 5,
+        "total": 99657,
+        "largest": 21514
+      },
+      "store": 69893,
+      "storeSafari": 83288
+    },
+    {
+      "words": 10000,
+      "images": 15,
+      "carrier": "file",
+      "list": {
+        "parts": 5,
+        "total": 74276,
+        "largest": 16040,
+        "verifyMs": 10,
+        "proofShare": 6
+      },
+      "tree": {
+        "parts": 5,
+        "total": 74106,
+        "largest": 16006
+      },
+      "chain": {
+        "parts": 5,
+        "total": 69511,
+        "largest": 14883
+      },
+      "addresses": {
+        "parts": 5,
+        "total": 74616,
+        "largest": 16110
+      },
+      "store": 69893,
+      "storeSafari": 83288
+    },
+    {
+      "words": 20000,
+      "images": 0,
+      "carrier": "8,192 link",
+      "list": {
+        "parts": 13,
+        "total": 102378,
+        "largest": 8184,
+        "verifyMs": 19.2,
+        "proofShare": 19
+      },
+      "tree": {
+        "parts": 13,
+        "total": 97388,
+        "largest": 8182
+      },
+      "chain": {
+        "parts": 11,
+        "total": 81386,
+        "largest": 8185
+      },
+      "addresses": {
+        "parts": 14,
+        "total": 107838,
+        "largest": 8186
+      },
+      "store": 54668,
+      "storeSafari": 54668
+    },
+    {
+      "words": 20000,
+      "images": 0,
+      "carrier": "32 KB link",
+      "list": {
+        "parts": 3,
+        "total": 76871,
+        "largest": 32017,
+        "verifyMs": 7.3,
+        "proofShare": 4
+      },
+      "tree": {
+        "parts": 3,
+        "total": 76874,
+        "largest": 32016
+      },
+      "chain": {
+        "parts": 3,
+        "total": 74233,
+        "largest": 32022
+      },
+      "addresses": {
+        "parts": 3,
+        "total": 77116,
+        "largest": 32001
+      },
+      "store": 54668,
+      "storeSafari": 54668
+    },
+    {
+      "words": 20000,
+      "images": 0,
+      "carrier": "file",
+      "list": {
+        "parts": 1,
+        "total": 53428,
+        "largest": 53428,
+        "verifyMs": 10.9,
+        "proofShare": 1
+      },
+      "tree": {
+        "parts": 1,
+        "total": 53421,
+        "largest": 53421
+      },
+      "chain": {
+        "parts": 1,
+        "total": 53428,
+        "largest": 53428
+      },
+      "addresses": {
+        "parts": 1,
+        "total": 53431,
+        "largest": 53431
+      },
+      "store": 54668,
+      "storeSafari": 54668
+    },
+    {
+      "words": 20000,
+      "images": 5,
+      "carrier": "8,192 link",
+      "list": {
+        "parts": 18,
+        "total": 135729,
+        "largest": 8175,
+        "verifyMs": 28.1,
+        "proofShare": 23
+      },
+      "tree": {
+        "parts": 16,
+        "total": 121711,
+        "largest": 8142
+      },
+      "chain": {
+        "parts": 14,
+        "total": 102699,
+        "largest": 8163
+      },
+      "addresses": {
+        "parts": 19,
+        "total": 141901,
+        "largest": 8170
+      },
+      "store": 71656,
+      "storeSafari": 76121
+    },
+    {
+      "words": 20000,
+      "images": 5,
+      "carrier": "32 KB link",
+      "list": {
+        "parts": 4,
+        "total": 99603,
+        "largest": 31960,
+        "verifyMs": 8.5,
+        "proofShare": 4
+      },
+      "tree": {
+        "parts": 4,
+        "total": 99433,
+        "largest": 31922
+      },
+      "chain": {
+        "parts": 4,
+        "total": 95348,
+        "largest": 32025
+      },
+      "addresses": {
+        "parts": 4,
+        "total": 99920,
+        "largest": 31950
+      },
+      "store": 71656,
+      "storeSafari": 76121
+    },
+    {
+      "words": 20000,
+      "images": 5,
+      "carrier": "file",
+      "list": {
+        "parts": 2,
+        "total": 70785,
+        "largest": 44553,
+        "verifyMs": 10.4,
+        "proofShare": 2
+      },
+      "tree": {
+        "parts": 2,
+        "total": 70790,
+        "largest": 44555
+      },
+      "chain": {
+        "parts": 2,
+        "total": 69747,
+        "largest": 44516
+      },
+      "addresses": {
+        "parts": 2,
+        "total": 70885,
+        "largest": 44602
+      },
+      "store": 71656,
+      "storeSafari": 76121
+    },
+    {
+      "words": 20000,
+      "images": 15,
+      "carrier": "8,192 link",
+      "list": {
+        "parts": 31,
+        "total": 218418,
+        "largest": 8184,
+        "verifyMs": 38.6,
+        "proofShare": 33
+      },
+      "tree": {
+        "parts": 24,
+        "total": 174271,
+        "largest": 8183
+      },
+      "chain": {
+        "parts": 20,
+        "total": 145004,
+        "largest": 8189
+      },
+      "addresses": {
+        "parts": 33,
+        "total": 235164,
+        "largest": 8183
+      },
+      "store": 101436,
+      "storeSafari": 114831
+    },
+    {
+      "words": 20000,
+      "images": 15,
+      "carrier": "32 KB link",
+      "list": {
+        "parts": 6,
+        "total": 143399,
+        "largest": 29346,
+        "verifyMs": 12.8,
+        "proofShare": 5
+      },
+      "tree": {
+        "parts": 6,
+        "total": 142855,
+        "largest": 29260
+      },
+      "chain": {
+        "parts": 5,
+        "total": 135223,
+        "largest": 31946
+      },
+      "addresses": {
+        "parts": 6,
+        "total": 143983,
+        "largest": 29443
+      },
+      "store": 101436,
+      "storeSafari": 114831
+    },
+    {
+      "words": 20000,
+      "images": 15,
+      "carrier": "file",
+      "list": {
+        "parts": 5,
+        "total": 106148,
+        "largest": 25859,
+        "verifyMs": 12.1,
+        "proofShare": 4
+      },
+      "tree": {
+        "parts": 5,
+        "total": 105981,
+        "largest": 25826
+      },
+      "chain": {
+        "parts": 5,
+        "total": 101343,
+        "largest": 25725
+      },
+      "addresses": {
+        "parts": 5,
+        "total": 106485,
+        "largest": 25929
+      },
+      "store": 101436,
+      "storeSafari": 114831
+    }
+  ]
+}

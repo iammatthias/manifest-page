@@ -1,0 +1,21 @@
+{
+  "description": "Block HTML is rejected with its location",
+  "constructs": [
+    "raw-html"
+  ],
+  "markdown": "<div>hi</div>\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "raw-html",
+      "start": [
+        1,
+        1
+      ],
+      "end": [
+        1,
+        14
+      ]
+    }
+  ]
+}

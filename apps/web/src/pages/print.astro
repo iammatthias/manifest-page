@@ -1,0 +1,47 @@
+---
+/*
+ * /print: an entry made into a zine to print or plot. Built from @manifest/brand alone. The shared site
+ * header sits above the sheet; its Back, Export and Print controls are added by the page script. The
+ * page has no footer, so the sheet takes the screen. The page checks the edition again before any
+ * print code runs; until then it shows one line.
+ */
+import '@fontsource-variable/fraunces/opsz.css';
+import '@manifest/brand/kit.css';
+import '../../../../packages/brand/src/studio.css';
+import '@manifest/print-browser/print.css';
+import '@manifest/brand/shell.css';
+import '../print/print-page.css';
+import { SHELL } from '@manifest/brand';
+import Head from '../components/Head.astro';
+import Mark from '../components/Mark.astro';
+import { originFor, rpIdFor } from '../surfaces';
+
+const { profile, url } = Astro.locals;
+const readerOrigin = originFor('reader', url, profile);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title="Print · manifest.page" description="Print a checked issue as a zine on A4, or export it for a pen plotter. Nothing leaves your browser." kind="app" canonical={false} />
+  </head>
+  <body class="mp-app pp-body">
+    <header class={SHELL.header} data-print-header>
+      <div class={SHELL.inner}>
+        <div class={SHELL.start} data-shell-start>
+          <a class="mp-lockup" href={readerOrigin + '/'} aria-label="manifest.page">
+            <Mark size={24} />
+            <span class="mp-wordmark">manifest<span class="mp-wordmark-tld">.page</span></span>
+          </a>
+        </div>
+        <div class={SHELL.end} data-shell-end></div>
+      </div>
+    </header>
+    <div class="pp" data-print-page data-studio-origin={originFor('studio', url, profile)} data-rp-id={rpIdFor(url, profile)} data-state="checking">
+      <p class="pp-boot" role="status">Checking</p>
+      <noscript><p class="pp-boot">Printing needs JavaScript.</p></noscript>
+    </div>
+    <div class="mp-print-output" data-print-output aria-hidden="true"></div>
+    <script src="../print/mount.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,91 @@
+---
+import { PALETTE_SCHEME, type PublicationLook } from '@manifest/brand';
+import Mark from '../components/Mark.astro';
+import Icon from './Icon.astro';
+import { SAMPLE } from './sample';
+
+interface Props {
+  /** A named ground. A ground that is its own colour needs script, and this sheet is drawn without any. */
+  palette: keyof typeof PALETTE_SCHEME;
+  typeface: PublicationLook['typeface'];
+  layout: PublicationLook['layout'];
+  accent: string;
+  size?: 'page' | 'card';
+  /** Shown above the sheet on the kit page. */
+  caption?: string;
+}
+
+const { palette, typeface, layout, accent, size = 'page', caption } = Astro.props;
+const branding = JSON.stringify({ version: 1, palette, typeface, layout, accent, publisherMark: true });
+---
+
+<figure class="bp-pub">
+  {caption && <figcaption class="bp-caption">{caption}</figcaption>}
+  <article class="mp-pub" data-palette={palette} data-theme={PALETTE_SCHEME[palette]} data-typeface={typeface} data-layout={layout} data-size={size === 'card' ? 'card' : undefined} data-branding={branding}>
+    <div class="mp-pub-page">
+      <header class="mp-pub-head">
+        {layout !== 'letter' && (
+          <div class="mp-pub-masthead">
+            <Mark seed={4242} size={24} />
+            <p class="mp-pub-name">{SAMPLE.publication}</p>
+          </div>
+        )}
+        <p class="mp-pub-dateline"><span class="mp-pub-number">{SAMPLE.number}</span><span class="mp-pub-dot" aria-hidden="true">·</span><time datetime={SAMPLE.isoDate}>{SAMPLE.date}</time></p>
+        <h1 class="mp-pub-title">{SAMPLE.title}</h1>
+      </header>
+      <div class="mp-pub-body">
+        <p>
+          We walked to the river and back. The water was high after the rain, and someone had left a red chair on the
+          bank, facing the far side.
+        </p>
+        <p>
+          On the way home we counted <a href="#publication">eleven herons</a> and one dog that would not come out of the
+          water.
+        </p>
+        {
+          size === 'page' && (
+            <Fragment>
+              <blockquote>
+                <p>The chair was still there the next morning.</p>
+              </blockquote>
+              <h2>What we took</h2>
+              <ul>
+                <li>A flask of tea</li>
+                <li>The small camera</li>
+              </ul>
+              <p>
+                Set the kettle to <code>90°</code> for green tea.
+              </p>
+              <hr />
+              <p>Next issue: the bridge.</p>
+            </Fragment>
+          )
+        }
+      </div>
+      {layout === 'letter' && size === 'page' && (
+        <div class="mp-pub-signoff">
+          <p class="mp-pub-name">{SAMPLE.publication}</p>
+          <Mark seed={4242} size={24} />
+        </div>
+      )}
+      <footer class="mp-pub-closing">
+        <span class="mp-pub-signature"><Icon name="check" /> Signature valid</span>
+        {
+          size === 'page' && (
+            <details class="mp-disclosure">
+              <summary><Icon name="caret" />Details</summary>
+              <p>Publisher fingerprint 9f2c 41ab 07de 3310</p>
+            </details>
+          )
+        }
+      </footer>
+    </div>
+    {
+      size === 'page' && (
+        <footer class="mp-pub-footer">
+          <p class="mp-published-with">Published with <a href="/">manifest.page</a></p>
+        </footer>
+      )
+    }
+  </article>
+</figure>

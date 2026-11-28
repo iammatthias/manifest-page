@@ -1,0 +1,99 @@
+{
+  "operation": "publication.update",
+  "cases": [
+    {
+      "name": "updates the settings",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.update",
+        "requestId": "0414cc67-d4ad-46d7-9404-d174fbd72aee",
+        "params": {
+          "projectId": "bf9494e8-5476-4fe3-91ef-7cc703bffffb",
+          "publicationId": "GDFEvAG3dj--FT8moOS5m06fbeszJdAUDCDaOJBZOlk",
+          "expectedRevision": 0,
+          "title": "Field Notes, revised",
+          "description": "A zine about walking.",
+          "branding": {
+            "version": 1,
+            "palette": "night",
+            "typeface": "serif",
+            "layout": "folio",
+            "accent": "#EF35E6",
+            "publisherMark": true
+          },
+          "rssEnabled": true
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.update",
+        "requestId": "0414cc67-d4ad-46d7-9404-d174fbd72aee",
+        "ok": true,
+        "data": {
+          "publication": {
+            "publicationId": "GDFEvAG3dj--FT8moOS5m06fbeszJdAUDCDaOJBZOlk",
+            "seed": "tADqRiLWwkwWWP7SXPGWUhNSGrWqj4zAkq0_499lsbw",
+            "title": "Field Notes, revised",
+            "description": "A zine about walking.",
+            "branding": {
+              "version": 1,
+              "palette": "night",
+              "typeface": "serif",
+              "layout": "folio",
+              "accent": "#EF35E6",
+              "publisherMark": true
+            },
+            "rssEnabled": true,
+            "settingsRevision": 1,
+            "frozenPublicationHash": null,
+            "head": null
+          },
+          "projectRevision": 3
+        }
+      }
+    },
+    {
+      "name": "a stale settings revision fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.update",
+        "requestId": "b263a74e-6fe8-4398-a04d-7ef7ca396826",
+        "params": {
+          "projectId": "bf9494e8-5476-4fe3-91ef-7cc703bffffb",
+          "publicationId": "GDFEvAG3dj--FT8moOS5m06fbeszJdAUDCDaOJBZOlk",
+          "expectedRevision": 0,
+          "title": "Lost update",
+          "description": "",
+          "branding": {
+            "version": 1,
+            "palette": "newsprint",
+            "typeface": "serif",
+            "layout": "folio",
+            "accent": "#EF35E6",
+            "publisherMark": true
+          },
+          "rssEnabled": false
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.update",
+        "requestId": "b263a74e-6fe8-4398-a04d-7ef7ca396826",
+        "ok": false,
+        "error": {
+          "code": "STALE_REVISION",
+          "message": "publication stale revision",
+          "retryable": false,
+          "fieldPath": null,
+          "diagnosticCode": "stale-revision",
+          "resolution": "reload",
+          "limitDetails": null
+        }
+      }
+    }
+  ]
+}

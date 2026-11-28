@@ -1,0 +1,72 @@
+---
+/*
+ * The one <head> for every page on both origins: encoding, viewport, title, description, robots,
+ * canonical, icons, web manifest, theme and color scheme, and the Open Graph and Twitter card tags a
+ * link preview reads.
+ *
+ * PRIVACY: an issue lives only in the URL fragment, which the server and a preview fetcher never see.
+ * /read and /print therefore pass a fixed title and description, and every address here (canonical,
+ * og:url, og:image) is built from the request's path on the server, which has no fragment. Nothing here
+ * reads, copies or links to the fragment: no prefetch, no preload of an address built from it. (The
+ * reader sets document.title in the browser when an issue opens; that is the reader's own tab and never
+ * reaches a tag the server wrote.)
+ */
+import { ANY_IMAGE_HOST, IMAGE_HOSTS_META } from '@manifest/content/reader';
+import { indexable } from '../surfaces';
+
+interface Props {
+  title: string;
+  description: string;
+  /** `public` pages (the documents) are indexable on the production reader; `app` pages (Studio, /read, /print) never are. */
+  kind?: 'public' | 'app';
+  /** og:type: `article` for /read, whose link is almost always an issue. */
+  shareType?: 'website' | 'article';
+  /** False for a page with no address of its own, such as the readable 404. */
+  canonical?: boolean;
+  /** The canonical path when it is not the request's own (Studio's /write names /). */
+  canonicalPath?: string;
+  /** Studio asks the keyboard to resize the visual viewport only. */
+  viewportExtra?: string;
+}
+
+const { title, description, kind = 'public', shareType = 'website', canonical: hasCanonical = true, canonicalPath, viewportExtra = '' } = Astro.props;
+const { surface, profile, path, url } = Astro.locals;
+const origin = url.origin;
+const address = new URL(canonicalPath ?? (path.length > 1 ? path.replace(/\/$/, '') : path), origin).href;
+// The same rule as the Worker's X-Robots-Tag: only the production reader is indexed. An app page is
+// noindex everywhere (the header stays for the Worker to decide; the meta says it for the page itself).
+const robots = kind === 'public' && indexable(surface, profile, path) && hasCanonical ? 'index, follow' : 'noindex';
+const image = new URL('/og.png', origin).href;
+// Only a local build lets a page request an image at a private network address (image-host.ts).
+// Staging and production write no marker, and a page without one refuses.
+const imagesFromAnyHost = profile.environment === 'local';
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content={`width=device-width, initial-scale=1, viewport-fit=cover${viewportExtra}`} />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={robots} />
+<meta name="is-agentic-site-type" content="app" />
+{imagesFromAnyHost && <meta name={IMAGE_HOSTS_META} content={ANY_IMAGE_HOST} />}
+{hasCanonical && <link rel="canonical" href={address} />}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#f5f3f0" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1a1815" media="(prefers-color-scheme: dark)" />
+<meta property="og:site_name" content="manifest.page" />
+<meta property="og:type" content={shareType} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{hasCanonical && <meta property="og:url" content={address} />}
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="The manifest.page mark and name." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />

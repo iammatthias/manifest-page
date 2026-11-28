@@ -1,0 +1,21 @@
+{
+  "description": "A remote image is unresolved media and is never fetched",
+  "constructs": [
+    "remote-image"
+  ],
+  "markdown": "![Cat](https://example.com/cat.png)\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "unresolved-media",
+      "start": [
+        1,
+        1
+      ],
+      "end": [
+        1,
+        36
+      ]
+    }
+  ]
+}

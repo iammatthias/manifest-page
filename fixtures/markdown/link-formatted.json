@@ -1,0 +1,10 @@
+{
+  "description": "Links hold phrasing content",
+  "constructs": [
+    "link",
+    "strong"
+  ],
+  "markdown": "[**bold** link](https://example.com)\n",
+  "assets": [],
+  "html": "<p><a href=\"https://example.com\"><strong>bold</strong> link</a></p>"
+}

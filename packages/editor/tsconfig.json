@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2024", "DOM", "DOM.Iterable"] },
+  // tsc checks the framework-free core; svelte-check also covers the components and the harness.
+  "include": ["src", "test", "scripts", "harness"],
+  "exclude": ["harness/main.ts"]
+}

@@ -1,0 +1,50 @@
+/*
+ * What every direction does first: the paired light and dark shadow is gone. overlay.ts nests this
+ * file and each direction's under :root[data-surface="…"], so it applies only while a direction is on
+ * and outweighs the product's own rules. Nothing here changes the product's files.
+ *
+ * The old recipe's colours are made transparent, so a part no direction names draws nothing rather
+ * than a neumorphic pair, and every part depth.css draws loses its shadow. The reset is weightless
+ * (where), so each direction's own rules, which come later, give back the edges and shadows it rules.
+ * A pseudo-element cannot sit inside where(), so the ::before surfaces have their own selector.
+ */
+&,
+& [data-theme] {
+  --mp-lit: transparent;
+  --mp-lit-edge: transparent;
+  --mp-shade: transparent;
+  --mp-shade-edge: transparent;
+  --mp-float-lit: transparent;
+  --mp-float-lit-edge: transparent;
+  --mp-float-shade-edge: transparent;
+}
+
+:where(
+    .mp-button,
+    .mp-input,
+    .mp-choice,
+    .mp-segmented,
+    .mp-segmented > label,
+    .mp-switch > input,
+    .mp-shell-header .mp-shell-start,
+    .mp-shell-header .mp-shell-end,
+    .mp-shell-footer > .mp-shell-inner,
+    .mp-inline-form,
+    .mp-dialog,
+    .mp-menu,
+    .mp-popover,
+    .mp-note,
+    .mp-corner-note,
+    .mp-pill,
+    .mp-pill-note,
+    .mp-pub-notes,
+    .mp-shell-notice,
+    .mp-paper
+  ),
+:where(.mp-switch > input, .mp-corner-button, .mp-corner-control, .mp-tool, .mp-icon-button, .mp-pill-button)::before {
+  box-shadow: none;
+  transition:
+    background-color var(--mp-quick) var(--mp-ease),
+    border-color var(--mp-quick) var(--mp-ease),
+    box-shadow var(--mp-quick) var(--mp-ease);
+}

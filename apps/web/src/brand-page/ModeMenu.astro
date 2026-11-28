@@ -1,0 +1,19 @@
+---
+/* The mode control: the current mode with a caret, and its menu. */
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<button class="mp-corner-control" type="button" data-menu={id} data-side="below" data-align="end">
+  <Icon name="write" /><span data-mode-label>Writing</span><Icon name="caret" />
+</button>
+<div class="mp-menu" id={id} popover role="menu" aria-label="Mode">
+  <button class="mp-menu-item" type="button" role="menuitemradio" aria-checked="true" data-mode="Writing"><Icon name="check" />Writing</button>
+  <button class="mp-menu-item" type="button" role="menuitemradio" aria-checked="false" data-mode="Preview"><Icon name="check" />Preview</button>
+  <button class="mp-menu-item" type="button" role="menuitemradio" aria-checked="false" data-mode="Markdown"><Icon name="check" />Markdown</button>
+</div>

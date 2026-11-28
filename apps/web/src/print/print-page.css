@@ -1,0 +1,387 @@
+/*
+ * The print page's own layout. Every control is a kit part; this file only places them. The page
+ * is exactly the dynamic viewport tall under the shared site header (Back, the lockup, Export and
+ * Print): the head, then the sheet in all the space that is left, then one line about it, with the
+ * tool pill at the bottom, kept inside the safe areas. Nothing of ours sits under the browser's own bars.
+ */
+
+.pp [hidden] {
+  display: none !important;
+}
+
+/* Before the sheet, and when there is none: one line, and one action, at the header's left edge. */
+.pp-boot,
+.pp-refusal {
+  box-sizing: border-box;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--mp-space-4);
+  width: 100%;
+  max-width: var(--mp-shell-width);
+  min-height: calc(100dvh - var(--mp-shell-block));
+  margin: 0 auto;
+  padding: var(--mp-space-6) max(var(--mp-gutter), var(--mp-safe-right)) var(--mp-space-5) max(var(--mp-gutter), var(--mp-safe-left));
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-small);
+}
+
+.pp-refusal p {
+  margin: 0;
+  max-width: 32rem;
+}
+
+.pp-main {
+  box-sizing: border-box;
+  display: grid;
+  grid-template: 'head' auto 'alerts' auto 'stage' minmax(11rem, 1fr) 'bar' auto 'summary' auto / minmax(0, 1fr);
+  height: calc(100dvh - var(--mp-shell-block));
+  padding: var(--mp-space-3) max(var(--mp-space-3), var(--mp-safe-right)) calc(max(var(--mp-inset), var(--mp-safe-bottom)) + var(--mp-control) + var(--mp-space-3)) max(var(--mp-space-3), var(--mp-safe-left));
+  transition: padding var(--mp-calm) var(--mp-ease);
+}
+
+/* Wide screens: the side panel sits beside the sheet, so the sheet moves over rather than under it. */
+@media (min-width: 600px) {
+  body:has(.pp-options[open]) .pp-main {
+    padding-inline-end: calc(22rem + var(--mp-space-3));
+  }
+}
+
+/*
+ * Options: a panel beside the sheet that is not modal, so Export, Print and the sheet stay usable while
+ * a setting changes. From 600px it starts under the header at the end edge. On a phone it is a sheet
+ * that stops above the one-line summary ("Laying out" and its Cancel) and the tool pill, so neither is covered.
+ */
+.pp-options {
+  z-index: calc(var(--mp-layer-float) + 2);
+}
+
+/* The panel is focused when it opens, to name it for a screen reader; a ring round the whole panel adds nothing. */
+.pp-options:focus {
+  outline: none;
+}
+
+@media (min-width: 600px) {
+  /* The tool pill moves over with the sheet, so Steps is not under the panel. */
+  body:has(.pp-options[open]) .mp-pill-dock {
+    right: 22rem;
+  }
+
+  .pp-options[data-size='side'] {
+    top: var(--mp-shell-block);
+    bottom: 0;
+    height: auto;
+    margin: 0;
+    inset-inline: auto 0;
+    padding-top: var(--mp-space-5);
+  }
+}
+
+@media (max-width: 599px) {
+  .pp-options {
+    --pp-clear: calc(max(var(--mp-inset), var(--mp-safe-bottom)) + var(--mp-control) + var(--mp-space-3) + var(--mp-target) + var(--mp-space-2));
+    inset-inline: 0;
+    top: auto;
+    bottom: var(--pp-clear);
+    width: auto;
+    max-height: min(65dvh, calc(100dvh - var(--mp-shell-block) - var(--pp-clear) - var(--mp-space-3)));
+    margin: 0;
+    border-width: 1px 0;
+    border-radius: var(--mp-radius-box);
+    padding-bottom: var(--mp-space-5);
+  }
+}
+
+/* ---- Head: the publication, the edition, and the check ---- */
+
+.pp-head {
+  grid-area: head;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  text-align: center;
+}
+
+.pp-pub,
+.pp-verdict,
+.pp-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--mp-space-1);
+  margin: 0;
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-caption);
+  line-height: 1.4;
+}
+
+.pp-mark {
+  display: inline-flex;
+  color: var(--mp-ink);
+}
+
+.pp-title {
+  max-width: 36rem;
+  margin: 0;
+  font-family: var(--mp-font-display);
+  font-size: var(--mp-text-heading);
+  font-weight: 400;
+  line-height: var(--mp-leading-tight);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.pp-verdict .mp-icon {
+  color: var(--mp-success);
+}
+
+.pp-fingerprint {
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-test {
+  display: flex;
+  align-items: center;
+  gap: var(--mp-space-2);
+  margin: 0;
+}
+
+/* ---- Problems: one line each, centred over the sheet ---- */
+
+.pp-alerts {
+  grid-area: alerts;
+  display: grid;
+  justify-items: center;
+  gap: var(--mp-space-2);
+  width: 100%;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding-top: var(--mp-space-2);
+}
+
+.pp-alerts:empty {
+  display: none;
+}
+
+.pp-alert {
+  display: grid;
+  justify-items: center;
+  gap: var(--mp-space-2);
+}
+
+.pp-choices-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--mp-space-2);
+}
+
+/* ---- Stage: the sheet, as large as the space allows ---- */
+
+.pp-stage {
+  grid-area: stage;
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.pp-canvas {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  min-height: 0;
+  padding: var(--mp-space-3) 0;
+  overflow: hidden;
+  border-radius: var(--mp-radius-box);
+}
+
+.pp-canvas:focus-visible {
+  outline: 2px solid var(--mp-focus);
+  outline-offset: -2px;
+}
+
+.pp-canvas > .pp-paper {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  transition: opacity var(--mp-calm) var(--mp-ease);
+}
+
+.pp-canvas[data-stale] > .pp-paper {
+  opacity: 0.35;
+}
+
+.pp-canvas[data-zoomed] {
+  place-items: start;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.pp-canvas[data-zoomed] > .pp-paper {
+  width: 260%;
+  max-width: none;
+  max-height: none;
+}
+
+.pp-empty {
+  margin: 0;
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-small);
+}
+
+.pp-pens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--mp-space-2);
+  padding-bottom: var(--mp-space-2);
+}
+
+.pp-pen[aria-pressed='false'] {
+  color: var(--mp-ink-muted);
+  text-decoration: line-through;
+}
+
+.pp-swatch {
+  width: 12px;
+  height: 12px;
+}
+
+/* ---- Under the sheet: the view, the pager, zoom, and one line ---- */
+
+.pp-bar {
+  grid-area: bar;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mp-space-1) var(--mp-space-3);
+  min-width: 0;
+}
+
+.pp-pager {
+  display: flex;
+  align-items: center;
+}
+
+.pp-position {
+  min-width: 4.5rem;
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.pp-summary {
+  grid-area: summary;
+  min-height: var(--mp-target);
+}
+
+/* ---- Options, Steps ---- */
+
+.pp-stack {
+  display: grid;
+  gap: var(--mp-space-4);
+  min-width: 0;
+}
+
+.pp-options .mp-disclosure > .pp-stack {
+  padding-top: var(--mp-space-2);
+}
+
+.pp-figure-paper {
+  fill: var(--mp-surface);
+}
+
+.pp-figure-hollow {
+  stroke: var(--mp-surface);
+}
+
+.pp-figure-swatch {
+  stroke: var(--mp-edge);
+  stroke-width: 1;
+}
+
+.pp-step-figure {
+  display: grid;
+  place-items: center;
+  padding: var(--mp-space-3) 0;
+  color: var(--mp-ink);
+}
+
+.pp-step-art {
+  width: 100%;
+  max-width: 16rem;
+  height: auto;
+}
+
+.pp-step-body {
+  min-height: 6.5rem;
+}
+
+.pp-step-body p {
+  margin: 0;
+}
+
+.pp-settings {
+  margin: var(--mp-space-1) 0 0;
+  padding-inline-start: 1.2em;
+}
+
+.pp-step-actions {
+  align-items: center;
+}
+
+.pp-step-count {
+  margin-inline-end: auto;
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 599px) {
+  .pp-step-actions > .pp-step-count {
+    flex: 1 1 100%;
+  }
+}
+
+.pp-text-pages {
+  margin: 0;
+  padding-inline-start: 1.2em;
+  font-size: var(--mp-text-small);
+}
+
+.pp-text-head {
+  margin: var(--mp-space-2) 0 0;
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-caption);
+}
+
+/* ---- Crop editor ---- */
+
+.pp-crop-frame {
+  position: relative;
+  width: 100%;
+  max-height: 12rem;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.pp-crop-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.5;
+}
+
+.pp-crop-kept {
+  position: absolute;
+  outline: 2px solid var(--mp-ink);
+  pointer-events: none;
+}

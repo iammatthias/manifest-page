@@ -1,0 +1,192 @@
+{
+  "operation": "publisher.read",
+  "cases": [
+    {
+      "name": "reads the founded publisher",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publisher.read",
+        "requestId": "bef7c7dc-a321-49bf-98d8-72be17ebd8d3",
+        "params": {
+          "projectId": "1f74fffc-675d-4760-9bbf-58845eda14d2"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publisher.read",
+        "requestId": "bef7c7dc-a321-49bf-98d8-72be17ebd8d3",
+        "ok": true,
+        "data": {
+          "publisher": {
+            "publisherId": "JWuAK45IojK3gvYPkvxpn9t4vRybzAyts8LV9uQnYis",
+            "publisherHash": "c_ZrKsJ21EW_rtngGso7QCLLfdL-X2O8R9B6-Lx7i5Q",
+            "displayLabel": "Night Shift Press",
+            "userHandle": "NwZUQUxFoYZ_Nb3kma9zmROiAuMqBRfa_wucG7XkLmY",
+            "selectedAuthorityHash": "LJ919bMBx1sfbE5g32EsKR2JbhZuYQ5aL3BVmlJ-D_U",
+            "credentials": [
+              {
+                "keyId": "OjNR9VwxYkS8pWjZp45FXvO4aMWvH1l8pHm42zroEk4",
+                "label": "Synthetic key",
+                "transports": []
+              }
+            ]
+          },
+          "selectedAuthorityChain": [
+            {
+              "body": {
+                "v": 1,
+                "kind": "authority",
+                "publisherId": "JWuAK45IojK3gvYPkvxpn9t4vRybzAyts8LV9uQnYis",
+                "publisherHash": "c_ZrKsJ21EW_rtngGso7QCLLfdL-X2O8R9B6-Lx7i5Q",
+                "epoch": 0,
+                "previous": null,
+                "activeKeys": [
+                  {
+                    "keyId": "OjNR9VwxYkS8pWjZp45FXvO4aMWvH1l8pHm42zroEk4",
+                    "credentialId": "p-2vqVYD_egzxDaR4Zv3Lg",
+                    "publicKey": {
+                      "alg": "ES256",
+                      "crv": "P-256",
+                      "x": "W7ur9E7i8zrVLFyOw6wLyjphd2WRc_2KNZNuY72YfRc",
+                      "y": "7wWBeFHxjye_-udlAEnt9j1sQiwgYU2LKXxVlddPRIA"
+                    }
+                  }
+                ],
+                "createdAt": "2026-11-21T10:00:01.000Z"
+              },
+              "approvals": [
+                {
+                  "profile": "webauthn-es256-v1",
+                  "purpose": "authority",
+                  "commitmentHash": "LJ919bMBx1sfbE5g32EsKR2JbhZuYQ5aL3BVmlJ-D_U",
+                  "keyId": "OjNR9VwxYkS8pWjZp45FXvO4aMWvH1l8pHm42zroEk4",
+                  "nonce": "Tc8QHQmjCxCNlZBs2pODbFniWUz2fe3yeF70vQ5HEis",
+                  "credentialId": "p-2vqVYD_egzxDaR4Zv3Lg",
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVm9oMzI2VnFndzczWjFqcmVEclhXTUx3SkRjRkRTZUItZU9PSmNKNXlTOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+                  "signature": "MEQCIFa9sSPwhCx8eywTqBcFQp7N_GkAcazRNG0kC3mmQ0xnAiApcyLDy3PbZUAJ3M__5oNa5QfWeasS1QaZYf6IGai8IQ"
+                }
+              ]
+            }
+          ],
+          "projectRevision": 1
+        }
+      }
+    },
+    {
+      "name": "an unknown project fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publisher.read",
+        "requestId": "2ce0a4bc-8187-4d64-bf64-40ce91fdce70",
+        "params": {
+          "projectId": "00000000-0000-4000-8000-000000000000"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publisher.read",
+        "requestId": "2ce0a4bc-8187-4d64-bf64-40ce91fdce70",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "no such project",
+          "retryable": false,
+          "fieldPath": "/params/projectId",
+          "diagnosticCode": "project-not-found",
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "an unknown params member is rejected with its path",
+      "expect": "invalid-request",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publisher.read",
+        "requestId": "1e46644f-36be-42a0-b69b-8ce294e155d4",
+        "params": {
+          "projectId": "1f74fffc-675d-4760-9bbf-58845eda14d2",
+          "extra": true
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publisher.read",
+        "requestId": "1e46644f-36be-42a0-b69b-8ce294e155d4",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "unknown member",
+          "retryable": false,
+          "fieldPath": "/params/extra",
+          "diagnosticCode": null,
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "an unsupported API version is rejected",
+      "expect": "invalid-request",
+      "deviation": null,
+      "request": {
+        "apiVersion": 2,
+        "operation": "publisher.read",
+        "requestId": "755cf93d-85e8-49ed-a422-6727eb5cf863",
+        "params": {
+          "projectId": "1f74fffc-675d-4760-9bbf-58845eda14d2"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publisher.read",
+        "requestId": "755cf93d-85e8-49ed-a422-6727eb5cf863",
+        "ok": false,
+        "error": {
+          "code": "UNSUPPORTED_VERSION",
+          "message": "only API version 1 is supported",
+          "retryable": false,
+          "fieldPath": "/apiVersion",
+          "diagnosticCode": null,
+          "resolution": null,
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "a malformed requestId is rejected",
+      "expect": "invalid-request",
+      "deviation": "unechoable-request-id",
+      "request": {
+        "apiVersion": 1,
+        "operation": "publisher.read",
+        "requestId": "one",
+        "params": {
+          "projectId": "1f74fffc-675d-4760-9bbf-58845eda14d2"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publisher.read",
+        "requestId": "one",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "requestId must be a lowercase UUIDv4",
+          "retryable": false,
+          "fieldPath": "/requestId",
+          "diagnosticCode": null,
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    }
+  ]
+}

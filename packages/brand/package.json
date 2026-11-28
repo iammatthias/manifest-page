@@ -1,0 +1,16 @@
+{
+  "name": "@manifest/brand",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens.css",
+    "./chrome.css": "./src/chrome.css",
+    "./kit.css": "./src/kit.css",
+    "./forms.css": "./src/forms.css",
+    "./shell.css": "./src/shell.css",
+    "./publication.css": "./src/publication.css"
+  },
+  "scripts": { "test": "bun test", "check": "tsc --noEmit" },
+  "devDependencies": { "typescript": "^6", "@types/bun": "latest", "happy-dom": "21.0.4" }
+}

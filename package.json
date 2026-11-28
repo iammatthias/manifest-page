@@ -1,0 +1,24 @@
+{
+  "name": "manifest-page",
+  "license": "FSL-1.1-ALv2",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run --cwd apps/web dev",
+    "build": "bun run --cwd apps/web build",
+    "preview": "bun run --cwd apps/web preview",
+    "check": "bun run check:spec && bun run --filter \"./packages/*\" check && bun run --cwd apps/web check",
+    "test": "bun test tests/unit && for p in packages/*/; do (cd \"$p\" && bun run test) || exit 1; done",
+    "test:e2e": "bun test tests/e2e/worker-gate.test.ts tests/e2e/public.test.ts tests/e2e/service-worker-headers.test.ts tests/e2e/trust-worker.test.ts && bun tests/e2e/sizes.ts && bun tests/e2e/studio-enroll.ts && bun tests/e2e/journey.ts && bun tests/e2e/signin.ts && bun tests/e2e/one-value.ts && bun tests/e2e/prompt-timing.ts && bun tests/e2e/refusals.ts && bun tests/e2e/vouched-planted.ts && PLANTED=twin bun tests/e2e/vouched-planted.ts && bun tests/e2e/vouched-second-device.ts && bun tests/e2e/planted-alone.ts && bun tests/e2e/prf-none.ts && bun tests/e2e/prf-read-first.ts && bun tests/e2e/key-k6.ts && bun tests/e2e/key-k7.ts && bun tests/e2e/older-format.ts && bun tests/e2e/chain-paths.ts && bun tests/e2e/bridge-publish.ts && bun tests/e2e/draft-delete.ts && bun tests/e2e/edition.ts && bun tests/e2e/print.ts && bun tests/e2e/print-expiry.ts && bun tests/e2e/plot.ts && bun tests/e2e/custody.ts && bun tests/e2e/restore-notes.ts && bun tests/e2e/images.ts && bun tests/e2e/fields.ts && bun tests/e2e/v2-reader.ts && bun tests/e2e/expiry-reader.ts && bun tests/e2e/expiry.ts && bun tests/e2e/gate-quiet.ts && bun tests/e2e/press.ts && bun tests/e2e/home.ts && bun tests/e2e/delete-account.ts && bun tests/e2e/usage.ts && bun tests/e2e/webkit-home.ts && bun tests/e2e/treatments.ts && bun tests/e2e/layouts.ts publish measure display scale media && bun tests/e2e/webkit-layouts.ts && bun tests/e2e/look.ts && bun tests/e2e/first-look.ts && bun tests/e2e/trust-S4.ts && bun tests/e2e/trust-S1.ts && bun tests/e2e/trust-S2.ts && bun tests/e2e/trust-S3-swap.ts && bun tests/e2e/trust-S3-tab.ts && bun tests/e2e/trust-S3-delete.ts && bun tests/e2e/trust-V2.ts && bun tests/e2e/trust-M2.ts && bun tests/e2e/trust-M3.ts && bun tests/e2e/second-device.ts && bun tests/e2e/shown.ts && bun tests/e2e/look-planted.ts && bun tests/e2e/private-images.ts && bun tests/e2e/accounts-two.ts && bun tests/e2e/accounts-other-device.ts && bun tests/e2e/accounts-switch.ts && bun tests/e2e/accounts-remove-one.ts && bun tests/e2e/accounts-delete-one.ts && bun tests/e2e/accounts-planted.ts && bun tests/e2e/accounts-bridge.ts && bun tests/e2e/accounts-idle.ts && bun tests/e2e/accounts-lock-tabs.ts && bun tests/e2e/accounts-naming.ts && bun tests/e2e/accounts-stale-gate.ts && bun tests/e2e/accounts-fork.ts && bun tests/e2e/prompt-table.ts",
+    "check:spec": "cd spec && shasum -a 256 -c --quiet SHA256SUMS",
+    "coverage": "bun factory/coverage.ts",
+    "verify": "factory/verify.sh",
+    "test:offline": "BASE_PORT=${BASE_PORT:-8789} bun tests/e2e/offline.ts"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1"
+  }
+}

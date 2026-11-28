@@ -1,0 +1,21 @@
+{
+  "description": "An asset reference without a full hash",
+  "constructs": [
+    "image"
+  ],
+  "markdown": "![x](asset:short)\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "unresolved-media",
+      "start": [
+        1,
+        1
+      ],
+      "end": [
+        1,
+        18
+      ]
+    }
+  ]
+}

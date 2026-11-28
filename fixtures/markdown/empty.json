@@ -1,0 +1,9 @@
+{
+  "description": "An empty document compiles to empty HTML",
+  "constructs": [
+    "empty-document"
+  ],
+  "markdown": "",
+  "assets": [],
+  "html": ""
+}

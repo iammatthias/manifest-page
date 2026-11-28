@@ -1,0 +1,10 @@
+{
+  "description": "URL and email autolinks",
+  "constructs": [
+    "link",
+    "autolink"
+  ],
+  "markdown": "<https://example.com/path> and <someone@example.com>\n",
+  "assets": [],
+  "html": "<p><a href=\"https://example.com/path\">https://example.com/path</a> and <a href=\"mailto:someone@example.com\">someone@example.com</a></p>"
+}

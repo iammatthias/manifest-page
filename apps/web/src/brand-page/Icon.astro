@@ -1,0 +1,12 @@
+---
+import { iconMarkup, type IconName } from '@manifest/brand';
+
+interface Props {
+  name: IconName;
+  label?: string;
+}
+
+const { name, label } = Astro.props;
+---
+
+<Fragment set:html={iconMarkup(name, label)} />

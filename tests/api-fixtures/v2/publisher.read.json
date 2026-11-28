@@ -1,0 +1,68 @@
+{
+  "operation": "publisher.read",
+  "format": 2,
+  "cases": [
+    {
+      "name": "reads the publisher founded with an unapproved epoch 0",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publisher.read",
+        "requestId": "a74b2530-71f0-41e3-9d64-70fe0d4383f4",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publisher.read",
+        "requestId": "a74b2530-71f0-41e3-9d64-70fe0d4383f4",
+        "ok": true,
+        "data": {
+          "publisher": {
+            "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+            "publisherHash": "ovXnFH1ISUbEWgcmk9IK1P5bILUi594EljP-4aiTyoc",
+            "displayLabel": "Night Shift Press",
+            "userHandle": "PjOhQUF6HAQZmm6CBwceMGHKxnnhelsl-cAG0DqtWYY",
+            "selectedAuthorityHash": "cF4Q9RjM2RZLK0K80OCoGlVVC-KRcG-v37UfpPjfG8M",
+            "credentials": [
+              {
+                "keyId": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+                "label": "Synthetic key",
+                "transports": []
+              }
+            ]
+          },
+          "selectedAuthorityChain": [
+            {
+              "body": {
+                "v": 1,
+                "kind": "authority",
+                "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+                "publisherHash": "ovXnFH1ISUbEWgcmk9IK1P5bILUi594EljP-4aiTyoc",
+                "epoch": 0,
+                "previous": null,
+                "activeKeys": [
+                  {
+                    "keyId": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+                    "credentialId": "s64WJoAtmyj2RK_gfofIwg",
+                    "publicKey": {
+                      "alg": "ES256",
+                      "crv": "P-256",
+                      "x": "Ql0Dlj6Q4ItTt4Nz4cYleq6AETVX16PkoNPdhKUKFoo",
+                      "y": "LgdrvGK1ZYHbsrX6oFXZgIwiRkjaFkD6JtRMZSX31sQ"
+                    }
+                  }
+                ],
+                "createdAt": "2026-11-21T10:00:01.000Z"
+              },
+              "approvals": []
+            }
+          ],
+          "projectRevision": 1
+        }
+      }
+    }
+  ]
+}

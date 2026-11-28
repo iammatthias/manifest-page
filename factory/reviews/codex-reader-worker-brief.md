@@ -1,0 +1,16 @@
+# Conformance review brief: the reader, received content and the Worker's responses
+
+Goal: the owner is building manifest.page. The reader that shows a received issue, its image rules, and the Worker that serves both hostnames have changed since your content and wave 2 reviews. They need an independent correctness check against the specification and the owner's design. It is a correctness review of the owner's own code. Do not edit source files or anything under `spec/`. Write only the report, `factory/reviews/codex-reader-worker.md`, under 200 lines.
+
+Review a snapshot, not the shared checkout: `git archive b0864f2b | tar -x -C <a new empty directory>`, run `bun install --frozen-lockfile` there, and name the revision in the report. Do not use ports 8787, 4321 or 8871; run `bun run preview` in the snapshot on a port of your choosing. You may send plain GET requests to https://staging.manifest.page and https://studio.staging.manifest.page, which serve the same revision; send nothing else there. Your weekly budget is limited, so prefer a few decisive checks per item over broad sweeps.
+
+The contract is `spec/CONTENT.md`, `spec/PROTOCOL.md`, the deployment task and QA criteria in `spec/`, `factory/amendments.md`, `factory/reference/deploy.md`, and `factory/protocol-v2/DESIGN.md` sections 6, 8, 28 and 30. `AGENTS.md` states the product invariants. Where they and the code differ, report it.
+
+1. Responses (`apps/web/src/worker.ts`). For each hostname and each path class (Studio, reader pages, docs, static files, the feed endpoint, the usage endpoint, a missing page), confirm the response headers match the deployment contract: content security policy, permissions policy, referrer policy, frame and opener rules, caching and robots. Confirm the hostname is decided before a static file is served, so neither host serves the other's shell.
+2. The fragment stays local. Confirm no request the reader or Studio makes carries the URL fragment or any part of an issue, including in the usage report (DESIGN 30) and in any error report.
+3. Received content (`packages/reader/src/`, `verify.ts`, `policy.ts`, `render.ts`, `external.ts`, `treated.ts`). Confirm an issue is checked against the schema, resource and content rules before anything from it reaches the page, unsigned or signed alike, and that the branding record (DESIGN 28) cannot set a colour pair below the contrast it promises.
+4. Images. Confirm the private image rule and the external image rule do what DESIGN and the amendments say: which hosts may load, when, and that the external-images policy is served only on the paths that need it.
+5. Bindings. Inspect the generated Worker configuration and the deployed staging Worker's bindings, and confirm only the usage database `USAGE` and the rate limiter `USAGE_LIMIT` exist besides static files and variables.
+6. Your earlier findings. Rerun the still-open findings of `codex-content-conformance.md` and `codex-cce9e1d.md` that touch the reader, content or the Worker, and state for each: now matches, still differs, or no longer applies (with the reason).
+
+For each problem: severity, file and line, the request or input that shows it with the observed response, and the clause. One line for each item checked and found correct. State what you could not check. Record the model and thread identifier at the top of the report.

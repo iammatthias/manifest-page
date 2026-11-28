@@ -1,0 +1,9 @@
+{
+  "description": "A fenced code block with a language",
+  "constructs": [
+    "fenced-code"
+  ],
+  "markdown": "```ts\nconst a = 1;\n```\n",
+  "assets": [],
+  "html": "<pre><code data-language=\"ts\">const a = 1;\n</code></pre>"
+}

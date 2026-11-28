@@ -1,0 +1,10 @@
+{
+  "description": "Paragraphs separated by a blank line",
+  "constructs": [
+    "paragraph",
+    "soft-break"
+  ],
+  "markdown": "First paragraph.\n\nSecond paragraph\ncontinues here.\n",
+  "assets": [],
+  "html": "<p>First paragraph.</p><p>Second paragraph\ncontinues here.</p>"
+}

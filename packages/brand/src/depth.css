@@ -1,0 +1,348 @@
+/*
+ * manifest.page depth: how a control stands out of the surface it sits on, or is pushed into it.
+ * buttons.css imports this, so every page on both origins has it. README.md ("Depth") holds the table.
+ *
+ * A control is the surface's own colour and has no line round it. The light comes from the top left,
+ * and the light and the shadow it leaves are the control's edge. One number says where the control is:
+ *
+ *   --mp-depth   above 0 it stands out: light outside its top left, shadow outside its bottom right
+ *                0 it is flat: nothing is drawn
+ *                below 0 it is pushed in: shadow inside its top left, light inside its bottom right
+ *
+ * A part sets --mp-depth for each of its states and nothing else. The number is a registered property,
+ * so it is the thing that animates: a press runs from standing, through flat, to pushed in, and the
+ * shadows follow it. Under the pointer a standing control settles toward flat, so hover and press
+ * travel one way (owner, 2026-11-24: "B"). They are always the same eight shadows in the same order:
+ * inside and outside, shadow and light, each drawn tight against the edge and again soft and further
+ * out. A part that draws its surface on ::before (corner controls, tools, icon buttons) sets the number
+ * on itself; it inherits. A browser without @property draws every state and changes between them at once.
+ *
+ * A bar holds parts (owner, 2026-11-24: "3") and fits what it holds (2026-11-25). Every bar is raised:
+ * the header's two, the footer's and a segmented view (owner, 2026-11-27: "it looks weird having the
+ * headers and the footer with different treatments"). A field and its button share one carved bar,
+ * which is the field's slot. A bar takes the same eight shadows; what it holds is flat.
+ *
+ * Those eight shadows are the only shadow recipe there is (language 3, 2026-11-25). A sheet, a menu, a
+ * popover, a short note and the tool pill are raised bars in the ground colour and draw the same eight.
+ * A panel, a list, a chip and a publication are flat: the sunken ground groups them, not a shadow.
+ */
+@property --mp-depth {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.mp-button,
+.mp-input,
+.mp-choice,
+.mp-segmented,
+.mp-segmented > label,
+.mp-switch > input,
+.mp-switch > input::before,
+.mp-corner-button::before,
+.mp-corner-control::before,
+.mp-tool::before,
+.mp-icon-button::before,
+.mp-pill-button::before,
+.mp-shell-header :is(.mp-shell-start, .mp-shell-end),
+.mp-shell-footer > .mp-shell-inner,
+.mp-inline-form,
+.mp-dialog,
+.mp-menu,
+.mp-popover,
+.mp-note,
+.mp-corner-note,
+.mp-pill,
+.mp-pill-note,
+.mp-pub-notes,
+.mp-shell-notice,
+.mp-paper {
+  --mp-lift: max(0, var(--mp-depth));
+  --mp-sink: max(0, calc(-1 * var(--mp-depth)));
+  /* The tight pair is a pixel at depth 1 and never more than two. */
+  --mp-lift-edge: calc(min(2, var(--mp-lift)) * 1px);
+  --mp-sink-edge: calc(min(2, var(--mp-sink)) * 1px);
+  --mp-lift-soft: calc(var(--mp-lift) * var(--mp-well-reach, var(--mp-reach)));
+  --mp-sink-soft: calc(var(--mp-sink) * var(--mp-well-reach, var(--mp-reach)));
+  box-shadow:
+    inset var(--mp-sink-edge) var(--mp-sink-edge) var(--mp-sink-edge) var(--mp-well-shade-edge, var(--mp-shade-edge)),
+    inset var(--mp-sink-soft) var(--mp-sink-soft) calc(2 * var(--mp-sink-soft)) var(--mp-shade),
+    inset calc(-1 * var(--mp-sink-edge)) calc(-1 * var(--mp-sink-edge)) var(--mp-sink-edge) var(--mp-well-lit-edge, var(--mp-lit-edge)),
+    inset calc(-1 * var(--mp-sink-soft)) calc(-1 * var(--mp-sink-soft)) calc(2 * var(--mp-sink-soft)) var(--mp-well-lit, var(--mp-lit)),
+    calc(-1 * var(--mp-lift-edge)) calc(-1 * var(--mp-lift-edge)) var(--mp-lift-edge) var(--mp-well-lit-edge, var(--mp-lit-edge)),
+    calc(-1 * var(--mp-lift-soft)) calc(-1 * var(--mp-lift-soft)) calc(2 * var(--mp-lift-soft)) var(--mp-well-lit, var(--mp-lit)),
+    var(--mp-lift-edge) var(--mp-lift-edge) var(--mp-lift-edge) var(--mp-well-shade-edge, var(--mp-shade-edge)),
+    var(--mp-lift-soft) var(--mp-lift-soft) calc(2 * var(--mp-lift-soft)) var(--mp-shade);
+}
+
+.mp-button,
+.mp-input,
+.mp-choice,
+.mp-segmented > label,
+.mp-corner-button,
+.mp-corner-control,
+.mp-tool,
+.mp-icon-button,
+.mp-pill-button,
+.mp-inline-form {
+  transition: --mp-depth var(--mp-quick) var(--mp-ease);
+}
+
+/* A control is the colour of what it sits on. */
+.mp-button,
+.mp-corner-button::before,
+.mp-corner-control::before {
+  background-color: var(--mp-surface);
+}
+
+/* ---------- secondary: stands out of the surface, settles toward flat under the pointer, pushed in while pressed, open or on ---------- */
+
+.mp-button,
+.mp-corner-button,
+.mp-corner-control,
+.mp-choice {
+  --mp-depth: 1;
+}
+
+@media (hover: hover) {
+  :is(.mp-button, .mp-corner-button, .mp-corner-control, .mp-choice):hover {
+    --mp-depth: 0.4;
+  }
+}
+
+:is(.mp-button, .mp-corner-button, .mp-corner-control):is(:active, [data-pressed], [aria-expanded='true'], [aria-pressed='true']),
+.mp-choice:is(:active, [data-pressed], [aria-pressed='true']),
+.mp-choice:has(> input:checked) {
+  --mp-depth: -1;
+}
+
+/*
+ * A corner control floats over content it does not know, so its light and shadow are the stronger
+ * pair (--mp-float-*, tokens.css): on a ground near its own colour one of the two still draws its edge.
+ * In the page's header band (shell.css) it sits on the page and takes the ordinary pair.
+ */
+.mp-corner-button,
+.mp-corner-control {
+  --mp-well-lit: var(--mp-corner-lit, var(--mp-float-lit));
+  --mp-well-lit-edge: var(--mp-corner-lit-edge, var(--mp-float-lit-edge));
+  --mp-well-shade-edge: var(--mp-corner-shade-edge, var(--mp-float-shade-edge));
+}
+
+/* ---------- primary: the same shape at the same depth (owner, 2026-11-24: "To many weights"); only its label is heavier ---------- */
+
+.mp-button-primary,
+.mp-corner-primary {
+  --mp-depth: 1;
+}
+
+@media (hover: hover) {
+  .mp-button-primary:hover,
+  .mp-corner-primary:hover {
+    --mp-depth: 0.4;
+  }
+}
+
+.mp-button-primary:is(:active, [data-pressed], [aria-expanded='true'], [aria-pressed='true']),
+.mp-corner-primary:is(:active, [data-pressed], [aria-expanded='true'], [aria-pressed='true']) {
+  --mp-depth: -1;
+}
+
+/* ---------- quiet: flat until the pointer is on it. Tools, icon buttons, the pill's worded buttons. ---------- */
+
+.mp-tool,
+.mp-icon-button,
+.mp-pill-button {
+  --mp-depth: 0;
+  --mp-well-reach: var(--mp-reach-small);
+}
+
+@media (hover: hover) {
+  :is(.mp-tool, .mp-icon-button, .mp-pill-button):hover {
+    --mp-depth: 0.7;
+  }
+}
+
+:is(.mp-tool, .mp-icon-button, .mp-pill-button):is(:active, [data-pressed], [aria-expanded='true'], [aria-pressed='true']) {
+  --mp-depth: -1;
+}
+
+/* ---------- field: pushed in, deeper while it has focus. A switch's track is one, its knob stands out of it. ---------- */
+
+.mp-input,
+.mp-switch > input {
+  --mp-depth: -1;
+}
+
+.mp-input:focus {
+  --mp-depth: -2;
+}
+
+/* An invalid field's shadow is the danger colour. The icon and the line under it say so without colour. */
+.mp-input[aria-invalid='true'] {
+  --mp-well-shade-edge: var(--mp-danger);
+}
+
+.mp-switch > input::before {
+  --mp-depth: 0.7;
+  --mp-well-reach: var(--mp-reach-small);
+}
+
+/*
+ * ---------- sheets: a dialog, a menu, a popover, a short note (and the site's own notice) and the tool pill ----------
+ * Each is a raised bar in the ground colour with no states. It floats over content it does not know,
+ * so it takes the stronger pair, as a corner control does. Preview's takeover is the window itself and
+ * stands nowhere. A sheet of paper drawn on the page (.mp-paper: the print page's sheet) stands the
+ * same way, in its own white.
+ */
+
+.mp-dialog,
+.mp-menu,
+.mp-popover,
+.mp-note,
+.mp-corner-note,
+.mp-pill,
+.mp-pill-note,
+.mp-pub-notes,
+.mp-shell-notice,
+.mp-paper {
+  --mp-depth: 1;
+  --mp-well-lit: var(--mp-float-lit);
+  --mp-well-lit-edge: var(--mp-float-lit-edge);
+  --mp-well-shade-edge: var(--mp-float-shade-edge);
+}
+
+.mp-dialog[data-size='full'] {
+  --mp-depth: 0;
+}
+
+/*
+ * ---------- bars ----------
+ * Every bar is raised: the header's two, one at each end of the column, the footer's and a segmented
+ * view. A bare header (the writing page, Preview) floats over content it does not know, so its bars
+ * take the stronger pair. A field with its button is the field's carved slot, and sinks further while
+ * the field has focus, as a field does.
+ */
+
+.mp-shell-header :is(.mp-shell-start, .mp-shell-end),
+.mp-shell-footer > .mp-shell-inner,
+.mp-segmented {
+  --mp-depth: 1;
+}
+
+.mp-shell-header[data-bare] :is(.mp-shell-start, .mp-shell-end) {
+  --mp-well-lit: var(--mp-float-lit);
+  --mp-well-lit-edge: var(--mp-float-lit-edge);
+  --mp-well-shade-edge: var(--mp-float-shade-edge);
+}
+
+.mp-inline-form {
+  --mp-depth: -1;
+}
+
+.mp-inline-form:has(> .mp-input:focus) {
+  --mp-depth: -2;
+}
+
+.mp-inline-form:has(> .mp-input[aria-invalid='true']) {
+  --mp-well-shade-edge: var(--mp-danger);
+}
+
+/* What a bar holds is flat: the field in its bar, and a bar's controls, which lift a little under the pointer as every flat control does and sink when pressed, open or chosen. */
+.mp-inline-form > .mp-input,
+.mp-inline-form > .mp-input:focus {
+  --mp-depth: 0;
+}
+
+/* A part in a bar or a sheet takes its own light and shadow, not the bar's or the sheet's. */
+.mp-inline-form > *,
+:is(.mp-shell-start, .mp-shell-end) > *,
+:is(.mp-dialog, .mp-menu, .mp-popover, .mp-note, .mp-corner-note, .mp-pill, .mp-pill-note, .mp-pub-notes, .mp-shell-notice) > * {
+  --mp-well-lit: initial;
+  --mp-well-lit-edge: initial;
+  --mp-well-shade-edge: initial;
+}
+
+:is(.mp-shell-start, .mp-shell-end) > :is(.mp-corner-button, .mp-corner-control),
+.mp-segmented > label {
+  --mp-depth: 0;
+  --mp-well-reach: var(--mp-reach-small);
+}
+
+/*
+ * The segmented label stays out of :is(), which would lend its element's weight to every selector in the list.
+ * :where() keeps a disabled control flat without outweighing the pressed state below.
+ */
+@media (hover: hover) {
+  :is(.mp-shell-start, .mp-shell-end) > :is(.mp-corner-button, .mp-corner-control):hover:where(:not(:disabled, [aria-disabled='true'])),
+  .mp-segmented > label:hover {
+    --mp-depth: 0.7;
+  }
+}
+
+:is(.mp-shell-start, .mp-shell-end) > :is(.mp-corner-button, .mp-corner-control):is(:active, [data-pressed], [aria-expanded='true'], [aria-pressed='true']),
+.mp-segmented > label:active,
+.mp-segmented > label:has(> input:checked) {
+  --mp-depth: -1;
+}
+
+/*
+ * ---------- flat: a text action, and anything disabled ----------
+ * Depth 0 draws nothing, so a button that becomes available rises. A disabled part also takes a dashed
+ * edge, so it differs without colour or depth. A disabled icon control takes a dashed ring.
+ */
+
+.mp-button.mp-button-text,
+.mp-input:disabled,
+.mp-choice:disabled,
+.mp-choice:has(> input:disabled),
+.mp-segmented > label:has(> input:disabled),
+:is(.mp-button, .mp-corner-button, .mp-corner-control, .mp-tool, .mp-icon-button, .mp-pill-button):is(:disabled, [aria-disabled='true']) {
+  --mp-depth: 0;
+}
+
+/* A text action never has depth, so it draws no shadow at all. */
+.mp-button.mp-button-text {
+  box-shadow: none;
+}
+
+.mp-button:is(:disabled, [aria-disabled='true']):not(.mp-button-text),
+.mp-input:disabled,
+.mp-choice:disabled,
+:is(.mp-corner-button, .mp-corner-control):is(:disabled, [aria-disabled='true'])::before {
+  border-style: dashed;
+  border-color: var(--mp-edge);
+}
+
+:is(.mp-tool, .mp-icon-button, .mp-pill-button):is(:disabled, [aria-disabled='true'])::before {
+  border: 1px dashed var(--mp-edge);
+}
+
+/* ---------- forced colors: the browser drops every shadow, so real borders do the work ---------- */
+
+@media (forced-colors: active) {
+  .mp-button,
+  .mp-input,
+  .mp-choice,
+  .mp-segmented,
+  .mp-segmented > label,
+  .mp-corner-button::before,
+  .mp-corner-control::before {
+    border-color: CanvasText;
+  }
+
+  /* A text action has no box here either. */
+  .mp-button.mp-button-text {
+    border-color: Canvas;
+  }
+
+  .mp-button:is(:disabled, [aria-disabled='true']):not(.mp-button-text),
+  .mp-input:disabled,
+  .mp-choice:disabled,
+  :is(.mp-corner-button, .mp-corner-control, .mp-tool, .mp-icon-button, .mp-pill-button):is(:disabled, [aria-disabled='true'])::before {
+    border-color: GrayText;
+  }
+
+  :is(.mp-button, .mp-corner-button, .mp-corner-control):is(:disabled, [aria-disabled='true']) {
+    color: GrayText;
+  }
+}

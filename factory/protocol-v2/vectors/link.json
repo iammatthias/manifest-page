@@ -1,0 +1,1725 @@
+{
+  "fixtureClass": "SOFTWARE KEY FIXTURE; PRIVATE SCALAR 1 IS PUBLIC; DETERMINISTIC RFC 6979 SIGNATURES; NOT A PASSKEY CEREMONY",
+  "description": "Complete one-edition links of format 4 (DESIGN.md MP2-190) for a size-9 publication head signed by the founding key, with an unapproved epoch 0 of the key history (24.12 item 1). `url` is https://manifest.page/read#v=2&p= followed by Base64url of the link's pack (format 4, DESIGN.md sections 21, 22.10 and 27.2). The pack encoder is deterministic, so every conforming encoder that follows section 21 byte for byte gives this URL; hash identity never depends on it (MP-PRO-014).",
+  "vectors": [
+    {
+      "rule": "MP2-040..MP2-045, MP2-070",
+      "expect": "valid",
+      "edition": 9,
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "2NhvUSuvVgQP3FjJT6r8L_R-vOzaPSXqqCY7cC9PX7c",
+            "title": "What the river remembers",
+            "createdAt": "2024-05-07T23:41:11.249Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "bDFkh_GOxpHW-hdAi0nnK8mDMzez26Fj7a3OEa_vxW0",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-what-the-river-remembers\">What the river remembers</h1><p>Cloudflare serves the application and public documentation. A shared catalog is a signed snapshot. The reader reports the editions it has received and can compare known snapshots. Product labels must not imply a global view of all subsequent publications or key policy changes. Interaction and visual direction The writing surface should be calm and typographic, drawing on the clarity of a small independent blog and the specificity of a printed zine. Use a paper toned or dark neutral reading surface,</p><p>strong text contrast, a restrained accent, and generous line spacing. Fingerprints, edition numbers, dates, and verification details can use a compact monospaced treatment. Technical provenance belongs in a concise colophon and an expandable verification view. The primary workspace has publication navigation, the current document, and optional preview or publication settings. On narrow screens, these become explicit views with persistent access to Write, Source, Preview, and Publish. Reading uses a clear masthead, the edition, and compact catalog controls. Avoid ornamental dashboards</p><p>and empty statistic cards. A new publisher should reach the first writing surface immediately after setup. Default publication branding derives from its permanent ID and a versioned branding generator. Authors can adjust supported palette and typography tokens. The publisher mark can appear across publications. Each published edition carries its own resolved branding snapshot. Reader preferences for text size, contrast, and color mode belong to the reader and preserve the signed content record. Primary journeys First publication The author enters Studio,</p><p>reads the short explanation of local storage and sharing, and</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "XsVLMgsKirufA-41z8Iy4xQnBWRQcTJIx2udSE1heiM"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BIVYa2wUVRTu9mFTCIEYFCP-mFiLId1ubYtvIW1peQp9pXQ1BjPtTHenO-xs985uHz7aAlatCsZEYjSoxBIbE2PCDw1CoiEIjhJM9QeNaUzKy0SURAKsiY_4nXNnplNQ6I-m6czce-4953zn-z7npSUjzo7CYeflopHcN0vz8kL7_m4fHM4z_NCv5nIhZyx0fIf9X98XhY5tz-u_60b75prfnv7g1O97V1X0Hjx_W_muPydyUSUztHh8xbH9Baeqx060tf7w6tH8A-dmmp7sWvTIgYMfLt-zqPe6fKaCd06393W0NlPz2_bdK1evPbFi0_z7lu2_56mh7wtLn3jgqIgv-PLszObp5p829j9eVFnZePqNko9Hn7k4saHl7JblhxrKeibHRWPZuDO2wD3zm0tf12jRXC5XkivJ1ygzI1Fl61cbq-fPGzv0XsHF-787Un1m8b1FWnNv9brjib3rNqmDpTud0Vtmb83ZWXD9WZ0X8nXOqs5ZjSqJJZOXZsL1a_84fP5c13jtpb6C50YqLtS8f3nfw41Tbx3ZE1WaztSf_ufOoXd2_Xxhw7ML3729_GRNR6Jq68lvP62NP_hFyxXDrzCk5rW8YY5gd3vy88lczK2vqDI1ZbWUf7KlcOF01Gn66K_Ky88f_vXHlWW_TCx7NFXZ9PRndNKr_Xd0eBiZpiFKekVSsJAzOm-g-NbH4lWzvdaHdyvwbgW_W-G_e_eq_1sFbVtF7bnatDJat0lTFvWb1SVGQkf6TUMIJTPs9wo_iCh1ioiz2sSb8D5iUvW40lAk1ZSIW3aE8ZKcAd6eOJ_rEMn7EETeafSC3-iIUeMNCZ9d88QdoN56IqI0y0GISdmpm4Kmnc1aCYySYF6JmVYnJlnWwJhjMmsCfDuFFNVBQAALTxP7ZEOqa4CYIwQBdlgPIkUc0jt_1iDRjXmDIPmfdCaPs4tMuhsCEpfh0VKM2W0S2QdSViytpjANwoqWVvukHSGdBJdHshCQCmiOMqIL9WcHyRMQUf99RhzcFWU_orQLkjQSlWyLbp-GGSAT6JSxJclStUCsYRecBfGQGEOslHGqsMMsAvFEymMYGggnzKEweSdpiCakoNQurBlR1uC3nuaQoD88HJUcCf_QXMeI7pEg0issTbfh2gnOdYZPwBlHYgk-aXUa5uSJUM2hjiC-pPYip0xPqkSBUQE4gZDaFUfoMtgwwxSPu7nD6np_ihg4-YNzIqAKkfWJ4LcRa-4DK-KduSSDsyOpZo0Y_xmW6cukmXl4PSEPCD9VMlG2Jqn-0nNWwUChmkGJNdGSaVgiCogeOJgIu9zSNVsQs0kJ5yCF5yqCTAubtqW0gB2Dh3SgiqAk2nhMhdEcvLEMp1nCUURpdfOPe2Y1DMqdxrQVNkFrONiP8kMvE15nc3FYJuKuy1oG1VdSZSRAU6gizvJNuEVF30OGoFQFIYWAFMc6eE6IQe7j7Bh2W4b95yCNvqazDLBTjQg5tbfU17qdSUWUBr1bzZhzeho-GwKgrwE4BgEa8zMSvbg-zD-6vfUNruvE8oQ7xv9MKlQ4xgiXR62sUFXrIZwRmRRBGOko1UQy9bl9Tg5QAsl0q8o_KPEXuQw7dJ7PE8SiiNJItzBrn3qNhLtjf4-OQEiI5rTMbDDkWaxtlTibYjFOGlFIEkwNLoxB1EegzTnPJh6T2eJ2ksdsXcBWXR1Go0EikUR3lppJ2xWlBMmyf3pQhUl9QAAT2N4M5IUuRHIXhawHXGsbcxIPi2hHORlwFDiE1ABq0rd1TYs6n5x8YkwUFw0fnJ4PQmvEvVY0fEJpXUM1Q84rxc6LJbHSh-pq6ququyVF0xk5r-hM4EL2GkNHTW62XJ-bITYROAnxrqhSfJOfRGCZ_Px_AQ"
+    },
+    {
+      "rule": "MP2-040..MP2-045, MP2-070",
+      "expect": "valid",
+      "edition": 8,
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-how-we-fixed-the-bread\">How we fixed the bread</h1><p>snapshot. Readers can keep a personal local collection and move through the editions included in a shared catalog. Feature completion means that a person can create an identity, write and design a zine, publish it with a passkey, share a complete link, read and verify it in a fresh browser, navigate its included catalog, export a recoverable project, and continue editing after importing that project. Each journey must succeed through visible controls and the documented local SDK. The product's ephemerality</p><p>comes from circulation and local custody. A link or exported bundle remains usable while somebody retains its bytes and a compatible reader. Deleting a local project removes that local copy. The interface must describe these effects precisely when presenting delete, export, import, and sharing actions. Product boundaries studio.manifest.page owns authoring, passkey ceremonies, drafts, preparations, and the author s local publication history. manifest.page owns the public site, reader, and the reader s local collection. The two origins have separate browser stores.</p><p>Transfers use an explicit import or a full fragment link. Public identity is the publisher fingerprint. Publication titles and author display labels are freely chosen text and can repeat. They have no reservation, lookup, or ownership claim service. The first release supports inert HTML generated from the declared Markdown subset, bounded raster assets, and validated theme tokens. Author JavaScript, arbitrary CSS, raw HTML, imported SVG, embedded documents, video, and remote media embeds are outside the v1 format. Publication content, Markdown,</p><p>assets, project exports, and URL fragments remain in the client.</p>"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 8,
+            "previous": "7-WivpnZE0pS7fnagFR_2ltNFAHium9JFp2fbI57v3M",
+            "title": "How we fixed the bread",
+            "createdAt": "2024-05-04T03:00:38.855Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "o5UtDOfEzphkrgxZ4thuT8xnku6vN8llcxKrHTsbyrw",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+          "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+          "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+          "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BIVZbVBUVRhmUTBEJ2cyHTVnbpKZeXcRMDMyBhAk-RZW29Kp2Y-z7GXXveue_WCT4kPCwgKnmZyswbRw8I9N8YPGbKIaU7YYJiBTHKcRAv3BGJOTrI1T0_uec-7upkzyB1juPe_Hed73fZ6X8JtLm8L75zaG30pqivywIiFBd_zvHa82JihR12ciEV24TXd-v2-295N055oT6h75P7uRyg-ufHLxj84c_d7T1x5e137nZMQk-RsWd204d2LOxcy2geqqkbfPJvZMjlW8ZF2U3XO6e-3hRXvvuU9PfM4xe_2mXH_WjeaO57YUDWwoS13_-InHdjcMz017ceNZ6lj4zcRY-ZXKX0vqSpPS0wvH30051brv95PF2yd2rj1TsLp2qIsWru4Kty0UMb-34pAND41EIimRlEQb3kyLSTpl9KgLfupIG1ifNJJ5tHyKvp6c_X1Cv3l05bHPUyr6Dpgk2yu5w0X9xo05g9PGksoj-aHPPt00vWx3emZ_6sgXdfJtk7Ty2-Tezv5lujbSuMBbPtRkvrpm9IKpvuvqxLaen2uzh0zSrqdSfwmen1w-fKiXPru56oluz5OhS831j666oMyvm-k-0xJuTY7dTbhlzr0ZDb-RSBh2CMOOSXIuHbo5JucX3f7q2qS1K_dmcM5rTfqprGN_Hn-m8NL73x02SRW_5Y__s7zhw_brU8X1Dx5dsm4w6wVnxsuDP_bmOp7u235LieIYANA6P5R8Z7MjI1Z4DjWoDxK9XakjNj30Fr0FdfmqHOByUIwS-5yLJPwc6jcD65S6zR7qUH0GqQo-RaqHPdJJiAcGVHTv5FL5XHHhDMNqwf6FE-o_JEKUEo1NAiYtqINpU0AKbEpqDNJWLuGFkmLH7SFYPqyFalaZH2KFBD8pqBsA_TLjzLyBcj0Kb2D8slbmTBXwAeuBUgaWKXMXuBxAk4QVOnIrqHk8KYA1HMI3mcegxOEcUO5BiiTYbQ4oNUwO-eJiE_HIwOqQ0TINZcUdA1tIwdyqhVzJ7HhkaIrbLzIU1c2cCnPSYvZprxikQtzy1EL_cQMfg6HuwyFiJez6eLYDClUsLrGWUF00Om20tgbP8jurLigxsNElaMQaKhGPA_WGGZZxIdGtUecLkm9VvCihorcsrh68UG2wA8jjPZLpFPQelSGwNpemrFGNsQRwYo7EzQIvwl997K-YQksIaRnX_2xV5mPBeBkADVIBQVRgloRxkRi0APkVONEg6Qnx-KAVg1ICRc8zFpWdnLkRYAxWH9IJEHwUZRtbeiDXRFyBMRtaJdptyuJy-P0hfJhDDPzUIFXyZMJmzo8UH_cCs3Z4GF1UGzpugIoAJLB7jMWtoHCzeQEN8B18AQHLEk_l6IXylyWqpSJurDn4gtMgzWKTbXLYs6BmMCye3Ni5_PfoubHS5tn0BVUhWygnmJQ7R7SqkNA2oQYBICNoamrH9oFUF-oV0gjGsaBYHiW2uLb7gYDbveYaNnkRSJBK7qVW35qGiM1sO2SOeNms1Z7m8cPjLg1HPEs2haLMAS5tIS6uIaCU8batuFF1M1LBKxJchHxDdzHwXTYLEqY3AsIbYAZkyI3q9HtkdB6yCtE5FA-uMZU9OPUDipUY4qScUDRQrB4MGVsFgcifN5aVCv3Lt3yCNtoInISNsUwjOdRvAeYhc1ThispMsU0wPiIgEYCqtZnFVhIlsOokCMg8noBi2IhXA-49CFyvRfExTbiluhoAYA4yVzRkoz7aWQR4B0ljQ2ta6wBLuI9WuUHEqQ83IDbFzJ_leYWdB7J6FglwO5TA5rvuh-lSN3iiBSgLsGgBaXXNS05EuKOqNAoRKpqKRp6t8L8FQAEe49DcVaI0Ur2LYOrC7yQ0sjHdkXfwelGkRswnkzQ9-fHXR0YfKq668dflRmPD5V1li3XjX6rblnR-5Grf10eBdDwwE5h9cOrCB-eFD6TUpG3Ky8rPyLRzukcYN7xFGBnU-bYqBBRYuSp25jifDM642kUOZ5Lm3efLGXdMYuK_"
+    },
+    {
+      "rule": "entry",
+      "expect": "SCHEMA_INVALID",
+      "why": "an unreferenced record rides along",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-how-we-fixed-the-bread\">How we fixed the bread</h1><p>snapshot. Readers can keep a personal local collection and move through the editions included in a shared catalog. Feature completion means that a person can create an identity, write and design a zine, publish it with a passkey, share a complete link, read and verify it in a fresh browser, navigate its included catalog, export a recoverable project, and continue editing after importing that project. Each journey must succeed through visible controls and the documented local SDK. The product's ephemerality</p><p>comes from circulation and local custody. A link or exported bundle remains usable while somebody retains its bytes and a compatible reader. Deleting a local project removes that local copy. The interface must describe these effects precisely when presenting delete, export, import, and sharing actions. Product boundaries studio.manifest.page owns authoring, passkey ceremonies, drafts, preparations, and the author s local publication history. manifest.page owns the public site, reader, and the reader s local collection. The two origins have separate browser stores.</p><p>Transfers use an explicit import or a full fragment link. Public identity is the publisher fingerprint. Publication titles and author display labels are freely chosen text and can repeat. They have no reservation, lookup, or ownership claim service. The first release supports inert HTML generated from the declared Markdown subset, bounded raster assets, and validated theme tokens. Author JavaScript, arbitrary CSS, raw HTML, imported SVG, embedded documents, video, and remote media embeds are outside the v1 format. Publication content, Markdown,</p><p>assets, project exports, and URL fragments remain in the client.</p>"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 8,
+            "previous": "7-WivpnZE0pS7fnagFR_2ltNFAHium9JFp2fbI57v3M",
+            "title": "How we fixed the bread",
+            "createdAt": "2024-05-04T03:00:38.855Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "o5UtDOfEzphkrgxZ4thuT8xnku6vN8llcxKrHTsbyrw",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-what-the-radio-remembers\">What the radio remembers</h1><p>unsigned URL or .manifest draft file Draft unsigned Author project .manifest project backup with drafts, public identity material, signed history Mutable state plus independently verified signed objects Edition Immutable content and frozen publication branding Authenticated by a supplied valid snapshot Share snapshot Signed selected catalog with record proofs Received publisher authority branch Public bundle Complete URL fragment or .manifest file Verified structure, signature, content policy, and stated availability Reader collection Explicit local saves or .manifest collection export Verified received artifacts</p><p>and local preferences Print recipe plan Local derived composition of one exact verified edition Unsigned derived presentation bound to source hashes A publisher is anchored to its founding public key. A publication has a stable identity derived from that publisher and a random seed. An edition identifies one immutable revision. A manifest orders selected publications and editions; a snapshot binds it and the chosen record tree to an authority state. Full hashes govern verification and references; shortened marks serve presentation.</p><p>mermaid flowchart TB P &quot;Publisher identity&quot; A &quot;Authority history&quot; P J &quot;Publication&quot; J E &quot;Immutable editions&quot; E C &quot;Frozen HTML and raster assets&quot; J M &quot;Selected catalog&quot; E M A S &quot;Signed share snapshot&quot; M S S U &quot;URL fragment or file&quot; Decisions fixed for v1 Decision Release behavior Application stack Astro public shells, a Svelte Studio workspace, ProseMirror rich editing, portable TypeScript services Hosting One Astro application deployed as one Cloudflare Worker per environment, with both production hostnames, Astro</p><p>HTTP endpoints, and bundled Static Assets Origins manifest.page for readers</p>"
+          }
+        ],
+        "path": [
+          "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+          "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+          "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+          "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+        ]
+      }
+    },
+    {
+      "rule": "entry",
+      "expect": "SCHEMA_INVALID",
+      "why": "two editions",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-how-we-fixed-the-bread\">How we fixed the bread</h1><p>snapshot. Readers can keep a personal local collection and move through the editions included in a shared catalog. Feature completion means that a person can create an identity, write and design a zine, publish it with a passkey, share a complete link, read and verify it in a fresh browser, navigate its included catalog, export a recoverable project, and continue editing after importing that project. Each journey must succeed through visible controls and the documented local SDK. The product's ephemerality</p><p>comes from circulation and local custody. A link or exported bundle remains usable while somebody retains its bytes and a compatible reader. Deleting a local project removes that local copy. The interface must describe these effects precisely when presenting delete, export, import, and sharing actions. Product boundaries studio.manifest.page owns authoring, passkey ceremonies, drafts, preparations, and the author s local publication history. manifest.page owns the public site, reader, and the reader s local collection. The two origins have separate browser stores.</p><p>Transfers use an explicit import or a full fragment link. Public identity is the publisher fingerprint. Publication titles and author display labels are freely chosen text and can repeat. They have no reservation, lookup, or ownership claim service. The first release supports inert HTML generated from the declared Markdown subset, bounded raster assets, and validated theme tokens. Author JavaScript, arbitrary CSS, raw HTML, imported SVG, embedded documents, video, and remote media embeds are outside the v1 format. Publication content, Markdown,</p><p>assets, project exports, and URL fragments remain in the client.</p>"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 8,
+            "previous": "7-WivpnZE0pS7fnagFR_2ltNFAHium9JFp2fbI57v3M",
+            "title": "How we fixed the bread",
+            "createdAt": "2024-05-04T03:00:38.855Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "o5UtDOfEzphkrgxZ4thuT8xnku6vN8llcxKrHTsbyrw",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 3,
+            "previous": "Xml48nOUkQ-oN3E58uN70g1k4dfA6Ozan4wnEBUkFWg",
+            "title": "What the radio remembers",
+            "createdAt": "2024-03-30T13:34:49.671Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "8bHdrDO0IC0xhXPRAh1XNzYqY51WQmZMWhumDOR66_I",
+            "assetHashes": [],
+            "sourceHash": null
+          }
+        ],
+        "path": [
+          "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+          "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+          "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+          "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+        ]
+      }
+    },
+    {
+      "rule": "entry",
+      "expect": "MISSING_CONTENT",
+      "why": "document missing",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 8,
+            "previous": "7-WivpnZE0pS7fnagFR_2ltNFAHium9JFp2fbI57v3M",
+            "title": "How we fixed the bread",
+            "createdAt": "2024-05-04T03:00:38.855Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "o5UtDOfEzphkrgxZ4thuT8xnku6vN8llcxKrHTsbyrw",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+          "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+          "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+          "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+        ]
+      }
+    },
+    {
+      "rule": "entry",
+      "expect": "INVALID_PROOF",
+      "why": "path sibling changed",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-how-we-fixed-the-bread\">How we fixed the bread</h1><p>snapshot. Readers can keep a personal local collection and move through the editions included in a shared catalog. Feature completion means that a person can create an identity, write and design a zine, publish it with a passkey, share a complete link, read and verify it in a fresh browser, navigate its included catalog, export a recoverable project, and continue editing after importing that project. Each journey must succeed through visible controls and the documented local SDK. The product's ephemerality</p><p>comes from circulation and local custody. A link or exported bundle remains usable while somebody retains its bytes and a compatible reader. Deleting a local project removes that local copy. The interface must describe these effects precisely when presenting delete, export, import, and sharing actions. Product boundaries studio.manifest.page owns authoring, passkey ceremonies, drafts, preparations, and the author s local publication history. manifest.page owns the public site, reader, and the reader s local collection. The two origins have separate browser stores.</p><p>Transfers use an explicit import or a full fragment link. Public identity is the publisher fingerprint. Publication titles and author display labels are freely chosen text and can repeat. They have no reservation, lookup, or ownership claim service. The first release supports inert HTML generated from the declared Markdown subset, bounded raster assets, and validated theme tokens. Author JavaScript, arbitrary CSS, raw HTML, imported SVG, embedded documents, video, and remote media embeds are outside the v1 format. Publication content, Markdown,</p><p>assets, project exports, and URL fragments remain in the client.</p>"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 8,
+            "previous": "7-WivpnZE0pS7fnagFR_2ltNFAHium9JFp2fbI57v3M",
+            "title": "How we fixed the bread",
+            "createdAt": "2024-05-04T03:00:38.855Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "o5UtDOfEzphkrgxZ4thuT8xnku6vN8llcxKrHTsbyrw",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+          "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+          "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+          "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+        ]
+      }
+    },
+    {
+      "rule": "head proof",
+      "expect": "INVALID_PROOF",
+      "why": "head size changed after the head was signed",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 10,
+          "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-how-we-fixed-the-bread\">How we fixed the bread</h1><p>snapshot. Readers can keep a personal local collection and move through the editions included in a shared catalog. Feature completion means that a person can create an identity, write and design a zine, publish it with a passkey, share a complete link, read and verify it in a fresh browser, navigate its included catalog, export a recoverable project, and continue editing after importing that project. Each journey must succeed through visible controls and the documented local SDK. The product's ephemerality</p><p>comes from circulation and local custody. A link or exported bundle remains usable while somebody retains its bytes and a compatible reader. Deleting a local project removes that local copy. The interface must describe these effects precisely when presenting delete, export, import, and sharing actions. Product boundaries studio.manifest.page owns authoring, passkey ceremonies, drafts, preparations, and the author s local publication history. manifest.page owns the public site, reader, and the reader s local collection. The two origins have separate browser stores.</p><p>Transfers use an explicit import or a full fragment link. Public identity is the publisher fingerprint. Publication titles and author display labels are freely chosen text and can repeat. They have no reservation, lookup, or ownership claim service. The first release supports inert HTML generated from the declared Markdown subset, bounded raster assets, and validated theme tokens. Author JavaScript, arbitrary CSS, raw HTML, imported SVG, embedded documents, video, and remote media embeds are outside the v1 format. Publication content, Markdown,</p><p>assets, project exports, and URL fragments remain in the client.</p>"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 8,
+            "previous": "7-WivpnZE0pS7fnagFR_2ltNFAHium9JFp2fbI57v3M",
+            "title": "How we fixed the bread",
+            "createdAt": "2024-05-04T03:00:38.855Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "o5UtDOfEzphkrgxZ4thuT8xnku6vN8llcxKrHTsbyrw",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+          "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+          "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+          "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+        ]
+      }
+    },
+    {
+      "rule": "head proof",
+      "expect": "INVALID_PROOF",
+      "why": "the head names another publisher",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-how-we-fixed-the-bread\">How we fixed the bread</h1><p>snapshot. Readers can keep a personal local collection and move through the editions included in a shared catalog. Feature completion means that a person can create an identity, write and design a zine, publish it with a passkey, share a complete link, read and verify it in a fresh browser, navigate its included catalog, export a recoverable project, and continue editing after importing that project. Each journey must succeed through visible controls and the documented local SDK. The product's ephemerality</p><p>comes from circulation and local custody. A link or exported bundle remains usable while somebody retains its bytes and a compatible reader. Deleting a local project removes that local copy. The interface must describe these effects precisely when presenting delete, export, import, and sharing actions. Product boundaries studio.manifest.page owns authoring, passkey ceremonies, drafts, preparations, and the author s local publication history. manifest.page owns the public site, reader, and the reader s local collection. The two origins have separate browser stores.</p><p>Transfers use an explicit import or a full fragment link. Public identity is the publisher fingerprint. Publication titles and author display labels are freely chosen text and can repeat. They have no reservation, lookup, or ownership claim service. The first release supports inert HTML generated from the declared Markdown subset, bounded raster assets, and validated theme tokens. Author JavaScript, arbitrary CSS, raw HTML, imported SVG, embedded documents, video, and remote media embeds are outside the v1 format. Publication content, Markdown,</p><p>assets, project exports, and URL fragments remain in the client.</p>"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 8,
+            "previous": "7-WivpnZE0pS7fnagFR_2ltNFAHium9JFp2fbI57v3M",
+            "title": "How we fixed the bread",
+            "createdAt": "2024-05-04T03:00:38.855Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "o5UtDOfEzphkrgxZ4thuT8xnku6vN8llcxKrHTsbyrw",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+          "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+          "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+          "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+        ]
+      }
+    },
+    {
+      "rule": "schema",
+      "expect": "SCHEMA_INVALID",
+      "why": "a link with a sidecar member: null",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-how-we-fixed-the-bread\">How we fixed the bread</h1><p>snapshot. Readers can keep a personal local collection and move through the editions included in a shared catalog. Feature completion means that a person can create an identity, write and design a zine, publish it with a passkey, share a complete link, read and verify it in a fresh browser, navigate its included catalog, export a recoverable project, and continue editing after importing that project. Each journey must succeed through visible controls and the documented local SDK. The product's ephemerality</p><p>comes from circulation and local custody. A link or exported bundle remains usable while somebody retains its bytes and a compatible reader. Deleting a local project removes that local copy. The interface must describe these effects precisely when presenting delete, export, import, and sharing actions. Product boundaries studio.manifest.page owns authoring, passkey ceremonies, drafts, preparations, and the author s local publication history. manifest.page owns the public site, reader, and the reader s local collection. The two origins have separate browser stores.</p><p>Transfers use an explicit import or a full fragment link. Public identity is the publisher fingerprint. Publication titles and author display labels are freely chosen text and can repeat. They have no reservation, lookup, or ownership claim service. The first release supports inert HTML generated from the declared Markdown subset, bounded raster assets, and validated theme tokens. Author JavaScript, arbitrary CSS, raw HTML, imported SVG, embedded documents, video, and remote media embeds are outside the v1 format. Publication content, Markdown,</p><p>assets, project exports, and URL fragments remain in the client.</p>"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 8,
+            "previous": "7-WivpnZE0pS7fnagFR_2ltNFAHium9JFp2fbI57v3M",
+            "title": "How we fixed the bread",
+            "createdAt": "2024-05-04T03:00:38.855Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "o5UtDOfEzphkrgxZ4thuT8xnku6vN8llcxKrHTsbyrw",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+          "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+          "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+          "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+        ],
+        "sidecar": null
+      }
+    },
+    {
+      "rule": "schema",
+      "expect": "SCHEMA_INVALID",
+      "why": "a link with a sidecar member: pages",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-how-we-fixed-the-bread\">How we fixed the bread</h1><p>snapshot. Readers can keep a personal local collection and move through the editions included in a shared catalog. Feature completion means that a person can create an identity, write and design a zine, publish it with a passkey, share a complete link, read and verify it in a fresh browser, navigate its included catalog, export a recoverable project, and continue editing after importing that project. Each journey must succeed through visible controls and the documented local SDK. The product's ephemerality</p><p>comes from circulation and local custody. A link or exported bundle remains usable while somebody retains its bytes and a compatible reader. Deleting a local project removes that local copy. The interface must describe these effects precisely when presenting delete, export, import, and sharing actions. Product boundaries studio.manifest.page owns authoring, passkey ceremonies, drafts, preparations, and the author s local publication history. manifest.page owns the public site, reader, and the reader s local collection. The two origins have separate browser stores.</p><p>Transfers use an explicit import or a full fragment link. Public identity is the publisher fingerprint. Publication titles and author display labels are freely chosen text and can repeat. They have no reservation, lookup, or ownership claim service. The first release supports inert HTML generated from the declared Markdown subset, bounded raster assets, and validated theme tokens. Author JavaScript, arbitrary CSS, raw HTML, imported SVG, embedded documents, video, and remote media embeds are outside the v1 format. Publication content, Markdown,</p><p>assets, project exports, and URL fragments remain in the client.</p>"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 8,
+            "previous": "7-WivpnZE0pS7fnagFR_2ltNFAHium9JFp2fbI57v3M",
+            "title": "How we fixed the bread",
+            "createdAt": "2024-05-04T03:00:38.855Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "o5UtDOfEzphkrgxZ4thuT8xnku6vN8llcxKrHTsbyrw",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+          "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+          "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+          "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+        ],
+        "sidecar": {
+          "before": [],
+          "previous": null,
+          "pages": [
+            []
+          ],
+          "content": []
+        }
+      }
+    },
+    {
+      "rule": "schema",
+      "expect": "SCHEMA_INVALID",
+      "why": "a link of format 2: an author head beside the head",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-how-we-fixed-the-bread\">How we fixed the bread</h1><p>snapshot. Readers can keep a personal local collection and move through the editions included in a shared catalog. Feature completion means that a person can create an identity, write and design a zine, publish it with a passkey, share a complete link, read and verify it in a fresh browser, navigate its included catalog, export a recoverable project, and continue editing after importing that project. Each journey must succeed through visible controls and the documented local SDK. The product's ephemerality</p><p>comes from circulation and local custody. A link or exported bundle remains usable while somebody retains its bytes and a compatible reader. Deleting a local project removes that local copy. The interface must describe these effects precisely when presenting delete, export, import, and sharing actions. Product boundaries studio.manifest.page owns authoring, passkey ceremonies, drafts, preparations, and the author s local publication history. manifest.page owns the public site, reader, and the reader s local collection. The two origins have separate browser stores.</p><p>Transfers use an explicit import or a full fragment link. Public identity is the publisher fingerprint. Publication titles and author display labels are freely chosen text and can repeat. They have no reservation, lookup, or ownership claim service. The first release supports inert HTML generated from the declared Markdown subset, bounded raster assets, and validated theme tokens. Author JavaScript, arbitrary CSS, raw HTML, imported SVG, embedded documents, video, and remote media embeds are outside the v1 format. Publication content, Markdown,</p><p>assets, project exports, and URL fragments remain in the client.</p>"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 8,
+            "previous": "7-WivpnZE0pS7fnagFR_2ltNFAHium9JFp2fbI57v3M",
+            "title": "How we fixed the bread",
+            "createdAt": "2024-05-04T03:00:38.855Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "o5UtDOfEzphkrgxZ4thuT8xnku6vN8llcxKrHTsbyrw",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+          "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+          "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+          "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+        ],
+        "authorHead": {
+          "v": 2,
+          "kind": "author-head"
+        },
+        "authorIndex": 0,
+        "authorPath": []
+      }
+    },
+    {
+      "rule": "schema",
+      "expect": "SCHEMA_INVALID",
+      "why": "kind publication-link, which does not exist",
+      "link": {
+        "v": 2,
+        "kind": "publication-link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-how-we-fixed-the-bread\">How we fixed the bread</h1><p>snapshot. Readers can keep a personal local collection and move through the editions included in a shared catalog. Feature completion means that a person can create an identity, write and design a zine, publish it with a passkey, share a complete link, read and verify it in a fresh browser, navigate its included catalog, export a recoverable project, and continue editing after importing that project. Each journey must succeed through visible controls and the documented local SDK. The product's ephemerality</p><p>comes from circulation and local custody. A link or exported bundle remains usable while somebody retains its bytes and a compatible reader. Deleting a local project removes that local copy. The interface must describe these effects precisely when presenting delete, export, import, and sharing actions. Product boundaries studio.manifest.page owns authoring, passkey ceremonies, drafts, preparations, and the author s local publication history. manifest.page owns the public site, reader, and the reader s local collection. The two origins have separate browser stores.</p><p>Transfers use an explicit import or a full fragment link. Public identity is the publisher fingerprint. Publication titles and author display labels are freely chosen text and can repeat. They have no reservation, lookup, or ownership claim service. The first release supports inert HTML generated from the declared Markdown subset, bounded raster assets, and validated theme tokens. Author JavaScript, arbitrary CSS, raw HTML, imported SVG, embedded documents, video, and remote media embeds are outside the v1 format. Publication content, Markdown,</p><p>assets, project exports, and URL fragments remain in the client.</p>"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 8,
+            "previous": "7-WivpnZE0pS7fnagFR_2ltNFAHium9JFp2fbI57v3M",
+            "title": "How we fixed the bread",
+            "createdAt": "2024-05-04T03:00:38.855Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "o5UtDOfEzphkrgxZ4thuT8xnku6vN8llcxKrHTsbyrw",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+          "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+          "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+          "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+        ]
+      }
+    },
+    {
+      "rule": "bounds",
+      "expect": "UNSUPPORTED_VERSION",
+      "why": "a version 1 PublicationRecord in place of the version 2 one",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-how-we-fixed-the-bread\">How we fixed the bread</h1><p>snapshot. Readers can keep a personal local collection and move through the editions included in a shared catalog. Feature completion means that a person can create an identity, write and design a zine, publish it with a passkey, share a complete link, read and verify it in a fresh browser, navigate its included catalog, export a recoverable project, and continue editing after importing that project. Each journey must succeed through visible controls and the documented local SDK. The product's ephemerality</p><p>comes from circulation and local custody. A link or exported bundle remains usable while somebody retains its bytes and a compatible reader. Deleting a local project removes that local copy. The interface must describe these effects precisely when presenting delete, export, import, and sharing actions. Product boundaries studio.manifest.page owns authoring, passkey ceremonies, drafts, preparations, and the author s local publication history. manifest.page owns the public site, reader, and the reader s local collection. The two origins have separate browser stores.</p><p>Transfers use an explicit import or a full fragment link. Public identity is the publisher fingerprint. Publication titles and author display labels are freely chosen text and can repeat. They have no reservation, lookup, or ownership claim service. The first release supports inert HTML generated from the declared Markdown subset, bounded raster assets, and validated theme tokens. Author JavaScript, arbitrary CSS, raw HTML, imported SVG, embedded documents, video, and remote media embeds are outside the v1 format. Publication content, Markdown,</p><p>assets, project exports, and URL fragments remain in the client.</p>"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 8,
+            "previous": "7-WivpnZE0pS7fnagFR_2ltNFAHium9JFp2fbI57v3M",
+            "title": "How we fixed the bread",
+            "createdAt": "2024-05-04T03:00:38.855Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "o5UtDOfEzphkrgxZ4thuT8xnku6vN8llcxKrHTsbyrw",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 1,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            },
+            "rssEnabled": false
+          }
+        ],
+        "path": [
+          "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+          "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+          "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+          "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+        ]
+      }
+    },
+    {
+      "rule": "MP2-070 step 9, MP-PRO-003",
+      "expect": "CONTENT_POLICY_VIOLATION",
+      "why": "valid signature over prohibited HTML",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "B7uFr0GxckSkMIJx0EQnyKlo2he1-jhSpYo6oaOPNcg",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "xTc8Coqe_vulcuAN-ZHSVL0KNh4pWh_re_LWaZE4CsY",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVEx6M0dwVDk2MXNJRkplZXhNNFo3VXFsVVlrSnFzZzN0QWd3eEotZURnVSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEUCICb4wJkubh3Gu-3u6SvSR7M42V82xB3zZLiGfzRO9MaJAiEA7fYaCw8gNlMFzH7L5EhEY_0dH8uETwgBViAaqvpDNz8"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 1,
+          "size": 1,
+          "root": "TQHEQCS8DgsCUaH8WMQhp-1Un14UR4e7o1elYLtpYic",
+          "createdAt": "2026-11-21T10:01:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<p>hello</p><script>alert(1)</script>"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 1,
+            "previous": null,
+            "title": "Issue 1: notes from the river",
+            "createdAt": "2026-11-21T10:01:00.000Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "ntjNYf0cPkuAYTe-mD_91tGiQjxb4Lz03gzt-VAQAS8",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": []
+      },
+      "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL_4ZWNTBkwp3-7ft3xpNdjMebS7DpZ2U81sRQIYPP3u8Bs-4svv5xrp1u4c5notp9v1d8j1A4am7D1TXv3--lRQ94f068FLKXy0xOM0r-dfWna5kTLbiOFWLEZwFymINC70SEg9qPAzP18mSP7X777qX2JffNFjfjzY7Ifk7Z0VZv4vflWOfbb1Lc_Apmwaxn6k4_8XBJ_isrf7rFn4MxTEFq1S9nc_uTXbxQP_eemJACMvQ70LffGZlSQDHT0HKyjQ0RJidbmDF9crKVKRUcZ6ngOItQyBa_-OmhjpP7jz3PniYvcfhUzlzbqPvaeMGXhZauN2Ycmhah4P_Y6dE_qfrZfc9fe9XwzxPTPmccnm0Yd-70NocM8_2BXzPh6QcY8G1cFarA5J0BrErywUkdVF4XlNgl5qQWlWgYatroQwUyYCksE57O89FyAOPJXoYGmH-DE76nQ9PiN5Cnv1XIehYXAxtEhlagHkFqMaLAKQJVr4wnu9lPtnOmK1s4GjsZGqVBkl0qOI1-TQUnSsYSt8xUYE3glw_tu4MyqF42UryB0lKEAjsBkI1kDBMTAA"
+    }
+  ]
+}

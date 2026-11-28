@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Session key test</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="/keys.css" />
+  </head>
+  <body>
+    <main class="sk">
+      <h1>Session key test</h1>
+      <p class="sk-intro">Tests whether a signing key kept by your browser survives reloads, closing, quitting and time. About a minute now, then one tap tomorrow and one in a week.</p>
+      <p class="sk-verdict" data-verdict role="status" aria-live="polite">Checking…</p>
+
+      <ol class="sk-steps" data-steps></ol>
+      <p class="sk-hint" data-note></p>
+
+      <div class="sk-report">
+        <button type="button" class="sk-btn" data-copy>Copy report</button>
+        <span class="sk-copied" data-copied role="status"></span>
+        <textarea class="sk-fallback" data-fallback rows="10" readonly hidden aria-label="Report text"></textarea>
+        <p class="sk-hint">Send the copied report back. It has the result above, each step, the browser details and the log.</p>
+      </div>
+
+      <section class="sk-extras" aria-labelledby="extras-h">
+        <h2 id="extras-h">Optional extra checks</h2>
+        <p class="sk-hint">Not part of the numbered steps. Do them any time.</p>
+        <div class="sk-extra">
+          <button type="button" class="sk-btn sk-btn-quiet" data-extra="tab">Check in a second tab</button>
+          <p class="sk-extra-result" data-extra-tab>Opens this page in another tab. That tab should find the same key.</p>
+        </div>
+        <div class="sk-extra">
+          <p class="sk-extra-title">Private window</p>
+          <p class="sk-extra-result">Open this page in a private window. Expected: &ldquo;No key yet&rdquo;, because private windows start empty. Make a key there, close the window, open a new private window: it should be gone again.</p>
+        </div>
+        <div class="sk-extra">
+          <button type="button" class="sk-btn sk-btn-quiet" data-extra="persist">Ask the browser to keep storage</button>
+          <p class="sk-extra-result" data-extra-persist>Asks the browser not to clear this site&rsquo;s data on its own.</p>
+        </div>
+      </section>
+
+      <section class="sk-danger">
+        <button type="button" class="sk-btn sk-btn-quiet" data-remove>Remove the key and start over</button>
+        <div class="sk-confirm" data-confirm hidden>
+          <p>This deletes the key. The tomorrow and one-week checks will be lost, and you would have to wait again.</p>
+          <button type="button" class="sk-btn sk-btn-danger" data-remove-yes>Yes, remove the key</button>
+          <button type="button" class="sk-btn sk-btn-quiet" data-remove-no>Keep the key</button>
+        </div>
+      </section>
+
+      <details class="sk-details">
+        <summary>Browser details</summary>
+        <ul data-env></ul>
+      </details>
+      <details class="sk-details">
+        <summary>Log</summary>
+        <ol class="log" data-log reversed></ol>
+      </details>
+    </main>
+    <script src="/session-key.js"></script>
+  </body>
+</html>

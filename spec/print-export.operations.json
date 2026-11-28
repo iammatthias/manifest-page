@@ -1,0 +1,71 @@
+{
+  "apiVersion": 1,
+  "extensionVersion": "manifest-print-export/1",
+  "status": "stretch",
+  "defaultEnabled": false,
+  "transport": "local-json-call",
+  "entrypoint": "window.manifest.call",
+  "discovery": "Advertise each operation in system.describe.capabilities.operations only when its extension is implemented, enabled and validated for the current surface.",
+  "operations": [
+    {
+      "name": "print.exportPdf",
+      "requestSchema": "https://manifest.page/schemas/v1/print-export.schema.json#/$defs/print_exportPdf_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/print-export.schema.json#/$defs/print_exportPdf_Response",
+      "surfaces": [
+        "studio",
+        "reader",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none",
+      "requiresCapability": "print-pdf/1"
+    },
+    {
+      "name": "plotter.prepare",
+      "requestSchema": "https://manifest.page/schemas/v1/print-export.schema.json#/$defs/plotter_prepare_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/print-export.schema.json#/$defs/plotter_prepare_Response",
+      "surfaces": [
+        "studio",
+        "reader",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none",
+      "requiresCapability": "print-plotter/1"
+    },
+    {
+      "name": "plotter.preview",
+      "requestSchema": "https://manifest.page/schemas/v1/print-export.schema.json#/$defs/plotter_preview_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/print-export.schema.json#/$defs/plotter_preview_Response",
+      "surfaces": [
+        "studio",
+        "reader",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none",
+      "requiresCapability": "print-plotter/1"
+    },
+    {
+      "name": "plotter.exportSvg",
+      "requestSchema": "https://manifest.page/schemas/v1/print-export.schema.json#/$defs/plotter_exportSvg_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/print-export.schema.json#/$defs/plotter_exportSvg_Response",
+      "surfaces": [
+        "studio",
+        "reader",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none",
+      "requiresCapability": "print-plotter/1"
+    }
+  ]
+}

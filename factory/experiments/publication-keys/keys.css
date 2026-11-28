@@ -1,0 +1,63 @@
+body { margin: 0; background: #fff; color: #111; font: 16px/1.4 system-ui, sans-serif; }
+main { max-width: 40rem; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.2rem; }
+h2 { font-size: 1rem; margin-top: 1.5rem; }
+button { font: inherit; margin: 2px 4px 2px 0; padding: 6px 10px; }
+input { font: inherit; width: 10rem; max-width: 100%; }
+li { margin: 6px 0; overflow-wrap: anywhere; }
+.log li { font: 12px/1.4 ui-monospace, monospace; }
+@media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } }
+
+/* Session key test (session-key.html). Every rule is prefixed sk- so the other pages are unaffected. */
+:root { --sk-line: #d0d0d0; --sk-soft: #f3f3f3; --sk-ok: #0a6b2d; --sk-bad: #b3261e; --sk-active: #1a5fd0; --sk-muted: #5a5a5a; }
+@media (prefers-color-scheme: dark) { :root { --sk-line: #3a3a3a; --sk-soft: #1c1c1c; --sk-ok: #5fd68a; --sk-bad: #ff8a80; --sk-active: #8ab4ff; --sk-muted: #a0a0a0; } }
+.sk h1 { margin: 8px 0; }
+.sk-intro { margin: 0 0 12px; }
+.sk-verdict { margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; background: var(--sk-soft); border: 2px solid var(--sk-line); font-size: 1.1rem; font-weight: 600; }
+.sk-verdict.sk-ok { border-color: var(--sk-ok); }
+.sk-verdict.sk-bad { border-color: var(--sk-bad); }
+.sk-steps { list-style: none; margin: 0 0 16px; padding: 0; }
+.sk-step { margin: 8px 0; padding: 12px 14px; border: 1px solid var(--sk-line); border-radius: 10px; }
+.sk-step-head { display: flex; gap: 10px; align-items: baseline; }
+.sk-num { flex: none; min-width: 1.6rem; font-weight: 700; color: var(--sk-muted); }
+.sk-title { font-weight: 600; }
+.sk-state { margin: 4px 0 0 2.2rem; font-size: 0.9rem; color: var(--sk-muted); }
+.sk-todo { opacity: 0.75; }
+.sk-active { border: 2px solid var(--sk-active); opacity: 1; }
+.sk-active .sk-num, .sk-active .sk-state { color: var(--sk-active); }
+.sk-done .sk-num, .sk-done .sk-state { color: var(--sk-ok); }
+.sk-failed { border: 2px solid var(--sk-bad); opacity: 1; }
+.sk-failed .sk-num, .sk-failed .sk-state { color: var(--sk-bad); }
+.sk-action { margin: 8px 0 0 2.2rem; }
+.sk-action p { margin: 0 0 8px; }
+.sk-btn { display: inline-block; min-height: 48px; margin: 4px 8px 4px 0; padding: 10px 16px; border: 2px solid var(--sk-active); border-radius: 10px; background: var(--sk-active); color: #fff; font: inherit; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .sk-btn { color: #111; } }
+.sk-btn-quiet { background: transparent; color: inherit; border-color: var(--sk-line); }
+.sk-btn-danger { background: var(--sk-bad); border-color: var(--sk-bad); color: #fff; }
+.sk-report, .sk-extras, .sk-danger { margin-top: 20px; }
+.sk-copied { font-weight: 600; color: var(--sk-ok); }
+.sk-hint, .sk-extra-result { margin: 4px 0; font-size: 0.9rem; color: var(--sk-muted); }
+.sk-extra { margin: 10px 0; }
+.sk-extra-title { margin: 0; font-weight: 600; }
+.sk-confirm { margin-top: 8px; padding: 12px 14px; border: 2px solid var(--sk-bad); border-radius: 10px; }
+.sk-details { margin-top: 16px; font-size: 0.9rem; }
+.sk-details summary { min-height: 44px; padding: 10px 0; color: var(--sk-muted); }
+.sk-fallback { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; font: 12px/1.4 ui-monospace, monospace; }
+[hidden] { display: none !important; }
+
+/* Passkey prompt test (prompts.html). It reuses the sk- rules above; these are its own. */
+.pr-found h2, .sk h2 { margin: 16px 0 8px; }
+.pr-verdicts { list-style: none; margin: 0 0 16px; padding: 4px 14px; border-radius: 10px; background: var(--sk-soft); border: 2px solid var(--sk-line); }
+.pr-verdicts li { margin: 0; padding: 8px 0 8px 12px; border-left: 4px solid var(--sk-line); font-weight: 600; }
+.pr-verdicts li + li { margin-top: 6px; }
+.pr-verdicts .pr-ok { border-left-color: var(--sk-ok); }
+.pr-verdicts .pr-bad { border-left-color: var(--sk-bad); }
+.pr-verdicts .pr-none { font-weight: 400; color: var(--sk-muted); }
+.pr-verdicts .pr-fpline { font-family: ui-monospace, monospace; border-left-color: var(--sk-active); }
+.pr-what { margin: 6px 0 0 2.2rem; }
+.pr-ask { font-weight: 600; }
+.pr-count { min-width: 64px; font-size: 1.2rem; }
+.pr-again { min-height: 44px; padding: 6px 12px; font-weight: 400; font-size: 0.9rem; }
+.pr-fp { margin: 0 0 8px; font: 700 1.7rem/1.2 ui-monospace, monospace; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+.pr-input { display: block; width: 100%; max-width: 16rem; box-sizing: border-box; min-height: 48px; margin: 0 0 8px; padding: 8px 10px; border: 2px solid var(--sk-line); border-radius: 10px; background: transparent; color: inherit; font: 1.2rem/1.2 ui-monospace, monospace; }
+.pr-link { margin: 6px 0 0; font: 12px/1.4 ui-monospace, monospace; color: var(--sk-muted); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }

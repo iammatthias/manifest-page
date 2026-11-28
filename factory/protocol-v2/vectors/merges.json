@@ -1,0 +1,652 @@
+{
+  "fixtureClass": "SOFTWARE KEY FIXTURE; PRIVATE SCALAR 1 IS PUBLIC; DETERMINISTIC RFC 6979 SIGNATURES; NOT A PASSKEY CEREMONY",
+  "description": "Merging two links of one publication (MP2-060 rule 7, MP2-087). A reader holds `held` (link.json vectors[0], edition 9 of the size-9 head) and opens `newer`, a link of one entry. `expect` is prefixOf(the newer link's knowledge, the held head): same, extends, conflict or unverified; the knowledge is the leaf and the siblings of the newer link's own inclusion path and nothing else. `listedAfterMerge` is the number of distinct editions the merge session lists: one per link that carries an entry, the held link's edition kept only when the held head is the same or a proven prefix.",
+  "vectors": [
+    {
+      "rule": "MP2-060, MP2-087",
+      "why": "same head, another edition: both listed",
+      "held": {
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "link": "link.json vectors[0]"
+      },
+      "expect": "same",
+      "listedAfterMerge": 2,
+      "newer": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-how-we-fixed-the-bread\">How we fixed the bread</h1><p>snapshot. Readers can keep a personal local collection and move through the editions included in a shared catalog. Feature completion means that a person can create an identity, write and design a zine, publish it with a passkey, share a complete link, read and verify it in a fresh browser, navigate its included catalog, export a recoverable project, and continue editing after importing that project. Each journey must succeed through visible controls and the documented local SDK. The product's ephemerality</p><p>comes from circulation and local custody. A link or exported bundle remains usable while somebody retains its bytes and a compatible reader. Deleting a local project removes that local copy. The interface must describe these effects precisely when presenting delete, export, import, and sharing actions. Product boundaries studio.manifest.page owns authoring, passkey ceremonies, drafts, preparations, and the author s local publication history. manifest.page owns the public site, reader, and the reader s local collection. The two origins have separate browser stores.</p><p>Transfers use an explicit import or a full fragment link. Public identity is the publisher fingerprint. Publication titles and author display labels are freely chosen text and can repeat. They have no reservation, lookup, or ownership claim service. The first release supports inert HTML generated from the declared Markdown subset, bounded raster assets, and validated theme tokens. Author JavaScript, arbitrary CSS, raw HTML, imported SVG, embedded documents, video, and remote media embeds are outside the v1 format. Publication content, Markdown,</p><p>assets, project exports, and URL fragments remain in the client.</p>"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 8,
+            "previous": "7-WivpnZE0pS7fnagFR_2ltNFAHium9JFp2fbI57v3M",
+            "title": "How we fixed the bread",
+            "createdAt": "2024-05-04T03:00:38.855Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "o5UtDOfEzphkrgxZ4thuT8xnku6vN8llcxKrHTsbyrw",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+          "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+          "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+          "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BIVZbVBUVRhmUTBEJ2cyHTVnbpKZeXcRMDMyBhAk-RZW29Kp2Y-z7GXXveue_WCT4kPCwgKnmZyswbRw8I9N8YPGbKIaU7YYJiBTHKcRAv3BGJOTrI1T0_uec-7upkzyB1juPe_Hed73fZ6X8JtLm8L75zaG30pqivywIiFBd_zvHa82JihR12ciEV24TXd-v2-295N055oT6h75P7uRyg-ufHLxj84c_d7T1x5e137nZMQk-RsWd204d2LOxcy2geqqkbfPJvZMjlW8ZF2U3XO6e-3hRXvvuU9PfM4xe_2mXH_WjeaO57YUDWwoS13_-InHdjcMz017ceNZ6lj4zcRY-ZXKX0vqSpPS0wvH30051brv95PF2yd2rj1TsLp2qIsWru4Kty0UMb-34pAND41EIimRlEQb3kyLSTpl9KgLfupIG1ifNJJ5tHyKvp6c_X1Cv3l05bHPUyr6Dpgk2yu5w0X9xo05g9PGksoj-aHPPt00vWx3emZ_6sgXdfJtk7Ty2-Tezv5lujbSuMBbPtRkvrpm9IKpvuvqxLaen2uzh0zSrqdSfwmen1w-fKiXPru56oluz5OhS831j666oMyvm-k-0xJuTY7dTbhlzr0ZDb-RSBh2CMOOSXIuHbo5JucX3f7q2qS1K_dmcM5rTfqprGN_Hn-m8NL73x02SRW_5Y__s7zhw_brU8X1Dx5dsm4w6wVnxsuDP_bmOp7u235LieIYANA6P5R8Z7MjI1Z4DjWoDxK9XakjNj30Fr0FdfmqHOByUIwS-5yLJPwc6jcD65S6zR7qUH0GqQo-RaqHPdJJiAcGVHTv5FL5XHHhDMNqwf6FE-o_JEKUEo1NAiYtqINpU0AKbEpqDNJWLuGFkmLH7SFYPqyFalaZH2KFBD8pqBsA_TLjzLyBcj0Kb2D8slbmTBXwAeuBUgaWKXMXuBxAk4QVOnIrqHk8KYA1HMI3mcegxOEcUO5BiiTYbQ4oNUwO-eJiE_HIwOqQ0TINZcUdA1tIwdyqhVzJ7HhkaIrbLzIU1c2cCnPSYvZprxikQtzy1EL_cQMfg6HuwyFiJez6eLYDClUsLrGWUF00Om20tgbP8jurLigxsNElaMQaKhGPA_WGGZZxIdGtUecLkm9VvCihorcsrh68UG2wA8jjPZLpFPQelSGwNpemrFGNsQRwYo7EzQIvwl997K-YQksIaRnX_2xV5mPBeBkADVIBQVRgloRxkRi0APkVONEg6Qnx-KAVg1ICRc8zFpWdnLkRYAxWH9IJEHwUZRtbeiDXRFyBMRtaJdptyuJy-P0hfJhDDPzUIFXyZMJmzo8UH_cCs3Z4GF1UGzpugIoAJLB7jMWtoHCzeQEN8B18AQHLEk_l6IXylyWqpSJurDn4gtMgzWKTbXLYs6BmMCye3Ni5_PfoubHS5tn0BVUhWygnmJQ7R7SqkNA2oQYBICNoamrH9oFUF-oV0gjGsaBYHiW2uLb7gYDbveYaNnkRSJBK7qVW35qGiM1sO2SOeNms1Z7m8cPjLg1HPEs2haLMAS5tIS6uIaCU8batuFF1M1LBKxJchHxDdzHwXTYLEqY3AsIbYAZkyI3q9HtkdB6yCtE5FA-uMZU9OPUDipUY4qScUDRQrB4MGVsFgcifN5aVCv3Lt3yCNtoInISNsUwjOdRvAeYhc1ThispMsU0wPiIgEYCqtZnFVhIlsOokCMg8noBi2IhXA-49CFyvRfExTbiluhoAYA4yVzRkoz7aWQR4B0ljQ2ta6wBLuI9WuUHEqQ83IDbFzJ_leYWdB7J6FglwO5TA5rvuh-lSN3iiBSgLsGgBaXXNS05EuKOqNAoRKpqKRp6t8L8FQAEe49DcVaI0Ur2LYOrC7yQ0sjHdkXfwelGkRswnkzQ9-fHXR0YfKq668dflRmPD5V1li3XjX6rblnR-5Grf10eBdDwwE5h9cOrCB-eFD6TUpG3Ky8rPyLRzukcYN7xFGBnU-bYqBBRYuSp25jifDM642kUOZ5Lm3efLGXdMYuK_"
+    },
+    {
+      "rule": "MP2-060, MP2-087",
+      "why": "newer head of 40, edition 10: its path holds MTH(editions 1-8) and the leaf of edition 9, so the held head is a proven prefix",
+      "held": {
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "link": "link.json vectors[0]"
+      },
+      "expect": "extends",
+      "listedAfterMerge": 2,
+      "newer": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "I0TYCdI_Va_-ubnc0Jxjexzt0RcT1LvqtASDp6qT9FE",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "x2GAwmKnuLAH1HzcR4baDfaEQZOwJb6dJywsie6ci9s",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiUXhvVE82b2JFVDFDZW9ZU1haQ0I0SXMzMHQ0LXZ3VUJId0x0ejRkX1dlUSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEUCIQCzoJNFOlkd6_036m69_zwVb_LLhy1jfLzXf8V27ODINAIgO1ygtCHYZbL7T1Y4S_3xj3ACHeqJyyOnK6wmW08dbck"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 40,
+          "size": 40,
+          "root": "7QegpXAKUCXseokiVgDpZDTxaGP4JpBbRUsLi3nAv3M",
+          "createdAt": "2026-11-21T10:40:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 10,
+            "previous": "V25o29x7n2nNbPeIVKjnCc0zYuXpbUxqqDbmUmdWoRo",
+            "title": "Letters from the late library",
+            "createdAt": "2024-05-18T11:38:07.587Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "8d1S_hbTmKzHOZvCFYwXtROIBGJGtEQ6i_U_oEjSbdI",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-letters-from-the-late-library\">Letters from the late library</h1><p>creates a publisher through a passkey ceremony. Studio creates a publication with generated default branding and opens a blank draft. The author writes in rich mode or imports Markdown, inspects the source, previews the edition, and prepares publication. The preparation screen shows the exact draft revision, selected catalog content, size, and warnings. Passkey authorization produces a verified local edition and a complete share URL. Reader arrival and collection A new reader opens the full URL. The reader checks bounded decoding,</p><p>schema, hashes, membership proofs, and publisher authorization before presenting verified content. The reader can inspect the publisher fingerprint, navigate included publications and editions, and explicitly save the bundle to their local collection. A short explanation distinguishes available editions from catalog entries whose content has not arrived. Revision and continued publication An author continues the local working draft after publishing or creates another draft for the publication. The previous edition remains immutable. Preparation identifies the intended publication and preceding edition. A</p><p>successful publish appends a new edition locally and creates a new shared snapshot. Changing the draft, theme, selected catalog, or relevant local head after preparation invalidates that preparation. Moving to another browser The author exports a project containing drafts, publication records, assets, public credential records, and history. On another browser they import it, review the contents and conflicts, and demonstrate possession of an authorized passkey before publishing. Readers move their collection with a collection export. Importing a public edition offers</p><p>verified reading and export. Explicit unsigned draft links provide the</p>"
+          }
+        ],
+        "path": [
+          "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s",
+          "EGz8gekYYsUQoa1bRN6hpZ651KZya9xzESJIlLSGGqg",
+          "F4Z0w-qvaAHoc9b7UEs5BFt4t27voKpziuKc1aeR-GY",
+          "XsVLMgsKirufA-41z8Iy4xQnBWRQcTJIx2udSE1heiM",
+          "VRkliTL6HjwIK6CmMcPn7ygMvAZD4eI_lVpb9c1GP4I",
+          "ZkFbhKTIhLKc5_aaKgwNtdE14cC8JD7EdwZs-CyiW0Q"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BIVZe1BUVRhn8UGiTjaTaRTNVTMdubsTkKnJoPguNYh8bG3jzMLeZa-73F33LiwSJiih4KQ1VtOYDygTpqnJ1CxHeoxmuDna2PhgkmkCB0hodGSCZSKq7_vOOZcrOMbwx86ee8_5zvf8_X4b2T6hLLJ1eGmkckRZ9MdHYmIsNf2ri0tjVMP0nmjUEqmyNGwN3e39EZYftsQUPXqvc6NZe5o-vHp7X7p1w4m28Uk7--qidqnBWXoqp_arw3GXSpqWVvwytqc8Y_fhqd_smybLlTf37ri2YUg8A2afo_fO2ucfrd69-JmXEjv7Z3VoX_-bNt7fdW6bNbek_urmM4V__Hb2qbmvVB-b1Kgc6ctcM3t5_-1dgdjEjspzU2qTPnnCkZmYH4lUjeV3_nzTky7cNBqNTpwO_7EujE2FXXLMHH0l3NCa8PObx_W5adnTawMzNjZuKZk0-bIaX9RTe9IujfP9XXZjYs6ZcTWfOhb9WvPR_hOXDgW9TfoDk5e9fawioc4uTagIne74zGP5Xb_Sl7V8znBH0ZfareqP9aqWvZdr3-p126V1Z5anjI6vOnlg2M2ZP51Kuf7gtBGurA0pyxq8-5atdBZPsUurH55amfLXY2n3JVUfSj7dfmv6mPqRC5tb5r3zsqP7_JJ5W-ySO8NRfvBs-ZG97T17ZowZ-8XFmc3f1T-e_n14pK9X_sCxqDxSMXIgwpHyYUPjEnk9VqEMVCgD7ZJ3wsWuZnnB0t76ttbcg_O7wsM2lVk7U6v_rJmzuPG9U-_apczrC1r-Sdj8_s72zudK7t__UNKF1LXe5HUXzh2f75n17QvdqlENkEZvxJSSBbt2vHY0N5rHa8EurdU815pePaCe90W3r6prH3U-Naf1Rv6K9XVPt2XnralJgKjE9xQlrlCA4Ql0aEw-n5qDUMQS2REX2TYqb8rsjNQFySluVhcKFVG3QlVjCS1RFRhVz_u5uIAdxOY1JRYmu12K-58_r2mb2EhF_MY4T5oneaAn-ZidVrTTCnZa0U4rt3Ny-j2vAY0uGRsaY-kINAbaiZjd8B00DS-iJ5gM0AWALL9IlScNeo13JJoQDBOHiLe5nQU-GGfATGisEhYFsoTv5YC25ZVcQWAYNhpCrBMQd1BorgRx6CBzAqTJ8bUureStUyaWCNCDjUHW1mSmoUEPY4OSxV2mc2EFxSvdbDA7mK2wGwBMQQShe_xijyIA38xMCffWaUOdUA9BkBDoZIw1QtuFFbVYYQeGnUENLq3bpCzuRd7rinn7ZhAAfVGIWaPCdj4_Ah3Ru5mUwJg5RE73IHpcnb3CJmVDC8G-HwyqhQgUNaTTPrQJ38sgVSzInmH-poFeADiRXl9FigEtg1Ka6wU0hxiVQpbrx1DJfN7psJ7vlBFNejCXOXHyqAG03-_WuXMHjyJ-R06sEPsi4oQUMK7KPXanMU5NhJWJNsa2bnhXCdJkkiXNWajmMR7PoZkppjoZxF3IzVOKArCsogSlI6wkTQUu7BPQB0ARc_2AF23gRkgDEHfwbafGLuQC9RVMKUCrzEKtOI8Vm8gKBaUEeC7MhU-6MSFzFEMoeooLo8nyiscRHVVw56WkDE3Uh1hnMWVWhwH9onNZmjLOzn1HimFwoF41jjXpSYEo71YSTIoWqcj0JShLUIyQzSmQ1aayUVH-wLgKyBxStEFxEUUIoJekAbYxeFlkWkEuFIMOSSpMJ_0PwbKT8lmYQldGAIzOMtoQPkEF4pJ0zRmAyEFqLQRGkSfYE11Zxo_5ytAKltFLSN4KkR4ztxJ24t40X1aDmlNddDDBY9OiTVoJsjejG8LXIJWGYS6YmxykFHUzJ1bRekx3DCt42IgiZK7ZeYwuYzojijMW0QEuzuUGHgHHeNivBDYpUxtiB_Fh1k9BPZEl1jINPZg0Pp6JbjgjxLd04QQAJQgLD7i9zoRe0lc0o-wx5rzbido38lC0LZ1IIC87U9vi9NH0DXOTTXqWjKUJIi4ussGPnEnnOWQ0F-wnYuCITRbzJgA_F3C9lxUBAjDd-LmC2Esg3SOAtGrAef8goG-J_Q8"
+    },
+    {
+      "rule": "MP2-060, MP2-087",
+      "why": "newer head of 40, edition 9 again: the same edition, the held head is a proven prefix",
+      "held": {
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "link": "link.json vectors[0]"
+      },
+      "expect": "extends",
+      "listedAfterMerge": 1,
+      "newer": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "I0TYCdI_Va_-ubnc0Jxjexzt0RcT1LvqtASDp6qT9FE",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "x2GAwmKnuLAH1HzcR4baDfaEQZOwJb6dJywsie6ci9s",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiUXhvVE82b2JFVDFDZW9ZU1haQ0I0SXMzMHQ0LXZ3VUJId0x0ejRkX1dlUSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEUCIQCzoJNFOlkd6_036m69_zwVb_LLhy1jfLzXf8V27ODINAIgO1ygtCHYZbL7T1Y4S_3xj3ACHeqJyyOnK6wmW08dbck"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 40,
+          "size": 40,
+          "root": "7QegpXAKUCXseokiVgDpZDTxaGP4JpBbRUsLi3nAv3M",
+          "createdAt": "2026-11-21T10:40:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "2NhvUSuvVgQP3FjJT6r8L_R-vOzaPSXqqCY7cC9PX7c",
+            "title": "What the river remembers",
+            "createdAt": "2024-05-07T23:41:11.249Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "bDFkh_GOxpHW-hdAi0nnK8mDMzez26Fj7a3OEa_vxW0",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-what-the-river-remembers\">What the river remembers</h1><p>Cloudflare serves the application and public documentation. A shared catalog is a signed snapshot. The reader reports the editions it has received and can compare known snapshots. Product labels must not imply a global view of all subsequent publications or key policy changes. Interaction and visual direction The writing surface should be calm and typographic, drawing on the clarity of a small independent blog and the specificity of a printed zine. Use a paper toned or dark neutral reading surface,</p><p>strong text contrast, a restrained accent, and generous line spacing. Fingerprints, edition numbers, dates, and verification details can use a compact monospaced treatment. Technical provenance belongs in a concise colophon and an expandable verification view. The primary workspace has publication navigation, the current document, and optional preview or publication settings. On narrow screens, these become explicit views with persistent access to Write, Source, Preview, and Publish. Reading uses a clear masthead, the edition, and compact catalog controls. Avoid ornamental dashboards</p><p>and empty statistic cards. A new publisher should reach the first writing surface immediately after setup. Default publication branding derives from its permanent ID and a versioned branding generator. Authors can adjust supported palette and typography tokens. The publisher mark can appear across publications. Each published edition carries its own resolved branding snapshot. Reader preferences for text size, contrast, and color mode belong to the reader and preserve the signed content record. Primary journeys First publication The author enters Studio,</p><p>reads the short explanation of local storage and sharing, and</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "BbeHoag2vsXK9sAKQWXo8rzI9DlMLgVqgPX9G08UdHY",
+          "EGz8gekYYsUQoa1bRN6hpZ651KZya9xzESJIlLSGGqg",
+          "F4Z0w-qvaAHoc9b7UEs5BFt4t27voKpziuKc1aeR-GY",
+          "XsVLMgsKirufA-41z8Iy4xQnBWRQcTJIx2udSE1heiM",
+          "VRkliTL6HjwIK6CmMcPn7ygMvAZD4eI_lVpb9c1GP4I",
+          "ZkFbhKTIhLKc5_aaKgwNtdE14cC8JD7EdwZs-CyiW0Q"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BIVZDUxVZRjmokiaTmuaptlOmj-LyzUwU9NUFP-yuqhDT9FsB-7h3us93nO937mXn2GCEgQuXbNaMzAoE-ZqmllkkTmM4MiysVkyYy1wiYHTyYDLQqr3fb9zLhfthzHGuOd83_t97_s-7_M86K9NLtD3jszXS2IKQuenRUVZKgdTc_Oj3OHQ-0Ihi15qadir_dP7MZbv9kRlP_Rf-4ZSDrV-cOlW-bL4naevTorbP1AdEoUGKb8uveqLE7EX81rXFl0e11eYdPDErDPlc6zWkhtl-37eeVc-fZF3jrfXKK74tOLg6qdemN41uLDT-_VfSyep3U3F8Rl5tZd21wev_9r4xJKXKk490iKfHLBvWbRh8NYBX_T0zpKmmVVxH81Os0_foeul44wzf7LrcQcuGgqFpsyF72gH5qZIFGJqiiurnzxTf77v7Jgk-Vp3bWPP4mdtMdvzewen2SdqQVGYoNwu-H1Kev2Eyo_Tkn-p_PDw6YtH_Z5Wdt-MdW-eKppaLQqTi7Rzncddlmvsp4GUDYtHpmXXeG9WHGOl7WU_Vr3RnykK2-o3JN47pvSr90bcWPBDXeKViXNiHCk7E9c1eMrXPSflzhSF1AdnlST-8fDSe-Iqjiac67g5d2ztqFVt7cvfejGt9_s1y_eIQmZSWuGRxsKTZR19hx4bO-6z5gVtZ2sfXfZt1iil3_p-WnKhXjRqKMN64Yi786K_Gi1TBcpUgaLgmdzc3WZduba_9upvGUdWdGeN2FUQ3zW_oqdy8eqWd-reFgX7lZXtf07d_e7-jq5n8sYffiDuwvytnoRtF5o-X-Fa-M3GXne4G6CMXo_KpwgOpHq_bA45jV4QhZYWdWPc8S0jx7eKuv3Y7Xk9r9Rev_z0rM7q2Ut88-wv10BWRvdlT9lq4rkfBz5qK04XLXrRmJzY-5e6EoZwIQuejYdn4-nZ-PCzM5b92yoAMQkIJasUNeDIVJARQK8FZY7noHnDDY5oyqsx3Nf0gU1IEpiLlDE8CT6Nkys0Q8Yyr-RjLlWzEbaji0HbIz813Cx-HwyFBtIE4GIyxOigDXGWGEaPMezN9ZhNSOFDG6Z6uqwwnMwa6TpgvziSBKeipsPUDbphJBPxVmBQpDNuAESCFygGPzJlMs8ycpDlgniBHdYD6UO-a54_6EaDAGYjBEl_xDOZ-oIF_JkgduEyTAoNlGAHn0I5PtXpl3wwuayCwy9lceuEux4G5yXRwtXaMBWHFxqecyilgDSHnyd0hLvC7NuEVIbyiyOopuLt4-AFeAckDWicEEqOiFitxiBhyJmcNA645JSYZiXBCp9wKQ_mC4RjpVBIaKCMBbjAoKQMWNMmrIGfsp9CAq1kYj7nc_AHh-Fu4T0inJuF5ZA1cBgZ5TpAJ6CMQ2IR6nF1JB7o32DNQR2BUOQ6EV092SshXYcKgBMwrrPhCBluMveAcbiM3MHqcrYP1QJ6mcMiwArh9QnB70CGnwUMjnamkoycc14p6HbSr1aevoCfWJLZE_yA4P1y1kw2Ktaff9gqMPywZqDE7LikH-wbAUgp8EVmNXiwYQxBzAomnIJkpgMKxJ9puC2mBZg8cKatUEWgejbTSLVCc9DGPJwUDkc2YZORf7hnUu4gD_zADJiGY8Aa2Y_8RTMTZmdTcagKxJ0UVN1YX16JkACaQmIukprMKCp8HyQTlCpDpGBgG8A68DkiBjqlQ5TBaBnyyiMp_x2d5QYm7UDxgO3NvQBZC_hsQrKcKQWUYT0NniAEgG8D4LgR0IhLokCH64NZjbe3PtlwyEhKUceEX-NqGtxtCJdoAa9QybEdcYYFfAhhqPkkBZIpD-9zdKs8kEyjqsIHRa7FlyE30fSkIrHIJqzGWxiyes1GgrsjLxKPgEgIzakqwciQh7B2E8dZHxkHqGcZJ-zY4MydC_UR0eaUZwU-RmPI6CSThRuALRmaEUcDRyKO7iSLvZohoBGSef9shyr0yjkMMIGs2Ii84IVwniWgTQLXupn4k4lFuCOfDHAUcDOxASRv2IJWVOx8_K8DsjuMC4cPnJ4Ogmu4zFZ0h8mvegcttuj7YvXi0c6Zi5Lmr0xIzOR0Uibk7JWJbFq0NW4ZavJ51fDkCWI9ESdBjigKsf_z5YlYJjr6bw"
+    },
+    {
+      "rule": "MP2-060, MP2-087",
+      "why": "newer head of 40, edition 40: its path knows nothing inside editions 1-9, so the two cannot be compared",
+      "held": {
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "link": "link.json vectors[0]"
+      },
+      "expect": "unverified",
+      "listedAfterMerge": 1,
+      "newer": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "I0TYCdI_Va_-ubnc0Jxjexzt0RcT1LvqtASDp6qT9FE",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "x2GAwmKnuLAH1HzcR4baDfaEQZOwJb6dJywsie6ci9s",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiUXhvVE82b2JFVDFDZW9ZU1haQ0I0SXMzMHQ0LXZ3VUJId0x0ejRkX1dlUSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEUCIQCzoJNFOlkd6_036m69_zwVb_LLhy1jfLzXf8V27ODINAIgO1ygtCHYZbL7T1Y4S_3xj3ACHeqJyyOnK6wmW08dbck"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 40,
+          "size": 40,
+          "root": "7QegpXAKUCXseokiVgDpZDTxaGP4JpBbRUsLi3nAv3M",
+          "createdAt": "2026-11-21T10:40:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 40,
+            "previous": "Jz-Y1B52XmEm4EE5uRYulx04k2SJ8JxOMX_E8fmDf_0",
+            "title": "Between the workshop and the field",
+            "createdAt": "2024-12-30T14:32:09.068Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "31atLC8MvM6YthhC0SeL1NUFXaq9duakdeR0Dyw00dU",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-between-the-workshop-and-the-field\">Between the workshop and the field</h1><p>and account for asset version skew during rollout. Unknown routes return 404; disallowed methods return 405 with supported methods. Public document errors have readable HTML and Markdown representations. S21, S42 Set session false in Astro configuration and imageService 'passthrough' on the Cloudflare adapter. These explicit settings prevent automatic session KV and Cloudflare Images provisioning; publication image optimization stays in the client. Inspect generated deployment configuration and deployed resources for unintended bindings. The required stack has the Worker, Static Assets, and</p><p>domain HTTPS configuration, with no D1, R2, KV, session, or Images binding. S39 The 49 core operation names describe the local SDK. Astro endpoints handle permitted server requests; they do not expose signing, draft persistence, publication commits, or content lookup as HTTP services. The Worker has no content database or publication POST endpoint. If the optional stateless RSS adapter is adopted, implement it as an Astro endpoint in this same Worker under the explicit consent, input, caching, and logging rules</p><p>in the RSS chapter. Native association metadata likewise uses this deployment and does not create an authentication or content backend. MP ARC 007. Browser stores and service worker scopes remain separate for reader and studio. A user can move a verified bundle to the other surface through a complete fragment link or file import. Cross origin messages containing drafts, automatic reader to studio access, and shared parent domain authorization cookies are unnecessary and must not be introduced. 7 Local persistence</p><p>MP ARC 008. The studio's IndexedDB stores projects, public credential</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "6aOwZBsQuARrZAthFD0ie59xzMm4-l-gQevDAVS4b-Q",
+          "GI7qUE7oC0tZiKHMuG8rU8Hj2X3gVVVmeiKzwW3FwEg",
+          "375KcZYuc5S7Flfxu0Cv12GDE2KlaxFqK_exNqvAAKI",
+          "S6v7h0mJjnLcbQ8OdPDqv6Tx0XM6rE1tRyNuv3biEco"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BIVYfUxVZRjnosbKmbnyYxnthEvauNzxVYCYcVHzAxHiglxXs104516u93LO5Zx7-QoGBIHooj9w5koL0mabbmG2htNELdMjzs3NDSu2SMsKWhOW3IpRPc_zvudwkZaMv-697_s-38_v99N3LW3WW-Y26R3zmsOXl0dFWXqmiuuaorym6RPhsEXfbbnYEvyv8_MsX70eVfPE_70bLnhn6NDg2ME1iZUnby9O6Jz8KOwULrqazpce6euNuV4_tKHtmwUTrfau3qfPHIy3Wjt-O7Dn28pZ-QxExhyjd8mZfaK7a_2q7bGjU-kj8uf_rF6sjA-0J5bVnx5svFD16_CltKxXuj996ob0yWT-tozcqbG3AtGxIx0DK44kHFv5cn5sha7vXsB9Pt6QJOKl4XB42TPwHy1iblqdwi-HesXlj_TN9YnzXY89H_fa-5VX9L6_Xu22j35hKepTfnAKyzpHCrb-PD93-66eK31KguPcra8bhouL3XVxJ85VXDi70Sl8d2Zz5T6btvfUkpKxU9kfD7paHi390LdoZ0L4-HNHz0Z94BRyj062b-roVIcqFj4cvDPSf3jsmrbqWF7FhhVyf9XNRZdb9bYHprOjt86ZHVP9jWiJqkei6nEKvqXXxr-35mz44_TtH8sOZ49Xz2loThxN7f69J3P9jf3n9zmF_Fs5N_9-vPHdzp9GN9cvfG9JwtXUEl_yjqsDn2WXp_e_dNdrVjKUwJtRTWTB3qWTa_xhD69jpxD_wv7rT1btcK0ctmeeXGJ7OzajS-y4c2BrcuOXY3-2NE5RRCdq4nIiyGE1bAWtXAmYU8vtlfyiRW97qDZm2ery5On25qsjEX6UaJxKhFP0AZ2KW3P_m2F6JOOUIA4ImweECaZtUesReICW1HywsPhaVxF3h4I2WGlss8LWxOWuSgCTZCEtKS0L9oJmcCbGqyK-fpZNZS0UQPg5_QubUEBlHDEQVFVRNbZWUdkgfWljUd4WciHPmEjAHwGowAFqALjHkZJsFRxpKYIDpwdj94Ib1haBTTtQA1IG3F5PSGVzCe-jGeaQ1CovDJv4AASAA4J4Y0OtBb9Ftx8BERgDwp1q4yBUqgmA5V58LYg0QiNlDH0w-bRpSO42ei7isk0VTC9D-Ql_AhdkzRibZJoAUiEQ9jr2EQDUWnOVlYHSJ0NGNslIo4Ic4weJhwb8Si1Fc7bH7Eti4GzGapR64NcAY2XED6XI3cEd8lNAVYRILjxe5iO4hq-XQGEhQ0GQB37asXJQoJJFvoFEBZk-ZK6owDHTDCurBZjV6yBlhSlWiI7ViJQV4LoRG24I5DY1k2xJy4SbkAAFJO6R7EJUapJcgn8KgjDHulwbzzp4FVC8qAgAcBOhmuB0BYojIi4PVKVI-dGCWhbD4KJCIgDkF3VAoiOyxyqIKrBMEoNB2kQmYJ2RL0RzXowBU26DGH6_ovhCAcQfGAd6DgqNR5aFkCJKe4sdEV3AQlyIjdUZ1xfkO4pMVyDrDMhgeRAG1xBs-xG6FzocRqWSIMLUZisyP6aMIG9HGC7fEx9WWHCE-Bi3DigBl5jMckdECdfAjXIgFETqW1ZOAcLy8iseDw2MEBjDS4EXLBoGLJG10FamVhigHz2EkeBC70nXrPZqBCw1ZlJESVMRK5JGOeIiNxIM2I7IFni4IpJQCnULPtqEvALBXrhWSEpKtwEfUqo1kgygoDS6lGeHZiZ-UwZlpnHFCr4EecPQ03EuSUxC4xtesKOxKnFCpA4osSMw8WI_hajqOHjlHDekukH-MumHiwtb-IDq8pCjhIbgNTdSbMbbbcJaUqoYpYWIaRp1CroKVmLgqUqxE80ZxK2F95mxOPLhIMuXVk7KJerlWHysaTnYqTMKW_Gh9IZTKyTLEh5GrovHgfMEmWImRdAWm5AubKE2jOgWXgxmEjJYFzCb4jWYY6JUI4nrcoycwGjcCYNNM9oMky0yQoh3lRsrw2siWeUejGvR98To7Q96VmTYU3OSU9wMG0oEJO9KhBwtwRdxI4LoyAV2XLM2X0TnIeBzCjH3-fNFXBMd_S8"
+    },
+    {
+      "rule": "MP2-060, MP2-087",
+      "why": "fork: a newer head of 40 whose edition 7 differs; its edition 9 path proves MTH(editions 1-8) differs from the held head; both heads are validly signed",
+      "held": {
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "link": "link.json vectors[0]"
+      },
+      "expect": "conflict",
+      "listedAfterMerge": 1,
+      "newer": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "X32pnbsx9GJIHXRH5W8MRPj5KTD3aSo2Oo75p_3rznc",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "KKvMpTv7NCw-74kWeyYFvtibwHOVy0VfRMqcSAdSLKo",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiMDRmeFdwQ2tOb3RReS1LaWNRc0Rjbk93NW5wbG1YY3FHNS1vSGNBbGtFdyIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEYCIQCzh1Sj0QwwsRCDUtSnetvjjwQDeBQXJSKHp-J-V-BMOQIhAJWY6DvRZMZKux3uE5v5UKrbvBGbZj-f4HdQvahk-54y"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 40,
+          "size": 40,
+          "root": "X9u7h05pgLF1l_aaxwaB5pkOLM6EWlLfDOZZyYn2w9Y",
+          "createdAt": "2026-11-21T10:40:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<h1 id=\"zine-what-the-river-remembers\">What the river remembers</h1><p>Cloudflare serves the application and public documentation. A shared catalog is a signed snapshot. The reader reports the editions it has received and can compare known snapshots. Product labels must not imply a global view of all subsequent publications or key policy changes. Interaction and visual direction The writing surface should be calm and typographic, drawing on the clarity of a small independent blog and the specificity of a printed zine. Use a paper toned or dark neutral reading surface,</p><p>strong text contrast, a restrained accent, and generous line spacing. Fingerprints, edition numbers, dates, and verification details can use a compact monospaced treatment. Technical provenance belongs in a concise colophon and an expandable verification view. The primary workspace has publication navigation, the current document, and optional preview or publication settings. On narrow screens, these become explicit views with persistent access to Write, Source, Preview, and Publish. Reading uses a clear masthead, the edition, and compact catalog controls. Avoid ornamental dashboards</p><p>and empty statistic cards. A new publisher should reach the first writing surface immediately after setup. Default publication branding derives from its permanent ID and a versioned branding generator. Authors can adjust supported palette and typography tokens. The publisher mark can appear across publications. Each published edition carries its own resolved branding snapshot. Reader preferences for text size, contrast, and color mode belong to the reader and preserve the signed content record. Primary journeys First publication The author enters Studio,</p><p>reads the short explanation of local storage and sharing, and</p>"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "uvUKNDM7hgpFXeim7K9ltM7pTMOidHBrBV44Y1ZydpE",
+            "title": "What the river remembers",
+            "createdAt": "2024-05-07T23:41:11.249Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "bDFkh_GOxpHW-hdAi0nnK8mDMzez26Fj7a3OEa_vxW0",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "dWE5YYfm-a3g7TTxYlpiaGsDgb88LMHIDkCE4lDK3WE",
+          "kJsc9lmPd8j7J4ZNdkITsfv0N0slVZ8qbxnxZoLqv28",
+          "mkTzDA9ke7FkV0siADWI95HyBO6x22STmK_dtCt6w28",
+          "Dx5O2GFYcFIfZ05pM6ZaSrnN-UW0btum3LGLtY_ufs0",
+          "U26TZFnkWibu8lSrhHjzZ6V_ZNksALX5TT2_0DMrTyY",
+          "nQyixIYXKrJ4LpMjn9ur4vZVSyzXKKrAnhjHpKiSW80"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BIVZDUxVZRi-FySms6wssbI602lODnciNnWaIYHlP6HE1ZbtwDnce7zXe673O_fyY_6gBP4syZiNSUL-IYM1R2GbZmHZlIvBYmuThm6ERZZFA4UbY7Xe9_3OuVy0kjHGOPd83_t97_s-7_M8BPfEFQV3j9kZ3BtTFGp5ymKxHv0rs3CnRQ2HPhgKWYP7rJd36__2foz10i5L_pT_2zeUfvja8at9RxYnbDnb83j8geHakF2YWf_NyYXDc8XFf-ydtHVGzBcdlRfYoStpb6a2fPBKbIZYt-WefHoj7xxvr9me_EnpuuPt42c3PLw747tThZ03ysZE5z8WN31q6anu7VldKxccqri5sF2-tPyzp3snVg6l13Wef6Qy98Xqrrz0z2vl4ao5wX0PGmdu2DZbxkVDodDkmfAdJWNuSuyCX1oglfYMfdT1-9y-7A3ZTld0UdMi8cvmh5KLu9Nbrkt24d3KKYPry_Kah58rWRVImdgwfGfeiumZ1bO0J_pyd_3apNmFw6m3x0-QtzbIWSumWp7fEzrYP6a3oVMurzh9vTG-8CJ8YsIzqzskuzfjWcdqNalmw_KzrUNpjZ7OmmsN-8-U9W5vtQtrPeXy-h83zOjtX1dfnH_bcXKH_L1oOTO06oWmb5Pi18ywC0fGH_u6JG7Wx_m28mnVnfXdg5krxKsz6y5UTb58ova911uLgyUPjGQ4WBx9b16Cb0cpVIEKVaBdcMW19_8gprz85_men3JOJPfnRW8rSriV9OGdowvSOiq-et8urLmR0v33kzsqD_x8a_lbE6omxbclZbkSN7Zd-TTZOa_p1QE13A1QRiXjCmIfXeRMHGnfPICxBECmBB_O8ASQS5wBTl2cZYI3PRHCTwAJErHjX3JrfjnXjYMbWiKgcNgFaRruQwQ9XjTh9qMHNmGJwJwkYOGTYKc4uJAy1CbzSF7m1HQbQTCaDbQ90kjDdOItzFAP4DQHyqRAjDJtiJBv-DHGTDbXYzYhnc9WGL7ZipvhANVJfgFJxckhONxaNgzHgAqTk_ixG_A8m3GdHokxQOx9SGjJ48opQDIKGgN2WAbcDGmpef6AijoeRhgESX_EM5kygPl9uaBJ4TJMpguTezMfFgVezeGTvDBgREH2SXnc4eDmhEFNSVtwUTVKbOGFhscRKh7gtuHPE4jBXWH2bUImQ5XEgU7X8PZxPgIKA-D5dc7bJDkiVtHAe4bUxkGozZWhxHSRdCU84YobPBIIR6RQSA-g2oSuxqCkHFjTJiyFn4qPQgJJY0Izp13wB9kwofAeEXXNwpIVHYxARrn20wko45BYRGRcHfkB2ixYc1BHoOe4nEPzTfFIyKqhAuAEjMthOEKOSh4cEAOnkTtYXcn3IqlHy3FUBFghvD4h-M1IxPOAaNHOVJKR48gjBVQH_Sry9Pl9RGbMnuAHBIuWk1tyO7H-fKNWgRmFNQMltgaX9IHLIgB3BFrHRIOuGv4NxOzGhFOQzDQqgZ8zHbfFtADhBmqTBVUE4mQtTT4RmoM25uGkc9SwCRlG_uGeSWADi_fBAGc6orUY2Y_8RTMTZmdTcWhuiHtJQFOxvjwSIQE0hcScpAiZUVT4PigbKFWGSMFA3cM68BwRAw3NkclutAxZ2pHM_K7OUoHwysjxsb25ZFd0v9cmpCq5kt89qqfBuoMA8G0AHBUBjSgf6mi4PhipeHvLUg0jixQPdUz4NS56wYSGcGl68wqV5E2IM8zvRQhDaSa5IZnK6D5HU8kFyTSqKnxQpER8GTL9TOsoEotsQhrewogjazYS3B1ZhngEREJoTs0diAx5BGszOM56Sd-j7GScV2ODM7UQ6iOizSnPbniM_o3RSSZZNgBbMqQdjgaORBzdSb16dEPnIiTz_tkEVehRChhgAjmmEXnBC-F0SEA3A651LdEcE4twRz4Z4ChgOmIDSJ6wU-zWsPPxnwNIwjAuHD5wejoIruE0W1ENc1TtLvZqDb5j2UnTuyzTc6495DDu2C6cGxg3N2lhybi0N27W_HZaaWz7ZeXFY7rXFbNxfs5rvsBBYDRjB_Mn_9c4tQb3xwZLxzqmzV-SlJI4J5fTSYUgeUAhsmnVl6oKFPtqzfDkCbtdEVeEHNEuxN7nyxWxTFTUPw"
+    }
+  ]
+}

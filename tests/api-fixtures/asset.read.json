@@ -1,0 +1,95 @@
+{
+  "operation": "asset.read",
+  "cases": [
+    {
+      "name": "reads an attached image",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "asset.read",
+        "requestId": "3ed92c60-204f-4d2d-ac82-75fcd8ba3a20",
+        "params": {
+          "projectId": "cfdb5e98-03ac-44aa-b965-ecb68a12b6e1",
+          "assetHash": "GocoTQG_6G3CpEVQsypOayfeMCC3TYx-RAgzRPPWzII"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "asset.read",
+        "requestId": "3ed92c60-204f-4d2d-ac82-75fcd8ba3a20",
+        "ok": true,
+        "data": {
+          "hash": "GocoTQG_6G3CpEVQsypOayfeMCC3TYx-RAgzRPPWzII",
+          "asset": {
+            "v": 1,
+            "kind": "asset",
+            "mediaType": "image/png",
+            "width": 40,
+            "height": 30,
+            "byteLength": 2294,
+            "data": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAIvUlEQVR4nBWXIc-CUABFT3IEAzORHMHATCRHMDATyREMzERyBAMzvcQIBmYiOYKBmV5yBAMzveQIBmYiOYKB-Su-fX_h7u7ccwFGMIYJGDCFGczBhgUsYQUerGEDWwhhB3s4gIAEjnCCHM5wgStIuMEdHqDgCS94Qwcf-MIPQGOkMdaYaBgaU42ZxlzD1lhoLDVWGp7GWmOjsdUINXYae42DhtBINI4aJ41c46xx0bhqSI2bxl3joaE0nhovjbdGp_HR-Gr8NEBnpDPWmegYOlOdmc5cx9ZZ6Cx1Vjqezlpno7PVCXV2Onudg47QSXSOOiedXOesc9G56kidm85d56GjdJ46L523Tqfz0fnq_HT-8x0ZjA0mBobB1GBmMDewDRYGS4OVgWewNtgYbA1Cg53B3uBgIAwSg6PBySA3OBtcDK4G0uBmcDd4GCiDp8HL4G3QGXwMvgY_AzAZmYxNJiaGydRkZjI3sU0WJkuTlYlnsjbZmGxNQpOdyd7kYCJMEpOjyckkNzmbXEyuJtLkZnI3eZgok6fJy-Rt0pl8TL4mPxOwGFmMLSYWhsXUYmYxt7AtFhZLi5WFZ7G22FhsLUKLncXe4mAhLBKLo8XJIrc4W1wsrhbS4mZxt3hYKIunxcvibdFZfCy-Fj-L__qObMY2ExvDZmozs5nb2DYLm6XNysazWdtsbLY2oc3OZm9zsBE2ic3R5mST25xtLjZXG2lzs7nbPGyUzdPmZfO26Ww-Nl-bnw04jBzGDhMHw2HqMHOYO9gOC4elw8rBc1g7bBy2DqHDzmHvcHAQDonD0eHkkDucHS4OVwfpcHO4OzwclMPT4eXwdugcPg5fh58DuIxcxi4TF8Nl6jJzmbvYLguXpcvKxXNZu2xcti6hy85l73JwES6Jy9Hl5JK7nF0uLlcX6XJzubs8XJTL0-Xl8nbpXD4uX5efyz8dRh5jj4mH4TH1mHnMPWyPhcfSY-Xheaw9Nh5bj9Bj57H3OHgIj8Tj6HHyyD3OHhePq4f0uHncPR4eyuPp8fJ4e3QeH4-vx88DfEY-Y5-Jj-Ez9Zn5zH1sn4XP0mfl4_msfTY-W5_QZ-ez9zn4CJ_E5-hz8sl9zj4Xn6uP9Ln53H0ePsrn6fPyeft0Ph-fr8_PBwJGAeOASYARMA2YBcwD7IBFwDJgFeAFrAM2AduAMGAXsA84BIiAJOAYcArIA84Bl4BrgAy4BdwDHgEq4BnwCngHdAGfgG_AL-AfvqOQccgkxAiZhsxC5iF2yCJkGbIK8ULWIZuQbUgYsgvZhxxCREgScgw5heQh55BLyDVEhtxC7iGPEBXyDHmFvEO6kE_IN-QXAhGjiHHEJMKImEbMIuYRdsQiYhmxivAi1hGbiG1EGLGL2EccIkREEnGMOEXkEeeIS8Q1QkbcIu4RjwgV8Yx4RbwjuohPxDfiFwExo5hxzCTGiJnGzGLmMXbMImYZs4rxYtYxm5htTBizi9nHHGJETBJzjDnF5DHnmEvMNUbG3GLuMY8YFfOMecW8Y7qYT8w35hfzv20jwVgwERiCqWAmmAtswUKwFKwEnmAt2Ai2glCwE-wFB4EQJIKj4CTIBWfBRXAVSMFNcBc8BErwFLwEb0En-Ai-gp8AUkYp45RJipEyTZmlzFPslEXKMmWV4qWsUzYp25QwZZeyTzmkiJQk5ZhySslTzimXlGuKTLml3FMeKSrlmfJKead0KZ-Ub8ovBTJGGeOMSYaRMc2YZcwz7IxFxjJjleFlrDM2GduMMGOXsc84ZIiMJOOYccrIM84Zl4xrhsy4ZdwzHhkq45nxynhndBmfjG_GL-NfHUY545xJjpEzzZnlzHPsnEXOMmeV4-WsczY525wwZ5ezzznkiJwk55hzyslzzjmXnGuOzLnl3HMeOSrnmfPKeed0OZ-cb84vBwpGBeOCSYFRMC2YFcwL7IJFwbJgVeAVrAs2BduCsGBXsC84FIiCpOBYcCrIC84Fl4JrgSy4FdwLHgWq4FnwKngXdAWfgm_BrwBKRiXjkkmJUTItmZXMS-ySRcmyZFXilaxLNiXbkrBkV7IvOZSIkqTkWHIqyUvOJZeSa4ksuZXcSx4lquRZ8ip5l3Qln5Jvya_k38xGkrFkIjEkU8lMMpfYkoVkKVlJPMlaspFsJaFkJ9lLDhIhSSRHyUmSS86Si-QqkZKb5C55SJTkKXlJ3pJO8pF8JT8JVIwqxhWTCqNiWjGrmFfYFYuKZcWqwqtYV2wqthVhxa5iX3GoEBVJxbHiVJFXnCsuFdcKWXGruFc8KlTFs-JV8a7oKj4V34pfBdSMasY1kxqjZlozq5nX2DWLmmXNqsarWddsarY1Yc2uZl9zqBE1Sc2x5lST15xrLjXXGllzq7nXPGpUzbPmVfOu6Wo-Nd-aX82_-I4UY8VEYSimiplirrAVC8VSsVJ4irVio9gqQsVOsVccFEKRKI6KkyJXnBUXxVUhFTfFXfFQKMVT8VK8FZ3io_gqfgpoGDWMGyYNRsO0YdYwb7AbFg3LhlWD17Bu2DRsG8KGXcO-4dAgGpKGY8OpIW84N1warg2y4dZwb3g0qIZnw6vh3dA1fBq-Db8GaBm1jFsmLUbLtGXWMm-xWxYty5ZVi9eybtm0bFvCll3LvuXQIlqSlmPLqSVvObdcWq4tsuXWcm95tKiWZ8ur5d3StXxavi2_lv9fMeoYd0w6jI5px6xj3mF3LDqWHasOr2PdsenYdoQdu459x6FDdCQdx45TR95x7rh0XDtkx63j3vHoUB3PjlfHu6Pr-HR8O34d0DPqGfdMeoyeac-sZ95j9yx6lj2rHq9n3bPp2faEPbuefc-hR_QkPceeU0_ec-659Fx7ZM-t597z6FE9z55Xz7un6_n0fHt-PTAwGhgPTAaMgenAbGA-YA8sBpYDqwFvYD2wGdgOhAO7gf3AYUAMJAPHgdNAPnAeuAxcB-TAbeA-8BhQA8-B18B7oBv4DHwHfgN_Tx9EbVoSFjwAAAAASUVORK5CYII"
+          }
+        }
+      }
+    },
+    {
+      "name": "an image the project does not hold fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "asset.read",
+        "requestId": "73e4e964-c1a3-43f6-bb75-642d06ff0fe5",
+        "params": {
+          "projectId": "cfdb5e98-03ac-44aa-b965-ecb68a12b6e1",
+          "assetHash": "o8haLatL6dcJVx-6AGxwouptxHZ7tqaFvxjxI7APbCE"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "asset.read",
+        "requestId": "73e4e964-c1a3-43f6-bb75-642d06ff0fe5",
+        "ok": false,
+        "error": {
+          "code": "MISSING_CONTENT",
+          "message": "this project has no such image",
+          "retryable": false,
+          "fieldPath": "/params/assetHash",
+          "diagnosticCode": "asset-not-found",
+          "resolution": "request-complete-copy",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "a detached image is gone",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "asset.read",
+        "requestId": "708bc2dc-bf77-49ea-926f-5c4a98e54f95",
+        "params": {
+          "projectId": "cfdb5e98-03ac-44aa-b965-ecb68a12b6e1",
+          "assetHash": "GocoTQG_6G3CpEVQsypOayfeMCC3TYx-RAgzRPPWzII"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "asset.read",
+        "requestId": "708bc2dc-bf77-49ea-926f-5c4a98e54f95",
+        "ok": false,
+        "error": {
+          "code": "MISSING_CONTENT",
+          "message": "this project has no such image",
+          "retryable": false,
+          "fieldPath": "/params/assetHash",
+          "diagnosticCode": "asset-not-found",
+          "resolution": "request-complete-copy",
+          "limitDetails": null
+        }
+      }
+    }
+  ]
+}

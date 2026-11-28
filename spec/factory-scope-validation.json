@@ -1,0 +1,226 @@
+{
+  "kind": "factory-scope-and-provider-validator-check",
+  "baseline": {
+    "kind": "specification-consistency",
+    "status": "passed",
+    "checks": 5503,
+    "failure_count": 0,
+    "failures": [],
+    "requirements": 259,
+    "tasks": 64,
+    "qa_cases": 39,
+    "core_tasks": 60,
+    "optional_tasks": 4,
+    "core_qa_cases": 35,
+    "optional_qa_cases": 4,
+    "schemas": 10,
+    "operations": 49,
+    "optional_operations": 4,
+    "applicationQAExecuted": false,
+    "realPasskeyCeremonyValidated": false,
+    "releaseApproved": false
+  },
+  "mutations": [
+    {
+      "name": "Core task cannot depend on optional export",
+      "rejected": true,
+      "expected_diagnostic": "Core task depends on optional export: MP-T051",
+      "observed": [
+        "Core task depends on optional export: MP-T051"
+      ]
+    },
+    {
+      "name": "Core gate cannot depend on optional gate",
+      "rejected": true,
+      "expected_diagnostic": "Core gate depends on optional gate: G5",
+      "observed": [
+        "Core gate depends on optional gate: G5"
+      ]
+    },
+    {
+      "name": "Printer extension cannot depend on plotter task",
+      "rejected": true,
+      "expected_diagnostic": "Optional gate transitively depends on a sibling capability's tasks: GX1",
+      "observed": [
+        "Optional gate transitively depends on a sibling capability's tasks: GX1"
+      ]
+    },
+    {
+      "name": "Both real provider profiles remain required",
+      "rejected": true,
+      "expected_diagnostic": "Actor ownership, approval policy and actual provider requirements were weakened",
+      "observed": [
+        "Actor ownership, approval policy and actual provider requirements were weakened"
+      ]
+    },
+    {
+      "name": "Real provider acceptance cannot become fixture-only",
+      "rejected": true,
+      "expected_diagnostic": "Actual provider profile verification cannot become a fixture-only check",
+      "observed": [
+        "Actual provider profile verification cannot become a fixture-only check"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "API.md",
+      "sha256": "74ffe3f61578cf958e2626e7970ed545559b23bd5a9f69bc7f135be5bc619837",
+      "bytes": 33679
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "sha256": "d1ba941bba77b46e198e789524ebf92e755e57acf55cbb196e55e3ea8f8025aa",
+      "bytes": 30085
+    },
+    {
+      "path": "CONTENT.md",
+      "sha256": "1f8d554158e83bfafe6b91294f10abca6495c1437b2f581e47e379e97c1bdb0c",
+      "bytes": 10761
+    },
+    {
+      "path": "DATA.md",
+      "sha256": "1876c249030b22fbaa834a6dbef35b4e839b576aa88b6511d3f3c59e095aab1c",
+      "bytes": 13154
+    },
+    {
+      "path": "DRAFTS.md",
+      "sha256": "ccc678c1a7a02a38664e468f07771afe1f75993279037de37ec0c8ee26a763d8",
+      "bytes": 5243
+    },
+    {
+      "path": "HUMAN-AGENTS.md",
+      "sha256": "66b8f85b294a9bf5859072ad88ce295a1d4cc6771c2646b8b6fccccb1d938edb",
+      "bytes": 15559
+    },
+    {
+      "path": "PRINT-EXPORT-EXTENSION.md",
+      "sha256": "e132b2c4ed43807dd982b6d29d754821e3d20c24172b9060c48c1f42ee261bc3",
+      "bytes": 12111
+    },
+    {
+      "path": "PRINT.md",
+      "sha256": "082bdef2ee65af8bb053fd4ef9ff1638f2f8d8f30500437d42cef34e4f8e719c",
+      "bytes": 24732
+    },
+    {
+      "path": "PRODUCT.md",
+      "sha256": "04799ece857605e8dcf41d1bbfb4a000602e8e904f2e47c38ca5035831e7f43b",
+      "bytes": 27428
+    },
+    {
+      "path": "PROTOCOL.md",
+      "sha256": "10c3a7f5dac6e42bef354946b9ea6566947fe2b4e877c3fa3145a3af339740ee",
+      "bytes": 38501
+    },
+    {
+      "path": "QA-FACTORY.md",
+      "sha256": "26c89b5fd9467bfe2255818cd6ef19bfcbca76efcca6be0c36941d4578c98690",
+      "bytes": 41625
+    },
+    {
+      "path": "RSS-EXTENSION.md",
+      "sha256": "83b7ec88086da9bd1884e81c54677f83314bbb9d202d552b85bfc3e4d1dc2d58",
+      "bytes": 11199
+    },
+    {
+      "path": "conformance/protocol.schema.json",
+      "sha256": "50576c8495becef8f58e8d1014007940f46889cd30e67d6fc1f2bc8f6b27fe0b",
+      "bytes": 19925
+    },
+    {
+      "path": "factory/checkpoint.schema.json",
+      "sha256": "4f31b6e618ecf9cba825d77feb0256b6b85447f6c84ab685ac087517c78d31b1",
+      "bytes": 20603
+    },
+    {
+      "path": "factory/evidence.schema.json",
+      "sha256": "30142ecd9f7086f7fa623644c573e1d47cf2a1ea389b50097382cb2129f7e149",
+      "bytes": 52376
+    },
+    {
+      "path": "factory/factory-policy.json",
+      "sha256": "76c3dcbaaadfd62093f0ac0fe2df684a031e0ecb91b4bc2af6078da1a4f7273b",
+      "bytes": 25120
+    },
+    {
+      "path": "factory/qa-cases.json",
+      "sha256": "a8682ec9876b9d639dc215aa57ad6f0f6e4c20478406f39a7688cebcfb62c404",
+      "bytes": 164921
+    },
+    {
+      "path": "factory/task.schema.json",
+      "sha256": "f4a21ff90141634955704695216a01a58252166ce67dae046c0878986baf355d",
+      "bytes": 34516
+    },
+    {
+      "path": "operations.json",
+      "sha256": "ac16abba04bbf7ef6ccc97afd09bae0175d86f7430a3b181837ac08252520183",
+      "bytes": 22409
+    },
+    {
+      "path": "policy.json",
+      "sha256": "08ea4301cdce52cfdc9fe70dbc9ad8841429f723bb8c39f906438747e4d8ed81",
+      "bytes": 5046
+    },
+    {
+      "path": "print-export.operations.json",
+      "sha256": "41b45910852f04d6d457815580cba06387d537649a26ade9f71750ffa1657476",
+      "bytes": 2576
+    },
+    {
+      "path": "requirements.json",
+      "sha256": "45ee79f0c69cb93b8220831d9c52c938e9e39a715b084817e62af998e5703884",
+      "bytes": 345520
+    },
+    {
+      "path": "schemas/api.schema.json",
+      "sha256": "1b3cb04fa212c61beace0d4a1105b3d373ae724a263dd9b2a97d3a20a42181df",
+      "bytes": 207620
+    },
+    {
+      "path": "schemas/draft.schema.json",
+      "sha256": "0a44f71cdd670edd06063323651412ac7209652d4ae5976c1a6509f7ddd8eef6",
+      "bytes": 2440
+    },
+    {
+      "path": "schemas/local-data.schema.json",
+      "sha256": "aaa826c73570824dc35da914c548c7b77e145ef511fc0f9b0f3fbce37ea03aba",
+      "bytes": 21998
+    },
+    {
+      "path": "schemas/print-export.schema.json",
+      "sha256": "3a36584b047f44cf5fcbc077024a46f901c3a6b167eeada38b3b289200d15e5f",
+      "bytes": 31707
+    },
+    {
+      "path": "schemas/print.schema.json",
+      "sha256": "f6f69173277005a4f0ff923e8c7c20810d561aac7096bf5f75d462e08060def3",
+      "bytes": 38689
+    },
+    {
+      "path": "schemas/protocol.schema.json",
+      "sha256": "50576c8495becef8f58e8d1014007940f46889cd30e67d6fc1f2bc8f6b27fe0b",
+      "bytes": 19925
+    },
+    {
+      "path": "scripts/check_factory_scopes.py",
+      "sha256": "5056a61da4ecd1c1a9c9ec95d5b169314302a421209b0661145b78cfa08dc463",
+      "bytes": 6806
+    },
+    {
+      "path": "scripts/validate_spec.py",
+      "sha256": "86114b6da907ed0da24dcc01f517797cf17aafc8becc315084ade4bbf8324042",
+      "bytes": 52664
+    },
+    {
+      "path": "tasks.json",
+      "sha256": "6cef989c1b822a81d7227af2d1b06036e717bd0fcd65a0235403a1f7da78274f",
+      "bytes": 122960
+    }
+  ],
+  "traceabilityRefreshedInSnapshot": true,
+  "applicationQAExecuted": false,
+  "realProviderValidated": false,
+  "status": "passed"
+}

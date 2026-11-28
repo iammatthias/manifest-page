@@ -1,0 +1,91 @@
+{
+  "operation": "draft.delete",
+  "cases": [
+    {
+      "name": "a stale draft revision fails to delete",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.delete",
+        "requestId": "5a850589-a8c7-49f2-a065-6fdff2019c29",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "draftId": "d5fb20d2-1acd-4e1b-9803-a28fa6114c7b",
+          "expectedRevision": 1
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.delete",
+        "requestId": "5a850589-a8c7-49f2-a065-6fdff2019c29",
+        "ok": false,
+        "error": {
+          "code": "STALE_REVISION",
+          "message": "draft stale revision",
+          "retryable": false,
+          "fieldPath": null,
+          "diagnosticCode": "stale-revision",
+          "resolution": "reload",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "deletes a draft",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.delete",
+        "requestId": "ba908a1f-1f1b-472a-bff8-ed1f58a49f0c",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "draftId": "d5fb20d2-1acd-4e1b-9803-a28fa6114c7b",
+          "expectedRevision": 0
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.delete",
+        "requestId": "ba908a1f-1f1b-472a-bff8-ed1f58a49f0c",
+        "ok": true,
+        "data": {
+          "deletedDraftId": "d5fb20d2-1acd-4e1b-9803-a28fa6114c7b",
+          "undoToken": "d1ba61a1-792f-434d-9a2b-bd1056edc90c",
+          "projectRevision": 12
+        }
+      }
+    },
+    {
+      "name": "an unknown draft fails to delete",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.delete",
+        "requestId": "71d2ec02-7a28-4a98-80e4-76206ef84c3c",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "draftId": "d5fb20d2-1acd-4e1b-9803-a28fa6114c7b",
+          "expectedRevision": 0
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.delete",
+        "requestId": "71d2ec02-7a28-4a98-80e4-76206ef84c3c",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "no such draft",
+          "retryable": false,
+          "fieldPath": "/params/draftId",
+          "diagnosticCode": "draft-not-found",
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    }
+  ]
+}

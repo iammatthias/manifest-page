@@ -1,0 +1,9 @@
+{
+  "description": "Times, ratios, prices, single tildes and lone pipes are plain text",
+  "constructs": [
+    "extension-lookalike"
+  ],
+  "markdown": "Meet at 10:30, see Re:Zero, ratio 3:2, $5 and $10, ~ approx, a | b, :smile:\n",
+  "assets": [],
+  "html": "<p>Meet at 10:30, see Re:Zero, ratio 3:2, $5 and $10, ~ approx, a | b, :smile:</p>"
+}

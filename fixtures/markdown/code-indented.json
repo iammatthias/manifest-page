@@ -1,0 +1,9 @@
+{
+  "description": "An indented code block",
+  "constructs": [
+    "indented-code"
+  ],
+  "markdown": "    indented\n    code\n",
+  "assets": [],
+  "html": "<pre><code>indented\ncode\n</code></pre>"
+}

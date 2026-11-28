@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "checks": 121,
+  "fixtureClass": "SOFTWARE KEY FIXTURE; PUBLIC PRIVATE SCALARS; NOT A PASSKEY CEREMONY",
+  "realPasskeyCeremonyValidated": false,
+  "contentPolicyValidated": false
+}

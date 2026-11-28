@@ -1,0 +1,9 @@
+{
+  "description": "ATX headings h1 through h6 with generated ids",
+  "constructs": [
+    "heading"
+  ],
+  "markdown": "# One\n## Two\n### Three\n#### Four\n##### Five\n###### Six\n",
+  "assets": [],
+  "html": "<h1 id=\"zine-one\">One</h1><h2 id=\"zine-two\">Two</h2><h3 id=\"zine-three\">Three</h3><h4 id=\"zine-four\">Four</h4><h5 id=\"zine-five\">Five</h5><h6 id=\"zine-six\">Six</h6>"
+}

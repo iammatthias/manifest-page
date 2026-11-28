@@ -1,0 +1,38 @@
+{
+  "name": "@manifest/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:staging": "CLOUDFLARE_ENV=staging astro build",
+    "build:production": "CLOUDFLARE_ENV=production astro build",
+    "preview": "astro build && wrangler dev",
+    "check": "wrangler types --strict-vars=false && astro check && svelte-check --tsconfig ./tsconfig.svelte.json --fail-on-warnings"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.4.9",
+    "@astrojs/svelte": "9.1.6",
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@manifest/adapters-browser": "workspace:*",
+    "@manifest/content": "workspace:*",
+    "@manifest/core": "workspace:*",
+    "@manifest/editor": "workspace:*",
+    "@manifest/print": "workspace:*",
+    "@manifest/print-browser": "workspace:*",
+    "@manifest/protocol": "workspace:*",
+    "@manifest/reader": "workspace:*",
+    "@manifest/rss": "workspace:*",
+    "astro": "^7.4.13",
+    "@manifest/brand": "workspace:*",
+    "svelte": "5.57.3",
+    "@manifest/cli": "workspace:*"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "svelte-check": "4.7.8",
+    "typescript": "6",
+    "vite": "8.3.8",
+    "wrangler": "^4.166.0"
+  }
+}

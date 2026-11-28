@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Passkey sync test</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="/keys.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Passkey sync test</h1>
+      <ol class="steps" data-first>
+        <li><button type="button" data-step="create">Create passkey</button></li>
+        <li><button type="button" data-size="100000">Write 100 KB</button> <button type="button" data-size="131072">Write 128 KB</button> <button type="button" data-size="196608">Write 192 KB</button> <button type="button" data-size="262144">Write 256 KB</button> <button type="button" data-size="393216">Write 384 KB</button> <button type="button" data-size="524288">Write 512 KB</button> <button type="button" data-size="786432">Write 768 KB</button> <button type="button" data-size="1048576">Write 1 MB</button></li>
+        <li><button type="button" data-step="link">Copy link for another device</button></li>
+        <li><button type="button" data-step="clean">Remove passkey</button></li>
+      </ol>
+      <p data-second>Second device. This page only reads.</p>
+      <p><button type="button" data-step="read">Read</button></p>
+      <h2>Answer</h2>
+      <p data-answer>Not known yet.</p>
+      <p><button type="button" data-step="copy">Copy report</button></p>
+      <h2>Results</h2>
+      <ol class="log" data-log reversed></ol>
+    </main>
+    <script src="/ceiling.js"></script>
+  </body>
+</html>

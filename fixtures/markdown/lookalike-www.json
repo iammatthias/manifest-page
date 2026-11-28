@@ -1,0 +1,9 @@
+{
+  "description": "A bare www address is text, not a link",
+  "constructs": [
+    "extension-lookalike"
+  ],
+  "markdown": "Visit www.example.com today\n",
+  "assets": [],
+  "html": "<p>Visit www.example.com today</p>"
+}

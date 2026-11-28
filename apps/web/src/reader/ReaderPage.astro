@@ -1,0 +1,66 @@
+---
+/*
+ * The page that opens a link (/read): built from @manifest/brand alone, without the site
+ * shell's stylesheet, so a publication's page gets nothing but the publication part. The shared site
+ * header and footer show in the site's own views (nothing to open, a refusal, an expired entry). An
+ * entry's page has neither: it starts at the top of the window, the reader's menu floats at the top
+ * right corner, the publication's mark links home, and manifest.page is the one footer line inside
+ * the sheet.
+ */
+import '@fontsource-variable/fraunces/opsz.css';
+import '@manifest/brand/kit.css';
+import '@manifest/brand/shell.css';
+import '@manifest/brand/publication.css';
+import '@manifest/reader/reader.css';
+import './reader-page.css';
+import { SHELL } from '@manifest/brand';
+import Head from '../components/Head.astro';
+import Mark from '../components/Mark.astro';
+import RegisterServiceWorker from '../sw/Register.astro';
+import { FOOTER_LINKS } from '../site-links';
+import { originFor } from '../surfaces';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const { profile, url } = Astro.locals;
+const readerOrigin = originFor('reader', url, profile);
+const studioOrigin = originFor('studio', url, profile);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={title} description={description} kind="app" shareType="article" canonical={false} />
+  </head>
+  <body class="mp-app mr-page">
+    <header class={SHELL.header}>
+      <div class={SHELL.inner}>
+        <div class={SHELL.start}>
+          <a class="mp-lockup" href={readerOrigin + '/'} aria-label="manifest.page">
+            <Mark size={24} />
+            <span class="mp-wordmark">manifest<span class="mp-wordmark-tld">.page</span></span>
+          </a>
+        </div>
+        <div class={SHELL.end}>
+          <nav class={SHELL.nav} aria-label="Primary">
+            <a href={readerOrigin + '/docs'}>Docs</a>
+            <a href={studioOrigin + '/'}>Studio</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+    <slot />
+    <footer class={`${SHELL.footer} mr-site-footer`}>
+      <div class={SHELL.inner}>
+        <nav class={SHELL.links} aria-label="Site">
+          {FOOTER_LINKS.map((link) => <a href={readerOrigin + link.path}>{link.label}</a>)}
+        </nav>
+      </div>
+    </footer>
+    <RegisterServiceWorker />
+  </body>
+</html>

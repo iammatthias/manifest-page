@@ -1,0 +1,254 @@
+/*
+ * Direction B, "Paper". A part that stands is a sheet of paper: a gentle vertical gradient for its
+ * fill, a highlight along its top edge inside, and one small ambient shadow under it. The primary is
+ * ink. Material is one layer thick: what a bar holds is ink on the bar's paper, with a flat tint for
+ * its state, and never its own gradient, highlight or shadow.
+ */
+&,
+& [data-theme] {
+  --sb-top: light-dark(#fdfcfa, #2d2925);
+  --sb-bottom: light-dark(#ebe6de, #24211d);
+  --sb-top-hover: light-dark(#ffffff, #33302b);
+  --sb-bottom-hover: light-dark(#f3f0eb, #29261f);
+  --sb-press-top: light-dark(#e6e1d9, #1b1916);
+  --sb-press-bottom: light-dark(#efebe5, #211e1b);
+  --sb-light: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.1));
+  --sb-ambient: light-dark(rgb(42 37 32 / 0.26), rgb(0 0 0 / 0.65));
+  --sb-contact: light-dark(rgb(42 37 32 / 0.2), rgb(0 0 0 / 0.5));
+  --sb-lift: light-dark(rgb(42 37 32 / 0.22), rgb(0 0 0 / 0.6));
+  --sb-dent: light-dark(rgb(42 37 32 / 0.16), rgb(0 0 0 / 0.55));
+  --sb-ink-top: light-dark(color-mix(in oklab, #2a2520, white 16%), #ffffff);
+  --sb-ink-bottom: light-dark(#2a2520, #e4dfd8);
+  --sb-ink-light: light-dark(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.7));
+  --sb-tint: light-dark(rgb(42 37 32 / 0.06), rgb(255 255 255 / 0.07));
+  --sb-tint-strong: light-dark(rgb(42 37 32 / 0.11), rgb(255 255 255 / 0.13));
+  --sb-field: light-dark(#fffefd, #12100e);
+  --sb-field-edge: light-dark(#8a8378, #847d72);
+  /* The paper's shadow: a hairline of contact and a small soft fall, light from above. */
+  --sb-paper: inset 0 1px 0 var(--sb-light), 0 0 0 0.5px var(--sb-contact), 0 1px 3px var(--sb-ambient);
+  --sb-paper-float: inset 0 1px 0 var(--sb-light), 0 0 0 0.5px var(--sb-contact), 0 1px 3px var(--sb-ambient), 0 14px 32px -14px var(--sb-lift);
+}
+
+/* ---------- paper: a button, a corner control on its own, a choice, every bar, every sheet ---------- */
+
+:where(.mp-button:not(.mp-button-text, .mp-inline-form > *), .mp-choice, .mp-shell-header .mp-shell-start, .mp-shell-header .mp-shell-end, .mp-shell-footer > .mp-shell-inner, .mp-segmented, .mp-pill, .mp-dialog, .mp-menu, .mp-popover, .mp-note, .mp-corner-note, .mp-pill-note, .mp-pub-notes, .mp-shell-notice),
+:where(.mp-corner-button, .mp-corner-control):where(:not(:is(.mp-shell-start, .mp-shell-end) *))::before {
+  --sb-t: var(--sb-top);
+  --sb-b: var(--sb-bottom);
+  border-color: transparent;
+  background: linear-gradient(in oklab to bottom, var(--sb-t), var(--sb-b));
+  box-shadow: var(--sb-paper);
+}
+
+/* A sheet is a larger piece: a flatter gradient, so a long form does not darken toward its foot. */
+:where(.mp-dialog, .mp-menu, .mp-popover, .mp-note, .mp-corner-note, .mp-pill-note, .mp-pub-notes, .mp-shell-notice) {
+  --sb-b: color-mix(in oklab, var(--sb-top), var(--sb-bottom) 45%);
+}
+
+:where(.mp-shell-header[data-bare] .mp-shell-start, .mp-shell-header[data-bare] .mp-shell-end, .mp-pill, .mp-dialog:not([data-size='full']), .mp-menu, .mp-popover, .mp-note, .mp-corner-note, .mp-pill-note, .mp-pub-notes, .mp-shell-notice),
+:where(.mp-corner-button, .mp-corner-control):where(:not(:is(.mp-shell-start, .mp-shell-end) *))::before {
+  box-shadow: var(--sb-paper-float);
+}
+
+.mp-dialog[data-size='full'] {
+  background: var(--mp-ground);
+  box-shadow: none;
+}
+
+.mp-paper {
+  box-shadow: 0 0 0 0.5px var(--sb-contact), 0 1px 3px var(--sb-ambient), 0 14px 32px -14px var(--sb-lift);
+}
+
+@media (hover: hover) {
+  :where(.mp-button:not(.mp-button-text, .mp-inline-form > *), .mp-choice):hover:not(:disabled, [aria-disabled='true']),
+  :where(.mp-corner-button, .mp-corner-control):where(:not(:is(.mp-shell-start, .mp-shell-end) *)):hover:not(:disabled, [aria-disabled='true'])::before {
+    --sb-t: var(--sb-top-hover);
+    --sb-b: var(--sb-bottom-hover);
+  }
+}
+
+/* Pressed or open: the paper is pressed into the ground; its gradient turns over and the highlight goes. */
+:where(.mp-button:not(.mp-button-text, .mp-inline-form > *), .mp-choice):is(:active, [data-pressed], [aria-expanded='true']),
+:where(.mp-corner-button, .mp-corner-control):where(:not(:is(.mp-shell-start, .mp-shell-end) *)):is(:active, [data-pressed], [aria-expanded='true'])::before {
+  --sb-t: var(--sb-press-top);
+  --sb-b: var(--sb-press-bottom);
+  box-shadow: inset 0 1px 2px var(--sb-dent), 0 0 0 0.5px var(--sb-contact);
+}
+
+/* The primary is ink, wherever it is. */
+.mp-button-primary:not(:disabled, [aria-disabled='true']),
+.mp-corner-primary:not(:disabled, [aria-disabled='true']) {
+  color: var(--mp-ground);
+}
+
+.mp-button-primary:not(:disabled, [aria-disabled='true']),
+.mp-corner-primary:where(:not(:is(.mp-shell-start, .mp-shell-end) *)):not(:disabled, [aria-disabled='true'])::before {
+  --sb-t: var(--sb-ink-top);
+  --sb-b: var(--sb-ink-bottom);
+  box-shadow: inset 0 1px 0 var(--sb-ink-light), 0 0 0 0.5px var(--sb-contact), 0 1px 3px var(--sb-ambient);
+}
+
+@media (hover: hover) {
+  .mp-button-primary:hover:not(:disabled, [aria-disabled='true']),
+  .mp-corner-primary:where(:not(:is(.mp-shell-start, .mp-shell-end) *)):hover:not(:disabled, [aria-disabled='true'])::before {
+    --sb-t: color-mix(in oklab, var(--sb-ink-top), var(--mp-ground) 10%);
+    --sb-b: color-mix(in oklab, var(--sb-ink-bottom), var(--mp-ground) 10%);
+  }
+}
+
+.mp-button-primary:is(:active, [data-pressed]):not(:disabled, [aria-disabled='true']),
+.mp-corner-primary:where(:not(:is(.mp-shell-start, .mp-shell-end) *)):is(:active, [data-pressed]):not(:disabled, [aria-disabled='true'])::before {
+  --sb-t: var(--sb-ink-bottom);
+  --sb-b: var(--sb-ink-bottom);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35), 0 0 0 0.5px var(--sb-contact);
+}
+
+/* Chosen: pressed paper with a 2px ink edge and the check icon. */
+.mp-choice:is(:has(> input:checked), [aria-pressed='true']) {
+  --sb-t: var(--sb-press-top);
+  --sb-b: var(--sb-press-bottom);
+  box-shadow: inset 0 0 0 2px var(--mp-ink);
+}
+
+/* ---------- what a bar holds: ink on the bar's paper. State is a flat tint. ---------- */
+
+:where(.mp-shell-start, .mp-shell-end) :where(.mp-corner-button, .mp-corner-control)::before,
+:where(.mp-segmented > label, .mp-inline-form > .mp-button:not(.mp-button-text)),
+:where(.mp-tool, .mp-icon-button, .mp-pill-button)::before {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  :is(.mp-shell-start, .mp-shell-end) :is(.mp-corner-button, .mp-corner-control):hover:not(:disabled, [aria-disabled='true'])::before,
+  .mp-segmented > label:hover:not(:has(> input:checked)),
+  .mp-inline-form > .mp-button:not(.mp-button-text):hover,
+  :is(.mp-tool, .mp-icon-button, .mp-pill-button):hover:not(:disabled, [aria-disabled='true'])::before {
+    background: var(--sb-tint);
+  }
+}
+
+:is(.mp-shell-start, .mp-shell-end) :is(.mp-corner-button, .mp-corner-control):is(:active, [data-pressed], [aria-expanded='true'])::before,
+.mp-segmented > label:active,
+.mp-inline-form > .mp-button:not(.mp-button-text):is(:active, [data-pressed]),
+:is(.mp-tool, .mp-icon-button, .mp-pill-button):is(:active, [data-pressed], [aria-expanded='true'])::before {
+  background: var(--sb-tint-strong);
+}
+
+/* The primary in a bar: flat ink, with nothing of paper about it. */
+:is(.mp-shell-start, .mp-shell-end) .mp-corner-primary:not(:disabled, [aria-disabled='true'])::before,
+.mp-inline-form > .mp-button-primary:not(:disabled, [aria-disabled='true']) {
+  background: var(--sb-ink-bottom);
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  :is(.mp-shell-start, .mp-shell-end) .mp-corner-primary:hover:not(:disabled, [aria-disabled='true'])::before,
+  .mp-inline-form > .mp-button-primary:hover:not(:disabled, [aria-disabled='true']) {
+    background: color-mix(in oklab, var(--sb-ink-bottom), var(--mp-ground) 14%);
+  }
+}
+
+:is(.mp-shell-start, .mp-shell-end) .mp-corner-primary:is(:active, [data-pressed]):not(:disabled, [aria-disabled='true'])::before,
+.mp-inline-form > .mp-button-primary:is(:active, [data-pressed]):not(:disabled, [aria-disabled='true']) {
+  background: color-mix(in oklab, var(--sb-ink-bottom), var(--mp-ground) 24%);
+}
+
+.mp-segmented > label:has(> input:checked),
+:is(.mp-tool, .mp-pill-button)[aria-pressed='true']:not(:disabled, [aria-disabled='true']) {
+  color: var(--mp-ground);
+}
+
+.mp-segmented > label:has(> input:checked),
+:is(.mp-tool, .mp-pill-button)[aria-pressed='true']:not(:disabled, [aria-disabled='true'])::before {
+  background: var(--mp-ink);
+}
+
+/* ---------- field: a sheet of white paper set into the page, its edge 3:1; focus darkens the edge to ink ---------- */
+
+.mp-input,
+.mp-inline-form {
+  border: 1px solid var(--sb-field-edge);
+  background-color: var(--sb-field);
+  box-shadow: inset 0 1px 2px var(--sb-dent);
+}
+
+.mp-inline-form > .mp-input,
+.mp-inline-form > .mp-input:focus {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .mp-input:hover:not(:disabled, :focus),
+  .mp-inline-form:hover:not(:focus-within) {
+    border-color: var(--mp-ink-muted);
+  }
+}
+
+.mp-input:focus,
+.mp-inline-form:has(> .mp-input:focus) {
+  border-color: var(--mp-ink);
+}
+
+.mp-input[aria-invalid='true'],
+.mp-inline-form:has(> .mp-input[aria-invalid='true']) {
+  border-color: var(--mp-danger);
+}
+
+.mp-switch > input {
+  border: 1px solid var(--sb-field-edge);
+  background: var(--sb-field);
+  box-shadow: inset 0 1px 2px var(--sb-dent);
+}
+
+.mp-switch > input::before {
+  top: 2px;
+  left: 2px;
+  background: linear-gradient(in oklab to bottom, var(--sb-top), var(--sb-bottom));
+  box-shadow: inset 0 1px 0 var(--sb-light), 0 0 0 0.5px var(--sb-field-edge), 0 1px 2px var(--sb-ambient);
+}
+
+.mp-switch > input:checked {
+  border-color: var(--mp-ink);
+  background: var(--mp-ink);
+}
+
+/* ---------- disabled: no paper, a dashed edge, muted words ---------- */
+
+:is(.mp-button:not(.mp-button-text, .mp-inline-form > *), .mp-choice):is(:disabled, [aria-disabled='true']),
+.mp-input:disabled {
+  border: 1px dashed var(--mp-edge);
+  background: transparent;
+  box-shadow: none;
+}
+
+:is(.mp-corner-button, .mp-corner-control):is(:disabled, [aria-disabled='true'])::before,
+:is(.mp-tool, .mp-icon-button, .mp-pill-button):is(:disabled, [aria-disabled='true'])::before {
+  border: 1px dashed var(--mp-edge);
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (forced-colors: active) {
+  :where(.mp-button:not(.mp-button-text, .mp-inline-form > *), .mp-choice, .mp-input, .mp-inline-form, .mp-segmented, .mp-pill, .mp-shell-header .mp-shell-start, .mp-shell-header .mp-shell-end, .mp-shell-footer > .mp-shell-inner, .mp-dialog, .mp-menu, .mp-popover, .mp-note, .mp-corner-note, .mp-shell-notice),
+  :where(.mp-corner-button, .mp-corner-control):where(:not(:is(.mp-shell-start, .mp-shell-end) *))::before {
+    border-color: CanvasText;
+  }
+
+  .mp-inline-form > .mp-input {
+    border-color: Canvas;
+  }
+
+  .mp-button-primary,
+  :is(.mp-shell-start, .mp-shell-end) .mp-corner-primary {
+    color: ButtonText;
+  }
+
+  .mp-segmented > label:has(> input:checked) {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+}

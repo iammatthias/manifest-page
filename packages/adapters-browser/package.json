@@ -1,0 +1,27 @@
+{
+  "name": "@manifest/adapters-browser",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./local-data": "./src/storage/local-data.ts",
+    "./shape": "./src/storage/shape.ts",
+    "./media": "./src/media/index.ts",
+    "./media/worker": "./src/media/worker.ts",
+    "./media/source": "./src/media/source.ts",
+    "./media/bounded": "./src/media/bounded.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@manifest/content": "workspace:*",
+    "@manifest/protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "fake-indexeddb": "6.2.6",
+    "typescript": "^6"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Forty nested quotes exceed the element depth budget; the first element past it is reported",
+  "constructs": [
+    "budget"
+  ],
+  "markdown": ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> x",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "limit-exceeded",
+      "start": [
+        1,
+        33
+      ],
+      "end": [
+        1,
+        43
+      ]
+    }
+  ]
+}

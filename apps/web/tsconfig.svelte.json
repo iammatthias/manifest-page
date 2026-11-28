@@ -1,0 +1,7 @@
+{
+  // svelte-check covers the Studio components with the packages' compiler settings and browser
+  // types. astro check covers .astro and .ts files under tsconfig.json.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "lib": ["ESNext", "DOM", "DOM.Iterable"], "types": [] },
+  "include": ["src/studio"]
+}

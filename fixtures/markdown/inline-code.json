@@ -1,0 +1,9 @@
+{
+  "description": "Code spans, including a backtick inside",
+  "constructs": [
+    "inline-code"
+  ],
+  "markdown": "Use `let x = 1` and `` a`b ``.\n",
+  "assets": [],
+  "html": "<p>Use <code>let x = 1</code> and <code>a`b</code>.</p>"
+}

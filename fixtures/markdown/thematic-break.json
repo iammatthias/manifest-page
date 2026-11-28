@@ -1,0 +1,9 @@
+{
+  "description": "Thematic breaks in two spellings",
+  "constructs": [
+    "thematic-break"
+  ],
+  "markdown": "above\n\n***\n\n- - -\n\nbelow\n",
+  "assets": [],
+  "html": "<p>above</p><hr><hr><p>below</p>"
+}

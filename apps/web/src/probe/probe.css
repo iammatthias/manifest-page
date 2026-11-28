@@ -1,0 +1,57 @@
+/* Layout of the passkey probe page. Kit parts keep their own look; this only arranges them. */
+.probe {
+  padding-top: calc(var(--mp-safe-top) + var(--mp-space-5));
+}
+
+.probe-title {
+  margin: 0 0 var(--mp-space-1);
+  font-size: var(--mp-text-heading);
+  font-weight: 650;
+}
+
+.probe section {
+  margin-top: var(--mp-space-5);
+}
+
+.probe h2 {
+  margin: 0 0 var(--mp-space-2);
+  font-size: var(--mp-text-body);
+  font-weight: 650;
+}
+
+.probe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--mp-space-2);
+  margin-block: var(--mp-space-2);
+}
+
+.probe-counter {
+  display: grid;
+  gap: var(--mp-space-1);
+  width: 8rem;
+}
+
+.probe-results {
+  margin: var(--mp-space-2) 0 0;
+  padding-left: var(--mp-space-4);
+  font-family: var(--mp-font-mono);
+  font-size: var(--mp-text-small);
+  overflow-wrap: anywhere;
+}
+
+.probe-results:empty {
+  display: none;
+}
+
+.probe-report {
+  width: 100%;
+  font-family: var(--mp-font-mono);
+  font-size: var(--mp-text-small);
+}
+
+/* The kit's buttons set display, which would otherwise show a hidden one. */
+.probe [hidden] {
+  display: none;
+}

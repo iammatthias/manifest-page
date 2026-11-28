@@ -1,0 +1,303 @@
+{
+  "kind": "rss-policy-contract",
+  "status": "passed",
+  "checks": 38,
+  "passed": 38,
+  "failed": 0,
+  "fixtureClass": "SOFTWARE KEY FIXTURE; PUBLIC PRIVATE SCALARS; NOT A PASSKEY CEREMONY",
+  "artifacts": [
+    {
+      "path": "conformance/reference.py",
+      "sha256": "18560a4521e620d171f65b813f237bf744a794c1cb927a5a892756ceaca46337",
+      "bytes": 58815
+    },
+    {
+      "path": "schemas/protocol.schema.json",
+      "sha256": "50576c8495becef8f58e8d1014007940f46889cd30e67d6fc1f2bc8f6b27fe0b",
+      "bytes": 19925
+    },
+    {
+      "path": "schemas/local-data.schema.json",
+      "sha256": "aaa826c73570824dc35da914c548c7b77e145ef511fc0f9b0f3fbce37ea03aba",
+      "bytes": 21998
+    },
+    {
+      "path": "schemas/api.schema.json",
+      "sha256": "1b3cb04fa212c61beace0d4a1105b3d373ae724a263dd9b2a97d3a20a42181df",
+      "bytes": 207620
+    },
+    {
+      "path": "scripts/check_rss_contracts.py",
+      "sha256": "3abf4f9838886c8b2ade1fce082cd784f76b595a7cae8c7dd6219f3d5afad3ff",
+      "bytes": 13706
+    }
+  ],
+  "results": [
+    {
+      "id": "RC-001",
+      "name": "Wire RSS field is optional and explicitly boolean/default-off",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-002",
+      "name": "Existing publication fixture without policy remains valid",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-003",
+      "name": "Absent policy means disabled",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-004",
+      "name": "Explicit false policy means disabled",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-005",
+      "name": "Explicit true policy enables the publication policy",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-006",
+      "name": "Wire policy rejects non-boolean 0",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "0 is not of type 'boolean'"
+    },
+    {
+      "id": "RC-007",
+      "name": "Semantic policy rejects non-boolean 0",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "rssEnabled must be a boolean when present"
+    },
+    {
+      "id": "RC-008",
+      "name": "Wire policy rejects non-boolean 1",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "1 is not of type 'boolean'"
+    },
+    {
+      "id": "RC-009",
+      "name": "Semantic policy rejects non-boolean 1",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "rssEnabled must be a boolean when present"
+    },
+    {
+      "id": "RC-010",
+      "name": "Wire policy rejects non-boolean 'true'",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'true' is not of type 'boolean'"
+    },
+    {
+      "id": "RC-011",
+      "name": "Semantic policy rejects non-boolean 'true'",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "rssEnabled must be a boolean when present"
+    },
+    {
+      "id": "RC-012",
+      "name": "Wire policy rejects non-boolean None",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "None is not of type 'boolean'"
+    },
+    {
+      "id": "RC-013",
+      "name": "Semantic policy rejects non-boolean None",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "rssEnabled must be a boolean when present"
+    },
+    {
+      "id": "RC-014",
+      "name": "Default interpretation never inserts bytes into signed publication",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-015",
+      "name": "Explicit false and omitted policy have distinct record commitments",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-016",
+      "name": "Create accepts omitted policy",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-017",
+      "name": "Create contract declares false as its default",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-018",
+      "name": "Create accepts explicit opt-in",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-019",
+      "name": "Create accepts explicit opt-out",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-020",
+      "name": "Create rejects string opt-in",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'yes' is not of type 'boolean'"
+    },
+    {
+      "id": "RC-021",
+      "name": "Update requires an explicit policy value",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'rssEnabled' is a required property"
+    },
+    {
+      "id": "RC-022",
+      "name": "Update accepts explicit opt-in",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-023",
+      "name": "Update accepts explicit opt-out",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-024",
+      "name": "Legacy local settings remain importable without policy",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-025",
+      "name": "New current settings require an explicit boolean",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'rssEnabled' is a required property"
+    },
+    {
+      "id": "RC-026",
+      "name": "New current settings carry explicit false",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-027",
+      "name": "New current settings carry explicit true",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-028",
+      "name": "Create response cannot omit resolved RSS settings",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'rssEnabled' is a required property"
+    },
+    {
+      "id": "RC-029",
+      "name": "Create response reports resolved RSS settings",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-030",
+      "name": "DraftShare cannot activate RSS",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('rssEnabled' was unexpected)"
+    },
+    {
+      "id": "RC-031",
+      "name": "DraftShare cannot carry publication RSS settings at all",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('rssEnabled' was unexpected)"
+    },
+    {
+      "id": "RC-032",
+      "name": "Existing signed fixture has effective default-off policy",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-033",
+      "name": "Selected signed opt-in governs older disabled edition configuration",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-034",
+      "name": "Selected signed opt-out governs older enabled edition configuration",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-035",
+      "name": "Selected missing policy stays disabled despite enabled historical edition",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-036",
+      "name": "A received enabled snapshot retains its own policy after a separate opt-out snapshot",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "RC-037",
+      "name": "Changing policy without a new record commitment/proof is rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "Record hash mismatch"
+    },
+    {
+      "id": "RC-038",
+      "name": "Missing selected configuration does not borrow history's policy",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "Selected publication configuration is unavailable"
+    }
+  ],
+  "applicationQAExecuted": false,
+  "realPasskeyCeremonyValidated": false,
+  "contentPolicyValidated": false,
+  "feedXmlGenerated": false,
+  "feedHostingImplemented": false,
+  "scope": "Optional boolean/default-off wire and local schemas, explicit SDK update semantics, selected signed-catalog policy evaluation, and public software-key cryptographic fixtures only. Existing-reader forward compatibility, application behavior, XML generation, autodiscovery and hosted subscription transport are not established."
+}

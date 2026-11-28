@@ -1,0 +1,127 @@
+/* Language 2: grouped in carved wells. One colour; the pill and 20 px; every group a carved well. */
+
+:scope {
+  --L-box: 20px;
+  --L-field: var(--mp-radius-button);
+  --L-icon: 18px;
+  --L-icon-text: 16px;
+  --L-mark: 24px;
+  --L-caption: 0.75rem;
+  --L-text: 0.9375rem;
+  --L-writing: 1.0625rem;
+  --L-heading: 1.375rem;
+  --L-title: 1.875rem;
+  --L-lead: 1.0625rem;
+  --L-gap: 12px;
+}
+
+input.mp-input,
+select.mp-input {
+  padding-inline: 16px;
+}
+
+/* A group's label: small spaced capitals, above its well. */
+.mp-section-label,
+.mp-label,
+.mp-choices > legend,
+.mp-fieldset > legend {
+  color: var(--mp-ink-muted);
+  font-size: var(--L-caption);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Every list is a carved well; what it holds is flat. */
+.mp-list {
+  --mp-depth: -1;
+  /* RECIPE */
+  padding: 4px 12px;
+  border-radius: var(--L-box);
+  background: var(--mp-surface);
+}
+
+.mp-list > * {
+  --mp-well-lit: initial;
+  --mp-well-lit-edge: initial;
+  --mp-well-shade-edge: initial;
+}
+
+.mp-shelf-group {
+  margin-inline-start: 0;
+  gap: 8px;
+}
+
+.mp-shelf-group + .mp-shelf-group {
+  margin-top: 24px;
+}
+
+.mp-section-label {
+  padding-inline: 12px;
+}
+
+.mp-shelf-group > .mp-list-item:has(> .mp-pub[data-size='strip']) {
+  margin: 0;
+}
+
+.mp-shelf .mp-list-row {
+  padding-inline: 0;
+}
+
+.mp-list-row:hover {
+  background: none;
+}
+
+@media (hover: hover) {
+  .mp-list-row:hover .mp-list-title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* A chip is a small carved pill. */
+.mp-chip {
+  --mp-depth: -1;
+}
+
+/* The preset row is one carved well; the choices stand in it, as a button stands in a field's bar. */
+.s-look .presets {
+  --mp-depth: -1;
+  /* RECIPE */
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--L-box);
+}
+
+.mp-choice {
+  padding: 8px 8px 12px;
+  border-radius: var(--L-box);
+}
+
+.mp-menu-item:hover,
+.mp-menu-item:focus-visible {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The preset row's label sits above its group, as every group's does. */
+.s-look {
+  position: relative;
+}
+
+.s-look .presets {
+  margin-top: 24px;
+}
+
+.s-look .presets > legend {
+  position: absolute;
+  top: 0;
+  left: 12px;
+}
+
+/* ---- face ---- */
+
+.mp-pub[data-size='card'][data-mini] {
+  border-radius: 12px;
+}

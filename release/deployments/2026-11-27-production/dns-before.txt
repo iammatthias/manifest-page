@@ -1,0 +1,6 @@
+== MX
+15 route2.mx.cloudflare.net.
+20 route3.mx.cloudflare.net.
+25 route1.mx.cloudflare.net.
+== TXT
+"v=spf1 include:_spf.mx.cloudflare.net ~all"

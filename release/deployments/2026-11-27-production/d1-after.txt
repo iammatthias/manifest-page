@@ -1,0 +1,2 @@
+│ 0cf198de-2759-43d7-9eec-2afcc83e11e8 │ manifest-usage         │ 2026-11-28T05:29:00.267Z │ production │              │ 0          │ 8192       │
+│ 371c91d2-24b8-464f-b900-ec4214291fa7 │ manifest-usage-staging │ 2026-11-24T04:01:33.778Z │ production │              │ 0          │ 28672      │

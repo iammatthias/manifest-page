@@ -1,0 +1,128 @@
+{
+  "operation": "publication.create",
+  "cases": [
+    {
+      "name": "creates with default branding and RSS off",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.create",
+        "requestId": "e30ea911-dd07-445b-900b-cbf5690a5695",
+        "params": {
+          "projectId": "bf9494e8-5476-4fe3-91ef-7cc703bffffb",
+          "publisherId": "CPFZNfALZrje_oCMtkFPpyzjzAAkYn4e67Bermmw7n0",
+          "title": "Field Notes",
+          "description": "A zine about walking.",
+          "branding": null,
+          "expectedRevision": 1
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.create",
+        "requestId": "e30ea911-dd07-445b-900b-cbf5690a5695",
+        "ok": true,
+        "data": {
+          "publication": {
+            "publicationId": "GDFEvAG3dj--FT8moOS5m06fbeszJdAUDCDaOJBZOlk",
+            "seed": "tADqRiLWwkwWWP7SXPGWUhNSGrWqj4zAkq0_499lsbw",
+            "title": "Field Notes",
+            "description": "A zine about walking.",
+            "branding": {
+              "version": 1,
+              "palette": "newsprint",
+              "typeface": "serif",
+              "layout": "folio",
+              "accent": "#EF35E6",
+              "publisherMark": true
+            },
+            "rssEnabled": false,
+            "settingsRevision": 0,
+            "frozenPublicationHash": null,
+            "head": null
+          },
+          "projectRevision": 2
+        }
+      }
+    },
+    {
+      "name": "a stale project revision fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.create",
+        "requestId": "5ab64f64-8479-4154-93ee-af3820f3bf6b",
+        "params": {
+          "projectId": "bf9494e8-5476-4fe3-91ef-7cc703bffffb",
+          "publisherId": "CPFZNfALZrje_oCMtkFPpyzjzAAkYn4e67Bermmw7n0",
+          "title": "Field Notes",
+          "description": "A zine about walking.",
+          "branding": null,
+          "expectedRevision": 7
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.create",
+        "requestId": "5ab64f64-8479-4154-93ee-af3820f3bf6b",
+        "ok": false,
+        "error": {
+          "code": "STALE_REVISION",
+          "message": "the project is at revision 2",
+          "retryable": false,
+          "fieldPath": "/params/expectedRevision",
+          "diagnosticCode": "stale-revision",
+          "resolution": "reload",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "creates a second publication",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.create",
+        "requestId": "eb4dfebc-6aa7-407b-ae46-0713fd912172",
+        "params": {
+          "projectId": "bf9494e8-5476-4fe3-91ef-7cc703bffffb",
+          "publisherId": "CPFZNfALZrje_oCMtkFPpyzjzAAkYn4e67Bermmw7n0",
+          "title": "Night Walks",
+          "description": "A zine about walking.",
+          "branding": null,
+          "expectedRevision": 3
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.create",
+        "requestId": "eb4dfebc-6aa7-407b-ae46-0713fd912172",
+        "ok": true,
+        "data": {
+          "publication": {
+            "publicationId": "yCwKHWHpkTfdhC06bhhfHio0LC8IurI38lQt8n9bXqo",
+            "seed": "fui-ZrMBrx5fO9gcQPclkTswpsafPgro3vyEzuNjiiE",
+            "title": "Night Walks",
+            "description": "A zine about walking.",
+            "branding": {
+              "version": 1,
+              "palette": "newsprint",
+              "typeface": "sans",
+              "layout": "column",
+              "accent": "#EB57ED",
+              "publisherMark": true
+            },
+            "rssEnabled": false,
+            "settingsRevision": 0,
+            "frozenPublicationHash": null,
+            "head": null
+          },
+          "projectRevision": 4
+        }
+      }
+    }
+  ]
+}

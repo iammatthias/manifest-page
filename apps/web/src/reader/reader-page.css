@@ -1,0 +1,39 @@
+/* The reader host's page frame: the shared header and footer (@manifest/brand shell.css) around the reader's views. */
+
+.mr-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.mr-page > [data-reader] {
+  flex: 1 0 auto;
+}
+
+/*
+ * The site's header and footer belong to the site's own views: nothing to open, a refusal, an expired
+ * entry. An entry's page shows neither, and nor do the check before it and the moment before the script
+ * has read the address, so no bar flashes over a publication's page.
+ */
+body:has([data-reader]:not([data-reader-look='site'])) :is(.mp-shell-header, .mr-site-footer),
+body:has([data-reader][data-reader-state='verifying']) :is(.mp-shell-header, .mr-site-footer) {
+  display: none;
+}
+
+/* With scripting off no view ever arrives: the header stays, as the way home. */
+@media (scripting: none) {
+  body:has([data-reader]:not([data-reader-look='site'])) .mp-shell-header {
+    display: revert;
+  }
+}
+
+.mr-noscript {
+  padding: var(--mp-space-6) var(--mp-gutter);
+}
+
+@media print {
+  .mp-shell-header,
+  .mr-site-footer {
+    display: none;
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "fixtureClass": "SOFTWARE KEY FIXTURE; PRIVATE SCALAR 1 IS PUBLIC; DETERMINISTIC RFC 6979 SIGNATURES; NOT A PASSKEY CEREMONY",
+  "description": "A publication head of size 9 (DESIGN.md MP2-120) and its proof (MP2-190): a webauthn-es256-v1 assertion with purpose \"publication-head\" over `commitment` (DESIGN.md section 31), by the publisher's founding key, active in epoch 0 of the key history. `identity` is the publication's identity under epoch 0 (MP2-210); `commitment` is the digest of the claim (MP2-211); `headHash` names the head and is not signed. The public key is scalar 1 times the P-256 generator.",
+  "rule": "MP2-120, MP2-150, MP2-151, MP2-210, MP2-211",
+  "head": {
+    "v": 2,
+    "kind": "head",
+    "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+    "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+    "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+    "revision": 9,
+    "size": 9,
+    "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+    "createdAt": "2026-11-21T10:09:30.000Z"
+  },
+  "headHash": "wGk9YGLobjIfM6g0ywD9E533rLG_qUnlchHoOnx7hm0",
+  "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+  "commitment": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+  "authorization": {
+    "profile": "webauthn-es256-v1",
+    "purpose": "publication-head",
+    "commitmentHash": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+    "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+    "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+    "credentialId": "mtyj1_GdPi1xueYVK477qA",
+    "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+    "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+    "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+  },
+  "publicKey": {
+    "alg": "ES256",
+    "crv": "P-256",
+    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+  },
+  "invalid": [
+    {
+      "why": "purpose snapshot instead of publication-head, validly signed",
+      "expect": "INVALID_PROOF",
+      "authorization": {
+        "profile": "webauthn-es256-v1",
+        "purpose": "snapshot",
+        "commitmentHash": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+        "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+        "nonce": "7NIbVVwW2QJFKDF7qzYt8qDT5-69wE_5Ko6iU9PzU_o",
+        "credentialId": "mtyj1_GdPi1xueYVK477qA",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiWVZSWlBUc0ZwOVRlWHdKTFBTTHpJcU5kT05Qd0tjWF9FdE5hMktUZDlSYyIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEYCIQC6aaagIu_T-3Xq60e5bAWlsVNGmzHsJWKvWkhRUODTjgIhAOIoIr-EtF1yRlnh3Iu3EO6d6DnGhVAm2PIKBsK6I8X0"
+      }
+    },
+    {
+      "why": "revision changed after signing, so the proof commits to another head hash",
+      "expect": "INVALID_PROOF",
+      "head": {
+        "v": 2,
+        "kind": "head",
+        "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+        "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 10,
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-21T10:09:30.000Z"
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+/* What StudioPage.astro loads, without the display face: the gate's answer never depends on a font. */
+@import '../../../packages/brand/src/kit.css';
+@import '../../../packages/brand/src/studio.css';
+@import '../../../packages/brand/src/publication.css';
+@import '../../../packages/brand/src/shell.css';

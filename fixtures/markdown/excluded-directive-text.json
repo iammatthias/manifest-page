@@ -1,0 +1,22 @@
+{
+  "description": "A text directive with a label and attributes",
+  "constructs": [
+    "directive"
+  ],
+  "markdown": "See :abbr[HTML]{title=\"x\"} here.\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "unsupported-syntax",
+      "construct": "directive",
+      "start": [
+        1,
+        5
+      ],
+      "end": [
+        1,
+        27
+      ]
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "operation": "preparation.read",
+  "format": 2,
+  "cases": [
+    {
+      "name": "reads the preparation back",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "preparation.read",
+        "requestId": "4e95fb1f-7e60-445c-ad42-930de77f709f",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "preparationId": "xTN34EXs9zwFN0NpdQPV6wtLNcktCBvEMTEh3g2A0KE"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "preparation.read",
+        "requestId": "4e95fb1f-7e60-445c-ad42-930de77f709f",
+        "ok": true,
+        "data": {
+          "preparationId": "xTN34EXs9zwFN0NpdQPV6wtLNcktCBvEMTEh3g2A0KE",
+          "headHash": "UEJ01NHtMVJROZ7wKn7msL7nTS2r9mV8n_3Ztlgp97g",
+          "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+          "editionId": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU",
+          "sequence": 1,
+          "revision": 1,
+          "outputFormat": "url",
+          "estimatedUrlCharacters": 1309,
+          "estimatedCompressedBytes": 957,
+          "canonicalLinkBytes": 3398,
+          "requiresInteraction": true,
+          "state": "ready",
+          "preview": {
+            "verification": "unsigned-preparation",
+            "head": {
+              "v": 2,
+              "kind": "head",
+              "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+              "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+              "publicationHash": "k1q8INacXoBnSP71z1BpHWaNasdY13TaJHyYbut1o0c",
+              "revision": 1,
+              "size": 1,
+              "root": "DKBFgfxhFKbR4USo3Tx908f-p2H7nFBSmsoO6qo9usY",
+              "createdAt": "2026-11-21T10:00:08.000Z"
+            },
+            "records": [
+              {
+                "hash": "k1q8INacXoBnSP71z1BpHWaNasdY13TaJHyYbut1o0c",
+                "record": {
+                  "v": 2,
+                  "kind": "publication",
+                  "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+                  "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+                  "seed": "iUYZxsIwU_8qkY_hF79EddRecA2bOoiYIuF8kbZz-js",
+                  "revision": 1,
+                  "previous": null,
+                  "title": "Field Notes",
+                  "description": "A zine about walking.",
+                  "branding": {
+                    "version": 1,
+                    "palette": "night",
+                    "typeface": "mono",
+                    "layout": "folio",
+                    "accent": "#6102A7",
+                    "publisherMark": true
+                  }
+                }
+              },
+              {
+                "hash": "aAkqAAiUYHeFLcuCenZurmbYRfqn87ggAZ3-R2SA22U",
+                "record": {
+                  "v": 1,
+                  "kind": "document",
+                  "mediaType": "text/html",
+                  "policy": "manifest-html/1",
+                  "html": "<h1 id=\"zine-issue-one\">Issue one</h1><p>We walked to the river.</p>"
+                }
+              },
+              {
+                "hash": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU",
+                "record": {
+                  "v": 1,
+                  "kind": "edition",
+                  "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+                  "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+                  "sequence": 1,
+                  "previous": null,
+                  "title": "Issue one",
+                  "createdAt": "2026-11-21T10:00:08.000Z",
+                  "publicationHash": "k1q8INacXoBnSP71z1BpHWaNasdY13TaJHyYbut1o0c",
+                  "documentHash": "aAkqAAiUYHeFLcuCenZurmbYRfqn87ggAZ3-R2SA22U",
+                  "assetHashes": [],
+                  "sourceHash": null
+                }
+              }
+            ],
+            "selectedEditionId": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU"
+          },
+          "diagnostics": []
+        }
+      }
+    }
+  ]
+}

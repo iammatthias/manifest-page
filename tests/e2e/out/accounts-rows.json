@@ -1,0 +1,296 @@
+[
+  {
+    "path": "Create an account, nothing held",
+    "prompts": [
+      {
+        "kind": "create",
+        "read": false,
+        "write": false,
+        "prf": true,
+        "allowed": 0,
+        "sinceTap": 0.3
+      }
+    ],
+    "designed": "1",
+    "note": ""
+  },
+  {
+    "path": "A new account in a browser that holds one",
+    "prompts": [
+      {
+        "kind": "create",
+        "read": false,
+        "write": false,
+        "prf": true,
+        "allowed": 0,
+        "sinceTap": 0.2
+      }
+    ],
+    "designed": "1",
+    "note": ""
+  },
+  {
+    "path": "Log in to a held account",
+    "prompts": [
+      {
+        "kind": "get",
+        "read": true,
+        "write": false,
+        "prf": true,
+        "allowed": 0,
+        "sinceTap": 0
+      }
+    ],
+    "designed": "1, \"Sign in\"",
+    "note": ""
+  },
+  {
+    "path": "Publish while the read counts",
+    "prompts": [
+      {
+        "kind": "get",
+        "read": false,
+        "write": true,
+        "prf": false,
+        "allowed": 1,
+        "sinceTap": 0.2
+      }
+    ],
+    "designed": "1",
+    "note": ""
+  },
+  {
+    "path": "The owner's case: the Mac's passkey holds B's value",
+    "prompts": [
+      {
+        "kind": "get",
+        "read": true,
+        "write": false,
+        "prf": true,
+        "allowed": 0,
+        "sinceTap": 0.2
+      }
+    ],
+    "designed": "1, and A stays",
+    "note": ""
+  },
+  {
+    "path": "The owner's case: the Mac's passkey holds nothing yet",
+    "prompts": [
+      {
+        "kind": "get",
+        "read": true,
+        "write": false,
+        "prf": true,
+        "allowed": 0,
+        "sinceTap": 0.1
+      },
+      {
+        "kind": "get",
+        "read": false,
+        "write": false,
+        "prf": false,
+        "allowed": 1,
+        "sinceTap": 0
+      },
+      {
+        "kind": "get",
+        "read": false,
+        "write": false,
+        "prf": false,
+        "allowed": 1,
+        "sinceTap": 0.1
+      }
+    ],
+    "designed": "3, and A stays",
+    "note": "recovery asks its second proof only when two signatures leave two candidate keys"
+  },
+  {
+    "path": "Switch to another account held here",
+    "prompts": [
+      {
+        "kind": "get",
+        "read": true,
+        "write": false,
+        "prf": true,
+        "allowed": 0,
+        "sinceTap": 0.4
+      }
+    ],
+    "designed": "1",
+    "note": ""
+  },
+  {
+    "path": "Switch back, then the first write",
+    "prompts": [
+      {
+        "kind": "get",
+        "read": true,
+        "write": false,
+        "prf": true,
+        "allowed": 0,
+        "sinceTap": 0.2
+      },
+      {
+        "kind": "get",
+        "read": false,
+        "write": true,
+        "prf": false,
+        "allowed": 1,
+        "sinceTap": 0.3
+      }
+    ],
+    "designed": "1, then 1",
+    "note": ""
+  },
+  {
+    "path": "Remove the open account, one of several",
+    "prompts": [],
+    "designed": "0",
+    "note": ""
+  },
+  {
+    "path": "Delete account, one of several",
+    "prompts": [
+      {
+        "kind": "get",
+        "read": true,
+        "write": false,
+        "prf": false,
+        "allowed": 1,
+        "sinceTap": 0.1
+      }
+    ],
+    "designed": "1",
+    "note": ""
+  },
+  {
+    "path": "A passkey another device added to a held account, holding nothing",
+    "prompts": [
+      {
+        "kind": "get",
+        "read": true,
+        "write": false,
+        "prf": true,
+        "allowed": 0,
+        "sinceTap": 1.8
+      }
+    ],
+    "designed": "1, by a passkey this browser knows; the new one is refused",
+    "note": ""
+  },
+  {
+    "path": "A passkey another device added to a held account, holding the value",
+    "prompts": [
+      {
+        "kind": "get",
+        "read": true,
+        "write": false,
+        "prf": true,
+        "allowed": 0,
+        "sinceTap": 0
+      }
+    ],
+    "designed": "1 by either",
+    "note": ""
+  },
+  {
+    "path": "Two tabs on two accounts, each write",
+    "prompts": [
+      {
+        "kind": "get",
+        "read": false,
+        "write": true,
+        "prf": false,
+        "allowed": 1,
+        "sinceTap": 0.6
+      },
+      {
+        "kind": "get",
+        "read": false,
+        "write": true,
+        "prf": false,
+        "allowed": 1,
+        "sinceTap": 0.2
+      }
+    ],
+    "designed": "1",
+    "note": ""
+  },
+  {
+    "path": "Back after 30 minutes away, to look",
+    "prompts": [
+      {
+        "kind": "get",
+        "read": true,
+        "write": false,
+        "prf": true,
+        "allowed": 0,
+        "sinceTap": 0.2
+      }
+    ],
+    "designed": "1",
+    "note": ""
+  },
+  {
+    "path": "Back after 30 minutes away, to publish",
+    "prompts": [
+      {
+        "kind": "get",
+        "read": true,
+        "write": false,
+        "prf": true,
+        "allowed": 0,
+        "sinceTap": 0.2
+      },
+      {
+        "kind": "get",
+        "read": false,
+        "write": true,
+        "prf": false,
+        "allowed": 1,
+        "sinceTap": 0.2
+      }
+    ],
+    "designed": "2, in two taps",
+    "note": ""
+  },
+  {
+    "path": "A second tab on the account a Lock or a switch left, to look",
+    "prompts": [
+      {
+        "kind": "get",
+        "read": true,
+        "write": false,
+        "prf": true,
+        "allowed": 0,
+        "sinceTap": 0
+      }
+    ],
+    "designed": "1",
+    "note": ""
+  },
+  {
+    "path": "A second tab on the account a Lock or a switch left, to publish",
+    "prompts": [
+      {
+        "kind": "get",
+        "read": true,
+        "write": false,
+        "prf": true,
+        "allowed": 0,
+        "sinceTap": 0
+      },
+      {
+        "kind": "get",
+        "read": false,
+        "write": true,
+        "prf": false,
+        "allowed": 1,
+        "sinceTap": 0.6
+      }
+    ],
+    "designed": "2, in two taps",
+    "note": ""
+  }
+]

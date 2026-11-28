@@ -1,0 +1,22 @@
+{
+  "description": "An email autolink inside link text would nest anchors",
+  "constructs": [
+    "unsafe-link"
+  ],
+  "markdown": "[x <a@b.example>](https://c.example)\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "unsupported-syntax",
+      "construct": "nested-link",
+      "start": [
+        1,
+        4
+      ],
+      "end": [
+        1,
+        17
+      ]
+    }
+  ]
+}

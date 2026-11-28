@@ -1,0 +1,66 @@
+{
+  "grounds": {
+    "paper": {"label": "Paper", "scheme": "light", "bg": "#F4F0E6", "fg": "#1C1B18", "muted": "#56534C", "border": "#9D9789", "counterpart": "night", "status": "today", "bytes": 0},
+    "newsprint": {"label": "Newsprint", "scheme": "light", "bg": "#FCFCF7", "fg": "#202020", "muted": "#585858", "border": "#999990", "counterpart": "night", "status": "today", "bytes": 0},
+    "wheat": {"label": "Wheat", "scheme": "light", "bg": "#EFE3C8", "fg": "#2A2212", "muted": "#5A4E36", "border": "#9C8E6C", "counterpart": "dusk", "status": "new", "bytes": 3},
+    "sage": {"label": "Sage", "scheme": "light", "bg": "#E4EADF", "fg": "#1B241D", "muted": "#4B564C", "border": "#869385", "counterpart": "night", "status": "new", "bytes": 1},
+    "mist": {"label": "Mist", "scheme": "light", "bg": "#E4EBF2", "fg": "#18212B", "muted": "#495665", "border": "#8493A3", "counterpart": "deep", "status": "new", "bytes": 2},
+    "clay": {"label": "Clay", "scheme": "light", "bg": "#F2E2D8", "fg": "#2B1C16", "muted": "#604D46", "border": "#A38D84", "counterpart": "ember", "status": "new", "bytes": 2},
+    "night": {"label": "Night", "scheme": "dark", "bg": "#121615", "fg": "#ECEFE9", "muted": "#B4BDB6", "border": "#647268", "counterpart": "paper", "status": "today", "bytes": 0},
+    "dusk": {"label": "Dusk", "scheme": "dark", "bg": "#1A1815", "fg": "#F5F3F0", "muted": "#B8B1A7", "border": "#7A7266", "counterpart": "wheat", "status": "new", "bytes": 2},
+    "deep": {"label": "Deep", "scheme": "dark", "bg": "#121926", "fg": "#E8EDF5", "muted": "#ADB8C9", "border": "#62708A", "counterpart": "mist", "status": "new", "bytes": 2},
+    "ember": {"label": "Ember", "scheme": "dark", "bg": "#221512", "fg": "#F4EAE3", "muted": "#C6B3A9", "border": "#806A60", "counterpart": "clay", "status": "new", "bytes": 1}
+  },
+  "accents": {
+    "rust": {"label": "Rust", "light": "#8C3B2E", "dark": "#EDA089"},
+    "gold": {"label": "Gold", "light": "#75560A", "dark": "#D4A012", "aliases": {"dark": ["#E0A458"]}},
+    "green": {"label": "Green", "light": "#2F5D3F", "dark": "#8CC29D"},
+    "blue": {"label": "Blue", "light": "#1F5FA8", "dark": "#8FBAEA"},
+    "plum": {"label": "Plum", "light": "#753A66", "dark": "#DCA6CF"},
+    "ink": {"label": "Ink", "light": null, "dark": null}
+  },
+  "types": {
+    "serif": {"label": "Serif", "heading": "georgia", "body": "georgia", "titleWeight": 400, "status": "today", "bytes": 0},
+    "sans": {"label": "Sans", "heading": "system", "body": "system", "titleWeight": 600, "status": "today", "bytes": 0},
+    "mono": {"label": "Mono", "heading": "mono", "body": "mono", "titleWeight": 500, "status": "today", "bytes": 0},
+    "display": {"label": "Display", "heading": "fraunces", "body": "system", "titleWeight": 400, "status": "new", "bytes": 4},
+    "book": {"label": "Book", "heading": "fraunces", "body": "georgia", "titleWeight": 400, "status": "new", "bytes": 2},
+    "gazette": {"label": "Gazette", "heading": "system", "body": "georgia", "titleWeight": 700, "status": "new", "bytes": 5}
+  },
+  "layouts": {
+    "column": {"label": "Column", "measure": 30, "leading": 1.65, "align": "start", "status": "today", "bytes": 0, "dom": "css", "line": "Name and mark at the top left, then number, date, title and one column of text.", "best": "Anything. The plain default.", "phone": "The same page, edge to edge.", "print": "Yes. It is what print sets today."},
+    "folio": {"label": "Folio", "measure": 32, "leading": 1.6, "align": "center", "status": "today", "bytes": 0, "dom": "css", "line": "A centred masthead with a rule under it, a centred title, and a wide column.", "best": "Essays and announcements with a formal front.", "phone": "Centred head over a full-width column.", "print": "Yes: a centred head is a style change in the print sheet."},
+    "broadsheet": {"label": "Broadsheet", "measure": 31, "leading": 1.55, "align": "start", "status": "new", "bytes": 7, "dom": "dom", "line": "A wide nameplate, a ruled strip with the number and date, a big headline, and two columns when each can hold a full line.", "best": "News, round-ups, anything with sections.", "phone": "One column under the nameplate and strip.", "print": "Yes, and it suits A4 best: two columns of about 45 characters. Print needs column balancing."},
+    "margin": {"label": "Margin", "measure": 31, "leading": 1.65, "align": "start", "status": "new", "bytes": 3, "dom": "css", "line": "A margin column holds the number, the date and the section headings, flush right; the name, title and text start on one line beside it.", "best": "Long pieces with sections; reference notes.", "phone": "The margin folds away: a larger number beside the date above the title, headings in the accent.", "print": "Yes: A4 has room for the margin. Print needs side headings."},
+    "cover": {"label": "Cover", "measure": 31, "leading": 1.65, "align": "start", "status": "new", "bytes": 3, "dom": "css", "line": "A poster block in the accent with a very large number and the title, then the text below it.", "best": "Issues that want a front page; short, loud entries.", "phone": "The cover fills about the first screen, then the text.", "print": "Yes, as a cover page or band. A full-page fill uses a lot of ink, so print should outline it."},
+    "letter": {"label": "Letter", "measure": 31, "leading": 1.7, "align": "start", "status": "new", "bytes": 5, "dom": "dom", "line": "The date at the top right, a small subject line, the text, and the name signed at the end.", "best": "Personal notes, updates to friends, short entries.", "phone": "The same letter, edge to edge.", "print": "Yes: it is already a sheet of paper."},
+    "card": {"label": "Card", "measure": 30, "leading": 1.6, "align": "start", "status": "new", "bytes": 2, "dom": "css", "line": "A bordered card with a hard accent shadow, the number in its corner and a ruled title.", "best": "Very short entries, notes, recipes, lists.", "phone": "The card fills the width with a small gap around it.", "print": "Yes for short entries. A long entry breaks the border across pages."},
+    "chapbook": {"label": "Chapbook", "measure": 30, "leading": 1.6, "align": "center", "status": "new", "bytes": 6, "dom": "css", "line": "A centred title page, then book text: a drop cap, indented paragraphs and centred section marks.", "best": "Stories, essays, anything read start to finish.", "phone": "A shorter title page, the same book text.", "print": "Yes, and it is the closest to a printed pamphlet. Print needs a drop cap and indents."},
+    "plate": {"label": "Plate", "measure": 31, "leading": 1.65, "align": "start", "status": "new", "bytes": 2, "dom": "dom", "line": "Pictures reach past the column on both sides, and from edge to edge on a phone; a picture that opens the entry sits above the title.", "best": "Photo entries and picture essays.", "phone": "Pictures touch both edges of the screen.", "print": "Partly: pictures can run to the printable edge, not off the sheet."}
+  },
+  "titles": {
+    "small": {"label": "Small", "size": "clamp(1.4em, 1.2em + 1vw, 1.7em)", "status": "new", "bytes": 5},
+    "standard": {"label": "Standard", "size": "clamp(1.75em, 1.25em + 2.2vw, 2.4em)", "status": "today", "bytes": 0},
+    "large": {"label": "Large", "size": "clamp(2.1em, 1.3em + 3.6vw, 3.4em)", "status": "new", "bytes": 5}
+  },
+  "presets": [
+    {"name": "Paper", "ground": "paper", "accent": "rust", "type": "serif", "layout": "column", "title": "standard", "note": "Today's default."},
+    {"name": "Newsprint", "ground": "newsprint", "accent": "blue", "type": "gazette", "layout": "broadsheet", "title": "standard", "note": "Today's ground and its accent, with sans headings over a serif body."},
+    {"name": "Almanac", "ground": "wheat", "accent": "gold", "type": "book", "layout": "chapbook", "title": "large", "note": "Golden ground, Fraunces titles, centred masthead."},
+    {"name": "Field notes", "ground": "sage", "accent": "green", "type": "mono", "layout": "card", "title": "small", "note": "Monospace in a narrow column."},
+    {"name": "Bulletin", "ground": "mist", "accent": "blue", "type": "sans", "layout": "margin", "title": "standard", "note": "Cool ground, system sans."},
+    {"name": "Letter", "ground": "clay", "accent": "plum", "type": "display", "layout": "letter", "title": "standard", "note": "The brand pairing: Fraunces over system sans."},
+    {"name": "Night", "ground": "night", "accent": "gold", "type": "serif", "layout": "column", "title": "standard", "note": "Today's dark ground. Its accent moves from #E0A458 to the brand gold."},
+    {"name": "Dusk", "ground": "dusk", "accent": "gold", "type": "display", "layout": "cover", "title": "large", "note": "The brand guide's dark base with its gold."},
+    {"name": "Deep", "ground": "deep", "accent": "blue", "type": "mono", "layout": "column", "title": "small", "note": "Dark blue ground, monospace."},
+    {"name": "Ember", "ground": "ember", "accent": "rust", "type": "book", "layout": "plate", "title": "standard", "note": "Warm dark ground, Fraunces over Georgia."}
+  ],
+  "hardCases": [
+    ["#FFFF00", "Pure yellow"],
+    ["#C8C8C8", "Pale grey"],
+    ["#0A0A0A", "Near black"],
+    ["#FAFAFA", "Near white"],
+    ["#0038FF", "Saturated blue"]
+  ],
+  "groundBytes": {"derived": 5, "custom": 5}
+}

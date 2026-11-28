@@ -1,0 +1,22 @@
+{
+  "name": "@manifest/print",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/fixture-measurer.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@manifest/content": "workspace:*",
+    "@manifest/protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "ajv": "8.20.0",
+    "typescript": "^6"
+  }
+}

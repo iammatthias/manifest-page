@@ -1,0 +1,13 @@
+---
+// Every public document of the reader host, and the readable 404 for any path without a page.
+import DocPage from '../docs/DocPage.astro';
+import { documentFor, NOT_FOUND } from '../docs/registry';
+
+const { surface, path } = Astro.locals;
+if (surface === 'studio') return new Response('Not found\n', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+
+const document = documentFor(path);
+if (!document) Astro.response.status = 404;
+---
+
+<DocPage document={document ?? NOT_FOUND} />

@@ -1,0 +1,52 @@
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@manifest/brand/tokens.css';
+@import '@manifest/brand/chrome.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* A document's text is the size of writing (--mp-text-body, 17px); its title is the page's (28px). */
+body {
+  margin: 0;
+  font-family: var(--mp-font-body);
+  font-size: var(--mp-text-body);
+  line-height: 1.6;
+  background: var(--mp-ground);
+  color: var(--mp-ink);
+}
+
+h1,
+h2 {
+  font-family: var(--mp-font-display);
+  font-weight: 400;
+  line-height: 1.15;
+  text-wrap: balance;
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--mp-text-title);
+}
+
+h2 {
+  font-size: var(--mp-text-heading);
+}
+
+p {
+  margin: 0;
+  max-width: var(--mp-measure);
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--mp-focus);
+  outline-offset: 2px;
+}
+

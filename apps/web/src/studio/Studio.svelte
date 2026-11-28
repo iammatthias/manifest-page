@@ -1,0 +1,449 @@
+<script lang="ts">
+  // Studio's one document. Two pages inside it: home (`/`) and the writing page (`/write?draft=…`),
+  // switched with the History API so Back, reload and bookmarks work. Starting a publication,
+  // publishing and a publication's settings open over either. The editor owns the writing page; this
+  // file owns everything that touches publishers, publications and editions.
+  import type { StudioStore } from '@manifest/adapters-browser';
+  import { htmlToMarkdown, keepAsLiteral } from '@manifest/content';
+  import type { Compile, CurrentLocalPublication } from '@manifest/core';
+  import type { VerifierProfile } from '@manifest/protocol';
+  import type { CornerNote, DraftContent, DraftId, DraftPublication, InertNode, SavedDraft, SaveState } from '@manifest/editor';
+  import { workerAnalysis } from '@manifest/editor';
+  import Workspace from '@manifest/editor/Workspace.svelte';
+  import { tick, untrack } from 'svelte';
+  import type { Author } from './author';
+  import type { Assertion } from './passkey';
+  import type { WatchedCredentials } from './credentials';
+  import { draftAssets, draftService } from './drafts';
+  import type Home from './Home.svelte';
+  import { notePublished } from './home';
+  import { LAST_PUBLICATION_PREFIX, accountKey, readKey, writeKey } from './local-keys';
+  import { lookOf, publicationSeed } from './look';
+  import { rememberDraft } from './place';
+  import { workerPreview } from './preview';
+  import type PublishDialog from './PublishDialog.svelte';
+  import { emptyDraftBlocker, type PublishStates } from './publish';
+  import { StudioImages } from './images';
+  import { learnedBudget } from './capacity';
+  import { renderEdition, useAssets } from './render';
+  import { pathOf, viewOf, type View } from './route';
+  import type SettingsDialog from './SettingsDialog.svelte';
+  import { latestEdition, listTargets, readShelf, settingsContext, type SettingsContext } from './shelf';
+  import { FILE_NOTE } from './size';
+  import { isNamed, routePublish, usualPublication } from './start';
+  import { reportUnsavedWork } from './update';
+  import { routeNotices } from '../sw/notice';
+
+  interface Props {
+    author: Author;
+    store: StudioStore;
+    compile: Compile;
+    states: PublishStates;
+    readerOrigin: string;
+    view: View;
+    buildNote: string | null;
+    credentials: WatchedCredentials;
+    /** The origin and RP ID, for every passkey prompt after the gate. */
+    profile: VerifierProfile;
+    /** "Switch account" (DESIGN 33.6): the read its tap started, for the gate to take as a "Sign in". */
+    onSwitch: (reading: Promise<Assertion>) => void;
+  }
+
+  let { author, store, compile, states, readerOrigin, view: initialView, buildNote, credentials, profile, onSwitch }: Props = $props();
+
+  /** Saves the open draft, before the page leaves for the gate (watch.ts). True when nothing is left unsaved. */
+  export async function flush(): Promise<boolean> {
+    return view.kind === 'write' ? !!(await workspace?.flush()) : true;
+  }
+
+  let view = $state.raw<View>(untrack(() => initialView));
+  /** The edition just published, marked on home until the writer moves on. */
+  let justPublished = $state<string | null>(null);
+  let publication = $state.raw<DraftPublication | null>(null);
+  let ownPublication = $state.raw<CurrentLocalPublication | null>(null);
+  /** The publication "Look" opens for the open draft: its own, else the one Publish would send it to. Null with no named publication. */
+  let lookTarget = $state<string | null>(null);
+  let publishNote = $state<string | null>(null);
+  /** The site's own news for this tab (an update, working offline), shown under the corner, never over the writing. */
+  let shellNote = $state.raw<CornerNote | null>(null);
+  $effect(() => {
+    routeNotices((notice) => (shellNote = notice ? { text: notice.text, action: notice.action ?? null } : null));
+    return () => routeNotices(null);
+  });
+  const note = $derived<CornerNote | null>(shellNote ?? (publishNote ? { text: publishNote } : null));
+  /** Starting a publication: on the way to publishing this draft, or a new one from home. */
+  let starting = $state.raw<{ purpose: 'publish' | 'new'; draft: SavedDraft; nodes: readonly InertNode[] | null; rename: CurrentLocalPublication | null } | null>(null);
+  let workspace = $state<ReturnType<typeof Workspace>>();
+  /** Home loads when it is first shown: the writing page, where most visits start, never needs it. */
+  let HomePage = $state.raw<typeof Home | null>(null);
+  let home = $state<ReturnType<typeof Home>>();
+  $effect(() => {
+    if (view.kind !== 'home' || HomePage) return;
+    import('./Home.svelte').then(
+      (loaded) => (HomePage = loaded.default),
+      (error) => (console.warn(error), announce('Home could not open. Reload Studio.')),
+    );
+  });
+  /** The publish and settings dialogs load when first asked for, not with the page. */
+  let PublishCard = $state.raw<typeof PublishDialog | null>(null);
+  let publishDialog = $state<ReturnType<typeof PublishDialog>>();
+  let SettingsCard = $state.raw<typeof SettingsDialog | null>(null);
+  let settings = $state<ReturnType<typeof SettingsDialog>>();
+  let announcement = $state('');
+  /** The measured length of a link to the latest catalog; the next edition's link adds to it. */
+  let linkBefore = 0;
+
+  const draftId = $derived(view.kind === 'write' ? view.draftId : null);
+  /** The publication this account published to last (per account, DESIGN 33.1). */
+  const lastPublication = () => readKey(accountKey(LAST_PUBLICATION_PREFIX, author.projectId));
+  /** Images on this page: optimized on this device, carried by the draft's saves, drawn from Blob URLs. */
+  const images = new StudioImages(untrack(() => author), (message) => announce(message), learnedBudget);
+  const imageTool = images.tool(() => linkBefore);
+  const drafts = images.drafts(draftService(untrack(() => author)));
+  $effect(() => useAssets(images.renderAsset));
+  $effect(() => () => images.dispose());
+  const preview = workerPreview(untrack(() => compile), () => (draftId ? draftAssets(author, draftId) : Promise.resolve([])));
+  const conversions = { htmlToMarkdown, keepAsLiteral };
+  /** Large drafts, imports and pastes are read off the page thread. */
+  const analysis = workerAnalysis(() => new Worker(new URL('./analysis-worker.ts', import.meta.url), { type: 'module' }));
+
+  function announce(text: string) {
+    announcement = '';
+    requestAnimationFrame(() => (announcement = text));
+  }
+
+  // ---- Pages ----
+
+  /** Shows `next` and records it in the address; `push` adds a history entry, else it replaces the current one. */
+  function go(next: View, how: 'push' | 'replace') {
+    if (how === 'push') history.pushState({ fromHome: view.kind === 'home' }, '', pathOf(next));
+    else history.replaceState(history.state, '', pathOf(next));
+    view = next;
+    window.scrollTo(0, 0);
+  }
+
+  $effect(() => {
+    const onPop = () => (view = viewOf(new URL(location.href)) ?? { kind: 'home' });
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  });
+
+  function openDraft(id: DraftId) {
+    justPublished = null;
+    go({ kind: 'write', draftId: id }, 'push');
+  }
+
+  /** Home, after saving the open draft. Back to the entry home came from, so Back does not cycle. */
+  async function goHome(marked: string | null = null) {
+    if (view.kind === 'write' && !(await workspace?.flush())) return;
+    justPublished = marked;
+    if (history.state?.fromHome) history.back();
+    else go({ kind: 'home' }, 'push');
+  }
+
+  async function newDraft() {
+    try {
+      openDraft((await drafts.create({ title: '', markdown: '' })).id);
+    } catch (error) {
+      console.warn(error);
+      announce('The draft was not made. Try again.');
+    }
+  }
+
+  // ---- The open draft's publication ----
+
+  /** Reads what the open draft belongs to: its publication, its mark and the next number. */
+  async function readContext() {
+    if (!draftId) return;
+    const { projectId } = author;
+    try {
+      const { draft } = await author.call('draft.read', { projectId, draftId });
+      const { publications, notSigned } = await listTargets(author);
+      const own = draft.publicationId ? publications.find((p) => p.publicationId === draft.publicationId) : undefined;
+      ownPublication = own ?? null;
+      // With no publication a signature here covers, Look still opens on the usual one: there it offers nothing and says to change the look from home.
+      const named = publications.filter(isNamed);
+      const usual = usualPublication(named, lastPublication(), notSigned) ?? usualPublication(named, lastPublication(), new Set());
+      lookTarget = (own && isNamed(own) ? own : usual)?.publicationId ?? null;
+      if (!own || !isNamed(own)) {
+        publication = null;
+        linkBefore = 0;
+        return;
+      }
+      const latest = await latestEdition(author, store, own.publicationId);
+      publication = { name: own.title, look: lookOf(own.branding), markSeed: publicationSeed(own.publicationId), nextNumber: (latest?.size ?? 0) + 1 };
+    } catch (error) {
+      console.warn(error);
+      announce('This draft could not be opened. Reload Studio.');
+    }
+  }
+
+  $effect(() => {
+    const id = draftId;
+    if (!id) return;
+    rememberDraft(author.projectId, id);
+    publication = null;
+    publishNote = null;
+    void untrack(readContext);
+  });
+
+  let sizeTimer: ReturnType<typeof setTimeout> | undefined;
+  function onSaveState(save: SaveState, content: DraftContent) {
+    reportUnsavedWork(save.status !== 'saved');
+    if (save.status !== 'saved') return;
+    clearTimeout(sizeTimer);
+    sizeTimer = setTimeout(async () => {
+      // Images are most of a link: the edition may no longer fit one at all.
+      const fit = await images.fit(content.title, content.markdown, linkBefore).catch(() => null);
+      // Only what changes how the edition is shared shows while writing. A long link is said at publish.
+      publishNote = fit?.kind === 'file' ? FILE_NOTE : null;
+    }, 600);
+  }
+
+  /**
+   * The first blocks of a draft, compiled, for the cards and the look samples. A draft with no text has
+   * none (an empty list, for which the look chooser shows its sample entry); null is a draft that did not compile.
+   *
+   * It compiles with the sampled draft's own pictures and reads them into the page first. The shared
+   * `preview` knows only the draft open for writing, so from home, where none is open, a draft with a
+   * picture did not compile and the card showed no text at all.
+   */
+  async function firstBlocks(draft: Pick<SavedDraft, 'id' | 'markdown'> | null): Promise<readonly InertNode[] | null> {
+    if (!draft?.markdown.trim()) return [];
+    const { id, markdown } = draft;
+    // The draft open for writing already has its pictures here, and the image store's record of what it last
+    // saved must not be rewritten under a save on its way. Only a draft sampled from elsewhere is read.
+    if (id && id !== draftId) await images.open(id).catch(() => undefined);
+    const sampler = workerPreview(compile, () => (id ? draftAssets(author, id) : Promise.resolve([])));
+    const compiled = await sampler.compile(markdown, new AbortController().signal).catch(() => null);
+    return compiled?.ok ? compiled.nodes.slice(0, 3) : null;
+  }
+
+  // ---- Publishing ----
+
+  /** The publish dialog, loaded and mounted on first use. Resolves before any passkey prompt, which only the dialog's own button starts. */
+  async function publishCard() {
+    try {
+      if (!PublishCard) {
+        PublishCard = (await import('./PublishDialog.svelte')).default;
+        await tick();
+      }
+    } catch (error) {
+      console.warn(error);
+      announce('Publish could not open. Try again.');
+    }
+    return publishDialog;
+  }
+
+  async function settingsCard() {
+    try {
+      if (!SettingsCard) {
+        SettingsCard = (await import('./SettingsDialog.svelte')).default;
+        await tick();
+      }
+    } catch (error) {
+      console.warn(error);
+      announce('Settings could not open. Try again.');
+    }
+    return settings;
+  }
+
+  async function publish(draft: SavedDraft) {
+    const opener = document.querySelector<HTMLElement>('.mp-corner-primary');
+    const empty = emptyDraftBlocker(draft);
+    if (empty) return (await publishCard())?.showProblem(empty, opener);
+    // The card's sample compiles in the background, so a slow compile never holds the dialog back.
+    const sample = firstBlocks(draft);
+    try {
+      const route = await routePublish(author, draft.id, lastPublication());
+      if (route.kind === 'start') {
+        starting = { purpose: 'publish', draft, nodes: null, rename: route.rename };
+        void sample.then((nodes) => {
+          if (starting?.draft.id === draft.id) starting = { ...starting, nodes };
+        });
+        return;
+      }
+      const card = await publishCard();
+      void sample.then((nodes) => card?.setNodes(draft.id, nodes));
+      if (route.kind === 'choose') card?.ask({ draft, choices: route.choices, notSigned: route.notSigned, nodes: null }, opener);
+      else await card?.open({ draft, publication: route.publication, choices: route.choices, notSigned: route.notSigned, nodes: null }, opener);
+    } catch (error) {
+      console.warn(error);
+      announce('Publish could not open. Try again.');
+    }
+  }
+
+  /** A sample for the look chooser when no draft is open: the most recent draft (of `publicationId` when given), or nothing. */
+  async function sampleDraft(publicationId: string | null): Promise<SavedDraft> {
+    const { items } = await author.call('draft.list', { projectId: author.projectId, publicationId: null, cursor: null, limit: 50 });
+    const pick = items.find((item) => publicationId === null || item.publicationId === publicationId);
+    if (!pick) return { id: '' as DraftId, title: '', markdown: '', revision: 0 as SavedDraft['revision'] };
+    const { draft } = await author.call('draft.read', { projectId: author.projectId, draftId: pick.id });
+    return { id: draft.id as DraftId, title: draft.title, markdown: draft.markdown, revision: draft.revision as SavedDraft['revision'] };
+  }
+
+  async function newPublication() {
+    try {
+      const draft = await sampleDraft(null);
+      starting = { purpose: 'new', draft, nodes: null, rename: null };
+      void firstBlocks(draft).then((nodes) => {
+        if (starting?.draft.id === draft.id) starting = { ...starting, nodes };
+      });
+    } catch (error) {
+      console.warn(error);
+      announce('The publication was not made. Try again.');
+    }
+  }
+
+  async function started(made: CurrentLocalPublication) {
+    const draft = starting?.draft;
+    const purpose = starting?.purpose;
+    starting = null;
+    if (purpose === 'new') {
+      await home?.refresh();
+      return;
+    }
+    await readContext();
+    // The draft is saved and unchanged: go on to publish it.
+    const saved = await workspace?.flush();
+    if (saved ?? draft) void publish(saved ?? draft!);
+  }
+
+  async function openSettings(target: CurrentLocalPublication, context: SettingsContext, opener: HTMLElement) {
+    const draft = await sampleDraft(target.publicationId).catch(() => null);
+    const nodes = await firstBlocks(draft);
+    (await settingsCard())?.open(target, context, { title: draft?.title ?? '', nodes }, opener);
+  }
+
+  /** Publish waits behind the look it opened: it opens again when the look closes, saved or not. */
+  let publishAfterLook = false;
+
+  /**
+   * A publication's look, from the writing page, Preview or Publish, with the open draft as its
+   * sample. What the settings need is read as home reads it, so a publication with no
+   * entry saves with no prompt and a published one keeps Save, then Sign.
+   */
+  async function openLook(publicationId: string | null, opener: HTMLElement | null, thenPublish = false) {
+    const draft = await workspace?.flush();
+    if (!draft || !publicationId) return;
+    try {
+      const item = (await readShelf(author, store)).publications.find((candidate) => candidate.publicationId === publicationId);
+      if (!item?.publication) return;
+      const nodes = await firstBlocks(draft);
+      const card = await settingsCard();
+      publishAfterLook = thenPublish && !!card;
+      card?.open(item.publication, settingsContext(item), { title: draft.title, nodes }, opener, 'look');
+    } catch (error) {
+      console.warn(error);
+      announce('Settings could not open. Try again.');
+    }
+  }
+
+  async function lookClosed() {
+    if (!publishAfterLook) return;
+    publishAfterLook = false;
+    const draft = await workspace?.flush();
+    if (draft) void publish(draft);
+  }
+
+  async function published(publicationId: string, editionId: string | null, publishedDraft: string) {
+    writeKey(accountKey(LAST_PUBLICATION_PREFIX, author.projectId), publicationId);
+    void readContext();
+    const { draft } = await author.call('draft.read', { projectId: author.projectId, draftId: publishedDraft }).catch(() => ({ draft: null }));
+    if (draft && editionId) notePublished({ id: draft.id as DraftId, revision: draft.revision }, editionId);
+  }
+</script>
+
+{#if view.kind === 'write'}
+  <Workspace
+    bind:this={workspace}
+    draftId={view.draftId}
+    {drafts}
+    {analysis}
+    {preview}
+    assets={images.resolver}
+    images={imageTool}
+    {publication}
+    {renderEdition}
+    {conversions}
+    {note}
+    onOpenShelf={() => void goHome()}
+    onPublish={publish}
+    onLook={lookTarget ? (opener) => void openLook(lookTarget, opener) : undefined}
+    {onSaveState}
+    onDraftChange={(id) => go({ kind: 'write', draftId: id }, 'replace')}
+  />
+{:else if HomePage}
+  <HomePage
+    bind:this={home}
+    {author}
+    {store}
+    {compile}
+    {note}
+    docs={`${readerOrigin}/docs`}
+    {buildNote}
+    {credentials}
+    {profile}
+    {justPublished}
+    onOpenDraft={openDraft}
+    onNewDraft={newDraft}
+    onSettings={openSettings}
+    onNewPublication={newPublication}
+    {onSwitch}
+  />
+{/if}
+
+{#if PublishCard}
+<PublishCard
+  bind:this={publishDialog}
+  {author}
+  {store}
+  {compile}
+  {profile}
+  {states}
+  {preview}
+  onBound={(draft) => {
+    workspace?.rebase(draft);
+    void readContext();
+  }}
+  onReveal={(place, range) => (place === 'title' ? workspace?.focusTitle() : place === 'image' ? void workspace?.describeImage() : void workspace?.reveal(range))}
+  onPublished={published}
+  onDone={(editionId) => void goHome(editionId)}
+  onLook={(publicationId) => void openLook(publicationId, document.querySelector<HTMLElement>('.mp-corner-primary'), true)}
+/>
+{/if}
+
+{#if SettingsCard}
+<SettingsCard
+  bind:this={settings}
+  {author}
+  {store}
+  {profile}
+  onRead={(read) => home?.took(read)}
+  onSaved={async (updated) => {
+    announce('Saved.');
+    if (ownPublication?.publicationId === updated.publicationId) void readContext();
+    await home?.refresh();
+  }}
+  onDeleted={() => {
+    announce('Deleted.');
+    void home?.refresh();
+  }}
+  onClosed={() => void lookClosed()}
+/>
+{/if}
+
+{#if starting}
+  {#await import('./StartPublication.svelte') then { default: StartPublication }}
+    <StartPublication
+      {author}
+      draft={starting.draft}
+      nodes={starting.nodes}
+      rename={starting.rename}
+      onDone={started}
+      onCancel={() => (starting = null)}
+    />
+  {/await}
+{/if}
+
+<div class="mp-visually-hidden" role="status" aria-live="polite">{announcement}</div>

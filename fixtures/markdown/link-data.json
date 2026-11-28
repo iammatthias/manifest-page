@@ -1,0 +1,21 @@
+{
+  "description": "A data: link",
+  "constructs": [
+    "unsafe-link"
+  ],
+  "markdown": "[a](data:text/html,hi)\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "unsafe-link",
+      "start": [
+        1,
+        1
+      ],
+      "end": [
+        1,
+        23
+      ]
+    }
+  ]
+}

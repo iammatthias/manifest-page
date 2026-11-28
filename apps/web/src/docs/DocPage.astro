@@ -1,0 +1,86 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { originFor } from '../surfaces';
+import DocTree from './DocTree.astro';
+import { actionHref, neighbours, NOT_FOUND, type PublicDocument } from './registry';
+import { DOCS_INDEX } from './tree';
+import './prose.css';
+
+interface Props {
+  document: PublicDocument;
+}
+
+const { document } = Astro.props;
+const { url, profile } = Astro.locals;
+const origins = { reader: originFor('reader', url, profile), studio: originFor('studio', url, profile) };
+const html = await document.html();
+const { group } = document;
+const { previous, next } = neighbours(document);
+const isHome = document.path === '/';
+const title = isHome ? 'manifest.page' : `${document.title} · manifest.page`;
+---
+
+<Shell title={title} description={document.description} canonical={document !== NOT_FOUND}>
+  <div class:list={{ 'doc-layout': group !== null }}>
+    {
+      group && (
+        <Fragment>
+          <nav class="doc-tree" aria-label="Documentation">
+            <DocTree current={document} />
+          </nav>
+          <details class="doc-menu">
+            <summary>All docs</summary>
+            <nav aria-label="All documentation">
+              <DocTree current={document} />
+            </nav>
+          </details>
+        </Fragment>
+      )
+    }
+    <article class:list={['doc', { home: isHome }]}>
+      {
+        group && (
+          <p class="doc-crumb">
+            <a href={DOCS_INDEX}>Docs</a>
+            <span aria-hidden="true">/</span>
+            <a href={`${DOCS_INDEX}#${group.id}`}>{group.label}</a>
+          </p>
+        )
+      }
+      <h1>{document.title}</h1>
+      <p class="doc-lead">{document.description}</p>
+      {
+        document.actions.length > 0 && (
+          <ul class="doc-actions">
+            {document.actions.map((action, index) => (
+              <li>
+                <a class:list={['mp-button', index === 0 ? 'mp-button-primary' : 'mp-button-text']} href={actionHref(action, origins)}>
+                  {action.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <div class="prose" set:html={html} />
+      {
+        (previous || next) && (
+          <nav class="doc-pager" aria-label={`More in ${group?.label}`}>
+            {previous && (
+              <a class="doc-pager-previous" href={previous.path} rel="prev">
+                <span>Previous</span>
+                {previous.title}
+              </a>
+            )}
+            {next && (
+              <a class="doc-pager-next" href={next.path} rel="next">
+                <span>Next</span>
+                {next.title}
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </article>
+  </div>
+</Shell>

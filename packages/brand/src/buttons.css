@@ -1,0 +1,99 @@
+/*
+ * manifest.page buttons: the one set of actions for every page on both origins. chrome.css imports
+ * this, so the app screens (kit.css) and the public pages (base.css) both have it. Values come from tokens.css.
+ *
+ *   .mp-button                      secondary: stands out of the surface
+ *   .mp-button.mp-button-primary    primary: stands twice as far out, with a heavier label, one per screen
+ *   .mp-button.mp-button-text       a text action: underlined words with no box
+ *   .mp-button.mp-button-danger     added to any of them for an action that deletes
+ *
+ * A button is the colour of the surface it sits on (--mp-surface) and has no line: the light at its
+ * top left and the shadow at its bottom right are its edge, and a press pushes it in. depth.css draws
+ * that and README.md ("Depth") holds the table. One corner radius, --mp-radius-pill, a pill. A text action has no side padding, so its words start where a boxed button's edge does. It
+ * keeps the 44px target: its box is never narrower or shorter than that.
+ */
+@import './depth.css';
+
+.mp-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mp-space-2);
+  /* A 44px target with any pointer, as the accessibility requirements ask. */
+  min-height: var(--mp-target);
+  margin: 0;
+  /* One line of label makes 44px. The block padding keeps a wrapped label clear of a pressed button's shadow. */
+  padding: var(--mp-space-3) var(--mp-space-4);
+  /* No line is drawn. The border keeps the box's size, and is the edge where shadows are not drawn (forced colors, disabled). */
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-pill);
+  color: var(--mp-ink);
+  font: 500 var(--mp-text-small) / 1.2 var(--mp-font-body);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* An icon is taller than a line of label, so it lends its overflow to the padding: a button is 44px with an icon or without, and a row of them lines up. */
+.mp-button > .mp-icon {
+  margin-block: min(0px, (1.2em - var(--mp-icon)) / 2);
+}
+
+.mp-button-primary {
+  font-weight: 650;
+}
+
+/*
+ * A page that does not run showPress (press.ts), such as a document, which carries no script: iOS
+ * Safari applies :active to a tap only on a page that listens for touches, so the button keeps
+ * Safari's own tap highlight there, the one press it paints without a script.
+ */
+:root:not([data-press]) .mp-button {
+  -webkit-tap-highlight-color: var(--mp-tap);
+}
+
+.mp-button-danger {
+  color: var(--mp-danger);
+}
+
+.mp-button-text {
+  justify-content: flex-start;
+  min-width: var(--mp-target);
+  padding-inline: 0;
+  border-inline-width: 0;
+  background: transparent;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.mp-button-text:is(:hover, :active, [data-pressed]) {
+  text-decoration-thickness: 2px;
+}
+
+/* Disabled: flat, a dashed edge (depth.css), muted words at the ordinary weight. */
+.mp-button:is(:disabled, [aria-disabled='true']) {
+  color: var(--mp-ink-muted);
+  font-weight: 500;
+  cursor: default;
+}
+
+.mp-button-text:is(:disabled, [aria-disabled='true']) {
+  text-decoration: none;
+}
+
+/* A row that holds a text action sets its parts further apart, since the words have no box to separate them. */
+:is(.mp-dialog-actions, .mp-step-actions, .mp-gate-actions, .mp-notice):has(> .mp-button-text) {
+  column-gap: var(--mp-space-4);
+}
+
+/* In a dialog's row of actions, which ends at the dialog's edge, a text action's words sit in the middle of its box. */
+.mp-dialog-actions > .mp-button-text {
+  justify-content: center;
+  text-align: center;
+}

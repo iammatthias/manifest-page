@@ -1,0 +1,739 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><title>manifest.page Brand Guide</title>
+<style>
+  @font-face {
+    font-family: 'Fraunces Variable';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url(data:font/woff2;base64,__FRAUNCES__) format('woff2-variations');
+  }
+
+  /* One number says where a part is: above 0 it stands out of the page, below 0 it is carved into it. */
+  @property --d {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  :root {
+    color-scheme: light dark;
+    --ground: light-dark(#f5f3f0, #1a1815);
+    --sunken: light-dark(#ebe7e0, #12100e);
+    --ink: light-dark(#2a2520, #f5f3f0);
+    --ink-muted: light-dark(#5c564e, #b8b1a7);
+    --gold: #d4a012;
+    --danger: light-dark(#a8352a, #f29a8c);
+    --success: light-dark(#3a6b4a, #8cc29d);
+    --focus: light-dark(#9c740c, #d4a012);
+    /* The light and the shadow, each tight against the edge and soft further out. */
+    --lit: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.08));
+    --lit-edge: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.4));
+    --shade: light-dark(rgb(42 37 32 / 0.18), rgb(0 0 0 / 0.6));
+    --shade-edge: light-dark(rgb(42 37 32 / 0.65), rgb(0 0 0 / 0.9));
+    --reach: 3px;
+    --pill: 100px;
+    --box: 12px;
+    --quick: 120ms;
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+    --display: 'Fraunces Variable', Georgia, serif;
+    --body: system-ui, -apple-system, sans-serif;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root { --quick: 0ms; }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--body);
+    background: var(--ground);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+  /* No line anywhere: sections are set apart by space. */
+  header { padding: 3rem 0 1.5rem; }
+  header .logo-lockup { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  header .logo-lockup svg { width: 48px; height: 48px; }
+  .wordmark { font-size: 1.5rem; font-weight: 500; letter-spacing: -0.02em; }
+  .wordmark .tld { color: var(--ink-muted); }
+  header p { color: var(--ink-muted); max-width: 32rem; }
+
+  section { padding: 3rem 0; }
+
+  h2 { text-wrap: balance; font-family: var(--display); font-size: 1.75rem; font-weight: 400; line-height: 1.2; margin-bottom: 0.5rem; }
+  h2 + p { color: var(--ink-muted); margin-bottom: 2rem; font-size: 0.9375rem; max-width: 40rem; }
+  h3 { font-size: 0.8125rem; font-weight: 500; color: var(--ink-muted); margin: 2rem 0 0.75rem; }
+  h3:first-of-type { margin-top: 0; }
+  p.note { color: var(--ink-muted); font-size: 0.9375rem; max-width: 40rem; margin-top: 0.75rem; }
+
+  /* ---------- the one shadow recipe: eight shadows, set by --d ---------- */
+  .raised, .carved, .button, .field, .bar, .bar .view {
+    --lift: max(0, var(--d));
+    --sink: max(0, calc(-1 * var(--d)));
+    --lift-edge: calc(min(2, var(--lift)) * 1px);
+    --sink-edge: calc(min(2, var(--sink)) * 1px);
+    --lift-soft: calc(var(--lift) * var(--reach));
+    --sink-soft: calc(var(--sink) * var(--reach));
+    background: var(--ground);
+    box-shadow:
+      inset var(--sink-edge) var(--sink-edge) var(--sink-edge) var(--shade-edge),
+      inset var(--sink-soft) var(--sink-soft) calc(2 * var(--sink-soft)) var(--shade),
+      inset calc(-1 * var(--sink-edge)) calc(-1 * var(--sink-edge)) var(--sink-edge) var(--lit-edge),
+      inset calc(-1 * var(--sink-soft)) calc(-1 * var(--sink-soft)) calc(2 * var(--sink-soft)) var(--lit),
+      calc(-1 * var(--lift-edge)) calc(-1 * var(--lift-edge)) var(--lift-edge) var(--lit-edge),
+      calc(-1 * var(--lift-soft)) calc(-1 * var(--lift-soft)) calc(2 * var(--lift-soft)) var(--lit),
+      var(--lift-edge) var(--lift-edge) var(--lift-edge) var(--shade-edge),
+      var(--lift-soft) var(--lift-soft) calc(2 * var(--lift-soft)) var(--shade);
+    transition: --d var(--quick) var(--ease);
+  }
+  .raised, .bar { --d: 1; }
+  .carved, .field { --d: -1; }
+
+  .button {
+    --d: 1;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 44px; padding: 0.75rem 1rem;
+    border: 1px solid transparent; border-radius: var(--pill);
+    color: var(--ink); font: 500 0.9375rem / 1.2 var(--body);
+    cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .button.primary { font-weight: 650; }
+  @media (hover: hover) { .button:hover { --d: 0.4; } }
+  .button:is(:active, [data-pressed], [aria-pressed='true']) { --d: -1; }
+  .button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .button svg { width: 20px; height: 20px; }
+
+  .field {
+    display: block; width: 100%; min-height: 44px; padding: 0 12px;
+    border: 1px solid transparent; border-radius: var(--box);
+    color: var(--ink); font: 400 1.0625rem / 1.4 var(--body); appearance: none;
+  }
+  .field:focus { --d: -2; outline: none; }
+  .bar { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--pill); }
+  /* Bars fit what they hold: the header's two at the column's ends, the footer's one round its links, a segmented view round its views. All raised, all 52 px. */
+  .bars-demo { display: grid; gap: 1.5rem; max-width: 46rem; padding: 1rem; border-radius: var(--box); background: var(--ground); }
+  .bars-demo .header-row { display: flex; justify-content: space-between; gap: 0.75rem; }
+  .bars-demo .bar.raised { --d: 1; width: fit-content; padding: 4px 9px; height: 52px; gap: 8px; }
+  .bars-demo .bar.raised.centred { margin-inline: auto; }
+  .bars-demo .bar .link { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 8px; font-size: 0.9375rem; }
+  .bars-demo .bar .link + .link { margin-left: 8px; }
+  .bars-demo .bar.segmented { padding: 0 3px; gap: 4px; }
+  .bar .view { --d: 0; --reach: 2px; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 16px; border-radius: var(--pill); font-size: 0.9375rem; font-weight: 500; color: var(--ink-muted); }
+  .bar .view.on { --d: -1; color: var(--ink); }
+  .bars-demo .bar svg.mark { width: 24px; height: 24px; }
+  .bars-demo .bar .item { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 8px; font-size: 0.9375rem; font-weight: 500; }
+  .bars-demo .bar .item.primary { font-weight: 650; }
+  .bars-demo .bar .item svg { width: 20px; height: 20px; }
+  .bar.carved-bar { --d: -1; }
+  .bar.carved-bar:has(.field:focus) { --d: -2; }
+  .bar .field { --d: 0; flex: 1 1 auto; min-width: 0; background: transparent; border-radius: var(--pill); padding: 0 16px; }
+  .bar .field:focus { --d: 0; }
+
+  .chip { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: var(--pill); background: var(--sunken); color: var(--ink-muted); font: 500 0.8125rem / 1 var(--body); }
+  .panel .chip { background: var(--ground); }
+
+  /* ---------- Generative identity ---------- */
+  .seed-control { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .seed-control .bar { flex: 1 1 18rem; max-width: 24rem; }
+  .seed-control .hint { width: 100%; font-size: 0.8125rem; color: var(--ink-muted); }
+  .generative-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-end; }
+  .generative-row > div { text-align: center; }
+  .generative-row small { display: block; font-size: 0.8125rem; color: var(--ink-muted); margin-top: 0.2rem; font-family: ui-monospace, monospace; }
+
+  /* ---------- Logo ---------- */
+  .logo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.75rem; }
+  .logo-card { padding: 1.5rem 1rem; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; text-align: center; border-radius: var(--box); }
+  .logo-card svg { width: 64px; height: 64px; }
+  .logo-card.dark { background: #2a2520; color: #f5f3f0; }
+  .logo-card.gold { background: var(--gold); color: #2a2520; }
+  .logo-card small { font-size: 0.8125rem; color: var(--ink-muted); }
+  .logo-card.dark small { color: rgb(255 255 255 / 0.6); }
+  .logo-card.gold small { color: #2a2520; }
+  .ink-stroke { stroke: var(--ink); }
+  .ink-fill { fill: var(--ink); }
+  .accent-row, .size-row { display: flex; gap: 1.5rem; align-items: flex-end; flex-wrap: wrap; }
+  .accent-row svg { width: 40px; height: 40px; }
+  .size-row figure { display: grid; justify-items: center; gap: 0.25rem; }
+  .size-row figcaption, .favicon-row span { font-size: 0.8125rem; color: var(--ink-muted); }
+  .favicon-row { display: flex; gap: 1rem; align-items: center; padding: 0.75rem 1rem; border-radius: var(--pill); width: fit-content; }
+
+  /* ---------- Colors ---------- */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.75rem; }
+  .color-swatch { aspect-ratio: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 0.6rem; border-radius: var(--box); }
+  .color-swatch .name { font-size: 0.8125rem; font-weight: 500; }
+  .color-swatch .value { font-size: 0.8125rem; font-family: ui-monospace, monospace; opacity: 0.8; }
+  .light-text { color: #f5f3f0; }
+  .dark-text { color: #2a2520; }
+
+  /* ---------- Material ---------- */
+  .depth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.25rem; align-items: end; }
+  .depth-grid figure { display: grid; gap: 0.5rem; justify-items: center; }
+  .depth-grid .sample { width: 100%; height: 64px; border-radius: var(--box); }
+  .depth-grid figcaption { font-size: 0.8125rem; color: var(--ink-muted); text-align: center; }
+  .depth-grid figcaption b { display: block; color: var(--ink); font-weight: 500; }
+
+  .depth-grid + h3 { margin-top: 2rem; }
+  table.rules { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+  table.rules th, table.rules td { padding: 0.5rem 1rem 0.5rem 0; text-align: start; vertical-align: top; }
+  table.rules th { width: 9rem; font-weight: 500; }
+  table.rules td { color: var(--ink-muted); }
+  .table { overflow-x: auto; }
+
+  /* ---------- Controls ---------- */
+  .controls { display: grid; gap: 1.25rem; max-width: 30rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+  .label { font-size: 0.8125rem; font-weight: 500; color: var(--ink-muted); margin-bottom: 0.25rem; display: block; }
+
+  /* ---------- Groups ---------- */
+  .group { max-width: 30rem; display: grid; gap: 8px; }
+  .panel { border-radius: var(--box); padding: 4px 16px; list-style: none; background: var(--sunken); }
+  .panel li { display: flex; align-items: center; gap: 4px; min-height: 44px; padding-block: 0.75rem; }
+  .panel .titles { flex: 1 1 auto; min-width: 0; display: grid; gap: 4px; }
+  .panel .title { font-size: 0.9375rem; font-weight: 500; }
+  .panel .meta { font-size: 0.8125rem; color: var(--ink-muted); display: flex; gap: 8px; align-items: center; }
+  .icon-button { width: 44px; height: 44px; display: inline-grid; place-items: center; border: 0; background: none; color: var(--ink); border-radius: var(--pill); cursor: pointer; }
+  .icon-button svg { width: 20px; height: 20px; }
+
+  /* ---------- Icons ---------- */
+  .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 0.75rem; }
+  .icon-grid figure { display: grid; justify-items: center; gap: 0.35rem; }
+  .icon-grid svg { width: 20px; height: 20px; }
+  .icon-grid figcaption { font-size: 0.8125rem; color: var(--ink-muted); }
+
+  /* ---------- Type and spacing ---------- */
+  .type-specimen { margin: 1rem 0; }
+  .type-specimen .sample { font-size: 1.75rem; line-height: 1.2; margin-bottom: 0.25rem; }
+  .type-specimen .sample.display { font-family: var(--display); }
+  .type-specimen .meta { font-size: 0.8125rem; color: var(--ink-muted); font-family: ui-monospace, monospace; }
+  .type-scale { display: flex; flex-direction: column; gap: 0.75rem; }
+  .type-scale-item { display: flex; align-items: baseline; gap: 0.75rem; }
+  .type-scale-item .size { font-size: 0.8125rem; font-family: ui-monospace, monospace; color: var(--ink-muted); width: 3.5rem; flex-shrink: 0; }
+  .t28 { font-family: var(--display); font-size: 1.75rem; line-height: 1.1; }
+  .t20d { font-family: var(--display); font-size: 1.25rem; line-height: 1.2; }
+  .t20 { font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1; }
+  .t17 { font-size: 1.0625rem; }
+  .t15 { font-size: 0.9375rem; }
+  .t13 { font-size: 0.8125rem; font-weight: 500; color: var(--ink-muted); }
+  .steps { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
+  .steps figure { display: grid; gap: 0.35rem; justify-items: start; }
+  .steps .bar-sample { height: 12px; border-radius: var(--pill); background: var(--ink); }
+  .steps figcaption { font-size: 0.8125rem; color: var(--ink-muted); font-family: ui-monospace, monospace; }
+
+  /* ---------- Banners and OG ---------- */
+  .banner-preview { width: 100%; aspect-ratio: 3 / 1; margin: 0.5rem 0 1.25rem; border-radius: var(--box); overflow: hidden; }
+  .banner-preview svg { width: 100%; height: 100%; display: block; }
+  .og-preview { width: 100%; max-width: 540px; aspect-ratio: 1200 / 630; margin: 0.5rem 0 1.25rem; border-radius: var(--box); overflow: hidden; container-type: inline-size; }
+  .og-branded { width: 100%; height: 100%; background: #f5f3f0; color: #2a2520; display: flex; flex-direction: column; padding: 7.4cqw; }
+  .og-branded .header { display: flex; align-items: center; gap: 1.85cqw; margin-bottom: auto; }
+  .og-branded .header svg { width: 5.6cqw; height: 5.6cqw; }
+  .og-branded .header .wordmark { font-size: 2.8cqw; }
+  .og-branded .header .wordmark .tld { color: #5c564e; }
+  .og-branded .content { display: flex; flex-direction: column; gap: 1.85cqw; }
+  .og-branded .tagline { font-family: var(--display); font-size: 6.7cqw; font-weight: 400; line-height: 1.2; }
+  .og-branded .subtitle { font-size: 2.8cqw; color: #5c564e; }
+  .og-entry { width: 100%; height: 100%; background: #F4F0E6; color: #1C1B18; display: flex; }
+  .og-entry .left { flex: 1; min-width: 0; padding: 7.4cqw; display: flex; flex-direction: column; justify-content: center; gap: 2.2cqw; }
+  .og-entry .pub { font-family: Georgia, serif; font-size: 2.4cqw; letter-spacing: 0.12em; text-transform: uppercase; }
+  .og-entry .number { font-family: Georgia, serif; font-size: 2.4cqw; color: #8C3B2E; }
+  .og-entry .name { font-family: Georgia, serif; font-size: 6cqw; line-height: 1.15; }
+  .og-entry .bio { font-family: Georgia, serif; font-size: 2.6cqw; color: #56534C; }
+  .og-entry .right { width: 37cqw; background: #1C1B18; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+  .og-entry .right svg { width: 11.8cqw; height: 11.8cqw; }
+  .og-entry .right .attribution { position: absolute; bottom: 3.7cqw; font-size: 1.85cqw; color: rgb(255 255 255 / 0.5); letter-spacing: 0.05em; }
+
+  .code-block { min-width: 0; background: var(--ground); padding: 1rem 1.25rem; font-family: ui-monospace, 'SF Mono', Monaco, monospace; font-size: 0.8125rem; overflow-x: auto; margin: 0.75rem 0; line-height: 1.5; border-radius: var(--box); }
+
+  /* A group of specimens sits on a panel, as a group does in the product. */
+  .panel-fill { background: var(--sunken); }
+  /* A specimen the colour of the page (a ground, a preview image) keeps the old guide's hairline so it shows; the product draws none. */
+  .specimen { box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.14)); }
+  .og-preview.specimen { box-shadow: 0 0 0 1px light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.14)); }
+
+  footer { padding: 2rem 0 3rem; text-align: center; color: var(--ink-muted); font-size: 0.8125rem; }
+</style>
+</head>
+<body>
+  <div class="container">
+
+    <header>
+      <div class="logo-lockup">
+        <svg id="header-logo" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" class="ink-stroke" stroke-width="5" fill="none"/>
+          <path id="header-hills" d="M 20 72 C 30 62, 40 68, 50 65 C 60 62, 70 70, 80 66 L 80 88 L 20 88 Z" class="ink-fill"/>
+          <circle cx="50" cy="46" r="10" fill="#d4a012"/>
+        </svg>
+        <span class="wordmark">manifest<span class="tld">.page</span></span>
+      </div>
+      <p>Brand guidelines for manifest.page: publish a zine as a single link. Write in your browser, sign with a passkey, share one link.</p>
+      <p class="note">Design language 3, “Grouped on tinted panels”, chosen by the owner on 25 November 2026 (“Solid, apply this with care”). Every screen of the product is drawn to it; <code>packages/brand/README.md</code> holds its rule table and <code>@manifest/brand</code> its values.</p>
+    </header>
+
+    <!-- GENERATIVE IDENTITY -->
+    <section>
+      <h2>Generative identity</h2>
+      <p>Every publisher and every publication gets its own landscape. The seed, taken from its id, shapes the rolling hills.</p>
+
+      <div class="seed-control">
+        <div class="bar carved-bar">
+          <input class="field" type="number" id="seed-input" value="12847" min="1" aria-label="Seed" inputmode="numeric">
+          <button class="button primary" type="button" id="apply">Apply</button>
+        </div>
+        <button class="button" type="button" id="random">Random</button>
+        <span class="hint">A publisher’s id or a publication’s id becomes its horizon.</span>
+      </div>
+
+      <div class="generative-row" id="generative-row"></div>
+    </section>
+
+    <!-- LOGO -->
+    <section>
+      <h2>Logo</h2>
+      <p>Arched window with rolling hills, gold sun, and threshold.</p>
+
+      <h3>Primary mark</h3>
+      <div class="logo-grid">
+        <div class="logo-card panel-fill">
+          <svg class="primary-logo" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" class="ink-stroke" stroke-width="5" fill="none"/>
+            <path class="gen-hills ink-fill" d="M 20 72 C 30 62, 40 68, 50 65 C 60 62, 70 70, 80 66 L 80 88 L 20 88 Z"/>
+            <circle cx="50" cy="46" r="10" fill="#d4a012"/>
+          </svg>
+          <small>Full color</small>
+        </div>
+        <div class="logo-card panel-fill">
+          <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" class="ink-stroke" stroke-width="5" fill="none"/>
+            <path class="gen-hills ink-fill" d="M 20 72 C 30 62, 40 68, 50 65 C 60 62, 70 70, 80 66 L 80 88 L 20 88 Z"/>
+            <circle cx="50" cy="46" r="10" class="ink-fill"/>
+          </svg>
+          <small>Mono</small>
+        </div>
+        <div class="logo-card dark">
+          <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" stroke="#f5f3f0" stroke-width="5" fill="none"/>
+            <path class="gen-hills" d="M 20 72 C 30 62, 40 68, 50 65 C 60 62, 70 70, 80 66 L 80 88 L 20 88 Z" fill="#f5f3f0"/>
+            <circle cx="50" cy="46" r="10" fill="#d4a012"/>
+          </svg>
+          <small>Dark + gold</small>
+        </div>
+        <div class="logo-card dark">
+          <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" stroke="#f5f3f0" stroke-width="5" fill="none"/>
+            <path class="gen-hills" d="M 20 72 C 30 62, 40 68, 50 65 C 60 62, 70 70, 80 66 L 80 88 L 20 88 Z" fill="#f5f3f0"/>
+            <circle cx="50" cy="46" r="10" fill="#f5f3f0"/>
+          </svg>
+          <small>Dark mono</small>
+        </div>
+        <div class="logo-card gold">
+          <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" stroke="#2a2520" stroke-width="5" fill="none"/>
+            <path class="gen-hills" d="M 20 72 C 30 62, 40 68, 50 65 C 60 62, 70 70, 80 66 L 80 88 L 20 88 Z" fill="#2a2520"/>
+            <circle cx="50" cy="46" r="10" fill="#2a2520"/>
+          </svg>
+          <small>On gold</small>
+        </div>
+      </div>
+
+      <h3>One size on a screen</h3>
+      <div class="size-row">
+        <figure><svg width="24" height="24" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" class="ink-stroke" stroke-width="5"/><path class="gen-hills ink-fill" d="M 20 72 C 30 62, 40 68, 50 65 C 60 62, 70 70, 80 66 L 80 88 L 20 88 Z"/><circle cx="50" cy="46" r="10" fill="#d4a012"/></svg><figcaption>24 · in the product</figcaption></figure>
+        <figure><svg width="48" height="48" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" class="ink-stroke" stroke-width="5"/><path class="gen-hills ink-fill" d="M 20 72 C 30 62, 40 68, 50 65 C 60 62, 70 70, 80 66 L 80 88 L 20 88 Z"/><circle cx="50" cy="46" r="10" fill="#d4a012"/></svg><figcaption>48 · documents</figcaption></figure>
+      </div>
+      <p class="note">In the product an arch appears at one size, 24 px: the lockup in the header’s start bar, each publication’s own arch on its strip and card, Studio’s locked gate and the print page’s head. Every arch on a screen is that size. Your own arch is never a control: Studio’s Menu control is an icon. A publication’s page draws its arch in its own look, and its footer names manifest.page in words, with no arch. A preset’s small sample has none.</p>
+
+      <h3>Pure arch (accent)</h3>
+      <div class="accent-row">
+        <svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" class="ink-stroke" stroke-width="5" fill="none"/></svg>
+        <svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" stroke="#d4a012" stroke-width="4" fill="none"/></svg>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M 20 90 L 20 40 A 30 30 0 0 1 80 40 L 80 90 Z" class="ink-fill"/></svg>
+      </div>
+
+      <h3>Favicons</h3>
+      <div class="favicon-row panel-fill">
+        <svg width="16" height="16" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M 18 90 L 18 40 A 32 32 0 0 1 82 40 L 82 90 Z" class="ink-stroke" stroke-width="10" fill="none"/>
+          <path class="gen-hills ink-fill" d="M 18 72 C 32 58, 45 68, 50 64 C 55 60, 68 72, 82 65 L 82 90 L 18 90 Z"/>
+          <circle cx="50" cy="44" r="12" fill="#d4a012"/>
+        </svg>
+        <svg width="32" height="32" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" class="ink-stroke" stroke-width="6" fill="none"/>
+          <path class="gen-hills ink-fill" d="M 20 72 C 30 62, 40 68, 50 65 C 60 62, 70 70, 80 66 L 80 88 L 20 88 Z"/>
+          <circle cx="50" cy="46" r="10" fill="#d4a012"/>
+        </svg>
+        <svg width="64" height="64" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" class="ink-stroke" stroke-width="5" fill="none"/>
+          <path class="gen-hills ink-fill" d="M 20 72 C 30 62, 40 68, 50 65 C 60 62, 70 70, 80 66 L 80 88 L 20 88 Z"/>
+          <circle cx="50" cy="46" r="10" fill="#d4a012"/>
+        </svg>
+        <span>16 · 32 · 64</span>
+      </div>
+    </section>
+
+    <!-- COLORS -->
+    <section>
+      <h2>Colors</h2>
+      <p>Warm palette inspired by golden hour on the prairie. Two grounds carry the product: the base for the page and everything on it, the sunken for a panel under a group.</p>
+
+      <h3>Accents</h3>
+      <div class="color-grid">
+        <div class="color-swatch light-text" style="background:#d4a012"><span class="name">Gold</span><span class="value">#d4a012</span><span class="value">the sun, never text</span></div>
+        <div class="color-swatch light-text" style="background:#9c740c"><span class="name">Focus</span><span class="value">#9c740c</span><span class="value">dark #d4a012 · the ring</span></div>
+        <div class="color-swatch light-text" style="background:#3a6b4a"><span class="name">Pastoral</span><span class="value">#3a6b4a</span><span class="value">dark #8cc29d · success</span></div>
+        <div class="color-swatch light-text" style="background:#a8352a"><span class="name">Danger</span><span class="value">#a8352a</span><span class="value">dark #f29a8c</span></div>
+      </div>
+
+      <h3>Ground</h3>
+      <div class="color-grid">
+        <div class="color-swatch specimen dark-text" style="background:#f5f3f0"><span class="name">Base</span><span class="value">#f5f3f0</span><span class="value">the page, bars, sheets</span></div>
+        <div class="color-swatch dark-text" style="background:#ebe7e0"><span class="name">Sunken</span><span class="value">#ebe7e0</span><span class="value">a group’s panel</span></div>
+        <div class="color-swatch specimen light-text" style="background:#1a1815"><span class="name">Dark base</span><span class="value">#1a1815</span><span class="value">dark sunken #12100e</span></div>
+      </div>
+
+      <h3>Ink</h3>
+      <div class="color-grid">
+        <div class="color-swatch light-text" style="background:#2a2520"><span class="name">Base</span><span class="value">#2a2520</span></div>
+        <div class="color-swatch light-text" style="background:#5c564e"><span class="name">Muted</span><span class="value">#5c564e</span><span class="value">dark #b8b1a7 · dates, hints</span></div>
+      </div>
+
+      <h3>Light and shade</h3>
+      <div class="color-grid">
+        <div class="color-swatch specimen dark-text" style="background:#ffffff"><span class="name">Light</span><span class="value">white; dark: 40% white</span></div>
+        <div class="color-swatch light-text" style="background:rgb(42 37 32 / 0.65)"><span class="name">Shade</span><span class="value">ink 65%; dark: black 90%</span></div>
+      </div>
+      <p class="note">There is no white surface: the light cannot show on it. Muted text reaches 5.88:1 on the sunken panel and 8.94:1 in the dark scheme, the focus ring 3.47:1 and 7.99:1. Danger and success always come with a word or an icon. In the dark scheme a sheet dims the page with black at half strength. A publication’s own ground, ink and accent are its content: the kit never frames them with a line or a card.</p>
+    </section>
+
+    <!-- MATERIAL -->
+    <section>
+      <h2>Material</h2>
+      <p>Depth goes only where it means something: what you press stands up, what you type into is carved in, and the bars hold them. A group sits on a flat panel of the sunken ground. Nothing draws a line. One recipe draws all depth: eight shadows, light from the top left, set by one number.</p>
+
+      <div class="depth-grid">
+        <figure><div class="sample raised"></div><figcaption><b>+1 · raised</b>a control, a bar, a sheet, a menu</figcaption></figure>
+        <figure><div class="sample" style="background:var(--ground)"></div><figcaption><b>0 · level</b>text, rows, a publication</figcaption></figure>
+        <figure><div class="sample" style="background:var(--sunken)"></div><figcaption><b>Panel</b>a group, flat</figcaption></figure>
+        <figure><div class="sample carved"></div><figcaption><b>−1 · carved</b>a field, a field’s bar, a control pressed or chosen</figcaption></figure>
+        <figure><div class="sample carved" style="--d:-2"></div><figcaption><b>−2 · deeper</b>a field while you type</figcaption></figure>
+      </div>
+
+      <h3>Where depth goes</h3>
+      <div class="table"><table class="rules"><tbody>
+        <tr><th scope="row">Raised</th><td>Buttons and corner controls; a preset you can choose; every bar: the header’s two, the footer’s, a segmented view, the writing page’s two floating bars, the tool pill; a sheet, a menu, a popover, a note; the print page’s sheet of paper</td></tr>
+        <tr><th scope="row">Carved</th><td>A field; a field and its button, one bar, which is the field’s slot; a control while pressed, open or chosen</td></tr>
+        <tr><th scope="row">Flat</th><td>A panel under a group (the drafts, a list of issues, the passkeys, the presets); a chip; what a bar holds; an icon control at rest; a publication’s face</td></tr>
+        <tr><th scope="row">Never</th><td>A line or a border; white under a control; a card inside a card</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <!-- SHAPE -->
+    <section>
+      <h2>Shape</h2>
+      <p>Two corners. The pill for what you press, for the bars and for a menu’s items. 12 px for every other box. A box set inside another takes the outer corner less the gap: a preset’s sample, 8 px inside its choice, has 4 px.</p>
+      <div class="depth-grid">
+        <figure><div class="sample raised" style="border-radius:var(--pill);height:44px"></div><figcaption><b>Pill</b>controls, bars, menu items, chips</figcaption></figure>
+        <figure><div class="sample carved"></div><figcaption><b>12 px</b>a field, a panel, a sheet’s top, a menu, a textarea, a preset, a publication</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- BARS -->
+    <section>
+      <h2>Bars</h2>
+      <p>Bars hold everything, and a bar fits what it holds: it never stretches to fill a window or a column. Where a page’s controls sit at two ends they are two bars.</p>
+      <div class="bars-demo" aria-hidden="true">
+        <div class="header-row">
+          <div class="bar raised"><svg class="mark" viewBox="0 0 100 100" fill="none"><path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" class="ink-stroke" stroke-width="5" fill="none"/><path class="gen-hills ink-fill" d="M 20 72 C 30 62, 40 68, 50 65 C 60 62, 70 70, 80 66 L 80 88 L 20 88 Z"/><circle cx="50" cy="46" r="10" fill="#d4a012"/></svg><span class="wordmark" style="font-size:1.25rem">manifest<span class="tld">.page</span></span></div>
+          <div class="bar raised"><span class="link">Docs</span><span class="link">Studio</span></div>
+        </div>
+        <div class="header-row">
+          <div class="bar raised"><span class="item" data-icon="home"></span></div>
+          <div class="bar raised"><span class="item" data-icon="write">Writing</span><span class="item primary">Publish</span></div>
+        </div>
+        <div class="bar raised centred segmented"><span class="view on">Sheet</span><span class="view">Pages</span><span class="view">Plot</span></div>
+        <div class="bar raised centred"><span class="link">Docs</span><span class="link">About</span><span class="link">Privacy</span><span class="link">Contact</span></div>
+      </div>
+      <p class="note">The header is two raised bars at the two ends of the page’s column: the lockup, and the page’s links or controls. The writing page’s floating header is the same two, Home and then Writing with Publish, and they step back together while you type. The footer is one bar round its links, raised like the header’s and as tall, its links set as the header’s are. A segmented view, such as the print page’s Sheet, Pages and Plot, is one bar round its views, the chosen one pushed in. Every bar is raised; carved is for what you type into, so a field and its button share one carved bar as wide as the field; a sheet holds text and fields, so it is 30 rem at most and the window’s width on a phone. A bar is 52 px tall and stands half a gutter past the column, so the lockup’s arch starts where the text does.</p>
+    </section>
+
+    <!-- CONTROLS -->
+    <section>
+      <h2>Controls</h2>
+      <p>Raised at rest, settling toward flat under the pointer, pushed in when pressed. The shadow moves with the press. A primary differs only by a bolder label.</p>
+      <div class="controls">
+        <div class="row">
+          <button class="button primary" type="button">Sign and publish</button>
+          <button class="button" type="button">Cancel</button>
+          <button class="button" type="button" aria-pressed="true">Writing</button>
+        </div>
+        <div>
+          <label class="label" for="g-name">Name</label>
+          <input class="field" id="g-name" placeholder="Field Notes" autocomplete="off">
+        </div>
+        <div>
+          <label class="label" for="g-name2">Name your publication</label>
+          <div class="bar carved-bar"><input class="field" id="g-name2" placeholder="Field Notes" autocomplete="off"><button class="button primary" type="button">Continue</button></div>
+        </div>
+        <div class="row"><span class="chip">Just published</span></div>
+      </div>
+      <p class="note">A field is a slot, not a pill, and has no ring: it sinks while you type, and its text is 17 px so a phone does not zoom. Keyboard focus on a control is one gold ring outside it that follows its corner. A disabled control is flat with a dashed edge and a label at the ordinary weight. Where the system forces its own colours, every bar, sheet, panel and chip draws a real border.</p>
+    </section>
+
+    <!-- GROUPS -->
+    <section>
+      <h2>Groups</h2>
+      <p>A group sits on a flat panel of the sunken ground; its label sits above it. Inside, rows are set apart by space, and a control on the panel takes the panel’s colour.</p>
+      <div class="group">
+        <span class="label">Drafts</span>
+        <ul class="panel">
+          <li><span class="titles"><span class="title">Untitled</span><span class="meta">Nov 24, 2026</span></span><button class="icon-button" type="button" aria-label="More for Untitled"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 10a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM11 10a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM16 10a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg></button></li>
+          <li><span class="titles"><span class="title">No. 1 · Last boat</span><span class="meta"><span class="chip">Just published</span>Today, 9:31 PM</span></span><button class="icon-button" type="button" aria-label="More for Last boat"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 10a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM11 10a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM16 10a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg></button></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ICONS -->
+    <section>
+      <h2>Icons</h2>
+      <p>One line set on a 20-unit grid at a 1.5 stroke, round ends, no fill, drawn at 20 px everywhere: in a control’s 44 px target and beside a line of text.</p>
+      <div class="icon-grid" id="icon-grid"></div>
+    </section>
+
+    <!-- TYPOGRAPHY -->
+    <section>
+      <h2>Typography</h2>
+      <p>Fraunces for display, system sans for everything else. Five sizes and three weights: 400, 500 for labels, 650 for a primary label and a heading.</p>
+
+      <h3>Display, Fraunces</h3>
+      <div class="type-specimen">
+        <div class="sample display">Publish a zine as a single link</div>
+        <div class="meta">Fraunces 400</div>
+      </div>
+
+      <h3>Body, system sans</h3>
+      <div class="type-specimen">
+        <div class="sample" style="font-size:1.0625rem">Write in your browser. Sign with a passkey. Share one link.</div>
+        <div class="meta">system-ui, -apple-system, sans-serif</div>
+      </div>
+
+      <h3>Scale</h3>
+      <div class="type-scale">
+        <div class="type-scale-item"><span class="size">28px</span><span class="t28">A page’s title</span></div>
+        <div class="type-scale-item"><span class="size">20px</span><span class="t20d">A sheet’s title</span><span class="t20">manifest.page</span></div>
+        <div class="type-scale-item"><span class="size">17px</span><span class="t17">Writing, a doc’s text, what you type</span></div>
+        <div class="type-scale-item"><span class="size">15px</span><span class="t15">Controls and the app’s text</span></div>
+        <div class="type-scale-item"><span class="size">13px</span><span class="t13">Labels and dates</span></div>
+      </div>
+    </section>
+
+    <!-- SPACING AND MOTION -->
+    <section>
+      <h2>Spacing and motion</h2>
+      <p>Eight steps and no value between them. A panel pads its sides by 16 and each row by 12; groups stand 32 apart. A press runs 120 ms, a sheet or menu opens over 240 ms, and neither moves when reduced motion is asked for.</p>
+      <div class="steps" id="steps"></div>
+    </section>
+
+    <!-- BANNERS -->
+    <section>
+      <h2>Social banners</h2>
+      <p>1500×500 for Bluesky and other profiles. Pairs with the mark as avatar.</p>
+
+      <h3>Panoramic hills</h3>
+      <div class="banner-preview" id="banner-panoramic"></div>
+
+      <h3>Prairie horizon</h3>
+      <div class="banner-preview">
+        <svg viewBox="0 0 1500 500" fill="none" aria-hidden="true">
+          <rect width="1500" height="500" fill="#f5f3f0"/>
+          <rect y="350" width="1500" height="150" fill="#2a2520"/>
+          <circle cx="1150" cy="350" r="80" fill="#d4a012"/>
+        </svg>
+      </div>
+
+      <h3>Dark</h3>
+      <div class="banner-preview" id="banner-dark"></div>
+    </section>
+
+    <!-- OG IMAGES -->
+    <section>
+      <h2>Link previews</h2>
+      <p>1200×630.</p>
+
+      <h3>manifest.page</h3>
+      <div class="og-preview specimen">
+        <div class="og-branded">
+          <div class="header">
+            <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+              <path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" stroke="#2a2520" stroke-width="5" fill="none"/>
+              <path class="gen-hills" d="M 20 72 C 30 62, 40 68, 50 65 C 60 62, 70 70, 80 66 L 80 88 L 20 88 Z" fill="#2a2520"/>
+              <circle cx="50" cy="46" r="10" fill="#d4a012"/>
+            </svg>
+            <span class="wordmark">manifest<span class="tld">.page</span></span>
+          </div>
+          <div class="content">
+            <div class="tagline">Publish a zine as a single link</div>
+            <div class="subtitle">Write in your browser. Sign with a passkey. Share one link.</div>
+          </div>
+        </div>
+      </div>
+
+      <h3>An issue, in its publication’s look</h3>
+      <div class="og-preview specimen">
+        <div class="og-entry">
+          <div class="left">
+            <div class="pub">Field Notes</div>
+            <div class="number">No. 1 · November 24, 2026</div>
+            <div class="name">Last boat</div>
+            <div class="bio">The last boat left at six. We watched it go from the wall.</div>
+          </div>
+          <div class="right">
+            <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+              <path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" stroke="#F4F0E6" stroke-width="5" fill="none"/>
+              <path id="entry-hills" d="M 20 72 C 30 62, 40 68, 50 65 C 60 62, 70 70, 80 66 L 80 88 L 20 88 Z" fill="#F4F0E6"/>
+              <circle cx="50" cy="46" r="10" fill="#8C3B2E"/>
+            </svg>
+            <span class="attribution">Published with manifest.page</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CODE -->
+    <section>
+      <h2>Hill generation</h2>
+      <p>The algorithm for every landscape (packages/brand/src/hills.ts).</p>
+      <div class="code-block panel-fill"><pre>function seededRandom(seed) {
+  const x = Math.sin(seed * 9999) * 10000;
+  return x - Math.floor(x);
+}
+
+function hillPath(seed) {
+  const amp1 = 6 + seededRandom(seed) * 6;
+  const amp2 = 4 + seededRandom(seed + 1) * 5;
+  const phase1 = seededRandom(seed + 2) * Math.PI;
+  const phase2 = seededRandom(seed + 3) * Math.PI;
+  const freq1 = 0.08 + seededRandom(seed + 4) * 0.04;
+  const freq2 = 0.12 + seededRandom(seed + 5) * 0.06;
+
+  const points = [];
+  for (let x = 20; x &lt;= 80; x += 2) {
+    const t = x - 20;
+    points.push({ x, y: 74 - Math.sin(t * freq1 + phase1) * amp1 - Math.sin(t * freq2 + phase2) * amp2 * 0.5 });
+  }
+
+  let path = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 1; i &lt; points.length - 1; i++) {
+    const p1 = points[i], p2 = points[i + 1];
+    path += ` Q ${p1.x} ${p1.y} ${(p1.x + p2.x) / 2} ${(p1.y + p2.y) / 2}`;
+  }
+  return path + ' L 80 88 L 20 88 Z';
+}</pre></div>
+    </section>
+
+    <footer>
+      manifest.page Brand Guide · design language 3 · <span id="date"></span>
+    </footer>
+  </div>
+
+  <script>
+    function seededRandom(seed) {
+      const x = Math.sin(seed * 9999) * 10000;
+      return x - Math.floor(x);
+    }
+
+    function generateHillPath(seed) {
+      const amp1 = 6 + seededRandom(seed) * 6;
+      const amp2 = 4 + seededRandom(seed + 1) * 5;
+      const phase1 = seededRandom(seed + 2) * Math.PI;
+      const phase2 = seededRandom(seed + 3) * Math.PI;
+      const freq1 = 0.08 + seededRandom(seed + 4) * 0.04;
+      const freq2 = 0.12 + seededRandom(seed + 5) * 0.06;
+      const points = [];
+      for (let x = 20; x <= 80; x += 2) {
+        const t = x - 20;
+        points.push({ x, y: 74 - Math.sin(t * freq1 + phase1) * amp1 - Math.sin(t * freq2 + phase2) * amp2 * 0.5 });
+      }
+      const r = (v) => Math.round(v * 100) / 100;
+      let path = `M ${points[0].x} ${r(points[0].y)}`;
+      for (let i = 1; i < points.length - 1; i++) {
+        const p1 = points[i], p2 = points[i + 1];
+        path += ` Q ${p1.x} ${r(p1.y)} ${(p1.x + p2.x) / 2} ${r((p1.y + p2.y) / 2)}`;
+      }
+      return path + ' L 80 88 L 20 88 Z';
+    }
+
+    function generateBannerHills(seed, baseY = 440, amplitude = 60) {
+      const amp1 = amplitude * (0.8 + seededRandom(seed) * 0.4);
+      const amp2 = amplitude * 0.6 * (0.8 + seededRandom(seed + 1) * 0.4);
+      const phase1 = seededRandom(seed + 2) * Math.PI * 2;
+      const phase2 = seededRandom(seed + 3) * Math.PI * 2;
+      const freq1 = 0.004 + seededRandom(seed + 4) * 0.002;
+      const freq2 = 0.006 + seededRandom(seed + 5) * 0.003;
+      let path = `M 0 ${baseY}`;
+      for (let x = 0; x <= 1500; x += 20) {
+        const y = baseY - Math.sin(x * freq1 + phase1) * amp1 - Math.sin(x * freq2 + phase2) * amp2 * 0.5;
+        path += ` L ${x} ${y}`;
+      }
+      return path + ' L 1500 500 L 0 500 Z';
+    }
+
+    const ICONS = __ICONS__;
+
+    function drawIcons() {
+      const grid = document.getElementById('icon-grid');
+      grid.innerHTML = Object.entries(ICONS).map(([name, paths]) => `<figure><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths.map((d) => `<path d="${d}"/>`).join('')}</svg><figcaption>${name}</figcaption></figure>`).join('');
+      document.getElementById('steps').innerHTML = [4, 8, 12, 16, 24, 32, 48, 64].map((n) => `<figure><div class="bar-sample" style="width:${n}px"></div><figcaption>${n}</figcaption></figure>`).join('');
+    }
+
+    function updateAllGenerative() {
+      const seed = parseInt(document.getElementById('seed-input').value) || 1;
+      const hillPath = generateHillPath(seed);
+      document.querySelectorAll('.gen-hills').forEach((el) => el.setAttribute('d', hillPath));
+      document.getElementById('header-hills').setAttribute('d', hillPath);
+      document.getElementById('entry-hills').setAttribute('d', generateHillPath(seed + 7));
+
+      const row = document.getElementById('generative-row');
+      let html = '';
+      for (let i = 0; i < 6; i++) {
+        const s = seed + i;
+        html += `<div><svg width="60" height="60" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z" class="ink-stroke" stroke-width="5" fill="none"/><path d="${generateHillPath(s)}" class="ink-fill"/><circle cx="50" cy="46" r="10" fill="#d4a012"/></svg><small>${s}</small></div>`;
+      }
+      row.innerHTML = html;
+
+      const bh1 = generateBannerHills(seed, 460, 40);
+      const bh2 = generateBannerHills(seed + 100, 420, 50);
+      const bh3 = generateBannerHills(seed + 200, 380, 40);
+      document.getElementById('banner-panoramic').innerHTML = `<svg viewBox="0 0 1500 500" fill="none" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f5f3f0"/><stop offset="100%" stop-color="#ebe7e0"/></linearGradient></defs><rect width="1500" height="500" fill="url(#sky)"/><circle cx="1200" cy="180" r="60" fill="#d4a012"/><path d="${bh3}" fill="#2a2520" opacity="0.15"/><path d="${bh2}" fill="#2a2520" opacity="0.25"/><path d="${bh1}" fill="#2a2520"/></svg>`;
+      document.getElementById('banner-dark').innerHTML = `<svg viewBox="0 0 1500 500" fill="none" aria-hidden="true"><rect width="1500" height="500" fill="#1a1815"/><circle cx="1200" cy="180" r="60" fill="#d4a012"/><path d="${bh3}" fill="#f5f3f0" opacity="0.08"/><path d="${bh2}" fill="#f5f3f0" opacity="0.15"/><path d="${bh1}" fill="#f5f3f0"/></svg>`;
+    }
+
+    // A press under a finger, as the product's press.ts shows it.
+    let pressed = null;
+    const release = () => { pressed?.removeAttribute('data-pressed'); pressed = null; };
+    document.addEventListener('pointerdown', (event) => {
+      release();
+      if (event.pointerType === 'mouse' || !event.isPrimary) return;
+      const control = event.target.closest?.('.button');
+      if (!control || control.disabled) return;
+      control.setAttribute('data-pressed', '');
+      pressed = control;
+    }, { passive: true, capture: true });
+    document.addEventListener('pointerup', release, { passive: true, capture: true });
+    document.addEventListener('pointercancel', release, { passive: true, capture: true });
+
+    document.getElementById('seed-input').value = 12847;
+    document.getElementById('date').textContent = new Date().toLocaleDateString();
+    document.getElementById('apply').addEventListener('click', updateAllGenerative);
+    document.getElementById('random').addEventListener('click', () => {
+      document.getElementById('seed-input').value = Math.floor(Math.random() * 999999) + 1;
+      updateAllGenerative();
+    });
+    document.getElementById('seed-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') updateAllGenerative(); });
+    drawIcons();
+    for (const item of document.querySelectorAll('.bars-demo [data-icon]')) item.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[item.dataset.icon].map((d) => `<path d="${d}"/>`).join('')}</svg>`);
+    updateAllGenerative();
+  </script>
+</body></html>

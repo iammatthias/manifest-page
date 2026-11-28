@@ -1,0 +1,21 @@
+{
+  "description": "A relative link",
+  "constructs": [
+    "unsafe-link"
+  ],
+  "markdown": "[a](page.html)\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "unsafe-link",
+      "start": [
+        1,
+        1
+      ],
+      "end": [
+        1,
+        15
+      ]
+    }
+  ]
+}

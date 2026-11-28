@@ -1,0 +1,9 @@
+{
+  "description": "A tight unordered list",
+  "constructs": [
+    "unordered-list"
+  ],
+  "markdown": "- one\n- two\n- three\n",
+  "assets": [],
+  "html": "<ul><li>one</li><li>two</li><li>three</li></ul>"
+}

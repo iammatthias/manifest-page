@@ -1,0 +1,1717 @@
+{
+  "fixtureClass": "SOFTWARE KEY FIXTURE; PRIVATE SCALAR 1 IS PUBLIC; DETERMINISTIC RFC 6979 SIGNATURES; NOT A PASSKEY CEREMONY",
+  "description": "Entry expiry (DESIGN.md MP2-153 and MP2-156). An EditionRecord may carry one optional member, `expiresAt`, a Timestamp after `createdAt`; absent means never. `now` is the verifier's clock as epoch milliseconds (`nowMs`, also given as a Timestamp). After every other check passes, a link whose own edition has `expiresAt` and now > expiresAt + 300 s is `expired`: nothing of the entry is returned. At exactly +300 s it is verified. The `url` of each case is the link's pack (pack format 3, section 21) from the package encoder, which gives `expiresAt` a member number and an edition with one a shape of its own, appended after the shapes of section 21.3.",
+  "allowanceSeconds": 300,
+  "pruneAfterSeconds": 86400,
+  "expiresAt": "2026-12-21T10:09:00.000Z",
+  "cases": [
+    {
+      "rule": "MP2-156",
+      "why": "expiresAt is T; one hour before T",
+      "now": "2026-12-21T09:09:00.000Z",
+      "nowMs": 1797844140000,
+      "expect": "verified",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "Ec1dh2wyVVq-ErK3gdlcBxIh6U7eFixgEtS--6h-OKE",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "zt2ZuyZ-V6sFuPls1zhCHgAqs3VtlfT1lnNr5OL4BZc",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiaTdKdlNabGFBbnFSUUQ0VEdNZnZ4TnYzbmJacUdUM3RmUGNiUlFkNUFITSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEYCIQDf4AEANPwqN9UkmFfi0pUsePWmZInOev2DY1L0lsgfMgIhAMQwexzgiP2hPf3uMMRWrpi5YTxlKeU1d54aH-ZZY-S9"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "7rMAWeTR7DZ6JAgT7ROyfiZfA2hOOvle9DPf_-h5hxE",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<p>Entry 9 of the expiry fixtures.</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "WfsRdWk5eZ9tk0gwr17orJJjkrLfAcA7Qb1s6h4wlDM",
+            "title": "Issue 9: notes from the river",
+            "createdAt": "2026-11-21T10:09:00.000Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "jVMCC8kLWvTin7iXUr1_jY3141TqPAjOXWZe1xWByLA",
+            "assetHashes": [],
+            "sourceHash": null,
+            "expiresAt": "2026-12-21T10:09:00.000Z"
+          }
+        ],
+        "path": [
+          "-0_mDXkovQ8xq23tKvnU4hIbR6JrGHb3BjtKIWJm0eA"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL_4ZWNTBkwp3-7ft3xpNdjMebS7DpZ2U81sRQIYPP3u8Bs-4svv5xrp1u4c5notp9v1d8j1A4d3fmbrW68NWsO37mXLdwkmPQ2lyaO_XL12nF2U8e_WCdXogRnwXIYQ4KvRMRDvcfMDKY_NEyv6oyI_zRpak6FV-XpXSeq_rbnBz0ZdoJeaMjBtUyDzr-LrT9-87gSNi6GTsTbVI1n5qWz5OSfxaZ_GTvyS5eqJ-nSk9IARn6_ft3zu-cTCmgmGmMUPjt_4y3UmMvv-Hq3LdaP688EpJ2X5QtUfadzdpLMSnt4oOWk21siFA72cKM6deTrUyp4FhNBcdqhEK2-MVPD3Wc3H_sefY0eYnDp3Lm2kbd18YLviy0dL0x49C0CAX_x06P_knVz-57_tqrhn-emPY54_Bsw7hzp7c5ZJjvD_yaCU9hwKhp46pQA2YAV2AZWqlgCW8XVABb6sCiKbMC1Dws1gNlkwxYIsyEZ4V8tEzCeLKb_WQ7Z7qyhaOxk6FRGiRxpYJT4tdUcNJjLHHLTAWW93750B46KBvqZSPFDijFRCiwEwDZSMYwnewTaYCG45RlCZCEuGiGcF5COjS_RChE_hYszbSsnJ872cNgfdyLNZOSJ226z3jA2nFvzis5gynGoJj7ViHrWVwMbNVZWoG6NanFiFKzCNRGYGQCAA"
+    },
+    {
+      "rule": "MP2-156",
+      "why": "expiresAt is T; at T itself",
+      "now": "2026-12-21T10:09:00.000Z",
+      "nowMs": 1797847740000,
+      "expect": "verified",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "Ec1dh2wyVVq-ErK3gdlcBxIh6U7eFixgEtS--6h-OKE",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "zt2ZuyZ-V6sFuPls1zhCHgAqs3VtlfT1lnNr5OL4BZc",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiaTdKdlNabGFBbnFSUUQ0VEdNZnZ4TnYzbmJacUdUM3RmUGNiUlFkNUFITSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEYCIQDf4AEANPwqN9UkmFfi0pUsePWmZInOev2DY1L0lsgfMgIhAMQwexzgiP2hPf3uMMRWrpi5YTxlKeU1d54aH-ZZY-S9"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "7rMAWeTR7DZ6JAgT7ROyfiZfA2hOOvle9DPf_-h5hxE",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<p>Entry 9 of the expiry fixtures.</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "WfsRdWk5eZ9tk0gwr17orJJjkrLfAcA7Qb1s6h4wlDM",
+            "title": "Issue 9: notes from the river",
+            "createdAt": "2026-11-21T10:09:00.000Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "jVMCC8kLWvTin7iXUr1_jY3141TqPAjOXWZe1xWByLA",
+            "assetHashes": [],
+            "sourceHash": null,
+            "expiresAt": "2026-12-21T10:09:00.000Z"
+          }
+        ],
+        "path": [
+          "-0_mDXkovQ8xq23tKvnU4hIbR6JrGHb3BjtKIWJm0eA"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL_4ZWNTBkwp3-7ft3xpNdjMebS7DpZ2U81sRQIYPP3u8Bs-4svv5xrp1u4c5notp9v1d8j1A4d3fmbrW68NWsO37mXLdwkmPQ2lyaO_XL12nF2U8e_WCdXogRnwXIYQ4KvRMRDvcfMDKY_NEyv6oyI_zRpak6FV-XpXSeq_rbnBz0ZdoJeaMjBtUyDzr-LrT9-87gSNi6GTsTbVI1n5qWz5OSfxaZ_GTvyS5eqJ-nSk9IARn6_ft3zu-cTCmgmGmMUPjt_4y3UmMvv-Hq3LdaP688EpJ2X5QtUfadzdpLMSnt4oOWk21siFA72cKM6deTrUyp4FhNBcdqhEK2-MVPD3Wc3H_sefY0eYnDp3Lm2kbd18YLviy0dL0x49C0CAX_x06P_knVz-57_tqrhn-emPY54_Bsw7hzp7c5ZJjvD_yaCU9hwKhp46pQA2YAV2AZWqlgCW8XVABb6sCiKbMC1Dws1gNlkwxYIsyEZ4V8tEzCeLKb_WQ7Z7qyhaOxk6FRGiRxpYJT4tdUcNJjLHHLTAWW93750B46KBvqZSPFDijFRCiwEwDZSMYwnewTaYCG45RlCZCEuGiGcF5COjS_RChE_hYszbSsnJ872cNgfdyLNZOSJ226z3jA2nFvzis5gynGoJj7ViHrWVwMbNVZWoG6NanFiFKzCNRGYGQCAA"
+    },
+    {
+      "rule": "MP2-156",
+      "why": "expiresAt is T; 299 s after T, inside the 300 s allowance",
+      "now": "2026-12-21T10:13:59.000Z",
+      "nowMs": 1797848039000,
+      "expect": "verified",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "Ec1dh2wyVVq-ErK3gdlcBxIh6U7eFixgEtS--6h-OKE",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "zt2ZuyZ-V6sFuPls1zhCHgAqs3VtlfT1lnNr5OL4BZc",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiaTdKdlNabGFBbnFSUUQ0VEdNZnZ4TnYzbmJacUdUM3RmUGNiUlFkNUFITSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEYCIQDf4AEANPwqN9UkmFfi0pUsePWmZInOev2DY1L0lsgfMgIhAMQwexzgiP2hPf3uMMRWrpi5YTxlKeU1d54aH-ZZY-S9"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "7rMAWeTR7DZ6JAgT7ROyfiZfA2hOOvle9DPf_-h5hxE",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<p>Entry 9 of the expiry fixtures.</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "WfsRdWk5eZ9tk0gwr17orJJjkrLfAcA7Qb1s6h4wlDM",
+            "title": "Issue 9: notes from the river",
+            "createdAt": "2026-11-21T10:09:00.000Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "jVMCC8kLWvTin7iXUr1_jY3141TqPAjOXWZe1xWByLA",
+            "assetHashes": [],
+            "sourceHash": null,
+            "expiresAt": "2026-12-21T10:09:00.000Z"
+          }
+        ],
+        "path": [
+          "-0_mDXkovQ8xq23tKvnU4hIbR6JrGHb3BjtKIWJm0eA"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL_4ZWNTBkwp3-7ft3xpNdjMebS7DpZ2U81sRQIYPP3u8Bs-4svv5xrp1u4c5notp9v1d8j1A4d3fmbrW68NWsO37mXLdwkmPQ2lyaO_XL12nF2U8e_WCdXogRnwXIYQ4KvRMRDvcfMDKY_NEyv6oyI_zRpak6FV-XpXSeq_rbnBz0ZdoJeaMjBtUyDzr-LrT9-87gSNi6GTsTbVI1n5qWz5OSfxaZ_GTvyS5eqJ-nSk9IARn6_ft3zu-cTCmgmGmMUPjt_4y3UmMvv-Hq3LdaP688EpJ2X5QtUfadzdpLMSnt4oOWk21siFA72cKM6deTrUyp4FhNBcdqhEK2-MVPD3Wc3H_sefY0eYnDp3Lm2kbd18YLviy0dL0x49C0CAX_x06P_knVz-57_tqrhn-emPY54_Bsw7hzp7c5ZJjvD_yaCU9hwKhp46pQA2YAV2AZWqlgCW8XVABb6sCiKbMC1Dws1gNlkwxYIsyEZ4V8tEzCeLKb_WQ7Z7qyhaOxk6FRGiRxpYJT4tdUcNJjLHHLTAWW93750B46KBvqZSPFDijFRCiwEwDZSMYwnewTaYCG45RlCZCEuGiGcF5COjS_RChE_hYszbSsnJ872cNgfdyLNZOSJ226z3jA2nFvzis5gynGoJj7ViHrWVwMbNVZWoG6NanFiFKzCNRGYGQCAA"
+    },
+    {
+      "rule": "MP2-156",
+      "why": "expiresAt is T; exactly 300 s after T, still inside (the test is now > T + 300 s)",
+      "now": "2026-12-21T10:14:00.000Z",
+      "nowMs": 1797848040000,
+      "expect": "verified",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "Ec1dh2wyVVq-ErK3gdlcBxIh6U7eFixgEtS--6h-OKE",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "zt2ZuyZ-V6sFuPls1zhCHgAqs3VtlfT1lnNr5OL4BZc",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiaTdKdlNabGFBbnFSUUQ0VEdNZnZ4TnYzbmJacUdUM3RmUGNiUlFkNUFITSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEYCIQDf4AEANPwqN9UkmFfi0pUsePWmZInOev2DY1L0lsgfMgIhAMQwexzgiP2hPf3uMMRWrpi5YTxlKeU1d54aH-ZZY-S9"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "7rMAWeTR7DZ6JAgT7ROyfiZfA2hOOvle9DPf_-h5hxE",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<p>Entry 9 of the expiry fixtures.</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "WfsRdWk5eZ9tk0gwr17orJJjkrLfAcA7Qb1s6h4wlDM",
+            "title": "Issue 9: notes from the river",
+            "createdAt": "2026-11-21T10:09:00.000Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "jVMCC8kLWvTin7iXUr1_jY3141TqPAjOXWZe1xWByLA",
+            "assetHashes": [],
+            "sourceHash": null,
+            "expiresAt": "2026-12-21T10:09:00.000Z"
+          }
+        ],
+        "path": [
+          "-0_mDXkovQ8xq23tKvnU4hIbR6JrGHb3BjtKIWJm0eA"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL_4ZWNTBkwp3-7ft3xpNdjMebS7DpZ2U81sRQIYPP3u8Bs-4svv5xrp1u4c5notp9v1d8j1A4d3fmbrW68NWsO37mXLdwkmPQ2lyaO_XL12nF2U8e_WCdXogRnwXIYQ4KvRMRDvcfMDKY_NEyv6oyI_zRpak6FV-XpXSeq_rbnBz0ZdoJeaMjBtUyDzr-LrT9-87gSNi6GTsTbVI1n5qWz5OSfxaZ_GTvyS5eqJ-nSk9IARn6_ft3zu-cTCmgmGmMUPjt_4y3UmMvv-Hq3LdaP688EpJ2X5QtUfadzdpLMSnt4oOWk21siFA72cKM6deTrUyp4FhNBcdqhEK2-MVPD3Wc3H_sefY0eYnDp3Lm2kbd18YLviy0dL0x49C0CAX_x06P_knVz-57_tqrhn-emPY54_Bsw7hzp7c5ZJjvD_yaCU9hwKhp46pQA2YAV2AZWqlgCW8XVABb6sCiKbMC1Dws1gNlkwxYIsyEZ4V8tEzCeLKb_WQ7Z7qyhaOxk6FRGiRxpYJT4tdUcNJjLHHLTAWW93750B46KBvqZSPFDijFRCiwEwDZSMYwnewTaYCG45RlCZCEuGiGcF5COjS_RChE_hYszbSsnJ872cNgfdyLNZOSJ226z3jA2nFvzis5gynGoJj7ViHrWVwMbNVZWoG6NanFiFKzCNRGYGQCAA"
+    },
+    {
+      "rule": "MP2-156",
+      "why": "expiresAt is T; 301 s after T",
+      "now": "2026-12-21T10:14:01.000Z",
+      "nowMs": 1797848041000,
+      "expect": "expired",
+      "expiresAt": "2026-12-21T10:09:00.000Z",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "Ec1dh2wyVVq-ErK3gdlcBxIh6U7eFixgEtS--6h-OKE",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "zt2ZuyZ-V6sFuPls1zhCHgAqs3VtlfT1lnNr5OL4BZc",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiaTdKdlNabGFBbnFSUUQ0VEdNZnZ4TnYzbmJacUdUM3RmUGNiUlFkNUFITSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEYCIQDf4AEANPwqN9UkmFfi0pUsePWmZInOev2DY1L0lsgfMgIhAMQwexzgiP2hPf3uMMRWrpi5YTxlKeU1d54aH-ZZY-S9"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "7rMAWeTR7DZ6JAgT7ROyfiZfA2hOOvle9DPf_-h5hxE",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<p>Entry 9 of the expiry fixtures.</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "WfsRdWk5eZ9tk0gwr17orJJjkrLfAcA7Qb1s6h4wlDM",
+            "title": "Issue 9: notes from the river",
+            "createdAt": "2026-11-21T10:09:00.000Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "jVMCC8kLWvTin7iXUr1_jY3141TqPAjOXWZe1xWByLA",
+            "assetHashes": [],
+            "sourceHash": null,
+            "expiresAt": "2026-12-21T10:09:00.000Z"
+          }
+        ],
+        "path": [
+          "-0_mDXkovQ8xq23tKvnU4hIbR6JrGHb3BjtKIWJm0eA"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL_4ZWNTBkwp3-7ft3xpNdjMebS7DpZ2U81sRQIYPP3u8Bs-4svv5xrp1u4c5notp9v1d8j1A4d3fmbrW68NWsO37mXLdwkmPQ2lyaO_XL12nF2U8e_WCdXogRnwXIYQ4KvRMRDvcfMDKY_NEyv6oyI_zRpak6FV-XpXSeq_rbnBz0ZdoJeaMjBtUyDzr-LrT9-87gSNi6GTsTbVI1n5qWz5OSfxaZ_GTvyS5eqJ-nSk9IARn6_ft3zu-cTCmgmGmMUPjt_4y3UmMvv-Hq3LdaP688EpJ2X5QtUfadzdpLMSnt4oOWk21siFA72cKM6deTrUyp4FhNBcdqhEK2-MVPD3Wc3H_sefY0eYnDp3Lm2kbd18YLviy0dL0x49C0CAX_x06P_knVz-57_tqrhn-emPY54_Bsw7hzp7c5ZJjvD_yaCU9hwKhp46pQA2YAV2AZWqlgCW8XVABb6sCiKbMC1Dws1gNlkwxYIsyEZ4V8tEzCeLKb_WQ7Z7qyhaOxk6FRGiRxpYJT4tdUcNJjLHHLTAWW93750B46KBvqZSPFDijFRCiwEwDZSMYwnewTaYCG45RlCZCEuGiGcF5COjS_RChE_hYszbSsnJ872cNgfdyLNZOSJ226z3jA2nFvzis5gynGoJj7ViHrWVwMbNVZWoG6NanFiFKzCNRGYGQCAA"
+    },
+    {
+      "rule": "MP2-156",
+      "why": "expiresAt is T; a year after T",
+      "now": "2027-12-21T10:09:00.000Z",
+      "nowMs": 1829383740000,
+      "expect": "expired",
+      "expiresAt": "2026-12-21T10:09:00.000Z",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "Ec1dh2wyVVq-ErK3gdlcBxIh6U7eFixgEtS--6h-OKE",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "zt2ZuyZ-V6sFuPls1zhCHgAqs3VtlfT1lnNr5OL4BZc",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiaTdKdlNabGFBbnFSUUQ0VEdNZnZ4TnYzbmJacUdUM3RmUGNiUlFkNUFITSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEYCIQDf4AEANPwqN9UkmFfi0pUsePWmZInOev2DY1L0lsgfMgIhAMQwexzgiP2hPf3uMMRWrpi5YTxlKeU1d54aH-ZZY-S9"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "7rMAWeTR7DZ6JAgT7ROyfiZfA2hOOvle9DPf_-h5hxE",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<p>Entry 9 of the expiry fixtures.</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "WfsRdWk5eZ9tk0gwr17orJJjkrLfAcA7Qb1s6h4wlDM",
+            "title": "Issue 9: notes from the river",
+            "createdAt": "2026-11-21T10:09:00.000Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "jVMCC8kLWvTin7iXUr1_jY3141TqPAjOXWZe1xWByLA",
+            "assetHashes": [],
+            "sourceHash": null,
+            "expiresAt": "2026-12-21T10:09:00.000Z"
+          }
+        ],
+        "path": [
+          "-0_mDXkovQ8xq23tKvnU4hIbR6JrGHb3BjtKIWJm0eA"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL_4ZWNTBkwp3-7ft3xpNdjMebS7DpZ2U81sRQIYPP3u8Bs-4svv5xrp1u4c5notp9v1d8j1A4d3fmbrW68NWsO37mXLdwkmPQ2lyaO_XL12nF2U8e_WCdXogRnwXIYQ4KvRMRDvcfMDKY_NEyv6oyI_zRpak6FV-XpXSeq_rbnBz0ZdoJeaMjBtUyDzr-LrT9-87gSNi6GTsTbVI1n5qWz5OSfxaZ_GTvyS5eqJ-nSk9IARn6_ft3zu-cTCmgmGmMUPjt_4y3UmMvv-Hq3LdaP688EpJ2X5QtUfadzdpLMSnt4oOWk21siFA72cKM6deTrUyp4FhNBcdqhEK2-MVPD3Wc3H_sefY0eYnDp3Lm2kbd18YLviy0dL0x49C0CAX_x06P_knVz-57_tqrhn-emPY54_Bsw7hzp7c5ZJjvD_yaCU9hwKhp46pQA2YAV2AZWqlgCW8XVABb6sCiKbMC1Dws1gNlkwxYIsyEZ4V8tEzCeLKb_WQ7Z7qyhaOxk6FRGiRxpYJT4tdUcNJjLHHLTAWW93750B46KBvqZSPFDijFRCiwEwDZSMYwnewTaYCG45RlCZCEuGiGcF5COjS_RChE_hYszbSsnJ872cNgfdyLNZOSJ226z3jA2nFvzis5gynGoJj7ViHrWVwMbNVZWoG6NanFiFKzCNRGYGQCAA"
+    },
+    {
+      "rule": "MP2-153",
+      "why": "no expiresAt: never expires, a hundred years on",
+      "now": "2126-11-27T10:09:00.000Z",
+      "nowMs": 4951447740000,
+      "expect": "verified",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "k7BEO18zusftWu8eskJ_oaJfZcyme48Ajrow0zi4SK4",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "TRUrvlISlIIdhbh0iRxhYU9n982Rr7Apg74kypSXVHs",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoidHpZanNjMDhGWmNiVWNxNy0zbVUtcXgycHA4T2lzdWktb014R2dXRDhLVSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEYCIQDfScDa96b70aPucINa6FdizQ1lzJwUtpM0hmowzX6N3wIhALMlPwPCyNW5QfqRbIOOjzEt_t__NHFBWDfzEy2nrkwm"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "T6kWCVvd50WtSCZ_iTddsyZZe33WTiQvP4_-itgwA-Q",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "WfsRdWk5eZ9tk0gwr17orJJjkrLfAcA7Qb1s6h4wlDM",
+            "title": "Issue 9: notes from the river",
+            "createdAt": "2026-11-21T10:09:00.000Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "jVMCC8kLWvTin7iXUr1_jY3141TqPAjOXWZe1xWByLA",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<p>Entry 9 of the expiry fixtures.</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "-0_mDXkovQ8xq23tKvnU4hIbR6JrGHb3BjtKIWJm0eA"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL_4ZWNTBkwp3-7ft3xpNdjMebS7DpZ2U81sRQIYPP3u8Bs-4svv5xrp1u4c5notp9v1d8j1DwFdXeFyQ0pUm2dUdJp0xion_697MT12_QbN6ncmrK9JDqQoz4LEAOc1DonYhwuO954Nb3Zb8vLn5X0Bz1IjzpLG_qmTki2yabtGUZnK3rvb9Z1Z750ImrOx1_Tcxp7us31P13_79JoWOE-Wdh3eXrfNROdvFC_TxVekIKyNDv379zfudkSgHFTGOEwm__Z7yVGnv5DVfnvtX6eeWRkLT7omyJsu9s1l6KSWkXH7ScbGNDhNrJFmZMv55sZUoFx2oqOFYjFLLFL356qOPk_mPPs6fJSxw-lTPXNuq-Nl7wZaGl640Zh6ZFKPg_dnr0T6p-dt_z1141_PPEtM8Zh2cbxp07vc0hw3x_4NdMeAoDRk0vQwPUBVOWJXxPh6avCIXI34KlmZaV83Mnexisj3uxZlLypE33GQ9YO-7NeSVnMMUY5NNvFbKexcXAVpClFagbkFqMKGWKQHUq48k2rgo1YPZyBZbQlQqW8FZHBbAfACz4MitAjc9iPVAmzIAl8Ux4RstHy4KMJ7vZT7ZzpitbOBo7GRqlQZJuKjidf00FJ2zGErfMVGBt4pcP7f-DMrleNlLcg9JjhAI7AZCNZAwTEwA"
+    },
+    {
+      "rule": "MP2-153, MP2-021",
+      "why": "expiresAt changed to a later time after signing",
+      "now": "2026-12-21T09:09:00.000Z",
+      "nowMs": 1797844140000,
+      "expect": "INVALID_PROOF",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "Ec1dh2wyVVq-ErK3gdlcBxIh6U7eFixgEtS--6h-OKE",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "zt2ZuyZ-V6sFuPls1zhCHgAqs3VtlfT1lnNr5OL4BZc",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiaTdKdlNabGFBbnFSUUQ0VEdNZnZ4TnYzbmJacUdUM3RmUGNiUlFkNUFITSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEYCIQDf4AEANPwqN9UkmFfi0pUsePWmZInOev2DY1L0lsgfMgIhAMQwexzgiP2hPf3uMMRWrpi5YTxlKeU1d54aH-ZZY-S9"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "7rMAWeTR7DZ6JAgT7ROyfiZfA2hOOvle9DPf_-h5hxE",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "WfsRdWk5eZ9tk0gwr17orJJjkrLfAcA7Qb1s6h4wlDM",
+            "title": "Issue 9: notes from the river",
+            "createdAt": "2026-11-21T10:09:00.000Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "jVMCC8kLWvTin7iXUr1_jY3141TqPAjOXWZe1xWByLA",
+            "assetHashes": [],
+            "sourceHash": null,
+            "expiresAt": "2027-12-21T10:09:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<p>Entry 9 of the expiry fixtures.</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "-0_mDXkovQ8xq23tKvnU4hIbR6JrGHb3BjtKIWJm0eA"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL_4ZWNTBkwp3-7ft3xpNdjMebS7DpZ2U81sRQIYPP3u8Bs-4svv5xrp1u4c5notp9v1d8j1A4d3fmbrW68NWsO37mXLdwkmPQ2lyaO_XL12nF2U8e_WCdXogRnwXIYQ4KvRMRDvcfMDKY_NEyv6oyI_zRpak6FV-XpXSeq_rbnBz0ZdoJeaMjBtUyDzr-LrT9-87gSNi6GTsTbVI1n5qWz5OSfxaZ_GTvyS5eqJ-nSk9IARn6_ft3zgiFd5sZIp9cfGNWpcIh_FZ4U51aPHOGn9XPuC_G9_-_qGwX5GRKAUVdY4TCb_9nvJUae_kNV-e-1fp55ZGQtPuibImy72zWXopJaRcftJxsY0ME68kWZszAONnKlAqO9lRwtEcoZItf_PRQx8n9x55nT5OXOHwqZ65t1H1tvODLQkvXGzMOTYtQ8H_s9OifVP3svuevvWr454lpnzMOzzaMO3d6m0OG-f7Ar5nwJAiMuz6RBqgLpixLgMTxyvdHZiWkQ5NihELkb8HSTMvK-bmTPQzWx71YMyl50qb7jAesHffmvJIzmGIMCpRvFbKexcXABpOlFajHkFqMKJCKQNUv48k2rgo1YE50BRbmlQqW8AZKBbDLACwjMytA7dRiPVB-zYDlhkx4nsxHy62MJ7vZT7ZzpitbOBo7GRqlQVJ5KjhLfE0F5wHGErfMVGDF45cPHSoAlQd62UjJBJR0IxTYCYBsJGOYmAA"
+    },
+    {
+      "rule": "MP2-153, MP2-021",
+      "why": "expiresAt removed after signing",
+      "now": "2027-12-21T10:09:00.000Z",
+      "nowMs": 1829383740000,
+      "expect": "INVALID_PROOF",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "Ec1dh2wyVVq-ErK3gdlcBxIh6U7eFixgEtS--6h-OKE",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "zt2ZuyZ-V6sFuPls1zhCHgAqs3VtlfT1lnNr5OL4BZc",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiaTdKdlNabGFBbnFSUUQ0VEdNZnZ4TnYzbmJacUdUM3RmUGNiUlFkNUFITSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEYCIQDf4AEANPwqN9UkmFfi0pUsePWmZInOev2DY1L0lsgfMgIhAMQwexzgiP2hPf3uMMRWrpi5YTxlKeU1d54aH-ZZY-S9"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "7rMAWeTR7DZ6JAgT7ROyfiZfA2hOOvle9DPf_-h5hxE",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "WfsRdWk5eZ9tk0gwr17orJJjkrLfAcA7Qb1s6h4wlDM",
+            "title": "Issue 9: notes from the river",
+            "createdAt": "2026-11-21T10:09:00.000Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "jVMCC8kLWvTin7iXUr1_jY3141TqPAjOXWZe1xWByLA",
+            "assetHashes": [],
+            "sourceHash": null
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<p>Entry 9 of the expiry fixtures.</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          }
+        ],
+        "path": [
+          "-0_mDXkovQ8xq23tKvnU4hIbR6JrGHb3BjtKIWJm0eA"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL_4ZWNTBkwp3-7ft3xpNdjMebS7DpZ2U81sRQIYPP3u8Bs-4svv5xrp1u4c5notp9v1d8j1A4d3fmbrW68NWsO37mXLdwkmPQ2lyaO_XL12nF2U8e_WCdXogRnwXIYQ4KvRMRDvcfMDKY_NEyv6oyI_zRpak6FV-XpXSeq_rbnBz0ZdoJeaMjBtUyDzr-LrT9-87gSNi6GTsTbVI1n5qWz5OSfxaZ_GTvyS5eqJ-nSk9IARn6_ft3zgiFd5sZIp9cfGNWpcIh_FZ4U51aPHOGn9XPuC_G9_-_qGwX5GRKAUVdY4TCb_9nvJUae_kNV-e-1fp55ZGQtPuibImy72zWXopJaRcftJxsY0ME68kWZszAONnKlAqO9lRwtEcoZItf_PRQx8n9x55nT5OXOHwqZ65t1H1tvODLQkvXGzMOTYtQ8H_s9OifVP3svuevvWr454lpnzMOzzaMO3d6m0OG-f7Ar5nwJAiMu16GBqgLpixL-J4OTYARCpG_BUszLSvn5072MFgf92LNpORJm-4zHrB23JvzSs5gijEoKL5VyHoWFwObSZZWoH5CajGiGCoCVbqMJ9u4KtSA-c8VWIRXKljCmyUVwI4CsGTMrAC1Tov1QLk0A5YHMuE5MR8tjzKe7GY_2c6ZrmzhaOxkaJQGSdup4IzwNRWc8hlL3DJTgdWNXz50gABUCuhlIyUOUIKNUGAnALKRjGFiAgA"
+    },
+    {
+      "rule": "MP2-153, MP2-021",
+      "why": "expiresAt added after signing",
+      "now": "2026-12-21T09:09:00.000Z",
+      "nowMs": 1797844140000,
+      "expect": "INVALID_PROOF",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "k7BEO18zusftWu8eskJ_oaJfZcyme48Ajrow0zi4SK4",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "TRUrvlISlIIdhbh0iRxhYU9n982Rr7Apg74kypSXVHs",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoidHpZanNjMDhGWmNiVWNxNy0zbVUtcXgycHA4T2lzdWktb014R2dXRDhLVSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEYCIQDfScDa96b70aPucINa6FdizQ1lzJwUtpM0hmowzX6N3wIhALMlPwPCyNW5QfqRbIOOjzEt_t__NHFBWDfzEy2nrkwm"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "T6kWCVvd50WtSCZ_iTddsyZZe33WTiQvP4_-itgwA-Q",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<p>Entry 9 of the expiry fixtures.</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "WfsRdWk5eZ9tk0gwr17orJJjkrLfAcA7Qb1s6h4wlDM",
+            "title": "Issue 9: notes from the river",
+            "createdAt": "2026-11-21T10:09:00.000Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "jVMCC8kLWvTin7iXUr1_jY3141TqPAjOXWZe1xWByLA",
+            "assetHashes": [],
+            "sourceHash": null,
+            "expiresAt": "2026-12-21T10:09:00.000Z"
+          }
+        ],
+        "path": [
+          "-0_mDXkovQ8xq23tKvnU4hIbR6JrGHb3BjtKIWJm0eA"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL_4ZWNTBkwp3-7ft3xpNdjMebS7DpZ2U81sRQIYPP3u8Bs-4svv5xrp1u4c5notp9v1d8j1DwFdXeFyQ0pUm2dUdJp0xion_697MT12_QbN6ncmrK9JDqQoz4LEAOc1DonYhwuO954Nb3Zb8vLn5X0Bz1IjzpLG_qmTki2yabtGUZnK3rvb9Z1Z750ImrOx1_Tcxp7us31P13_79JoWOE-Wdh3eXrfNROdvFC_TxVekIKyNDv379zRij4rxTjjL773HWth1p9p3nsZrXI6tprfir69v3_um4YMD_hZEoBRV1jhMJv_2e8lRp7-Q1X577V-nnlkZC0-6JsibLvbNZeiklpFx-0nGxjQwTryRZmzMA42cqUCo72VHC0Ryhki1_89FDHyf3HnmdPk5c4fCpnrm3UfW284MtCS9cbMw5NA7rvsdOjf1L1s_uev_aq4Z8npn3OODzbMO7c6W0OGeb7A79mwpMgMO7auCrUgDnEFVjIVipYwhsOFcCmPLDsyqwAtR-L9UD5KAOWSjPheSUfLRcxnuxmP9nOma5s4WjsZGiUBkl9qeCk-jUVnDYZS9wyU4EVgl8-tAsPyqd62UjRB0pSEQrsBEA2kjFMJ_tEGqDhOGVZAiSlLpohnJeQDs1QEQqRvwVLMy0r5-dO9jBYH_dizaTkSZvuMx6wdtyb80rOYIoxKGq_Vch6FhcDm32WVqB-T2oxolgtAjUiGJkA"
+    },
+    {
+      "rule": "MP2-153",
+      "why": "expiresAt equal to createdAt",
+      "now": "2026-12-21T09:09:00.000Z",
+      "nowMs": 1797844140000,
+      "expect": "SCHEMA_INVALID",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "Ec1dh2wyVVq-ErK3gdlcBxIh6U7eFixgEtS--6h-OKE",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "zt2ZuyZ-V6sFuPls1zhCHgAqs3VtlfT1lnNr5OL4BZc",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiaTdKdlNabGFBbnFSUUQ0VEdNZnZ4TnYzbmJacUdUM3RmUGNiUlFkNUFITSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEYCIQDf4AEANPwqN9UkmFfi0pUsePWmZInOev2DY1L0lsgfMgIhAMQwexzgiP2hPf3uMMRWrpi5YTxlKeU1d54aH-ZZY-S9"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "7rMAWeTR7DZ6JAgT7ROyfiZfA2hOOvle9DPf_-h5hxE",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<p>Entry 9 of the expiry fixtures.</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "WfsRdWk5eZ9tk0gwr17orJJjkrLfAcA7Qb1s6h4wlDM",
+            "title": "Issue 9: notes from the river",
+            "createdAt": "2026-11-21T10:09:00.000Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "jVMCC8kLWvTin7iXUr1_jY3141TqPAjOXWZe1xWByLA",
+            "assetHashes": [],
+            "sourceHash": null,
+            "expiresAt": "2026-11-21T10:09:00.000Z"
+          }
+        ],
+        "path": [
+          "-0_mDXkovQ8xq23tKvnU4hIbR6JrGHb3BjtKIWJm0eA"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL_4ZWNTBkwp3-7ft3xpNdjMebS7DpZ2U81sRQIYPP3u8Bs-4svv5xrp1u4c5notp9v1d8j1A4d3fmbrW68NWsO37mXLdwkmPQ2lyaO_XL12nF2U8e_WCdXogRnwXIYQ4KvRMRDvcfMDKY_NEyv6oyI_zRpak6FV-XpXSeq_rbnBz0ZdoJeaMjBtUyDzr-LrT9-87gSNi6GTsTbVI1n5qWz5OSfxaZ_GTvyS5eqJ-nSk9IARn6_ft3zgiFd5sZIp9cfGNWpcIh_FZ4U51aPHOGn9XPuC_G9_-_qGwX5GRKAUVdY4TCb_9nvJUae_kNV-e-1fp55ZGQtPuibImy72zWXopJaRcftJxsY0ME68kWZszAONnKlAqO9lRwtEcoZItf_PRQx8n9x55nT5OXOHwqZ65t1H1tvODLQkvXGzMOTYtQ8H_s9OifVP3svuevvWr454lpnzMOzzaMO3d6m0OG-f7Ar5nwJAiMuzauCjVgDnEFFrKVCpbwhkMFsCkPLLsyK0Dtx2I9UD7KgKXSTHheyUfLRYwnu9lPtnOmK1s4GjsZGqVBUl8qOKl-TQWnTcYSt8xUYIXglw_twoPyqV42UvSBklSEAjsBkI1kDNPJPpEGaDhOWZbwHcFMh2aoCIXI34KlmZaV83Mnexisj3uxZlLypE33GQ9YO-7NeSVnMMUYFLXfKmQ9i4uBzT5LK1C_J7UYUawWgRoRjEwA"
+    },
+    {
+      "rule": "MP2-153",
+      "why": "expiresAt before createdAt",
+      "now": "2026-12-21T09:09:00.000Z",
+      "nowMs": 1797844140000,
+      "expect": "SCHEMA_INVALID",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "Ec1dh2wyVVq-ErK3gdlcBxIh6U7eFixgEtS--6h-OKE",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "zt2ZuyZ-V6sFuPls1zhCHgAqs3VtlfT1lnNr5OL4BZc",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiaTdKdlNabGFBbnFSUUQ0VEdNZnZ4TnYzbmJacUdUM3RmUGNiUlFkNUFITSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEYCIQDf4AEANPwqN9UkmFfi0pUsePWmZInOev2DY1L0lsgfMgIhAMQwexzgiP2hPf3uMMRWrpi5YTxlKeU1d54aH-ZZY-S9"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "7rMAWeTR7DZ6JAgT7ROyfiZfA2hOOvle9DPf_-h5hxE",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<p>Entry 9 of the expiry fixtures.</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "WfsRdWk5eZ9tk0gwr17orJJjkrLfAcA7Qb1s6h4wlDM",
+            "title": "Issue 9: notes from the river",
+            "createdAt": "2026-11-21T10:09:00.000Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "jVMCC8kLWvTin7iXUr1_jY3141TqPAjOXWZe1xWByLA",
+            "assetHashes": [],
+            "sourceHash": null,
+            "expiresAt": "2026-11-20T10:09:00.000Z"
+          }
+        ],
+        "path": [
+          "-0_mDXkovQ8xq23tKvnU4hIbR6JrGHb3BjtKIWJm0eA"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL_4ZWNTBkwp3-7ft3xpNdjMebS7DpZ2U81sRQIYPP3u8Bs-4svv5xrp1u4c5notp9v1d8j1A4d3fmbrW68NWsO37mXLdwkmPQ2lyaO_XL12nF2U8e_WCdXogRnwXIYQ4KvRMRDvcfMDKY_NEyv6oyI_zRpak6FV-XpXSeq_rbnBz0ZdoJeaMjBtUyDzr-LrT9-87gSNi6GTsTbVI1n5qWz5OSfxaZ_GTvyS5eqJ-nSk9IARn6_ft3zgiFd5sZIp9cfGNWpcIh_FZ4U51aPHOGn9XPuC_G9_-_qGwX5GRKAUVdY4TCb_9nvJUae_kNV-e-1fp55ZGQtPuibImy72zWXopJaRcftJxsY0ME68kWZszAONnKlAqO9lRwtEcoZItf_PRQx8n9x55nT5OXOHwqZ65t1H1tvODLQkvXGzMOTYtQ8H_s9OifVP3svuevvWr454lpnzMOzzaMO3d6m0OG-f7Ar5nwJAiMuzauCjVgDnEFFrKVCpbwhkMFsCkPLLsyK0Dtx2I9UD7KgKXSTHheyUfLRYwnu9lPtnOmK1s4GjsZGqVBUl8qOKl-TQWnTcYSt8xUYIXglw_twoPyqV42UvSBklSEAjsBkI1kDNPJPpEGaDhOWZYATak_8rwS0qEZKkIh8rdgaaZl5fzcyR4G6-NerJmUPGnTfcYD1o57c17JGUwxBkXttwpZz-JiYLPP0grU70ktRhSrRaBGBCMTAA"
+    },
+    {
+      "rule": "MP2-153",
+      "why": "expiresAt null: never is the absence of the member",
+      "now": "2026-12-21T09:09:00.000Z",
+      "nowMs": 1797844140000,
+      "expect": "SCHEMA_INVALID",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "Ec1dh2wyVVq-ErK3gdlcBxIh6U7eFixgEtS--6h-OKE",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "zt2ZuyZ-V6sFuPls1zhCHgAqs3VtlfT1lnNr5OL4BZc",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiaTdKdlNabGFBbnFSUUQ0VEdNZnZ4TnYzbmJacUdUM3RmUGNiUlFkNUFITSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEYCIQDf4AEANPwqN9UkmFfi0pUsePWmZInOev2DY1L0lsgfMgIhAMQwexzgiP2hPf3uMMRWrpi5YTxlKeU1d54aH-ZZY-S9"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "7rMAWeTR7DZ6JAgT7ROyfiZfA2hOOvle9DPf_-h5hxE",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<p>Entry 9 of the expiry fixtures.</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "WfsRdWk5eZ9tk0gwr17orJJjkrLfAcA7Qb1s6h4wlDM",
+            "title": "Issue 9: notes from the river",
+            "createdAt": "2026-11-21T10:09:00.000Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "jVMCC8kLWvTin7iXUr1_jY3141TqPAjOXWZe1xWByLA",
+            "assetHashes": [],
+            "sourceHash": null,
+            "expiresAt": null
+          }
+        ],
+        "path": [
+          "-0_mDXkovQ8xq23tKvnU4hIbR6JrGHb3BjtKIWJm0eA"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL_4ZWNTBkwp3-7ft3xpNdjMebS7DpZ2U81sRQIYPP3u8Bs-4svv5xrp1u4c5notp9v1d8j1A4d3fmbrW68NWsO37mXLdwkmPQ2lyaO_XL12nF2U8e_WCdXogRnwXIYQ4KvRMRDvcfMDKY_NEyv6oyI_zRpak6FV-XpXSeq_rbnBz0ZdoJeaMjBtUyDzr-LrT9-87gSNi6GTsTbVI1n5qWz5OSfxaZ_GTvyS5eqJ-nSk9IARn6_ft3zgiFd5sZIp9cfGNWpcIh_FZ4U51aPHOGn9XPuC_G9_-_qGwX5GRKAUVdY4TCb_9nvJUae_kNV-e-1fp55ZGQtPuibImy72zWXopJaRcftJxsY0ME68kWZszAONnKlAqO9lRwtEcoZItf_PRQx8n9x55nT5OXOHwqZ65t1H1tvODLQkvXGzMOTYtQ8H_s9OifVP3svuevvWr454lpnzMOzzaMO3d6m0OG-f7Ar5nwJAiMuzauCjVgDnEFFrKVCpbwhkMFsCkPLLsyK0Dtx2I9UD7KgKXSTHheyUfLRYwnu9lPtnOmK1s4GjsZGqVBUl8qOKl-TQWnTcYSt8xUYIXglw_twoPyqV42UvSBklSEAjsBkI1kDNPJPpEGaDhOWZbw_Vs6NB9FKET-FizNtKycnzvZw2B93Is1k5InbbrPeMDacW_OKzmDKcagGP1WIetZXAxs7Vlagbo7qcWI0rQI1HZgZAIA"
+    },
+    {
+      "rule": "MP2-153",
+      "why": "expiresAt not a Timestamp",
+      "now": "2026-12-21T09:09:00.000Z",
+      "nowMs": 1797844140000,
+      "expect": "SCHEMA_INVALID",
+      "link": {
+        "v": 2,
+        "kind": "link",
+        "authorization": {
+          "profile": "webauthn-es256-v1",
+          "purpose": "publication-head",
+          "commitmentHash": "Ec1dh2wyVVq-ErK3gdlcBxIh6U7eFixgEtS--6h-OKE",
+          "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+          "nonce": "zt2ZuyZ-V6sFuPls1zhCHgAqs3VtlfT1lnNr5OL4BZc",
+          "credentialId": "mtyj1_GdPi1xueYVK477qA",
+          "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiaTdKdlNabGFBbnFSUUQ0VEdNZnZ4TnYzbmJacUdUM3RmUGNiUlFkNUFITSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+          "signature": "MEYCIQDf4AEANPwqN9UkmFfi0pUsePWmZInOev2DY1L0lsgfMgIhAMQwexzgiP2hPf3uMMRWrpi5YTxlKeU1d54aH-ZZY-S9"
+        },
+        "head": {
+          "v": 2,
+          "kind": "head",
+          "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+          "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+          "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+          "revision": 9,
+          "size": 9,
+          "root": "7rMAWeTR7DZ6JAgT7ROyfiZfA2hOOvle9DPf_-h5hxE",
+          "createdAt": "2026-11-21T10:09:30.000Z"
+        },
+        "authorityChain": [
+          {
+            "body": {
+              "v": 1,
+              "kind": "authority",
+              "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+              "publisherHash": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+              "epoch": 0,
+              "previous": null,
+              "activeKeys": [
+                {
+                  "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+                  "credentialId": "mtyj1_GdPi1xueYVK477qA",
+                  "publicKey": {
+                    "alg": "ES256",
+                    "crv": "P-256",
+                    "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                    "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+                  }
+                }
+              ],
+              "createdAt": "2026-11-21T09:00:00.000Z"
+            },
+            "approvals": []
+          }
+        ],
+        "records": [
+          {
+            "v": 1,
+            "kind": "publisher",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "foundingKey": {
+              "keyId": "m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U",
+              "credentialId": "mtyj1_GdPi1xueYVK477qA",
+              "publicKey": {
+                "alg": "ES256",
+                "crv": "P-256",
+                "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+                "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+              }
+            },
+            "createdAt": "2026-11-21T09:00:00.000Z"
+          },
+          {
+            "v": 1,
+            "kind": "document",
+            "mediaType": "text/html",
+            "policy": "manifest-html/1",
+            "html": "<p>Entry 9 of the expiry fixtures.</p>"
+          },
+          {
+            "v": 2,
+            "kind": "publication",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "seed": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "revision": 1,
+            "previous": null,
+            "title": "Field Notes",
+            "description": "Field Notes, a zine.",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "column",
+              "accent": "#8A3B12",
+              "publisherMark": true
+            }
+          },
+          {
+            "v": 1,
+            "kind": "edition",
+            "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+            "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+            "sequence": 9,
+            "previous": "WfsRdWk5eZ9tk0gwr17orJJjkrLfAcA7Qb1s6h4wlDM",
+            "title": "Issue 9: notes from the river",
+            "createdAt": "2026-11-21T10:09:00.000Z",
+            "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+            "documentHash": "jVMCC8kLWvTin7iXUr1_jY3141TqPAjOXWZe1xWByLA",
+            "assetHashes": [],
+            "sourceHash": null,
+            "expiresAt": "next week"
+          }
+        ],
+        "path": [
+          "-0_mDXkovQ8xq23tKvnU4hIbR6JrGHb3BjtKIWJm0eA"
+        ]
+      },
+      "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL_4ZWNTBkwp3-7ft3xpNdjMebS7DpZ2U81sRQIYPP3u8Bs-4svv5xrp1u4c5notp9v1d8j1A4d3fmbrW68NWsO37mXLdwkmPQ2lyaO_XL12nF2U8e_WCdXogRnwXIYQ4KvRMRDvcfMDKY_NEyv6oyI_zRpak6FV-XpXSeq_rbnBz0ZdoJeaMjBtUyDzr-LrT9-87gSNi6GTsTbVI1n5qWz5OSfxaZ_GTvyS5eqJ-nSk9IARn6_ft3zgiFd5sZIp9cfGNWpcIh_FZ4U51aPHOGn9XPuC_G9_-_qGwX5GRKAUVdY4TCb_9nvJUae_kNV-e-1fp55ZGQtPuibImy72zWXopJaRcftJxsY0ME68kWZszAONnKlAqO9lRwtEcoZItf_PRQx8n9x55nT5OXOHwqZ65t1H1tvODLQkvXGzMOTYtQ8H_s9OifVP3svuevvWr454lpnzMOzzaMO3d6m0OG-f7Ar5nwJAiMuzauCjVgDnEFFrKVCpbwhkMFsCkPLLsyK0Dtx2I9UD7KgKXSTHheyUfLRYwnu9lPtnOmK1s4GjsZGqVBUl8qOKl-TQWnTcYSt8xUYIXglw_twoPyqV42UvSBklSEAjsBkI1kDNPJPpEGaDhOWZbwPRPc1gVWKtnp0AwVoRD5W7A007Jyfu5kD4P1cS_WTEqetOk-4wFrx705r-QMphiDovZbhaxncTGw2WdpBer3pBYjitUiUCOCkQkA"
+    }
+  ]
+}

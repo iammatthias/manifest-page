@@ -1,0 +1,275 @@
+{
+  "fixtureClass": "SOFTWARE KEY FIXTURE; PRIVATE SCALAR 1 IS PUBLIC; DETERMINISTIC RFC 6979 SIGNATURES; NOT A PASSKEY CEREMONY",
+  "description": "Canonical JSON (RFC 8785) of every version 2 item and its digest. A verifier recomputes each digest from `canonical`.",
+  "brandingDescription": "The fixture PublicationRecord v2 with one change to its branding each (DESIGN.md section 28). A valid one has its digest; a refused one names the member a parser refuses.",
+  "branding": [
+    {
+      "rule": "DESIGN.md 28",
+      "why": "palette holds a ground colour",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"column\",\"palette\":\"#F8EEEB\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 413,
+      "digest": "Qk8nnIfQx2B7OM7qd9Ud_zphmaNirKhrrF5T38yfxI0",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "ground name wheat",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"column\",\"palette\":\"wheat\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 411,
+      "digest": "1Vl_jnbR9EkK4IOeQVWzsk08lM7NnERXN24QiaItoFI",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "ground name sage",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"column\",\"palette\":\"sage\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 410,
+      "digest": "ZcXHO7YVaw7FIMRETSnj_Yk-AddZV45FDbJQDUWJKas",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "ground name mist",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"column\",\"palette\":\"mist\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 410,
+      "digest": "4Ahbcepni3d8tbnzdkavboQS1_ONB7loz4OJYwmmtj0",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "ground name clay",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"column\",\"palette\":\"clay\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 410,
+      "digest": "sJPOO_40QGqrnFQw1lDfdkZe59Q6b1b5V_oJzDPCk2Q",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "ground name dusk",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"column\",\"palette\":\"dusk\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 410,
+      "digest": "DgfMRjWQEbf9qpi-BbhhhXvtw15ZeDOuepNnkMNJNqM",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "ground name deep",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"column\",\"palette\":\"deep\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 410,
+      "digest": "gPBbx6200_1vmrQ7whIqQKAgZbmXSO7l8-9XTwuGocM",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "ground name ember",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"column\",\"palette\":\"ember\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 411,
+      "digest": "R6VV9EvfocCE5uuU4nd5VRS1njjSpcn2-MRbPXZ3hmc",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "typeface display",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"column\",\"palette\":\"paper\",\"publisherMark\":true,\"typeface\":\"display\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 413,
+      "digest": "DATHBHCvalS4dvnS2rYVClvBj_zc7gr7qqxrPnmnwYs",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "typeface book",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"column\",\"palette\":\"paper\",\"publisherMark\":true,\"typeface\":\"book\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 410,
+      "digest": "lFfmfGZIDfYW8BbxqN6CDpJrdZ5VxchUP9LtcXjlTlI",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "typeface gazette",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"column\",\"palette\":\"paper\",\"publisherMark\":true,\"typeface\":\"gazette\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 413,
+      "digest": "9q-wR1z3aBngjGEqDIU7K5vKwh5NtPyCYqgauTrz_o0",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "layout broadsheet",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"broadsheet\",\"palette\":\"paper\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 415,
+      "digest": "sq5BzVaHFWbJKJ5UUDzgCVc2odFOpGWyFXiH9s21fBI",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "layout margin",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"margin\",\"palette\":\"paper\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 411,
+      "digest": "qCg7S4LXxbwf_7MAlgg7trC066nc1q3QPjtgTXU5en8",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "layout cover",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"cover\",\"palette\":\"paper\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 410,
+      "digest": "KbERq6F8_CF4mxl6SlKKzggcBGRJD1g7j6aXKvOlz1M",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "layout chapbook",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"chapbook\",\"palette\":\"paper\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 413,
+      "digest": "lkhBhnecPnuaaJU0ITRP1db78C-3-mtgWgI4TJ13REs",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "layout card",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"card\",\"palette\":\"paper\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 409,
+      "digest": "-rGY22iYisXReP70_jm9vFSTzMKn-DXj412iP3ZQ_cA",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "layout letter",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"letter\",\"palette\":\"paper\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 411,
+      "digest": "ts_mNR1CIK6BiMtwQqfrCTHalw22PfDiehh3Pg0yb3c",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "the widest look: a ground colour, broadsheet, display",
+      "expect": "valid",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"broadsheet\",\"palette\":\"#F8EEEB\",\"publisherMark\":true,\"typeface\":\"display\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 419,
+      "digest": "hxQQpUYaKtDoddCOBKvgx1ipJnNvSBKL19IAnJ_Xj-0",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "palette holds a lowercase colour",
+      "expect": "SCHEMA_INVALID",
+      "fieldPath": "/branding/palette",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"column\",\"palette\":\"#f8eeeb\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 413
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "layout slim, which the catalog does not have",
+      "expect": "SCHEMA_INVALID",
+      "fieldPath": "/branding/layout",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"slim\",\"palette\":\"paper\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 409
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "layout plate, which the catalog does not have",
+      "expect": "SCHEMA_INVALID",
+      "fieldPath": "/branding/layout",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"plate\",\"palette\":\"paper\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 410
+    },
+    {
+      "rule": "DESIGN.md 28",
+      "why": "a seventh member",
+      "expect": "SCHEMA_INVALID",
+      "fieldPath": "/branding/ground",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"ground\":\"#F8EEEB\",\"layout\":\"column\",\"palette\":\"paper\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 430
+    }
+  ],
+  "vectors": [
+    {
+      "rule": "MP2-011",
+      "name": "PublisherRecord (unchanged v1 shape)",
+      "canonical": "{\"createdAt\":\"2026-11-21T09:00:00.000Z\",\"foundingKey\":{\"credentialId\":\"mtyj1_GdPi1xueYVK477qA\",\"keyId\":\"m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U\",\"publicKey\":{\"alg\":\"ES256\",\"crv\":\"P-256\",\"x\":\"axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY\",\"y\":\"T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU\"}},\"kind\":\"publisher\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"v\":1}",
+      "utf8Bytes": 377,
+      "digest": "JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "MP2-011",
+      "name": "AuthorityCertificate body (unchanged v1 shape)",
+      "canonical": "{\"activeKeys\":[{\"credentialId\":\"mtyj1_GdPi1xueYVK477qA\",\"keyId\":\"m7X1MG9n2G5Auo4zeVF-u2wIj_UtY6Y4HGwOFmojt6U\",\"publicKey\":{\"alg\":\"ES256\",\"crv\":\"P-256\",\"x\":\"axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY\",\"y\":\"T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU\"}}],\"createdAt\":\"2026-11-21T09:00:00.000Z\",\"epoch\":0,\"kind\":\"authority\",\"previous\":null,\"publisherHash\":\"JbG7NoMfD4b-Hgpolt7SnPrsbrmRb5XzOlmVmVu4fWU\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"v\":1}",
+      "utf8Bytes": 466,
+      "digest": "N5v1cTb0PmO3M512cbYsv8himr0TQLfDCxTTrB5u_wI",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical body); approvals are not hashed"
+    },
+    {
+      "rule": "MP2-012",
+      "name": "PublicationRecord v2",
+      "canonical": "{\"branding\":{\"accent\":\"#8A3B12\",\"layout\":\"column\",\"palette\":\"paper\",\"publisherMark\":true,\"typeface\":\"serif\",\"version\":1},\"description\":\"Field Notes, a zine.\",\"kind\":\"publication\",\"previous\":null,\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":1,\"seed\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"title\":\"Field Notes\",\"v\":2}",
+      "utf8Bytes": 411,
+      "digest": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "MP2-011, MP2-023",
+      "name": "EditionRecord (unchanged v1 shape), sequence 1",
+      "canonical": "{\"assetHashes\":[],\"createdAt\":\"2024-03-12T13:51:45.078Z\",\"documentHash\":\"3CLqTr7elgkyLEva9mCX-Xelcbuobo4fKTRqjoIUc9Y\",\"kind\":\"edition\",\"previous\":null,\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":1,\"sourceHash\":null,\"title\":\"Letters from the second radio\",\"v\":1}",
+      "utf8Bytes": 414,
+      "digest": "alrK-svfSYcuWn1RgVwAj8FDjd0M_MJiOn0bzHru-KE",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "MP2-011",
+      "name": "DocumentRecord (unchanged v1 shape)",
+      "canonical": "{\"html\":\"<h1 id=\\\"zine-letters-from-the-second-radio\\\">Letters from the second radio</h1><p>manifest.page complete product specification Version 1.1.1 21 November 2026 Implementation baseline The component chapters below are normative. Machine contracts, task seeds, QA cases and executable reference checks accompany this document in the specification package. Implementation, physical proof, credential provider qualification and deployment evidence remain distinct from specification validation. Revision 1.1.1 integrates the single Astro Cloudflare Worker deployment into the component chapters, machine readable tasks, QA cases, and release gates. Both production hostnames and permitted Astro HTTP endpoints share one Worker</p><p>per environment. Protocol bytes, API version 1, schemas, fixtures, and requirement counts remain unchanged. The bundled IOS QUICKSTART.md supplies the future native client implementation prompt against these same contracts. Product direction and delivery baseline manifest.page is an account free digital zine editor and reader. A writer creates a publisher identity with a passkey, organizes publications, writes Markdown through a rich editor or source view, and distributes immutable editions through complete URL fragments or portable files. The receiving browser verifies the</p><p>supplied artifact and renders semantic content directly. A selected signed catalog connects publications and editions without a content resolver. The product should feel like a small independent press a readable page, an identifiable masthead, a compact edition history, and a link passed from person to person. Bear Blog supplies the editorial simplicity; the dead drop and number station references inform circulation, compact provenance, and restraint. The interface should remain welcoming and legible. Cryptographic details belong in an expandable provenance view</p><p>and clear publishing review. This is the complete v1 implementation</p>\",\"kind\":\"document\",\"mediaType\":\"text/html\",\"policy\":\"manifest-html/1\",\"v\":1}",
+      "utf8Bytes": 2047,
+      "digest": "3CLqTr7elgkyLEva9mCX-Xelcbuobo4fKTRqjoIUc9Y",
+      "derivation": "SHA-256(\"manifest:record:1\" NUL canonical)"
+    },
+    {
+      "rule": "MP2-013",
+      "name": "Head v2, size 9",
+      "canonical": "{\"createdAt\":\"2026-11-21T10:09:30.000Z\",\"kind\":\"head\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"revision\":9,\"root\":\"f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws\",\"size\":9,\"v\":2}",
+      "utf8Bytes": 321,
+      "digest": "wGk9YGLobjIfM6g0ywD9E533rLG_qUnlchHoOnx7hm0",
+      "derivation": "SHA-256(\"manifest:head:2\" NUL canonical)"
+    },
+    {
+      "rule": "MP2-016",
+      "name": "Page of editions 1..32",
+      "canonical": "{\"editions\":[{\"assetHashes\":[],\"createdAt\":\"2024-03-12T13:51:45.078Z\",\"documentHash\":\"3CLqTr7elgkyLEva9mCX-Xelcbuobo4fKTRqjoIUc9Y\",\"kind\":\"edition\",\"previous\":null,\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":1,\"sourceHash\":null,\"title\":\"Letters from the second radio\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-03-23T23:46:11.499Z\",\"documentHash\":\"TwevOuSfU5a7sbDcJE6_5cIk-8YKDtP8mRXzrqhXlhw\",\"kind\":\"edition\",\"previous\":\"alrK-svfSYcuWn1RgVwAj8FDjd0M_MJiOn0bzHru-KE\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":2,\"sourceHash\":null,\"title\":\"What the ferry remembers\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-03-30T13:34:49.671Z\",\"documentHash\":\"8bHdrDO0IC0xhXPRAh1XNzYqY51WQmZMWhumDOR66_I\",\"kind\":\"edition\",\"previous\":\"Xml48nOUkQ-oN3E58uN70g1k4dfA6Ozan4wnEBUkFWg\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":3,\"sourceHash\":null,\"title\":\"What the radio remembers\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-04-03T21:38:41.768Z\",\"documentHash\":\"wPd7a3JDd5M82G2Zl1yDzlQCgDuXzH6rJDv57Zua_wA\",\"kind\":\"edition\",\"previous\":\"PCK9h2Rs0Cj4zr1nNnQoeX-MmFFsZxUr586clXCueT0\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":4,\"sourceHash\":null,\"title\":\"Letters from the late river\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-04-12T07:00:38.158Z\",\"documentHash\":\"27FlG31L4F4gLi30JoZm0CC_MAzvOIlM9p2o5ASVMVo\",\"kind\":\"edition\",\"previous\":\"zkGbytwt5fQ1TN6Mg66AabP1VtRh5-FUskw_Nq3v0Cw\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":5,\"sourceHash\":null,\"title\":\"Between the neighbours and the maps\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-04-21T11:40:04.208Z\",\"documentHash\":\"JIrczJbpgBG0sZrxs0SsZg1JZb5fii_93CWgjRZVFgE\",\"kind\":\"edition\",\"previous\":\"ebyJyit381l6nnZJ-QumT8GVYPhLBzhMS_dtj4JzldQ\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":6,\"sourceHash\":null,\"title\":\"Letters from the common weather\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-04-29T14:48:28.962Z\",\"documentHash\":\"asPHnTfux4psh0Iph39V-fOtPLoMvDa0_2p0jm74inc\",\"kind\":\"edition\",\"previous\":\"UvHGBHN-58MxksIosEDC2cUkJZzPJYFD-NgM4yC4Ows\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":7,\"sourceHash\":null,\"title\":\"Notes on the unfinished trains\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-05-04T03:00:38.855Z\",\"documentHash\":\"o5UtDOfEzphkrgxZ4thuT8xnku6vN8llcxKrHTsbyrw\",\"kind\":\"edition\",\"previous\":\"7-WivpnZE0pS7fnagFR_2ltNFAHium9JFp2fbI57v3M\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":8,\"sourceHash\":null,\"title\":\"How we fixed the bread\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-05-07T23:41:11.249Z\",\"documentHash\":\"bDFkh_GOxpHW-hdAi0nnK8mDMzez26Fj7a3OEa_vxW0\",\"kind\":\"edition\",\"previous\":\"2NhvUSuvVgQP3FjJT6r8L_R-vOzaPSXqqCY7cC9PX7c\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":9,\"sourceHash\":null,\"title\":\"What the river remembers\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-05-18T11:38:07.587Z\",\"documentHash\":\"8d1S_hbTmKzHOZvCFYwXtROIBGJGtEQ6i_U_oEjSbdI\",\"kind\":\"edition\",\"previous\":\"V25o29x7n2nNbPeIVKjnCc0zYuXpbUxqqDbmUmdWoRo\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":10,\"sourceHash\":null,\"title\":\"Letters from the late library\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-05-31T19:23:59.763Z\",\"documentHash\":\"Dh9g_e_BYQq4_pFq_EEVgQNA3bOWWlLESdiN-hhP3us\",\"kind\":\"edition\",\"previous\":\"lJPQmDhv0q0H65FYHDRvNRgbPpJogZ9L4JbbWu6CGL4\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":11,\"sourceHash\":null,\"title\":\"A long guide to archive\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-06-06T00:28:24.599Z\",\"documentHash\":\"J4xxTl78Wu0PHXLIpALLnF_ZcxAYbXz3PPgdL35lErY\",\"kind\":\"edition\",\"previous\":\"Toh19EX-DjHMz_M2A_Q3xDMKFr6HjYbnSbut3HySkbE\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":12,\"sourceHash\":null,\"title\":\"Letters from the lost garden\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-06-19T09:02:09.200Z\",\"documentHash\":\"YkQ5XNuC8cJNqqKEAlZI7Ksh51q0hszbK2H9tCCfA7Y\",\"kind\":\"edition\",\"previous\":\"qAgkTq7P058ORfZzAHPmFjx9FAImmAQIFFlDJM0MdJY\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":13,\"sourceHash\":null,\"title\":\"What the weather remembers\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-07-02T14:50:39.082Z\",\"documentHash\":\"iqkaD7EUxk_c_ZRyJds9rRgIgoXajZv48xlUvk-n1qE\",\"kind\":\"edition\",\"previous\":\"LY5nUIOanWmlAuU_57rAUGfTZYA9c7dH7oQ8RxpdE_8\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":14,\"sourceHash\":null,\"title\":\"Letters from the unfinished bread\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-07-14T12:04:08.771Z\",\"documentHash\":\"fUz9HAGPATdfrIAvmyRicQTOoRey4L813aNrKc06dRI\",\"kind\":\"edition\",\"previous\":\"HECwVrf3cvMZ3oC3sby1Q44zyzUxHQ57T1KQDYOprfI\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":15,\"sourceHash\":null,\"title\":\"What the trains remembers\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-07-22T08:08:04.330Z\",\"documentHash\":\"tDt3KypN2iNd3rzjr8bRGtIXF6yQlJqJIRyXFtjo_uc\",\"kind\":\"edition\",\"previous\":\"stWuf49LLg325q13XFp2zIOWwkQQMWY_xx0xCyT8mZE\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":16,\"sourceHash\":null,\"title\":\"Between the letters and the ferry\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-07-23T05:38:37.984Z\",\"documentHash\":\"Hpb1p4263pbF7fyNZKjW8mbSIJgDLKX3zYcPo0onzQA\",\"kind\":\"edition\",\"previous\":\"QvZFnR7XuQIheTqd6hNP2yLwv-HgcCTqt5fjMPMXyqA\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":17,\"sourceHash\":null,\"title\":\"Between the chorus and the harbour\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-07-31T10:58:25.689Z\",\"documentHash\":\"Twt9wtk2Oyv9rGiUGnMMYsgoFw7Q2U9MztHIlzG2oqY\",\"kind\":\"edition\",\"previous\":\"5DdwPdHkzdQ834mUfOq1o627f-vVeNpOMkHHsg0lAts\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":18,\"sourceHash\":null,\"title\":\"Letters from the unfinished river\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-08-01T23:40:56.844Z\",\"documentHash\":\"i8Hhocwk8O1misQVbnzMzjNDj9VV6AYhxZhpO_xoNZs\",\"kind\":\"edition\",\"previous\":\"L9ydjbru8yHgw7wkZ6UzYNEEXTeA44oIre5elBfkYQ0\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":19,\"sourceHash\":null,\"title\":\"Letters from the late photographs\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-08-06T04:59:54.389Z\",\"documentHash\":\"61KtyO-yo9XScBRriMmW_7JVqp-Jkl4ZhE8J0MiHHo8\",\"kind\":\"edition\",\"previous\":\"z7jilWil0S1y0IvSZ7priMXJYgvFGytrEyiI5QjiQUM\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":20,\"sourceHash\":null,\"title\":\"Quiet workshop, chorus\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-08-14T07:21:29.250Z\",\"documentHash\":\"Mcv4JqfBQzzmyDaiWzMt3ho-c7SYzhUc8hBsMspCF1Q\",\"kind\":\"edition\",\"previous\":\"rEQuolIxREUa3tphlSx7oBAi32Mk6SjfHES_DRHRLHg\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":21,\"sourceHash\":null,\"title\":\"What the tide remembers\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-08-26T20:17:18.430Z\",\"documentHash\":\"bj-809Er64OcTnwshSjRAXizL1dbmPAnsQ_7hRejtVU\",\"kind\":\"edition\",\"previous\":\"QZu5yqqY3y_r_WsvSvnpacAwda3XwtMc6Ad8d3eca5g\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":22,\"sourceHash\":null,\"title\":\"A open guide to trains\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-08-29T09:59:22.372Z\",\"documentHash\":\"FNnJ6UnAo_InFjPqzsWkesedYrL3FflIqGdPd3KIzzc\",\"kind\":\"edition\",\"previous\":\"e8ne7JW6PS7VO1PvnZ-Ke3fLvxn2tddS9Y0lWyUQfYs\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":23,\"sourceHash\":null,\"title\":\"On bread\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-09-08T15:42:01.318Z\",\"documentHash\":\"-eH6e7etPW42lYP67jvAK5mncfNs1PHrkOWjuz-dZks\",\"kind\":\"edition\",\"previous\":\"wii4EOpH1_GjOY76kTc4P8-IooSHdYHIUOBgNbRVVw4\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":24,\"sourceHash\":null,\"title\":\"What the ferry remembers\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-09-14T01:06:24.842Z\",\"documentHash\":\"s1C68SzSLFs0p_2tErJJp1wYkqea8lRMYaoePGqaTSw\",\"kind\":\"edition\",\"previous\":\"baNQz9hYEfRyREdrKAR09rVSLo3Nl9QdRcsePIfGmjE\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":25,\"sourceHash\":null,\"title\":\"How we fixed the archive\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-09-16T05:44:13.545Z\",\"documentHash\":\"aFSu7Aw35Ta6FPgTQ4V9tVXAsxQzSq18HfxxIUzpg70\",\"kind\":\"edition\",\"previous\":\"yYLBFcoeD5qN_m5KxQDBVBPKCHbz_lF2DJvddwkw20Y\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":26,\"sourceHash\":null,\"title\":\"How we fixed the letters\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-09-26T21:40:06.372Z\",\"documentHash\":\"dwZnT97vummkmr_hKCnThGRHSmg0sAlG-dgZFIqjONk\",\"kind\":\"edition\",\"previous\":\"aZ8w8liCTivKR3Dg3EQPmdpZcrSbpnNk3JXKiPrsAlA\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":27,\"sourceHash\":null,\"title\":\"A wild guide to harbour\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-10-05T12:22:56.359Z\",\"documentHash\":\"1BTMlwOHTbDdGyqg6PUt43D25UAJTeKF7pL0j3AuLew\",\"kind\":\"edition\",\"previous\":\"8nmYO_B6HZ2WNp9XMBytkpnrkIfQZ7MoCBFYHSllDcY\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":28,\"sourceHash\":null,\"title\":\"Notes on the long river\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-10-11T02:27:24.884Z\",\"documentHash\":\"dBoJcw83R748rDdskpw96XFdIE08aiPpvnw2ztQfOfk\",\"kind\":\"edition\",\"previous\":\"f8HDS5pP3b9g_vm44-sQINJyloQUBBg9lpaW-wG-o1U\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":29,\"sourceHash\":null,\"title\":\"What the tide remembers\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-10-21T07:34:47.692Z\",\"documentHash\":\"qLng9VmEU_-JzBAhvxVuDVdcfjfay9ZNki2st5OwGcM\",\"kind\":\"edition\",\"previous\":\"vhpxHnZ382OLYXlbLVGNNINiiJqZaSYB32WbcuIvIl4\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":30,\"sourceHash\":null,\"title\":\"Notes on the local market\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-11-02T01:15:35.600Z\",\"documentHash\":\"cWZHlN9mFrkueAACS0NIAo5BxEX3tRnOAfc281bxSkU\",\"kind\":\"edition\",\"previous\":\"jTtGVW220JCNqtp5MK58srVdFzl6sMwR_rJnftHEF-M\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":31,\"sourceHash\":null,\"title\":\"Letters from the quiet workshop\",\"v\":1},{\"assetHashes\":[],\"createdAt\":\"2024-11-02T17:44:54.738Z\",\"documentHash\":\"1MRVyAaDkx8bgMVg-q90huFezxI9CqeoH4hJcjwE8Zw\",\"kind\":\"edition\",\"previous\":\"LAtg86WLU6ux-LVrg3Jy-GvcL88CWs01V6yoSdYUC7g\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"publicationId\":\"ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc\",\"publisherId\":\"gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E\",\"sequence\":32,\"sourceHash\":null,\"title\":\"A northern guide to field\",\"v\":1}],\"kind\":\"page\",\"v\":2}",
+      "utf8Bytes": 14520,
+      "digest": "S6v7h0mJjnLcbQ8OdPDqv6Tx0XM6rE1tRyNuv3biEco",
+      "derivation": "RFC 9162 MTH over the raw record hashes of `editions`"
+    },
+    {
+      "rule": "MP2-017",
+      "name": "Node over leaves 0..63",
+      "canonical": "{\"kind\":\"node\",\"left\":\"S6v7h0mJjnLcbQ8OdPDqv6Tx0XM6rE1tRyNuv3biEco\",\"right\":\"5ZynZH4uGvqk7zKiBbaqnQX9qx00LbiDS_fziK8KaK8\",\"v\":2}",
+      "utf8Bytes": 128,
+      "digest": "3JZ2xYwfG8YBnb7Vjw43xsOZS-A2j2LrPoIl9CqI6I0",
+      "derivation": "SHA-256(0x01 || left || right)"
+    },
+    {
+      "rule": "MP2-018",
+      "name": "Frontier of a size-9 tree",
+      "canonical": "{\"kind\":\"frontier\",\"peaks\":[\"XsVLMgsKirufA-41z8Iy4xQnBWRQcTJIx2udSE1heiM\",\"WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s\"],\"v\":2}",
+      "utf8Bytes": 127,
+      "digest": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+      "derivation": "right fold of peaks: H(p1, H(p2, ... pk)) with H(l, r) = SHA-256(0x01 || l || r); equals the head root"
+    }
+  ]
+}

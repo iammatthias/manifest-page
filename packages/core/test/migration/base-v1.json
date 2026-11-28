@@ -1,0 +1,621 @@
+{
+  "database": "manifest-studio-author",
+  "version": 1,
+  "commit": "ed97617da465fe4004c82238e88b24820a634b86",
+  "projectId": "8547183b-d02d-4a31-a524-f1dfb0a6d56f",
+  "publicationId": "PsWum0S1HHQluAG9j_NVjVvLqL47a4eeC_YX2L41NuA",
+  "editionId": "xKmUHqZ2huFDC-umZY_Noiz1zz4vjytilv7ReEdD_jw",
+  "drafts": {
+    "published": "36bf2913-6a4c-489c-971c-d16a5c7b9ad8",
+    "pending": "6836368f-ccf3-4d73-b582-fcb00f95e326"
+  },
+  "stores": [
+    {
+      "name": "authorities",
+      "keyPath": null,
+      "autoIncrement": false,
+      "indexes": [
+        {
+          "name": "publisherId",
+          "keyPath": "certificate.body.publisherId",
+          "unique": false,
+          "multiEntry": false
+        }
+      ],
+      "entries": [
+        [
+          "qooup100ZBF5mCpJxRlpYWd5Lkuk3hwKXCrMfXWLYUo",
+          {
+            "hash": "qooup100ZBF5mCpJxRlpYWd5Lkuk3hwKXCrMfXWLYUo",
+            "certificate": {
+              "body": {
+                "v": 1,
+                "kind": "authority",
+                "publisherId": "p5IHMJEsUkPWaChTYldvbLXm13W0fo6jmDuQupWB4Vs",
+                "publisherHash": "AAHMiAUXjocKO1lVsF93NeGcOVAjqWi0teXBRg3FPoA",
+                "epoch": 0,
+                "previous": null,
+                "activeKeys": [
+                  {
+                    "keyId": "ib12-jir7TqyyaPXxvGZCo-HTQToMgEfMC4uEysYrHE",
+                    "credentialId": "4R_oPbmRG4F1F5zfK3-OUw",
+                    "publicKey": {
+                      "alg": "ES256",
+                      "crv": "P-256",
+                      "x": "fmpPaB0tWevZRvbOQaM2BLTyxtTbdH5wnwIS8vjf4eU",
+                      "y": "IleAVMWSCcfTB5WUJJ6lts9OoeLoFTcqmuxmF-iXRwo"
+                    }
+                  }
+                ],
+                "createdAt": "2026-11-21T10:00:01.000Z"
+              },
+              "approvals": [
+                {
+                  "profile": "webauthn-es256-v1",
+                  "purpose": "authority",
+                  "commitmentHash": "qooup100ZBF5mCpJxRlpYWd5Lkuk3hwKXCrMfXWLYUo",
+                  "keyId": "ib12-jir7TqyyaPXxvGZCo-HTQToMgEfMC4uEysYrHE",
+                  "nonce": "JKCLHiUslCcUfYOW9HeHkIeRbYRJ7J59ol08w9_edxI",
+                  "credentialId": "4R_oPbmRG4F1F5zfK3-OUw",
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVTFZWnVfVE5RRE82TE83QmJZcHFQV3BNWmoxSVF1aTl3bzNndlpBMHhNOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+                  "signature": "MEUCIEIeXsufBIvQw56hjibYYENMmVLMow3B_bNrqdFMT704AiEAxqVhHAfQqvnHUH7hXo-502KzYZZLxKoHm5PUN0atNuI"
+                }
+              ]
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "name": "drafts",
+      "keyPath": null,
+      "autoIncrement": false,
+      "indexes": [],
+      "entries": [
+        [
+          [
+            "8547183b-d02d-4a31-a524-f1dfb0a6d56f",
+            "36bf2913-6a4c-489c-971c-d16a5c7b9ad8"
+          ],
+          {
+            "id": "36bf2913-6a4c-489c-971c-d16a5c7b9ad8",
+            "publicationId": "PsWum0S1HHQluAG9j_NVjVvLqL47a4eeC_YX2L41NuA",
+            "title": "Issue one",
+            "markdown": "# Issue one\n\nWe walked to the river.",
+            "assetHashes": [],
+            "revision": 0,
+            "createdAt": "2026-11-21T10:00:04.000Z",
+            "updatedAt": "2026-11-21T10:00:04.000Z"
+          }
+        ],
+        [
+          [
+            "8547183b-d02d-4a31-a524-f1dfb0a6d56f",
+            "6836368f-ccf3-4d73-b582-fcb00f95e326"
+          ],
+          {
+            "id": "6836368f-ccf3-4d73-b582-fcb00f95e326",
+            "publicationId": "PsWum0S1HHQluAG9j_NVjVvLqL47a4eeC_YX2L41NuA",
+            "title": "Issue two",
+            "markdown": "# Issue two\n\nWe walked back.",
+            "assetHashes": [],
+            "revision": 0,
+            "createdAt": "2026-11-21T10:00:08.000Z",
+            "updatedAt": "2026-11-21T10:00:08.000Z"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "preparations",
+      "keyPath": null,
+      "autoIncrement": false,
+      "indexes": [],
+      "entries": [
+        [
+          [
+            "8547183b-d02d-4a31-a524-f1dfb0a6d56f",
+            "iWYOK6df9AhXyk2CWDMeengOgu3fhoDdpmfoNqXEmOE"
+          ],
+          {
+            "preparationId": "iWYOK6df9AhXyk2CWDMeengOgu3fhoDdpmfoNqXEmOE",
+            "binding": {
+              "snapshotHash": "MEOVWCWoE5r-VY6QbeZ9XUtxJ2ZKbDVqdIXEcpe3d5Q",
+              "draftId": "6836368f-ccf3-4d73-b582-fcb00f95e326",
+              "draftRevision": 0,
+              "projectRevision": 5,
+              "settingsRevisions": [
+                {
+                  "publicationId": "PsWum0S1HHQluAG9j_NVjVvLqL47a4eeC_YX2L41NuA",
+                  "revision": 0
+                }
+              ],
+              "authorityHash": "qooup100ZBF5mCpJxRlpYWd5Lkuk3hwKXCrMfXWLYUo",
+              "expectedHead": "3cqMHMsgy7cux7yJZDuUj2UUqS6uUSDwsrDC-KAKvso",
+              "policyVersion": "manifest-policy/1",
+              "outputFormat": "url"
+            },
+            "records": [
+              {
+                "hash": "AAHMiAUXjocKO1lVsF93NeGcOVAjqWi0teXBRg3FPoA",
+                "record": {
+                  "v": 1,
+                  "kind": "publisher",
+                  "publisherId": "p5IHMJEsUkPWaChTYldvbLXm13W0fo6jmDuQupWB4Vs",
+                  "foundingKey": {
+                    "keyId": "ib12-jir7TqyyaPXxvGZCo-HTQToMgEfMC4uEysYrHE",
+                    "credentialId": "4R_oPbmRG4F1F5zfK3-OUw",
+                    "publicKey": {
+                      "alg": "ES256",
+                      "crv": "P-256",
+                      "x": "fmpPaB0tWevZRvbOQaM2BLTyxtTbdH5wnwIS8vjf4eU",
+                      "y": "IleAVMWSCcfTB5WUJJ6lts9OoeLoFTcqmuxmF-iXRwo"
+                    }
+                  },
+                  "createdAt": "2026-11-21T10:00:01.000Z"
+                }
+              },
+              {
+                "hash": "XIYw0hyWRNEZiAmwtMd9Cyd_EWDIo3_tgdXq474Inj0",
+                "record": {
+                  "v": 1,
+                  "kind": "document",
+                  "mediaType": "text/html",
+                  "policy": "manifest-html/1",
+                  "html": "<h1 id=\"zine-issue-two\">Issue two</h1><p>We walked back.</p>"
+                }
+              },
+              {
+                "hash": "rxMdUoiHI2idpDc9RhO4dh5EzA5uXoiVWAE7y2SnU88",
+                "record": {
+                  "v": 1,
+                  "kind": "edition",
+                  "publisherId": "p5IHMJEsUkPWaChTYldvbLXm13W0fo6jmDuQupWB4Vs",
+                  "publicationId": "PsWum0S1HHQluAG9j_NVjVvLqL47a4eeC_YX2L41NuA",
+                  "sequence": 2,
+                  "previous": "xKmUHqZ2huFDC-umZY_Noiz1zz4vjytilv7ReEdD_jw",
+                  "title": "Issue two",
+                  "createdAt": "2026-11-21T10:00:10.000Z",
+                  "publicationHash": "4EUsf3Acy6h7IOsg_HqRwErslt3BcHqJne8odcV_4p4",
+                  "documentHash": "XIYw0hyWRNEZiAmwtMd9Cyd_EWDIo3_tgdXq474Inj0",
+                  "assetHashes": [],
+                  "sourceHash": null
+                }
+              },
+              {
+                "hash": "0ZREE7pp8D6jrJoSiRNgz5wTXs4OZwnPzHMGRx2Q0PU",
+                "record": {
+                  "v": 1,
+                  "kind": "manifest",
+                  "publisherId": "p5IHMJEsUkPWaChTYldvbLXm13W0fo6jmDuQupWB4Vs",
+                  "createdAt": "2026-11-21T10:00:10.000Z",
+                  "publications": [
+                    {
+                      "publicationId": "PsWum0S1HHQluAG9j_NVjVvLqL47a4eeC_YX2L41NuA",
+                      "publicationHash": "4EUsf3Acy6h7IOsg_HqRwErslt3BcHqJne8odcV_4p4",
+                      "head": "rxMdUoiHI2idpDc9RhO4dh5EzA5uXoiVWAE7y2SnU88",
+                      "editions": [
+                        {
+                          "editionHash": "xKmUHqZ2huFDC-umZY_Noiz1zz4vjytilv7ReEdD_jw",
+                          "sequence": 1,
+                          "title": "Issue one",
+                          "createdAt": "2026-11-21T10:00:06.000Z"
+                        },
+                        {
+                          "editionHash": "rxMdUoiHI2idpDc9RhO4dh5EzA5uXoiVWAE7y2SnU88",
+                          "sequence": 2,
+                          "title": "Issue two",
+                          "createdAt": "2026-11-21T10:00:10.000Z"
+                        }
+                      ]
+                    }
+                  ],
+                  "featuredEdition": null
+                }
+              },
+              {
+                "hash": "4EUsf3Acy6h7IOsg_HqRwErslt3BcHqJne8odcV_4p4",
+                "record": {
+                  "v": 1,
+                  "kind": "publication",
+                  "publisherId": "p5IHMJEsUkPWaChTYldvbLXm13W0fo6jmDuQupWB4Vs",
+                  "publicationId": "PsWum0S1HHQluAG9j_NVjVvLqL47a4eeC_YX2L41NuA",
+                  "seed": "1pl6Q5sHya3x5KQaEY-ydcO8Kq59XZlhyg8v03Kl6CY",
+                  "revision": 1,
+                  "previous": null,
+                  "title": "Field Notes",
+                  "description": "A zine about walking.",
+                  "branding": {
+                    "version": 1,
+                    "palette": "newsprint",
+                    "typeface": "serif",
+                    "layout": "folio",
+                    "accent": "#9AA5F3",
+                    "publisherMark": true
+                  },
+                  "rssEnabled": false
+                }
+              }
+            ],
+            "snapshot": {
+              "v": 1,
+              "kind": "snapshot",
+              "publisherId": "p5IHMJEsUkPWaChTYldvbLXm13W0fo6jmDuQupWB4Vs",
+              "publisherHash": "AAHMiAUXjocKO1lVsF93NeGcOVAjqWi0teXBRg3FPoA",
+              "authorityHash": "qooup100ZBF5mCpJxRlpYWd5Lkuk3hwKXCrMfXWLYUo",
+              "manifestHash": "0ZREE7pp8D6jrJoSiRNgz5wTXs4OZwnPzHMGRx2Q0PU",
+              "treeRoot": "0marRDuvd-wmLxWXocsGUpyTQ-N782SudreOqsjU5lA",
+              "leafCount": 5,
+              "sequence": 2,
+              "previous": "3cqMHMsgy7cux7yJZDuUj2UUqS6uUSDwsrDC-KAKvso",
+              "createdAt": "2026-11-21T10:00:10.000Z"
+            },
+            "createdAt": "2026-11-21T10:00:10.000Z"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "projects",
+      "keyPath": null,
+      "autoIncrement": false,
+      "indexes": [],
+      "entries": [
+        [
+          "8547183b-d02d-4a31-a524-f1dfb0a6d56f",
+          {
+            "id": "8547183b-d02d-4a31-a524-f1dfb0a6d56f",
+            "label": "Press",
+            "revision": 5,
+            "createdAt": "2026-11-21T10:00:02.000Z",
+            "updatedAt": "2026-11-21T10:00:09.000Z",
+            "selectedSnapshotHash": "3cqMHMsgy7cux7yJZDuUj2UUqS6uUSDwsrDC-KAKvso"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "publications",
+      "keyPath": null,
+      "autoIncrement": false,
+      "indexes": [],
+      "entries": [
+        [
+          [
+            "8547183b-d02d-4a31-a524-f1dfb0a6d56f",
+            "PsWum0S1HHQluAG9j_NVjVvLqL47a4eeC_YX2L41NuA"
+          ],
+          {
+            "publicationId": "PsWum0S1HHQluAG9j_NVjVvLqL47a4eeC_YX2L41NuA",
+            "seed": "1pl6Q5sHya3x5KQaEY-ydcO8Kq59XZlhyg8v03Kl6CY",
+            "title": "Field Notes",
+            "description": "A zine about walking.",
+            "branding": {
+              "version": 1,
+              "palette": "newsprint",
+              "typeface": "serif",
+              "layout": "folio",
+              "accent": "#9AA5F3",
+              "publisherMark": true
+            },
+            "rssEnabled": false,
+            "settingsRevision": 0,
+            "frozenPublicationHash": "4EUsf3Acy6h7IOsg_HqRwErslt3BcHqJne8odcV_4p4",
+            "head": "xKmUHqZ2huFDC-umZY_Noiz1zz4vjytilv7ReEdD_jw"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "publishers",
+      "keyPath": null,
+      "autoIncrement": false,
+      "indexes": [
+        {
+          "name": "publisherId",
+          "keyPath": "publisherId",
+          "unique": true,
+          "multiEntry": false
+        }
+      ],
+      "entries": [
+        [
+          "8547183b-d02d-4a31-a524-f1dfb0a6d56f",
+          {
+            "publisherId": "p5IHMJEsUkPWaChTYldvbLXm13W0fo6jmDuQupWB4Vs",
+            "publisherHash": "AAHMiAUXjocKO1lVsF93NeGcOVAjqWi0teXBRg3FPoA",
+            "displayLabel": "Night Shift Press",
+            "userHandle": "HfoXZOe7IYBbQiI7hlyMZk41xoWhE9ZEK1h9lXcwe5A",
+            "selectedAuthorityHash": "qooup100ZBF5mCpJxRlpYWd5Lkuk3hwKXCrMfXWLYUo",
+            "credentials": [
+              {
+                "keyId": "ib12-jir7TqyyaPXxvGZCo-HTQToMgEfMC4uEysYrHE",
+                "label": "Synthetic key",
+                "transports": []
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "receipts",
+      "keyPath": null,
+      "autoIncrement": false,
+      "indexes": [],
+      "entries": [
+        [
+          [
+            "8547183b-d02d-4a31-a524-f1dfb0a6d56f",
+            "cdd28a4c-e418-4610-ac0c-0596ae625c0b"
+          ],
+          {
+            "editionId": "xKmUHqZ2huFDC-umZY_Noiz1zz4vjytilv7ReEdD_jw",
+            "outputFormat": "url",
+            "outputBytes": "H4sIAAAAAAAA_-WYadOiSBLHv8oTtW91mkO8orcjEFFAxQfk3pkwOAopBYpbcaK_-wbqOP309O5O98z2TsT6xuBIqMz85b8y-Rm4dRXhAlUtF7koBdN__AzcLCtw48bl_aiuIphWyHcrXMzdygVTkNU5Y1lZdiTGZ-tC0bGgHUvD888XeT8SPBKqg7ORHZhWOyzY7qeAHvBjBNOqe4K028pgCmArEdCaxeIRo4AykG0ZhLsc1A5lECI6I5uKIm95ib0kuN1jaAvHTI3Q4BlV5ceUxo9pJZEcX1goBj2TzQRfdsaCdLWY9q5yGsTZbCNE8pYTSzGZtK4ZZB4Sh2ISEYEwu27RuPFplXSWcbNOyMhL4sSxZGKdziKH0tGak45-Mrn6xK-2TrIofcqYdP7gJEFVAtNKcMsITEGOcZ2RBOHMFkzCZdJFjTPbDJj1qT7R0XllccUmtMy1rePOvIBBF1c3FgMwBQN1j1-9RF0OFuSCuYYrur_Vz6AHTrC93YA8kuofUTHS8rZ1X61Ls3Q43Bc0RcObAx9uuEHNt6VdCDzogRSnPgRTIK24tYD0MuZ8PbS35kSAwkmEqmer0khiJjgmxufJHgYXEfRAVuAQxZ3dGXpd4tM-LClm2G_I7mpdZLjsrj6hAT1QokPqVnXRnd_wOifyIrTKOpyJjXJmhtERebbNy5vEWG_wmZ7tPbnIg8VGGxEDFvHsJTcigQ2VvEkFXRhFFu4zBLW62o6zvqywkDCvuky4lVyL4ONPPeDhoAXTn4HrV6iBK9jeMf3vhjOrvRj5K3h_c3wAU8DvKGZ4y2MDpuC1fz-6gCkIk-zVnRGVCRtHbbyt4m6o2VprL5XmBQJzTs_ibtwcwwHUQQ-0YArEGLLGxtxxfqjNGFOXpGFclZMthmu80Pw8qS_Joo8s9YzBxy4IfgHdCgZsBaaAIqhhnyT7FKmRxJQgpgT5A0EQDugBmGE_AlOiB04oDT5LXFbABuG6BNO0juOHj2UEiwfOLCtsEKtbR-yvtmRslIsJLcOlvzXYY24iooLWTD3Qi1fMgk-sb9HNGFHYSHypn15Nl4s0Ow4ab20lJG0SIR4ek3mt1Jk5Gxgl6IEGTMmbW4_lXd0K4fQW6r-M-HhE5vhHhVRoY60TQSSTarbVHU2dO5VuZleXDK7aPMicOJNlSh4GhJyvNZkwdt9HfGg_3wib8tCO_PoyaiVnXutHStfz3bDWd_NzWcy5_opdNeX3E59FLbGcJJB2Jio1k0SbdQDFCapofBj7oTnP22hOrUko-fZXiE-ZulkZ4epL2rMYV-SGZKRdWY_QjHVyVebSeRr2GZMxW2tNOZ51uHjG1mY77anFCW07blWa_MhzzKtAS9Sc8aGYjC1B5u1EdizB81RycwIfn0Xk1WkQQ9ADBfRxEdz1J_qmoikwDjvOURrAy61QS-TFKD10DwUFx4eqT20n_V0ZhWjPug7DHIaxBZXZ-KQcML0V9kaguFaH-HJ2zJftzM5WF9Y9tRnH8JNa0a3o-npaUYNT1GxHaKROlLLLkbQqVyYt8o33irZ0SPD71KeUVz-kJpZkKhc22unnuasppxL89PEXX7u1_k7tCXGdBig9PETz_0ifn6A8NfFP0cfeE7JFEgtr35vJysQcuUe3L45H9UaV4EHbVYa91hMel0FF9qH4BcjIt5CZZ2c75mxS21HkQRtx3NHTXoujNDDyMrl6_Ha396SlaTEy_stANnxCBm_lH_ABum8Z963sEf_ETVEIy-oJyG1fudcrvFs8m4ff87aHzUNxL6tEF3KHiurFnOvXiWPvZYyu5PU6aI5theJmpEI-mO-PHdclzGt4k0WyBypU3YROLMsavuAU3jqbCLrBVz_3E8ce6xrwehnSrN8Oo5G4LQ97IVfPfFHGFT3zhVxK4RgHvrEfZIO39jcyX0uzTogdKQhKXLPLyXEvG0ejWefrwcgdQMjtbYtaD0i5Zm-L_jO5dtlTzrJItwW4WPs1B1OnLhLPVsM8HY8OB9ah-yq1YylK_wLX1FuuVV8-WtqSCKvQpMxNMCdGwaqFp0aoiBmK1p4W7BbhxsH4AHpgO2Ake0UbRURQUIHHS6SfF2o5lJyavxABzlJGv9atL230P8R1VCUxmIL3EfmCgr__CK4ohX3UYdDHKfwRfHgi8f5dRH54n30w4cvZjU8weKnwSxXBlwI1sPjh_bvsA3iSHmC_7poB0AMJDJCrtVnHVwUv1bvbK3sgwzHy20-qot9deEd-IQ9fSeBneaDf5iHe5Or6OgzGpp5zMc8GseInIyLVLOrcOGtFPOy22wmN8uX5O-bBLUt4a51gt8j_2FE_JeCXQAvfQuwjWQ8Z-Vct-P-omP9YKb-RtxLXhQ_vHtwd-63g_Za6r3T1M-oGb6kb0aI6abhUrLcF7C8Xk9Yza_d0nAsjMSWI06AqmqvikSyLPyPDK9xb33KfMf2uqKbgbxOWZRY06IHYbXHdnQpxjLodMXNjWFWdcyk8l1mBblX4jOXGLU5gWhU17IGqzWDo3lrjEhYo7IIAi_K2cZEfeyCApV-g7L6TAfalE4cX18N1dZMAlB5--JWiT3L970n6ziR0C3m41ANFWfKp68UwANPQjUvYkdIdADKLhwpTCq1LX5iV4vJ2vw387XiVMxPLiaP2MG4IehUPuW42-IWfBYJx8CLjCr6ZG58jwWNkvI243_pV5vfIwCMHn4wiMXRDDtcdLUzvqbHCtzVs8C8ymL9tWgoIVdwFGSyKva6YmKI5Nc2u-kSSTnET-GlzSDY2cTJPp0AR1Tmra12p3tL0-PsnOKNp5nEUAAA",
+            "outputDigest": "ATx7U0bEo6RGm_BzGs7kQG7CkGgAlDUP6zTiFu0XtyM",
+            "selectedEditionId": "xKmUHqZ2huFDC-umZY_Noiz1zz4vjytilv7ReEdD_jw",
+            "requestId": "cdd28a4c-e418-4610-ac0c-0596ae625c0b",
+            "preparationId": "0XEL5bLMx9Rt62A6IjiyDNWhXmeJwTFbPv6cj16mU8g",
+            "snapshotHash": "3cqMHMsgy7cux7yJZDuUj2UUqS6uUSDwsrDC-KAKvso",
+            "committedRevision": 4
+          }
+        ]
+      ]
+    },
+    {
+      "name": "records",
+      "keyPath": null,
+      "autoIncrement": false,
+      "indexes": [],
+      "entries": [
+        [
+          "4EUsf3Acy6h7IOsg_HqRwErslt3BcHqJne8odcV_4p4",
+          {
+            "hash": "4EUsf3Acy6h7IOsg_HqRwErslt3BcHqJne8odcV_4p4",
+            "record": {
+              "v": 1,
+              "kind": "publication",
+              "publisherId": "p5IHMJEsUkPWaChTYldvbLXm13W0fo6jmDuQupWB4Vs",
+              "publicationId": "PsWum0S1HHQluAG9j_NVjVvLqL47a4eeC_YX2L41NuA",
+              "seed": "1pl6Q5sHya3x5KQaEY-ydcO8Kq59XZlhyg8v03Kl6CY",
+              "revision": 1,
+              "previous": null,
+              "title": "Field Notes",
+              "description": "A zine about walking.",
+              "branding": {
+                "version": 1,
+                "palette": "newsprint",
+                "typeface": "serif",
+                "layout": "folio",
+                "accent": "#9AA5F3",
+                "publisherMark": true
+              },
+              "rssEnabled": false
+            }
+          }
+        ],
+        [
+          "AAHMiAUXjocKO1lVsF93NeGcOVAjqWi0teXBRg3FPoA",
+          {
+            "hash": "AAHMiAUXjocKO1lVsF93NeGcOVAjqWi0teXBRg3FPoA",
+            "record": {
+              "v": 1,
+              "kind": "publisher",
+              "publisherId": "p5IHMJEsUkPWaChTYldvbLXm13W0fo6jmDuQupWB4Vs",
+              "foundingKey": {
+                "keyId": "ib12-jir7TqyyaPXxvGZCo-HTQToMgEfMC4uEysYrHE",
+                "credentialId": "4R_oPbmRG4F1F5zfK3-OUw",
+                "publicKey": {
+                  "alg": "ES256",
+                  "crv": "P-256",
+                  "x": "fmpPaB0tWevZRvbOQaM2BLTyxtTbdH5wnwIS8vjf4eU",
+                  "y": "IleAVMWSCcfTB5WUJJ6lts9OoeLoFTcqmuxmF-iXRwo"
+                }
+              },
+              "createdAt": "2026-11-21T10:00:01.000Z"
+            }
+          }
+        ],
+        [
+          "FmlHLcbBNQ9W7aja-I87uMRJegTStVYLUmEosdt1-eI",
+          {
+            "hash": "FmlHLcbBNQ9W7aja-I87uMRJegTStVYLUmEosdt1-eI",
+            "record": {
+              "v": 1,
+              "kind": "manifest",
+              "publisherId": "p5IHMJEsUkPWaChTYldvbLXm13W0fo6jmDuQupWB4Vs",
+              "createdAt": "2026-11-21T10:00:06.000Z",
+              "publications": [
+                {
+                  "publicationId": "PsWum0S1HHQluAG9j_NVjVvLqL47a4eeC_YX2L41NuA",
+                  "publicationHash": "4EUsf3Acy6h7IOsg_HqRwErslt3BcHqJne8odcV_4p4",
+                  "head": "xKmUHqZ2huFDC-umZY_Noiz1zz4vjytilv7ReEdD_jw",
+                  "editions": [
+                    {
+                      "editionHash": "xKmUHqZ2huFDC-umZY_Noiz1zz4vjytilv7ReEdD_jw",
+                      "sequence": 1,
+                      "title": "Issue one",
+                      "createdAt": "2026-11-21T10:00:06.000Z"
+                    }
+                  ]
+                }
+              ],
+              "featuredEdition": null
+            }
+          }
+        ],
+        [
+          "aAkqAAiUYHeFLcuCenZurmbYRfqn87ggAZ3-R2SA22U",
+          {
+            "hash": "aAkqAAiUYHeFLcuCenZurmbYRfqn87ggAZ3-R2SA22U",
+            "record": {
+              "v": 1,
+              "kind": "document",
+              "mediaType": "text/html",
+              "policy": "manifest-html/1",
+              "html": "<h1 id=\"zine-issue-one\">Issue one</h1><p>We walked to the river.</p>"
+            }
+          }
+        ],
+        [
+          "xKmUHqZ2huFDC-umZY_Noiz1zz4vjytilv7ReEdD_jw",
+          {
+            "hash": "xKmUHqZ2huFDC-umZY_Noiz1zz4vjytilv7ReEdD_jw",
+            "record": {
+              "v": 1,
+              "kind": "edition",
+              "publisherId": "p5IHMJEsUkPWaChTYldvbLXm13W0fo6jmDuQupWB4Vs",
+              "publicationId": "PsWum0S1HHQluAG9j_NVjVvLqL47a4eeC_YX2L41NuA",
+              "sequence": 1,
+              "previous": null,
+              "title": "Issue one",
+              "createdAt": "2026-11-21T10:00:06.000Z",
+              "publicationHash": "4EUsf3Acy6h7IOsg_HqRwErslt3BcHqJne8odcV_4p4",
+              "documentHash": "aAkqAAiUYHeFLcuCenZurmbYRfqn87ggAZ3-R2SA22U",
+              "assetHashes": [],
+              "sourceHash": null
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "name": "snapshots",
+      "keyPath": null,
+      "autoIncrement": false,
+      "indexes": [],
+      "entries": [
+        [
+          [
+            "8547183b-d02d-4a31-a524-f1dfb0a6d56f",
+            "3cqMHMsgy7cux7yJZDuUj2UUqS6uUSDwsrDC-KAKvso"
+          ],
+          {
+            "hash": "3cqMHMsgy7cux7yJZDuUj2UUqS6uUSDwsrDC-KAKvso",
+            "stored": {
+              "snapshot": {
+                "v": 1,
+                "kind": "snapshot",
+                "publisherId": "p5IHMJEsUkPWaChTYldvbLXm13W0fo6jmDuQupWB4Vs",
+                "publisherHash": "AAHMiAUXjocKO1lVsF93NeGcOVAjqWi0teXBRg3FPoA",
+                "authorityHash": "qooup100ZBF5mCpJxRlpYWd5Lkuk3hwKXCrMfXWLYUo",
+                "manifestHash": "FmlHLcbBNQ9W7aja-I87uMRJegTStVYLUmEosdt1-eI",
+                "treeRoot": "Fr_UQWo23CRnpzU9JJklvdcnvgmMY0kWkkdQIRDAUT4",
+                "leafCount": 5,
+                "sequence": 1,
+                "previous": null,
+                "createdAt": "2026-11-21T10:00:06.000Z"
+              },
+              "authorization": {
+                "profile": "webauthn-es256-v1",
+                "purpose": "snapshot",
+                "commitmentHash": "3cqMHMsgy7cux7yJZDuUj2UUqS6uUSDwsrDC-KAKvso",
+                "keyId": "ib12-jir7TqyyaPXxvGZCo-HTQToMgEfMC4uEysYrHE",
+                "nonce": "FuJACJH1YpIQu5mhMLdeI9it3og8cfWDqyhD2L1eJcY",
+                "credentialId": "4R_oPbmRG4F1F5zfK3-OUw",
+                "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoib0pZcjQ1Q3VLU0dhN1RpOUZTRDZtUWpza1dzTDdpZlpNN2N6d0NqLTN0VSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+                "signature": "MEUCIF8t1M15JSsu7iBAZqRNCnDnf-5W5WyXL2ZbXgxbVOYAAiEAuI93YZatsWE7bZWzH3J2D5ceIm8XHNEYmNZXHbbR1Mk"
+              },
+              "authorityChain": [
+                {
+                  "body": {
+                    "v": 1,
+                    "kind": "authority",
+                    "publisherId": "p5IHMJEsUkPWaChTYldvbLXm13W0fo6jmDuQupWB4Vs",
+                    "publisherHash": "AAHMiAUXjocKO1lVsF93NeGcOVAjqWi0teXBRg3FPoA",
+                    "epoch": 0,
+                    "previous": null,
+                    "activeKeys": [
+                      {
+                        "keyId": "ib12-jir7TqyyaPXxvGZCo-HTQToMgEfMC4uEysYrHE",
+                        "credentialId": "4R_oPbmRG4F1F5zfK3-OUw",
+                        "publicKey": {
+                          "alg": "ES256",
+                          "crv": "P-256",
+                          "x": "fmpPaB0tWevZRvbOQaM2BLTyxtTbdH5wnwIS8vjf4eU",
+                          "y": "IleAVMWSCcfTB5WUJJ6lts9OoeLoFTcqmuxmF-iXRwo"
+                        }
+                      }
+                    ],
+                    "createdAt": "2026-11-21T10:00:01.000Z"
+                  },
+                  "approvals": [
+                    {
+                      "profile": "webauthn-es256-v1",
+                      "purpose": "authority",
+                      "commitmentHash": "qooup100ZBF5mCpJxRlpYWd5Lkuk3hwKXCrMfXWLYUo",
+                      "keyId": "ib12-jir7TqyyaPXxvGZCo-HTQToMgEfMC4uEysYrHE",
+                      "nonce": "JKCLHiUslCcUfYOW9HeHkIeRbYRJ7J59ol08w9_edxI",
+                      "credentialId": "4R_oPbmRG4F1F5zfK3-OUw",
+                      "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiVTFZWnVfVE5RRE82TE83QmJZcHFQV3BNWmoxSVF1aTl3bzNndlpBMHhNOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                      "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+                      "signature": "MEUCIEIeXsufBIvQw56hjibYYENMmVLMow3B_bNrqdFMT704AiEAxqVhHAfQqvnHUH7hXo-502KzYZZLxKoHm5PUN0atNuI"
+                    }
+                  ]
+                }
+              ],
+              "recordProofs": [
+                {
+                  "hash": "AAHMiAUXjocKO1lVsF93NeGcOVAjqWi0teXBRg3FPoA",
+                  "proof": {
+                    "index": 0,
+                    "siblings": [
+                      "rCEfRc2O9-Sshfi_AaZ55g6lXeQB8kQgo3OH_VdQaXQ",
+                      "GBjqGyBYpKxAakypC5E9uQUXhzPkK24khvO7i7R9QsE",
+                      "JKsKW3IEvbPiO3f0E_nc2QPcf29XJWQxAhSUwDaTQks"
+                    ]
+                  }
+                },
+                {
+                  "hash": "FmlHLcbBNQ9W7aja-I87uMRJegTStVYLUmEosdt1-eI",
+                  "proof": {
+                    "index": 1,
+                    "siblings": [
+                      "WwZO8CY1TS21gT7CCjbTPrjJ4VqsmzbEOS_bJGWX5No",
+                      "GBjqGyBYpKxAakypC5E9uQUXhzPkK24khvO7i7R9QsE",
+                      "JKsKW3IEvbPiO3f0E_nc2QPcf29XJWQxAhSUwDaTQks"
+                    ]
+                  }
+                },
+                {
+                  "hash": "aAkqAAiUYHeFLcuCenZurmbYRfqn87ggAZ3-R2SA22U",
+                  "proof": {
+                    "index": 2,
+                    "siblings": [
+                      "RcNjXTG0ftfW2WMdD07dKyekvHt0BihLbTdSFfMZoog",
+                      "O45JYK3Vrh02eQejxhUwFRs6JZuEx0dopn5UzuycJMU",
+                      "JKsKW3IEvbPiO3f0E_nc2QPcf29XJWQxAhSUwDaTQks"
+                    ]
+                  }
+                },
+                {
+                  "hash": "xKmUHqZ2huFDC-umZY_Noiz1zz4vjytilv7ReEdD_jw",
+                  "proof": {
+                    "index": 3,
+                    "siblings": [
+                      "lMqRLz6d8WUqClEAdlQcm70nTX2wvZLQIgSOO93iqGw",
+                      "O45JYK3Vrh02eQejxhUwFRs6JZuEx0dopn5UzuycJMU",
+                      "JKsKW3IEvbPiO3f0E_nc2QPcf29XJWQxAhSUwDaTQks"
+                    ]
+                  }
+                },
+                {
+                  "hash": "4EUsf3Acy6h7IOsg_HqRwErslt3BcHqJne8odcV_4p4",
+                  "proof": {
+                    "index": 4,
+                    "siblings": [
+                      "73IR9vCnIuOre-GF9ybWuakjDH7In00k4trvzQb1AAo"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      ]
+    }
+  ]
+}

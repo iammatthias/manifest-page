@@ -1,0 +1,1195 @@
+/*
+ * The public face of a publication: Preview, the published card and the reader page load this, and
+ * nothing else does. The look is the publication's branding: CONTENT.md MP-CNT-006 as widened by
+ * factory/amendments.md and DESIGN.md section 28 (ten named grounds or a ground colour, six type
+ * pairings, eight layouts, a free accent). test/publication.test.ts compares the catalog here with
+ * @manifest/content's.
+ *
+ * Colours. applyPublicationLook() sets data-palette, data-theme, data-typeface and data-layout, and
+ * through the CSSOM the --look-* inputs: the ground's four colours and the accent as each use shows
+ * it on that ground (@manifest/content resolveLook). The rules here turn them into the --pub-*
+ * tokens everything draws with, so the reader's contrast choice and the system's settings, which
+ * are rules too, still win over a value set on the element. The reader may set --pub-scale (0.8 to 2).
+ *
+ * Lengths. --f is the body size in rem, so the reader's text size carries. Every space is on one
+ * scale, --s1 to --s8: 0.25, 0.5, 0.75, 1, 1.5, 2, 3 and 4 times --f. Space sits only above a block.
+ * The grid: the side margin --g is 16px on a phone and grows to 48px; the text column is --M wide
+ * and centred; --L is the column's distance from either edge. A layout's switches are container
+ * queries in em of the sheet, so larger text gets the narrow form sooner. factory/research/themes.md
+ * ("Layout quality") declares each layout's grid, and tests/e2e/layouts.ts measures the real reader
+ * against it.
+ *
+ * Markup:
+ *   <article class="mp-pub" data-palette data-theme data-typeface data-layout [data-short] [data-title="long"]>
+ *     <div class="mp-pub-page">
+ *       <header class="mp-pub-head">
+ *         <div class="mp-pub-masthead"> mark (svg.mp-mark, or a.mp-pub-home around it), <p class="mp-pub-name">? </div>   (not in letter)
+ *         <p class="mp-pub-dateline"> <span class="mp-pub-number"><span>No.</span> <span>3</span></span> <span class="mp-pub-dot">·</span> <time> </p>
+ *         <h1 class="mp-pub-title"> <p class="mp-pub-description">?
+ *       </header>
+ *       <div class="mp-pub-body"> rendered Markdown; in broadsheet, headings and <div class="mp-pub-run"> between them </div>
+ *       <div class="mp-pub-signoff"> <p class="mp-pub-name">, mark </div>                      (letter only)
+ *       <footer class="mp-pub-closing"> <span class="mp-pub-signature"> </footer>
+ *     </div>
+ *     <footer class="mp-pub-footer"> p.mp-published-with </footer>                             (one group with the closing line)
+ *   </article>
+ * A picture block is a paragraph that holds only a picture; the rules find it with :has(). A masthead with no name shows the mark alone.
+ */
+
+/* ---- The catalog ---- */
+
+.mp-pub[data-palette='paper'] { --look-bg: #F4F0E6; --look-fg: #1C1B18; --look-muted: #56534C; --look-border: #9D9789; }
+.mp-pub[data-palette='night'] { --look-bg: #121615; --look-fg: #ECEFE9; --look-muted: #B4BDB6; --look-border: #647268; }
+.mp-pub[data-palette='newsprint'] { --look-bg: #FCFCF7; --look-fg: #202020; --look-muted: #585858; --look-border: #999990; }
+.mp-pub[data-palette='wheat'] { --look-bg: #EFE3C8; --look-fg: #2A2212; --look-muted: #5A4E36; --look-border: #9C8E6C; }
+.mp-pub[data-palette='sage'] { --look-bg: #E4EADF; --look-fg: #1B241D; --look-muted: #4B564C; --look-border: #869385; }
+.mp-pub[data-palette='mist'] { --look-bg: #E4EBF2; --look-fg: #18212B; --look-muted: #495665; --look-border: #8493A3; }
+.mp-pub[data-palette='clay'] { --look-bg: #F2E2D8; --look-fg: #2B1C16; --look-muted: #604D46; --look-border: #A38D84; }
+.mp-pub[data-palette='dusk'] { --look-bg: #1A1815; --look-fg: #F5F3F0; --look-muted: #B8B1A7; --look-border: #7A7266; }
+.mp-pub[data-palette='deep'] { --look-bg: #121926; --look-fg: #E8EDF5; --look-muted: #ADB8C9; --look-border: #62708A; }
+.mp-pub[data-palette='ember'] { --look-bg: #221512; --look-fg: #F4EAE3; --look-muted: #C6B3A9; --look-border: #806A60; }
+
+.mp-pub[data-theme='light'] { color-scheme: light; }
+.mp-pub[data-theme='dark'] { color-scheme: dark; }
+
+/* A pairing: the face of the title and headings, the face of the text, the title's weight. */
+.mp-pub[data-typeface='serif'] { --pub-head: Georgia, 'Times New Roman', serif; --pub-font: Georgia, 'Times New Roman', serif; --pub-title-weight: 400; }
+.mp-pub[data-typeface='sans'] { --pub-head: system-ui, sans-serif; --pub-font: system-ui, sans-serif; --pub-title-weight: 600; }
+.mp-pub[data-typeface='mono'] { --pub-head: ui-monospace, monospace; --pub-font: ui-monospace, monospace; --pub-title-weight: 500; }
+.mp-pub[data-typeface='display'] { --pub-head: 'Fraunces Variable', Georgia, serif; --pub-font: system-ui, sans-serif; --pub-title-weight: 400; }
+.mp-pub[data-typeface='book'] { --pub-head: 'Fraunces Variable', Georgia, serif; --pub-font: Georgia, 'Times New Roman', serif; --pub-title-weight: 400; }
+.mp-pub[data-typeface='gazette'] { --pub-head: system-ui, sans-serif; --pub-font: Georgia, 'Times New Roman', serif; --pub-title-weight: 700; }
+
+/* The text column's width in em, the leading, and where the head sits on the column. */
+.mp-pub[data-layout='column'] { --pub-measure: 30; --pub-leading: 1.65; --pub-align: start; }
+.mp-pub[data-layout='folio'] { --pub-measure: 32; --pub-leading: 1.6; --pub-align: center; }
+.mp-pub[data-layout='broadsheet'] { --pub-measure: 31; --pub-leading: 1.55; --pub-align: start; }
+.mp-pub[data-layout='margin'] { --pub-measure: 31; --pub-leading: 1.65; --pub-align: start; }
+.mp-pub[data-layout='cover'] { --pub-measure: 31; --pub-leading: 1.65; --pub-align: start; }
+.mp-pub[data-layout='chapbook'] { --pub-measure: 30; --pub-leading: 1.6; --pub-align: center; }
+.mp-pub[data-layout='card'] { --pub-measure: 30; --pub-leading: 1.6; --pub-align: start; }
+.mp-pub[data-layout='letter'] { --pub-measure: 31; --pub-leading: 1.7; --pub-align: start; }
+
+/* ---- The sheet ---- */
+
+.mp-pub {
+  --pub-bg: var(--look-bg, #F4F0E6);
+  --pub-fg: var(--look-fg, #1C1B18);
+  --pub-muted: var(--look-muted, #56534C);
+  --pub-border: var(--look-border, #9D9789);
+  /* The accent as shown: in text (the number, links), in marks (rules, the quote bar, the sun, the drop cap, pictures), and as a filled block with its text. */
+  --pub-accent: var(--look-accent, var(--pub-fg));
+  --pub-link: var(--pub-accent);
+  --pub-mark: var(--look-mark, var(--pub-fg));
+  --pub-fill: var(--look-fill, var(--pub-fg));
+  --pub-on-fill: var(--look-on-fill, var(--pub-bg));
+  --f: calc(1.125rem * var(--pub-scale, 1));
+  --s1: calc(var(--f) * 0.25);
+  --s2: calc(var(--f) * 0.5);
+  --s3: calc(var(--f) * 0.75);
+  --s4: var(--f);
+  --s5: calc(var(--f) * 1.5);
+  --s6: calc(var(--f) * 2);
+  --s7: calc(var(--f) * 3);
+  --s8: calc(var(--f) * 4);
+  box-sizing: border-box;
+  display: flow-root;
+  min-width: 0;
+  background: var(--pub-bg);
+  color: var(--pub-fg);
+  font-family: var(--pub-font);
+  font-size: var(--f);
+  line-height: var(--pub-leading, 1.65);
+  text-align: start;
+}
+
+/* The sheet is the container its layouts answer to. A strip is one line and has no layout. */
+.mp-pub:not([data-size='strip']) {
+  container-type: inline-size;
+}
+
+.mp-pub *,
+.mp-pub *::before,
+.mp-pub *::after {
+  box-sizing: border-box;
+}
+
+.mp-pub-page,
+.mp-pub-footer {
+  --M: calc(var(--f) * var(--pub-measure, 30));
+  --g: max(clamp(16px, 8cqw - 16px, 48px), var(--mp-safe-left, 0px), var(--mp-safe-right, 0px));
+  --L: max(var(--g), (100cqw - var(--M)) / 2);
+}
+
+.mp-pub-page {
+  padding: var(--pub-top, clamp(var(--s5), 7cqw, var(--s8))) var(--L) var(--pub-bottom, clamp(var(--s5), 5cqw, var(--s7)));
+}
+
+.mp-pub-page :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote, pre, figure, table, hr) {
+  margin: 0;
+}
+
+/* ---- Masthead: the publication's mark and name, modest, in its heading face ---- */
+
+.mp-pub-masthead {
+  display: flex;
+  align-items: center;
+  justify-content: var(--pub-align);
+  gap: 0.6em;
+  margin: 0 0 var(--s6);
+}
+
+/*
+ * The mark is drawn in a square with air around its ink (17.5% each side, 7.5% over it, 9.5% under).
+ * --mk is the height of the ink; the square is pulled in by its air, so the arch's left side stands
+ * on the column's edge and the name sits beside the ink.
+ */
+.mp-pub-masthead .mp-mark,
+.mp-pub-signoff .mp-mark {
+  --mk: 1.5em;
+  --box: calc(var(--mk) * 100 / 83);
+  flex: none;
+  width: var(--box);
+  height: var(--box);
+  margin: calc(var(--box) * -0.075) calc(var(--box) * -0.175) calc(var(--box) * -0.095);
+  color: var(--pub-fg);
+}
+
+.mp-pub-masthead .mp-mark-sun,
+.mp-pub-signoff .mp-mark-sun {
+  fill: var(--pub-mark);
+}
+
+/*
+ * The mark as a link, where a page links it home. The link is the mark's own box and adds nothing to the
+ * look. It is hit at 44 px, and its focus ring takes the colour of the text around it, which reads on
+ * every ground.
+ */
+.mp-pub-home {
+  position: relative;
+  display: flex;
+  flex: none;
+  border-radius: 2px;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mp-pub-home::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+.mp-pub-home:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.mp-pub-name {
+  margin: 0;
+  color: var(--pub-fg);
+  font-family: var(--pub-head);
+  font-size: 1em;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.mp-pub-name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mp-pub-name a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---- Dateline: the entry's number and date, one small line above the title ---- */
+
+.mp-pub-dateline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: var(--pub-align);
+  gap: 0 0.5em;
+  margin: 0 0 var(--s2);
+  color: var(--pub-muted);
+  font-size: 0.8125em;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  /* With large text on a phone the date itself wraps: its lines follow the head's alignment too. */
+  text-align: var(--pub-align);
+}
+
+/*
+ * When the text is large for the sheet (a reader's largest size on a phone), the number and the date do not
+ * fit on one line. They each take a line and the dot between them goes: left at a line's end it separates nothing.
+ */
+@container (max-width: 14em) {
+  .mp-pub-dateline {
+    flex-direction: column;
+    align-items: var(--pub-align);
+  }
+
+  .mp-pub-dot {
+    display: none;
+  }
+
+  .mp-pub[data-layout='letter'] .mp-pub-dateline {
+    align-items: flex-end;
+  }
+}
+
+/* Every layout: the entry's number takes the accent, so an entry of text alone still shows it. */
+.mp-pub-number {
+  color: var(--pub-accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- The entry's title: the largest text on the page ---- */
+
+/* A title over 60 characters is set at three quarters of the size, so it stays a title and not a paragraph of display type. */
+.mp-pub[data-title='long'] {
+  --tl: 0.75;
+}
+
+.mp-pub-title {
+  margin: 0;
+  font-family: var(--pub-head);
+  font-size: calc(clamp(1.75em, 1.25em + 2.2cqw, 2.4em) * var(--ts, 1) * var(--tl, 1));
+  font-weight: var(--pub-title-weight);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-align: var(--pub-align);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.mp-pub[data-typeface='mono'] .mp-pub-title {
+  letter-spacing: -0.03em;
+}
+
+.mp-pub-description {
+  margin: var(--s2) 0 0;
+  color: var(--pub-muted);
+  font-style: italic;
+  text-align: var(--pub-align);
+  text-wrap: balance;
+}
+
+/* ---- Body: rendered Markdown, the inert allowlist only ---- */
+
+/*
+ * The body's rhythm: one line between blocks, one and a half around a picture, two above a heading
+ * and half below it. The first and last blocks carry no space of their own.
+ */
+.mp-pub-body {
+  margin-top: var(--s5);
+  overflow-wrap: break-word;
+}
+
+:is(.mp-pub-body, .mp-pub-run) > * + * {
+  margin-top: var(--s4);
+}
+
+:is(.mp-pub-body, .mp-pub-run) > * + :where(p:has(> :is(canvas, img, .mp-external, .mp-missing-image):only-child)),
+:is(.mp-pub-body, .mp-pub-run) > :where(p:has(> :is(canvas, img, .mp-external, .mp-missing-image):only-child)) + * {
+  margin-top: var(--s5);
+}
+
+:is(.mp-pub-body, .mp-pub-run) > * + hr,
+:is(.mp-pub-body, .mp-pub-run) > hr + *,
+.mp-pub-body > * + :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: var(--s6);
+}
+
+.mp-pub-body > :is(h1, h2, h3, h4, h5, h6) + * {
+  margin-top: var(--s2);
+}
+
+.mp-pub-body :is(blockquote, li, td, th, dd) > * + * {
+  margin-top: var(--s2);
+}
+
+.mp-pub-body :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--pub-head);
+  line-height: 1.25;
+  text-wrap: balance;
+  scroll-margin-top: 1rem;
+}
+
+/* Every heading in the text is smaller than the smallest title: a long title on a phone is 1.3125em. */
+.mp-pub-body h1 { font-size: 1.25em; }
+.mp-pub-body h2 { font-size: 1.15em; }
+.mp-pub-body h3 { font-size: 1.05em; }
+.mp-pub-body :is(h4, h5, h6) { font-size: 1em; }
+.mp-pub-body :is(h1, h2) { font-weight: var(--pub-title-weight); }
+.mp-pub-body :is(h3, h4, h5, h6) { font-weight: 600; }
+
+.mp-pub-body a {
+  color: var(--pub-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.mp-pub-body a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.mp-pub-body :is(ul, ol) {
+  padding-inline-start: 1.25em;
+}
+
+.mp-pub-body li + li {
+  margin-top: var(--s1);
+}
+
+.mp-pub-body blockquote {
+  padding-inline-start: calc(var(--s4) - 3px);
+  border-inline-start: 3px solid var(--pub-mark);
+  color: var(--pub-muted);
+  font-style: italic;
+}
+
+.mp-pub-body code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.88em;
+}
+
+.mp-pub-body :not(pre) > code {
+  padding: 0.06em 0.3em;
+  border: 1px solid var(--pub-border);
+  border-radius: 3px;
+}
+
+.mp-pub-body pre {
+  overflow-x: auto;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--pub-border);
+  border-radius: 3px;
+  line-height: 1.5;
+  tab-size: 2;
+}
+
+.mp-pub-body hr {
+  width: 30%;
+  height: 0;
+  margin-inline: auto;
+  border: 0;
+  border-top: 1px solid var(--pub-mark);
+}
+
+/*
+ * Pictures. A picture is as wide as the text column and never taller than 70% of the window; it
+ * keeps its shape, so a tall one is narrower. --ar is its width over its height, set through the CSSOM.
+ */
+.mp-pub-body img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 70vh;
+}
+
+.mp-pub:is([data-layout='folio'], [data-layout='chapbook']) :where(p:has(> :is(canvas, img, .mp-external, .mp-missing-image):only-child)) > * {
+  margin-inline: auto;
+}
+
+/*
+ * Treated images (DESIGN.md MP2-171): a canvas the renderer draws at the device pixels it shows at,
+ * the column's width (in a publication, less when the window is short). Its colours are read from these three properties:
+ * the ground, the ink, and the accent as marks show it on this ground. Outside a publication
+ * (Studio's writing page) they fall back to the brand's ink and ground.
+ */
+.mp-treated {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0.4em 0;
+  background-color: var(--pub-bg, var(--mp-ground));
+  color: var(--pub-fg, var(--mp-ink));
+  text-decoration-color: var(--pub-mark, currentColor);
+}
+
+/* In a publication the body's rhythm spaces a picture, and one taller than 70% of the window is narrower. Studio's writing page keeps the rule above. */
+.mp-pub .mp-treated {
+  width: min(100%, 70vh * var(--ar, 1.5));
+  margin-block: 0;
+}
+/* A bitmap's width is set to whole device pixels per stored pixel (through the CSSOM); it scales down only past the column, pixel for pixel. */
+.mp-treated-dither { image-rendering: pixelated; margin-inline: auto; }
+/* In a publication a bitmap narrower than its column stands on the column's edge; the centred layouts centre every picture themselves. */
+:where(.mp-pub) .mp-treated-dither { margin-inline: 0; }
+@media (prefers-contrast: more) { .mp-treated { text-decoration-color: currentColor; } }
+@media (forced-colors: active) { .mp-treated { forced-color-adjust: none; color: CanvasText; background-color: Canvas; text-decoration-color: CanvasText; } }
+
+/* An external image (MP2-173): its placeholder, and one small button over its corner. */
+.mp-external {
+  position: relative;
+  display: block;
+}
+.mp-external[data-state='placeholder'] .mp-treated,
+.mp-external[data-state='failed'] .mp-treated { cursor: pointer; }
+.mp-external-load {
+  position: absolute;
+  inset-inline-end: 0.5em;
+  inset-block-end: 0.9em;
+  max-width: calc(100% - 1em);
+  overflow: hidden;
+  min-height: var(--mp-target);
+  padding: 0.25em 0.7em;
+  border: 1px solid var(--pub-border, var(--mp-edge));
+  border-radius: 999px;
+  background: var(--pub-bg, var(--mp-ground));
+  color: var(--pub-fg, var(--mp-ink));
+  font: inherit;
+  font-size: 0.75em;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.mp-external-load:disabled { cursor: default; opacity: 0.85; }
+.mp-external-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.4em 0;
+}
+
+/* In a publication a picture carries no space of its own, so its button sits that much nearer its foot. */
+.mp-pub .mp-external-load { inset-block-end: 0.5em; }
+.mp-pub .mp-external-image { margin-block: 0; }
+
+.mp-pub-body figcaption {
+  margin-top: 0.4em;
+  color: var(--pub-muted);
+  font-size: 0.85em;
+}
+
+.mp-pub-body table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.mp-pub-body :is(th, td) {
+  padding: 0.35em 0.75em;
+  border-bottom: 1px solid var(--pub-border);
+  text-align: start;
+}
+
+.mp-pub-body :is(mark) {
+  background: color-mix(in srgb, var(--pub-mark) 22%, transparent);
+  color: inherit;
+}
+
+.mp-pub-body :is(sup, sub) {
+  line-height: 0;
+}
+
+/* ---- Closing line: the signature slot, on the column, three lines under the last block, under a rule the width of the column ---- */
+
+.mp-pub-closing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: var(--pub-align);
+  gap: var(--s1) var(--s5);
+  margin-top: var(--s7);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--pub-border);
+  color: var(--pub-muted);
+  font-size: 0.8125em;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The slot for the reader's verification line, e.g. "Signature valid" and its Details. */
+.mp-pub-signature {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* When the line wraps (large text on a phone), each row follows the sheet's alignment. */
+  justify-content: var(--pub-align, start);
+  gap: 0.3em;
+  color: var(--pub-fg, var(--mp-ink));
+}
+
+.mp-pub-signature .mp-icon {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.mp-pub-signature :is(a, button) {
+  color: inherit;
+  font: inherit;
+}
+
+/* A short fingerprint that opens the details: text-sized, but a full target. */
+.mp-pub-signature button {
+  min-height: var(--mp-target);
+  white-space: nowrap;
+  margin-block: -12px;
+  /* No side padding: the fingerprint's ink stands on the column's edge when the line wraps, and the line centres on its ink. */
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pub-fg, var(--mp-ink));
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.mp-pub-signature button:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---- Layouts. Each is keyed on data-layout and answers to the sheet's own width in em. ---- */
+
+/* Folio: a centred head with a rule under the name; the text stays flush left in the column. */
+.mp-pub[data-layout='folio'] .mp-pub-page .mp-pub-masthead {
+  flex-direction: column;
+  gap: var(--s2);
+  padding-bottom: var(--s4);
+  border-bottom: 1px solid var(--pub-border);
+}
+
+/* A centred head's name wraps into centred lines of even length. */
+.mp-pub:is([data-layout='folio'], [data-layout='chapbook']) .mp-pub-page .mp-pub-name {
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Broadsheet: nameplate, ruled strip, headline; one column, or two when both hold a full measure. */
+.mp-pub[data-layout='broadsheet'] .mp-pub-page .mp-pub-masthead {
+  flex-direction: column;
+  gap: var(--s1);
+  margin: 0 0 var(--s3);
+}
+
+.mp-pub[data-layout='broadsheet'] .mp-pub-page .mp-pub-masthead .mp-mark {
+  --mk: clamp(1.3em, 3.5cqw, 2.2em);
+}
+
+/* The nameplate is sized from the page it heads, not the sheet, so it stays on one line when the page is one column. */
+.mp-pub[data-layout='broadsheet'] .mp-pub-page .mp-pub-name {
+  font-size: clamp(1.9em, min(9cqw, var(--M) * 0.115), 4.2em);
+  font-variant-caps: normal;
+  font-weight: var(--pub-title-weight);
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.mp-pub[data-layout='broadsheet'] .mp-pub-dateline {
+  justify-content: space-between;
+  margin: 0 0 var(--s6);
+  padding: var(--s2) 0;
+  border-top: var(--s1) solid var(--pub-mark);
+  border-bottom: 1px solid var(--pub-fg);
+  color: var(--pub-fg);
+  font-size: 0.75em;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mp-pub[data-layout='broadsheet'] .mp-pub-dot {
+  display: none;
+}
+
+/* The date stays flush right when the strip has no room for it beside the number and it takes a line of its own. */
+.mp-pub[data-layout='broadsheet'] .mp-pub-dateline > time {
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.mp-pub[data-layout='broadsheet'] .mp-pub-title {
+  --ts: 1.1;
+}
+
+@container (min-width: 64em) {
+  .mp-pub[data-layout='broadsheet']:not([data-short]) :is(.mp-pub-page, .mp-pub-footer) {
+    --M: calc(var(--f) * 60);
+  }
+
+  /*
+   * Each run between headings is two columns; a heading sits across both under a rule. Nothing spans
+   * columns, because engines disagree about balancing around a spanning block. A run too long to
+   * read down and back up (data-long) stays in one column.
+   */
+  .mp-pub[data-layout='broadsheet']:not([data-short]) .mp-pub-run:not([data-long]) {
+    columns: 2;
+    column-gap: var(--s6);
+    orphans: 2;
+    widows: 2;
+  }
+
+  .mp-pub[data-layout='broadsheet']:not([data-short]) .mp-pub-run[data-long] {
+    max-width: calc(var(--f) * 31);
+  }
+
+  /* The paragraph under a picture stays whole: WebKit otherwise leaves one line of it there. */
+  .mp-pub[data-layout='broadsheet']:not([data-short]) .mp-pub-run > :is(blockquote, ul, ol, pre, table, :where(p:has(> :is(canvas, img, .mp-external, .mp-missing-image):only-child)), :where(p:has(> :is(canvas, img, .mp-external, .mp-missing-image):only-child)) + p) {
+    break-inside: avoid;
+  }
+
+  .mp-pub[data-layout='broadsheet']:not([data-short]) .mp-pub-body > :is(h1, h2, h3, h4, h5, h6) {
+    padding-top: var(--s3);
+    border-top: 1px solid var(--pub-border);
+  }
+
+  .mp-pub[data-layout='broadsheet']:not([data-short]) .mp-pub-body > :is(h1, h2, h3, h4, h5, h6) + * {
+    margin-top: var(--s3);
+  }
+
+  /* A run that ends in the writer's own divider needs no second rule over the heading that follows it. */
+  .mp-pub[data-layout='broadsheet']:not([data-short]) .mp-pub-body > .mp-pub-run:has(> hr:last-child) + :is(h1, h2, h3, h4, h5, h6) {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+/*
+ * Margin: the number and date lead the head; when the sheet is wide, they and the section headings
+ * stand in a margin column, flush right against the gutter, and everything else starts on the text
+ * column's left edge.
+ */
+.mp-pub[data-layout='margin'] .mp-pub-dateline {
+  align-items: baseline;
+}
+
+/* A number set large takes its word space from the layout, not the face: a monospace space is a whole cell. */
+.mp-pub[data-layout='margin'] .mp-pub-number {
+  display: inline-flex;
+  gap: 0.22em;
+  font-family: var(--pub-head);
+  font-size: calc(var(--f) * 1.5);
+  font-weight: var(--pub-title-weight);
+  line-height: 1.1;
+}
+
+.mp-pub[data-layout='margin'] .mp-pub-body > :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--pub-accent);
+  font-size: 1em;
+  line-height: inherit;
+}
+
+@container (min-width: 48em) {
+  .mp-pub[data-layout='margin'] :is(.mp-pub-page, .mp-pub-footer) {
+    --M: calc(var(--f) * 42);
+  }
+
+  .mp-pub[data-layout='margin'] :is(.mp-pub-head, .mp-pub-body) {
+    display: grid;
+    grid-template-columns: calc(var(--f) * 9) minmax(0, 1fr);
+    column-gap: var(--s6);
+    align-items: start;
+  }
+
+  .mp-pub[data-layout='margin'] .mp-pub-masthead {
+    grid-column: 2;
+  }
+
+  .mp-pub[data-layout='margin'] .mp-pub-dot {
+    display: none;
+  }
+
+  .mp-pub[data-layout='margin'] .mp-pub-dateline {
+    grid-column: 1;
+    flex-direction: column;
+    align-items: flex-end;
+    align-self: baseline;
+    margin: 0;
+    text-align: right;
+  }
+
+  .mp-pub[data-layout='margin'] :is(.mp-pub-title, .mp-pub-description) {
+    grid-column: 2;
+    align-self: baseline;
+  }
+
+  .mp-pub[data-layout='margin'] .mp-pub-body > * {
+    grid-column: 2;
+  }
+
+  /* A heading stands beside its first paragraph, on the same baseline. */
+  .mp-pub[data-layout='margin'] .mp-pub-body > :is(h1, h2, h3, h4, h5, h6) {
+    grid-column: 1;
+    align-self: baseline;
+    text-align: right;
+  }
+
+  .mp-pub[data-layout='margin'] .mp-pub-body > :is(h1, h2, h3, h4, h5, h6) + * {
+    margin-top: var(--s6);
+  }
+
+  .mp-pub[data-layout='margin'] .mp-pub-body > :is(h1, h2, h3, h4, h5, h6) + :is(p:not(:where(p:has(> :is(canvas, img, .mp-external, .mp-missing-image):only-child))), ul, ol, blockquote) {
+    align-self: baseline;
+  }
+
+  .mp-pub[data-layout='margin'] .mp-pub-body > :is(h1, h2, h3, h4, h5, h6):first-child,
+  .mp-pub[data-layout='margin'] .mp-pub-body > :is(h1, h2, h3, h4, h5, h6):first-child + * {
+    margin-top: 0;
+  }
+
+  .mp-pub[data-layout='margin'] .mp-pub-closing {
+    margin-left: calc(var(--f) * 11);
+  }
+
+  .mp-pub[data-layout='margin'] .mp-pub-footer {
+    padding-left: calc(var(--L) + var(--f) * 11);
+  }
+}
+
+/* Cover: a poster block in the accent from edge to edge, its contents on the text column; then the text. */
+.mp-pub[data-layout='cover'] .mp-pub-page {
+  padding-top: 0;
+}
+
+.mp-pub[data-layout='cover'] .mp-pub-head {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--pub-cover, min(calc(var(--f) * 30), 110cqw, 80vh));
+  margin-inline: calc(-1 * var(--L));
+  padding: var(--s5) var(--L) var(--s6);
+  background: var(--pub-fill);
+  color: var(--pub-on-fill);
+}
+
+.mp-pub[data-layout='cover'] .mp-pub-page .mp-pub-masthead {
+  margin: 0 0 var(--s8);
+}
+
+.mp-pub[data-layout='cover'] .mp-pub-head :is(.mp-pub-name, .mp-mark, .mp-pub-description) {
+  color: inherit;
+}
+
+.mp-pub[data-layout='cover'] .mp-pub-head .mp-mark-sun {
+  fill: currentColor;
+}
+
+.mp-pub[data-layout='cover'] .mp-pub-dateline {
+  display: block;
+  margin: auto 0 var(--s4);
+  color: inherit;
+  font-size: 1em;
+}
+
+.mp-pub[data-layout='cover'] .mp-pub-number {
+  display: flex;
+  gap: 0.22em;
+  margin: 0 0 var(--s3);
+  color: inherit;
+  font-family: var(--pub-head);
+  /* Never more than 30% of the sheet's width, so a reader with large text still gets the number on a phone; a very long one wraps. */
+  flex-wrap: wrap;
+  font-size: min(30cqw, clamp(var(--s8), 24cqw, calc(var(--f) * 8)));
+  font-weight: var(--pub-title-weight);
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+}
+
+.mp-pub[data-layout='cover'] .mp-pub-dot {
+  display: none;
+}
+
+.mp-pub[data-layout='cover'] .mp-pub-dateline > :is(time, .mp-pub-until) {
+  display: block;
+  font-size: 0.8125em;
+}
+
+.mp-pub[data-layout='cover'] .mp-pub-title {
+  --ts: 1.3;
+  line-height: 1.08;
+}
+
+.mp-pub[data-layout='cover'] .mp-pub-body {
+  margin-top: var(--s6);
+}
+
+/* Letter: the date flush right, a subject line, the text, the name signed at the end. */
+.mp-pub[data-layout='letter'] .mp-pub-dateline {
+  justify-content: flex-end;
+  margin-bottom: var(--s7);
+}
+
+.mp-pub[data-layout='letter'] .mp-pub-title {
+  /* A subject line: 0.7225 of the title size. A long one is not set smaller still, so --tl is held at 1. */
+  --ts: 0.7225;
+  --tl: 1;
+  line-height: 1.2;
+}
+
+.mp-pub[data-layout='letter'] .mp-pub-title::after {
+  content: '';
+  display: block;
+  width: var(--s7);
+  height: 2px;
+  margin-top: var(--s2);
+  background: var(--pub-mark);
+}
+
+/* Half a line over the title's short rule and a whole line under it: the rule belongs to the title. */
+.mp-pub[data-layout='letter'] .mp-pub-description {
+  margin-top: var(--s4);
+}
+
+.mp-pub[data-layout='letter'] .mp-pub-body {
+  margin-top: var(--s6);
+}
+
+.mp-pub[data-layout='letter'] .mp-pub-body :is(h1, h2, h3, h4, h5, h6) {
+  font-size: 1.1em;
+}
+
+.mp-pub-signoff {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-top: var(--s6);
+}
+
+.mp-pub-signoff .mp-pub-name {
+  color: var(--pub-accent);
+  font-size: 1.4em;
+  font-style: italic;
+  font-weight: 400;
+  font-variant-caps: normal;
+  letter-spacing: 0;
+}
+
+/* Card: a bordered sheet with a hard shadow in the accent. The column is the card's inside; the footer under the card stands on that column. */
+.mp-pub[data-layout='card'] :is(.mp-pub-page, .mp-pub-footer) {
+  --pad: var(--s4);
+  --M: calc(var(--f) * var(--pub-measure) + 2 * var(--pad) + 4px);
+}
+
+.mp-pub[data-layout='card'] .mp-pub-page {
+  margin: var(--pub-top, clamp(var(--s5), 7cqw, var(--s8))) var(--L) var(--pub-bottom, clamp(var(--s5), 5cqw, var(--s7)));
+  padding: var(--pad);
+  border: 2px solid var(--pub-fg);
+  box-shadow: 0.3em 0.3em 0 var(--pub-mark);
+}
+
+@container (min-width: 36em) {
+  .mp-pub[data-layout='card'] :is(.mp-pub-page, .mp-pub-footer) {
+    --pad: var(--s6);
+  }
+}
+
+.mp-pub[data-layout='card'] .mp-pub-page:has(+ .mp-pub-footer) {
+  margin-bottom: var(--s4);
+}
+
+.mp-pub[data-layout='card'] .mp-pub-footer {
+  padding-inline: calc(var(--L) + var(--pad) + 2px);
+}
+
+/* The number and date stand in the card's corner once the name has room beside them; on a phone they sit under it. */
+.mp-pub[data-layout='card'] .mp-pub-page .mp-pub-masthead {
+  margin: 0 0 var(--s2);
+}
+
+.mp-pub[data-layout='card'] .mp-pub-dateline {
+  margin: 0;
+}
+
+@container (min-width: 26em) {
+  .mp-pub[data-layout='card'] .mp-pub-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--s4);
+  }
+
+  .mp-pub[data-layout='card'] .mp-pub-page .mp-pub-masthead {
+    margin: 0;
+  }
+
+  .mp-pub[data-layout='card'] .mp-pub-dateline {
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.3;
+  }
+
+  .mp-pub[data-layout='card'] .mp-pub-dot {
+    display: none;
+  }
+}
+
+.mp-pub[data-layout='card'] .mp-pub-title {
+  --ts: 0.85;
+  grid-column: 1 / -1;
+  margin-top: var(--s5);
+  padding-bottom: var(--s2);
+  border-bottom: 2px solid var(--pub-fg);
+}
+
+.mp-pub[data-layout='card'] .mp-pub-description {
+  grid-column: 1 / -1;
+}
+
+.mp-pub[data-layout='card'] .mp-pub-body {
+  margin-top: var(--s4);
+}
+
+/* The card's title is small (a long one on a phone is 1.116em), so its headings are smaller still. */
+.mp-pub[data-layout='card'] .mp-pub-body :is(h1, h2) {
+  font-size: 1.05em;
+}
+
+.mp-pub[data-layout='card'] .mp-pub-closing {
+  margin-top: var(--s6);
+}
+
+/* Chapbook: a centred title page, then book text. The ornaments are drawn, not typed, so no reader hears them. */
+.mp-pub[data-layout='chapbook'] {
+  --orn: radial-gradient(circle closest-side, var(--pub-mark) 96%, transparent);
+  --orn-size: calc(var(--f) * 0.4);
+}
+
+/* The title page's spaces are fixed, so the name, the title and the ornament keep their distances whatever the title's length. */
+.mp-pub[data-layout='chapbook'] .mp-pub-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--s5) 0 var(--s7);
+  background:
+    var(--orn) calc(50% - var(--s4)) 100% / var(--orn-size) var(--orn-size) no-repeat,
+    var(--orn) 50% 100% / var(--orn-size) var(--orn-size) no-repeat,
+    var(--orn) calc(50% + var(--s4)) 100% / var(--orn-size) var(--orn-size) no-repeat;
+}
+
+.mp-pub[data-layout='chapbook'] .mp-pub-page .mp-pub-masthead {
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0 0 var(--s7);
+}
+
+.mp-pub[data-layout='chapbook'] .mp-pub-title {
+  --ts: 1.1;
+}
+
+.mp-pub[data-layout='chapbook'] .mp-pub-body {
+  margin-top: var(--s6);
+}
+
+.mp-pub[data-layout='chapbook'] .mp-pub-body > p:not(:where(p:has(> :is(canvas, img, .mp-external, .mp-missing-image):only-child))) + p:not(:where(p:has(> :is(canvas, img, .mp-external, .mp-missing-image):only-child))) {
+  margin-top: 0;
+  text-indent: 1.5em;
+}
+
+/* A two-line initial on the first paragraph of text. */
+.mp-pub[data-layout='chapbook'] .mp-pub-body > p:nth-child(1 of p:not(:where(p:has(> :is(canvas, img, .mp-external, .mp-missing-image):only-child))))::first-letter {
+  float: left;
+  padding: 0.07em 0.09em 0 0;
+  color: var(--pub-mark);
+  font-family: var(--pub-head);
+  font-size: 3.25em;
+  font-weight: var(--pub-title-weight);
+  line-height: 0.82;
+}
+
+.mp-pub[data-layout='chapbook'] .mp-pub-body > :is(h1, h2, h3, h4, h5, h6) {
+  padding-top: var(--s5);
+  background: var(--orn) 50% 0 / var(--orn-size) var(--orn-size) no-repeat;
+  font-size: 1.1em;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.mp-pub[data-layout='chapbook'] .mp-pub-body > :is(h1, h2, h3, h4, h5, h6) + * {
+  margin-top: var(--s3);
+}
+
+/* ---- What the body shows in place of something it cannot draw ---- */
+
+.mp-pub-body .mp-missing-image {
+  display: block;
+  padding: 1em;
+  border: 1px dashed var(--pub-border);
+  color: var(--pub-muted);
+  font-size: 0.875em;
+}
+
+/*
+ * ---- Footer: at most one quiet line of manifest.page, on the column ----
+ * It closes the group the closing line opens: rule, signature, this line, all on one edge (the kit's
+ * line follows --pub-align). So the page ends one small step under its closing line where a footer follows.
+ */
+
+.mp-pub-page:has(+ .mp-pub-footer) {
+  padding-bottom: var(--s3);
+}
+
+.mp-pub-footer {
+  padding: 0 var(--L) var(--s6);
+}
+
+/* When the entry expires: its own line under the number and date, so no separator is left at a line's end. */
+.mp-pub-until {
+  flex-basis: 100%;
+  text-align: var(--pub-align);
+}
+
+/* ---- Card: the entry as a small framed page, after publishing. The top of the sheet in its layout, cut short. ---- */
+
+.mp-pub[data-size='card'] {
+  --f: calc(1rem * var(--pub-scale, 1));
+  --pub-top: var(--s5);
+  --pub-bottom: var(--s4);
+  --pub-cover: calc(var(--f) * 11);
+  overflow: hidden;
+  /* Never framed by a line of ours: its own ground is its edge. The border is the edge in forced colors. */
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-box, 12px);
+}
+
+.mp-pub[data-size='card'] .mp-pub-body {
+  max-height: 7.5em;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+.mp-pub[data-size='card'] .mp-pub-closing {
+  margin-top: var(--s3);
+}
+
+.mp-pub[data-size='card'] :is(.mp-pub-footer, .mp-pub-signoff) {
+  display: none;
+}
+
+/* ---- Strip: a publication's name in its own look, one line, as on the shelf ---- */
+
+.mp-pub[data-size='strip'] {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-box, 12px);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.mp-pub[data-size='strip']:is(h2, h3) {
+  margin: 0;
+  font-weight: inherit;
+}
+
+/* A strip as a list's heading, with small actions at its end. */
+.mp-list-item:has(> .mp-pub[data-size='strip']) {
+  margin: var(--mp-space-6) 0 var(--mp-space-1);
+}
+
+.mp-list-item > .mp-pub[data-size='strip'] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mp-pub[data-size='strip'] .mp-pub-masthead {
+  justify-content: flex-start;
+  align-items: center;
+  flex-direction: row;
+  gap: 0.5em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/*
+ * The strip and the card draw the mark's square at the one arch size of a screen (--mp-mark, 24px)
+ * whatever their text size: --mk is the ink, 83% of the square. A preset's sample draws no mark.
+ */
+.mp-pub:is([data-size='strip'], [data-size='card']:not([data-mini])) .mp-pub-masthead .mp-mark {
+  --mk: calc(var(--mp-mark, 24px) * 0.83);
+}
+
+/* ---- Mini: a small sample of a look, as in the look chooser. The card at a smaller size ---- */
+
+/* It sits 8px inside its choice, so its corner is the choice's less that gap. */
+.mp-pub[data-size='card'][data-mini] {
+  --f: calc(0.75rem * var(--pub-scale, 1));
+  border-radius: calc(var(--mp-radius-box, 12px) - var(--mp-space-2, 8px));
+  --pub-top: var(--s4);
+  --pub-bottom: var(--s3);
+}
+
+.mp-pub[data-size='card'][data-mini] .mp-pub-body {
+  max-height: 4.5em;
+}
+
+/* A small page is about a hundred pixels wide: its side margin is half the sheet's smallest, so the column keeps some width. */
+.mp-pub[data-size='card'][data-mini] .mp-pub-page {
+  --g: 0.5rem;
+}
+
+/* Its title keeps each layout's proportion at a size that fits: two lines at most, and a long word is cut, not broken. */
+.mp-pub[data-size='card'][data-mini] .mp-pub-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: calc(1.3em * var(--ts, 1));
+  overflow-wrap: normal;
+}
+
+/* ---- Viewer preferences win over the publication's look ---- */
+
+.mp-pub[data-contrast='high'] {
+  --pub-muted: var(--pub-fg);
+  --pub-border: var(--pub-fg);
+  --pub-accent: var(--pub-fg);
+  --pub-mark: var(--pub-fg);
+  --pub-fill: var(--pub-fg);
+  --pub-on-fill: var(--pub-bg);
+}
+
+@media (prefers-contrast: more) {
+  .mp-pub {
+    --pub-muted: var(--pub-fg);
+    --pub-border: var(--pub-fg);
+    --pub-accent: var(--pub-fg);
+    --pub-mark: var(--pub-fg);
+    --pub-fill: var(--pub-fg);
+    --pub-on-fill: var(--pub-bg);
+  }
+}
+
+@media (forced-colors: active) {
+  .mp-pub {
+    --pub-bg: Canvas;
+    --pub-fg: CanvasText;
+    --pub-muted: CanvasText;
+    --pub-border: CanvasText;
+    --pub-accent: CanvasText;
+    --pub-link: LinkText;
+    --pub-mark: CanvasText;
+    --pub-fill: Canvas;
+    --pub-on-fill: CanvasText;
+  }
+
+  .mp-pub:is([data-size='card'], [data-size='strip']) {
+    border-color: CanvasText;
+  }
+
+  /* A filled block has no fill here, so it gets an edge. */
+  .mp-pub[data-layout='cover'] .mp-pub-head {
+    border-bottom: 2px solid CanvasText;
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Character references, backslash escapes and characters that need escaping",
+  "constructs": [
+    "entity",
+    "escape"
+  ],
+  "markdown": "&copy; &amp; &#35; \\*not em\\* \\<div> 5 < 6 > 4 & \"q\"\n",
+  "assets": [],
+  "html": "<p>© &amp; # *not em* &lt;div&gt; 5 &lt; 6 &gt; 4 &amp; &quot;q&quot;</p>"
+}

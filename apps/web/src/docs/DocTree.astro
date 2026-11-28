@@ -1,0 +1,30 @@
+---
+// The whole docs tree, grouped by kind. The group labels are not headings: this list comes before
+// the page's h1.
+import { TREE, type PublicDocument } from './registry';
+
+interface Props {
+  current: PublicDocument;
+}
+
+const { current } = Astro.props;
+---
+
+<ul class="doc-groups">
+  {
+    TREE.map(({ group, documents }) => (
+      <li>
+        <span class="doc-group-label">{group.label}</span>
+        <ul>
+          {documents.map((entry) => (
+            <li>
+              <a href={entry.path} aria-current={entry === current ? 'page' : undefined}>
+                {entry.nav}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </li>
+    ))
+  }
+</ul>

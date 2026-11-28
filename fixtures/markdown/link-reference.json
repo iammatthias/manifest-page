@@ -1,0 +1,10 @@
+{
+  "description": "Full, collapsed and shortcut reference links",
+  "constructs": [
+    "link",
+    "link-reference"
+  ],
+  "markdown": "[ref][1] and [Collapsed][] and [shortcut]\n\n[1]: https://example.com/one\n[collapsed]: https://example.com/two \"T\"\n[shortcut]: <https://example.com/three>\n",
+  "assets": [],
+  "html": "<p><a href=\"https://example.com/one\">ref</a> and <a href=\"https://example.com/two\" title=\"T\">Collapsed</a> and <a href=\"https://example.com/three\">shortcut</a></p>"
+}

@@ -1,0 +1,327 @@
+{
+  "kind": "schema-codec-contract-edges",
+  "fixtureClass": "UNSIGNED DRAFT FIXTURE",
+  "status": "passed",
+  "checks": 40,
+  "passed": 40,
+  "failed": 0,
+  "draftDigest": "pVguO1rfV0e1zrz5FYzxBhPviC4P2mjKCw1Hv4hkUWo",
+  "artifacts": [
+    {
+      "path": "fixtures/draft-share.json",
+      "sha256": "10a978629cb8a44c3df7b859e2a57eb606b1928f1bd7d9cd1c6579b2e9ffa311",
+      "bytes": 520
+    },
+    {
+      "path": "fixtures/draft-share.manifest-draft",
+      "sha256": "0e7a5d48533df17e2e531770dcadee60ce87b0a73bb661c806af8975163c0ffc",
+      "bytes": 361
+    },
+    {
+      "path": "fixtures/draft-share.url.txt",
+      "sha256": "3089f2b6da016c0de2b2989560e16d729d5ebea11b29a8a97af1601c0d02dd73",
+      "bytes": 512
+    }
+  ],
+  "results": [
+    {
+      "id": "CE-001",
+      "name": "Unsigned DraftShare schema accepts the actual source fixture",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "CE-002",
+      "name": "Canonical fixture equals the deterministic selected working draft",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "CE-003",
+      "name": "Draft digest uses domain-separated uncompressed canonical bytes",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "CE-004",
+      "name": "File codec preserves complete draft source and settings",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "CE-005",
+      "name": "URL codec preserves complete draft source and settings",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "CE-006",
+      "name": "URL payload and file contain the same gzip bytes",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "CE-007",
+      "name": "Strict draft flag rejects false",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "True was expected"
+    },
+    {
+      "id": "CE-008",
+      "name": "Strict draft flag rejects integer one",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "True was expected"
+    },
+    {
+      "id": "CE-009",
+      "name": "Strict draft kind rejects bundle",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'draft' was expected"
+    },
+    {
+      "id": "CE-010",
+      "name": "Unsigned schema rejects forged publisher identity",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('publisherId' was unexpected)"
+    },
+    {
+      "id": "CE-011",
+      "name": "Unsigned schema rejects injected signatures",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('signature' was unexpected)"
+    },
+    {
+      "id": "CE-012",
+      "name": "Published verifier rejects a decoded DraftShare",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "Published verification requires kind=bundle; unsigned drafts use a separate decoder"
+    },
+    {
+      "id": "CE-013",
+      "name": "Draft decoder rejects the signed publication fixture",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'draft' was expected"
+    },
+    {
+      "id": "CE-014",
+      "name": "Truncated gzip is rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "Truncated, trailing, or concatenated gzip data"
+    },
+    {
+      "id": "CE-015",
+      "name": "Trailing gzip data is rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "Truncated, trailing, or concatenated gzip data"
+    },
+    {
+      "id": "CE-016",
+      "name": "Concatenated gzip members are rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "Truncated, trailing, or concatenated gzip data"
+    },
+    {
+      "id": "CE-017",
+      "name": "Repeated draft URL parameter is rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Draft URL requires exactly one d parameter"
+    },
+    {
+      "id": "CE-018",
+      "name": "Unknown draft URL parameter is rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Draft URL requires exactly one d parameter"
+    },
+    {
+      "id": "CE-019",
+      "name": "Padded Base64url draft parameter is rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "Noncanonical Base64url alphabet or length"
+    },
+    {
+      "id": "CE-020",
+      "name": "Canonical draft framing rejects pretty-printed JSON",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "Received bytes are not canonical protocol JSON"
+    },
+    {
+      "id": "CE-021",
+      "name": "Bounded draft decompression rejects expanded content over policy",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "Decompressed bundle exceeds budget"
+    },
+    {
+      "id": "CE-022",
+      "name": "Project new-import preview accepts null digest/destination",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "CE-023",
+      "name": "Project apply rejects null preview digest",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "None is not of type 'string'"
+    },
+    {
+      "id": "CE-024",
+      "name": "Project merge rejects null destination",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "None is not of type 'string'"
+    },
+    {
+      "id": "CE-025",
+      "name": "Project new-import rejects nonzero destination revision",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "0 was expected"
+    },
+    {
+      "id": "CE-026",
+      "name": "Project guarded merge accepts a digest and destination",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "CE-027",
+      "name": "Collection apply rejects null preview digest",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "None is not of type 'string'"
+    },
+    {
+      "id": "CE-028",
+      "name": "Collection apply accepts a supplied digest",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "CE-029",
+      "name": "Structured size error accepts explicit measured units",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "CE-030",
+      "name": "Structured size error rejects an unknown unit",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "{'resource': 'share-url', 'measured': 32769, 'allowed': 32768, 'unit': 'bananas'} is not valid under any of the given schemas"
+    },
+    {
+      "id": "CE-031",
+      "name": "Structured size error rejects extra limit fields",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "{'resource': 'share-url', 'measured': 32769, 'allowed': 32768, 'unit': 'characters', 'hidden': True} is not valid under any of the given schemas"
+    },
+    {
+      "id": "CE-032",
+      "name": "Draft encode request resolves local cross-schema references",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "CE-033",
+      "name": "Draft encode request rejects unknown root fields",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('bypass' was unexpected)"
+    },
+    {
+      "id": "CE-034",
+      "name": "Draft encode request rejects unknown parameter fields",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('publish' was unexpected)"
+    },
+    {
+      "id": "CE-035",
+      "name": "Draft encode request rejects wrong operation discriminator",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'draftShare.encode' was expected"
+    },
+    {
+      "id": "CE-036",
+      "name": "Draft encode success response resolves closed result schemas",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "CE-037",
+      "name": "Draft encode response rejects unknown result fields",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "{'apiVersion': 1, 'operation': 'draftShare.encode', 'requestId': '12345678-1234-4234-8234-123456789abc', 'ok': True, 'data': {'digest': 'pVguO1rfV0e1zrz5FYzxBhPviC4P2mjKCw1Hv4hkUWo', 'url': 'https://manifest.page/draft#d=H4sIAAAAAAAC_1VRTU8jMQz9K1a4ttW0u-yhB6SK42oRgp4W9mASTxM1TWZtD9UI8d9xpkIIaQ7R8_v"
+    },
+    {
+      "id": "CE-038",
+      "name": "Draft encode response rejects wrong operation discriminator",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "{'apiVersion': 1, 'operation': 'edition.publish', 'requestId': '12345678-1234-4234-8234-123456789abc', 'ok': True, 'data': {'digest': 'pVguO1rfV0e1zrz5FYzxBhPviC4P2mjKCw1Hv4hkUWo', 'url': 'https://manifest.page/draft#d=H4sIAAAAAAAC_1VRTU8jMQz9K1a4ttW0u-yhB6SK42oRgp4W9mASTxM1TWZtD9UI8d9xpkIIaQ7R8_vw8"
+    },
+    {
+      "id": "CE-039",
+      "name": "Draft encode failure response accepts structured limit details",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "CE-040",
+      "name": "Failure envelope rejects simultaneous success data",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "{'apiVersion': 1, 'operation': 'draftShare.encode', 'requestId': '12345678-1234-4234-8234-123456789abc', 'ok': False, 'error': {'code': 'SIZE_LIMIT', 'message': 'Draft URL is too long.', 'retryable': False, 'fieldPath': None, 'diagnosticCode': None, 'resolution': 'export-file', 'limitDetails': {'res"
+    }
+  ],
+  "applicationQAExecuted": false,
+  "realPasskeyCeremonyValidated": false,
+  "contentPolicyValidated": false,
+  "htmlSanitizationValidated": false,
+  "scope": "Schema constraints, canonical draft transport, domain-separated digest, and bounded gzip only. The fixture contains no raster assets. Application behavior, asset semantics and content rendering remain unexecuted."
+}

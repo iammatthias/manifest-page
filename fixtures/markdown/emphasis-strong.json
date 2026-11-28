@@ -1,0 +1,10 @@
+{
+  "description": "Emphasis and strong with both delimiters",
+  "constructs": [
+    "emphasis",
+    "strong"
+  ],
+  "markdown": "*em* _em_ **strong** __strong__ ***both***\n",
+  "assets": [],
+  "html": "<p><em>em</em> <em>em</em> <strong>strong</strong> <strong>strong</strong> <em><strong>both</strong></em></p>"
+}

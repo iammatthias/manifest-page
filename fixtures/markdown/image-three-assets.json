@@ -1,0 +1,13 @@
+{
+  "description": "Three distinct assets, one used twice, fit the edition limit",
+  "constructs": [
+    "image"
+  ],
+  "markdown": "![a](asset:InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0) ![b](asset:FVpwpzqsgKFeoeG2Jr5IvxRLX-OCIV9o7B7e1AQk6yU) ![c](asset:TxlvCkSm4e9_LWbDUP3iAmU4OvlEKYBJQQL3uzPqXI4) ![a again](asset:InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0)\n",
+  "assets": [
+    "InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0",
+    "FVpwpzqsgKFeoeG2Jr5IvxRLX-OCIV9o7B7e1AQk6yU",
+    "TxlvCkSm4e9_LWbDUP3iAmU4OvlEKYBJQQL3uzPqXI4"
+  ],
+  "html": "<p><img data-asset=\"InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0\" alt=\"a\"> <img data-asset=\"FVpwpzqsgKFeoeG2Jr5IvxRLX-OCIV9o7B7e1AQk6yU\" alt=\"b\"> <img data-asset=\"TxlvCkSm4e9_LWbDUP3iAmU4OvlEKYBJQQL3uzPqXI4\" alt=\"c\"> <img data-asset=\"InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0\" alt=\"a again\"></p>"
+}

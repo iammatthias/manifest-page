@@ -1,0 +1,58 @@
+{
+  "operation": "publication.delete",
+  "format": 2,
+  "cases": [
+    {
+      "name": "a published publication is not deleted without a signature",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.delete",
+        "requestId": "c1f552de-a5f6-4510-bde7-99bb813e419e",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "publicationId": "vGtBWFWoJLt0l5A-FpSUlyILVcuOC438qW3Z1sbpix4"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.delete",
+        "requestId": "c1f552de-a5f6-4510-bde7-99bb813e419e",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "a published publication is deleted with a signature: publication.prepareClose",
+          "retryable": false,
+          "fieldPath": "/params/publicationId",
+          "diagnosticCode": "close-needs-signature",
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "deletes a publication never published, with no prompt",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.delete",
+        "requestId": "e5aa8eea-0cf8-44eb-8f59-649423b206c4",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "publicationId": "PQD0ONbq5EF1YEKAfhNOBVdPZtGPZY6xfQKiamVnE9A"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.delete",
+        "requestId": "e5aa8eea-0cf8-44eb-8f59-649423b206c4",
+        "ok": true,
+        "data": {
+          "projectRevision": 20
+        }
+      }
+    }
+  ]
+}

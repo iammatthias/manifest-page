@@ -1,0 +1,21 @@
+{
+  "description": "A data URL image is unresolved media",
+  "constructs": [
+    "remote-image"
+  ],
+  "markdown": "![x](data:image/png;base64,AAAA)\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "unresolved-media",
+      "start": [
+        1,
+        1
+      ],
+      "end": [
+        1,
+        33
+      ]
+    }
+  ]
+}

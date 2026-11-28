@@ -1,0 +1,347 @@
+{
+  "kind": "actor-signer-capability-contract",
+  "status": "passed",
+  "checks": 43,
+  "passed": 43,
+  "failed": 0,
+  "artifacts": [
+    {
+      "path": "schemas/api.schema.json",
+      "sha256": "1b3cb04fa212c61beace0d4a1105b3d373ae724a263dd9b2a97d3a20a42181df",
+      "bytes": 207620
+    },
+    {
+      "path": "operations.json",
+      "sha256": "ac16abba04bbf7ef6ccc97afd09bae0175d86f7430a3b181837ac08252520183",
+      "bytes": 22409
+    },
+    {
+      "path": "print-export.operations.json",
+      "sha256": "41b45910852f04d6d457815580cba06387d537649a26ade9f71750ffa1657476",
+      "bytes": 2576
+    },
+    {
+      "path": "conformance/reference.py",
+      "sha256": "18560a4521e620d171f65b813f237bf744a794c1cb927a5a892756ceaca46337",
+      "bytes": 58815
+    },
+    {
+      "path": "scripts/check_signer_contracts.py",
+      "sha256": "6382809b279908787117a3ba89da5f83f8bdb02ebf1e045e46d46734140d8bf4",
+      "bytes": 13060
+    }
+  ],
+  "results": [
+    {
+      "id": "AC-001",
+      "name": "Unavailable signer is an explicit closed capability object",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-002",
+      "name": "Credential owner human is independent of approval mode unattended",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-003",
+      "name": "Credential owner human is independent of approval mode approval-required",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-004",
+      "name": "Credential owner agent is independent of approval mode unattended",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-005",
+      "name": "Credential owner agent is independent of approval mode approval-required",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-006",
+      "name": "Unknown credential ownership remains explicit",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-007",
+      "name": "Signer metadata rejects private keys",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('privateKey' was unexpected)"
+    },
+    {
+      "id": "AC-008",
+      "name": "Signer metadata rejects provider store paths",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('credentialStore' was unexpected)"
+    },
+    {
+      "id": "AC-009",
+      "name": "Signer rejects an ordinary-key credential profile",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'ed25519-key' is not valid under any of the given schemas"
+    },
+    {
+      "id": "AC-010",
+      "name": "Signer rejects unknown execution contexts",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'arbitrary-origin' is not one of ['studio-browser', 'mediated-studio-browser', 'unavailable']"
+    },
+    {
+      "id": "AC-011",
+      "name": "Unavailable context cannot advertise an available assertion",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'available' is not one of ['unavailable', 'unverified']"
+    },
+    {
+      "id": "AC-012",
+      "name": "Null adapter cannot claim a Studio provider context",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'unavailable' was expected"
+    },
+    {
+      "id": "AC-013",
+      "name": "Unverified evidence cannot claim supported unattended behavior",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'production-validated' was expected"
+    },
+    {
+      "id": "AC-014",
+      "name": "Test-only evidence cannot claim supported unattended behavior",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'production-validated' was expected"
+    },
+    {
+      "id": "AC-015",
+      "name": "Supported unattended claim structurally requires production evidence and profile",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-016",
+      "name": "Production evidence cannot substitute for a missing credential profile",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'webauthn-es256-v1' was expected"
+    },
+    {
+      "id": "AC-017",
+      "name": "Approval-required adapter may report interaction-required ceremony",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-018",
+      "name": "Available ceremony rejects unavailable approval mode",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'unavailable' is not one of ['unattended', 'approval-required']"
+    },
+    {
+      "id": "AC-019",
+      "name": "Available ceremony requires a declared adapter version",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "None is not of type 'string'"
+    },
+    {
+      "id": "AC-020",
+      "name": "Interaction-required ceremony requires WebAuthn profile",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'webauthn-es256-v1' was expected"
+    },
+    {
+      "id": "AC-021",
+      "name": "Available ceremony requires a declared adapter ID",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'1' is not of type 'null'"
+    },
+    {
+      "id": "AC-022",
+      "name": "Studio capabilities include a signer record",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-023",
+      "name": "Mediated CLI descriptor retains a Studio execution context",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-024",
+      "name": "Reader capabilities expose unavailable signing",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-025",
+      "name": "Reader cannot advertise a working Studio signing context",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'unavailable' was expected"
+    },
+    {
+      "id": "AC-026",
+      "name": "Capability discovery cannot omit the signer state",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'signer' is a required property"
+    },
+    {
+      "id": "AC-027",
+      "name": "Caller data cannot choose signer policy in publisher.create",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('signer' was unexpected)"
+    },
+    {
+      "id": "AC-028",
+      "name": "Publication records cannot select a credential provider",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('signer' was unexpected)"
+    },
+    {
+      "id": "AC-029",
+      "name": "Imported drafts cannot select approval mode",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('approvalMode' was unexpected)"
+    },
+    {
+      "id": "AC-030",
+      "name": "Existing five credential/signing services remain shared by humans and agents",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-031",
+      "name": "publisher.create defers interaction to signer policy in the Studio origin",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-032",
+      "name": "publisher.addCredential defers interaction to signer policy in the Studio origin",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-033",
+      "name": "publisher.retireCredential defers interaction to signer policy in the Studio origin",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-034",
+      "name": "edition.publish defers interaction to signer policy in the Studio origin",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-035",
+      "name": "catalog.publish defers interaction to signer policy in the Studio origin",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-036",
+      "name": "Native print retains unconditional browser-activation metadata",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-037",
+      "name": "All non-signing/non-print-dialog operations declare no unconditional interaction",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-038",
+      "name": "No agent-only publishing endpoint was added",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "AC-039",
+      "name": "Actor metadata never relaxes wrong-origin.bundle.json rejection",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "Origin policy failure"
+    },
+    {
+      "id": "AC-040",
+      "name": "Actor metadata never relaxes wrong-rp.bundle.json rejection",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "RP ID hash mismatch"
+    },
+    {
+      "id": "AC-041",
+      "name": "Actor metadata never relaxes missing-user-verification.bundle.json rejection",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "User verification or authenticator flags invalid"
+    },
+    {
+      "id": "AC-042",
+      "name": "Actor metadata never relaxes tampered-signature.bundle.json rejection",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "ECDSA verification failed"
+    },
+    {
+      "id": "AC-043",
+      "name": "User-presence remains required alongside user-verification",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "User verification or authenticator flags invalid"
+    }
+  ],
+  "applicationQAExecuted": false,
+  "realProviderValidated": false,
+  "unattendedProviderValidated": false,
+  "approvalProviderValidated": false,
+  "realPasskeyCeremonyValidated": false,
+  "fixtureClass": "SYNTHETIC CAPABILITY DESCRIPTIONS AND PUBLIC SOFTWARE-KEY NEGATIVE FIXTURES",
+  "scope": "Closed capability schemas, owner/approval separation, operation interaction metadata, origin-isolated catalog declarations, import rejection and unchanged cryptographic negative cases. No adapter, real ceremony, credential custody, approver or unattended runtime is exercised or qualified."
+}

@@ -1,0 +1,52 @@
+{
+  "operation": "edition.discardPreparation",
+  "format": 2,
+  "cases": [
+    {
+      "name": "discards a preparation",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.discardPreparation",
+        "requestId": "805974d6-beea-45d1-ac41-deb53b8959c1",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "preparationId": "DsspD4rzFtaSqmhWuL44nsJ_5GCN9f0-C9HoHWoJjIY"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.discardPreparation",
+        "requestId": "805974d6-beea-45d1-ac41-deb53b8959c1",
+        "ok": true,
+        "data": {
+          "discarded": true
+        }
+      }
+    },
+    {
+      "name": "discarding again reports nothing discarded",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.discardPreparation",
+        "requestId": "d0894fb3-e816-44c4-b2eb-6a6472031992",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "preparationId": "DsspD4rzFtaSqmhWuL44nsJ_5GCN9f0-C9HoHWoJjIY"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.discardPreparation",
+        "requestId": "d0894fb3-e816-44c4-b2eb-6a6472031992",
+        "ok": true,
+        "data": {
+          "discarded": false
+        }
+      }
+    }
+  ]
+}

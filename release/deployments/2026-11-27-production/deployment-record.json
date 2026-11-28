@@ -1,0 +1,32 @@
+{
+  "buildId": "7283048426409fa0",
+  "environment": "production",
+  "worker": "manifest-page",
+  "vars": {
+    "MANIFEST_ENV": "production",
+    "READER_HOST": "manifest.page",
+    "STUDIO_HOST": "studio.manifest.page",
+    "PREVIEW_READER_ORIGIN": "",
+    "PREVIEW_STUDIO_ORIGIN": ""
+  },
+  "routes": [
+    {
+      "pattern": "manifest.page",
+      "custom_domain": true
+    },
+    {
+      "pattern": "studio.manifest.page",
+      "custom_domain": true
+    }
+  ],
+  "workersDev": false,
+  "assets": {
+    "binding": "ASSETS",
+    "runWorkerFirst": true
+  },
+  "storageBindings": [
+    "USAGE",
+    "USAGE_LIMIT"
+  ],
+  "refused": []
+}

@@ -1,0 +1,385 @@
+---
+import { ICON_NAMES } from '@manifest/brand';
+import { PRESETS } from '@manifest/content/reader';
+import Mark from '../components/Mark.astro';
+import Icon from './Icon.astro';
+import ModeMenu from './ModeMenu.astro';
+import Publication from './Publication.astro';
+import { SAMPLE } from './sample';
+
+interface Props {
+  theme: 'light' | 'dark' | undefined;
+}
+
+const { theme } = Astro.props;
+const colors = ['mp-ground', 'mp-sunken', 'mp-ink', 'mp-ink-muted', 'mp-rule', 'mp-edge', 'mp-focus', 'mp-gold', 'mp-success', 'mp-danger', 'mp-scrim'];
+// Depth (README, "Depth"): the light and shadow that are a control's edge, the corner of each kind of part, and each depth a part takes.
+const depthColors = ['mp-lit', 'mp-lit-edge', 'mp-shade', 'mp-shade-edge', 'mp-float-lit', 'mp-float-lit-edge', 'mp-float-shade-edge'];
+const radii = ['pill', 'box'];
+const depths = ['-1.5', '-1', '0', '1', '2'];
+const type = [
+  { token: 'mp-text-title', sample: 'Notes from the river path' },
+  { token: 'mp-text-heading', sample: 'What we took' },
+  { token: 'mp-text-body', sample: 'We walked to the river and back.' },
+  { token: 'mp-text-small', sample: 'Saved · 21 November 2026' },
+  { token: 'mp-text-caption', sample: 'Published with manifest.page' },
+];
+const spaces = [1, 2, 3, 4, 5, 6, 7, 8];
+// The presets, not every combination: ten grounds, six type pairings and eight layouts make 480 sheets.
+const looks = PRESETS;
+const themes = [
+  { label: 'Viewer setting', href: '/brand', current: theme === undefined },
+  { label: 'Light', href: '/brand?theme=light', current: theme === 'light' },
+  { label: 'Dark', href: '/brand?theme=dark', current: theme === 'dark' },
+];
+---
+
+<div class="bp-wrap">
+  <header class="bp-header">
+    <p class="mp-lockup"><Mark size={24} /><span class="mp-wordmark">manifest<span class="mp-wordmark-tld">.page</span></span></p>
+    <nav class="bp-nav" aria-label="Kit views">
+      {themes.map((item) => <a class="mp-link" href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+      <a class="mp-link" href={`/brand?view=page${theme ? `&theme=${theme}` : ''}`}>Page layout</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="bp-section" aria-labelledby="bp-color">
+      <h2 class="bp-label" id="bp-color">Color</h2>
+      <div class="bp-schemes">
+        {
+          (['light', 'dark'] as const).map((scheme) => (
+            <div class="bp-scheme" data-theme={scheme}>
+              <p class="bp-caption">{scheme === 'light' ? 'Light' : 'Dark'}</p>
+              <ul class="bp-swatches">
+                {[...colors, ...depthColors].map((token) => (
+                  <li>
+                    <span class="bp-swatch" data-token={token} />
+                    <code class="bp-code">--{token}</code>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="bp-section" aria-labelledby="bp-type">
+      <h2 class="bp-label" id="bp-type">Type</h2>
+      <ul class="bp-list">
+        {
+          type.map((item) => (
+            <li class="bp-type-row">
+              <code class="bp-code">--{item.token}</code>
+              <span class="bp-type" data-token={item.token}>{item.sample}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="bp-section" aria-labelledby="bp-space">
+      <h2 class="bp-label" id="bp-space">Space, size, motion, radius, depth</h2>
+      <ul class="bp-list">
+        {
+          spaces.map((step) => (
+            <li class="bp-type-row">
+              <code class="bp-code">--mp-space-{step}</code>
+              <span class="bp-space" data-step={step} />
+            </li>
+          ))
+        }
+      </ul>
+      <dl class="bp-values">
+        {
+          ['mp-leading', 'mp-leading-tight', 'mp-font-display', 'mp-font-body', 'mp-font-mono', 'mp-measure', 'mp-gutter', 'mp-inset', 'mp-control', 'mp-target', 'mp-tool', 'mp-icon', 'mp-mark', 'mp-quick', 'mp-calm', 'mp-ease', 'mp-layer-float', ...radii.map((name) => `mp-radius-${name}`), 'mp-reach', 'mp-reach-small'].map((token) => (
+            <div>
+              <dt><code class="bp-code">--{token}</code></dt>
+              <dd data-token-value={token} />
+            </div>
+          ))
+        }
+      </dl>
+      <div class="bp-row">
+        {radii.map((size) => <span class="bp-radius" data-radius={size}><code class="bp-code">--mp-radius-{size}</code></span>)}
+      </div>
+      <div class="bp-row">
+        {depths.map((depth) => <span class="bp-radius bp-depth mp-button" data-radius="pill" data-depth={depth}><code class="bp-code">--mp-depth: {depth}</code></span>)}
+      </div>
+    </section>
+
+    <section class="bp-section" aria-labelledby="bp-icons">
+      <h2 class="bp-label" id="bp-icons">Icons</h2>
+      <ul class="bp-icons">
+        {
+          ICON_NAMES.map((name) => (
+            <li>
+              <Icon name={name} />
+              <code class="bp-code">{name}</code>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="bp-section" aria-labelledby="bp-page">
+      <h2 class="bp-label" id="bp-page">Page, corners and pill</h2>
+      <div class="bp-window">
+        <div class="mp-corner-start">
+          <button class="mp-corner-button" type="button" aria-label="Shelf" data-tip="Shelf"><Icon name="menu" /></button>
+        </div>
+        <div class="mp-corner-end">
+          <ModeMenu id="kit-mode" />
+          <button class="mp-corner-control mp-corner-primary" type="button">Publish</button>
+        </div>
+        <div class="mp-page">
+          <h3 class="mp-page-title">{SAMPLE.title}</h3>
+          <p class="mp-page-byline"><span>{SAMPLE.date}</span><span class="mp-chip">Draft</span></p>
+          <div class="mp-prose">
+            <p>We walked to the river and back. The water was high after the rain, and someone had left a red chair on the bank.</p>
+          </div>
+        </div>
+        <div class="mp-pill-dock">
+          <div class="mp-pill" role="toolbar" aria-label="Formatting">
+            <button class="mp-tool" type="button" aria-label="Text style" data-tip="Text style" data-menu="kit-style" data-side="above" data-align="center"><Icon name="text-style" /></button>
+            <span class="mp-pill-divider" aria-hidden="true"></span>
+            <button class="mp-tool" type="button" aria-label="Bold" aria-pressed="false" data-tip="Bold" data-toggle><Icon name="bold" /></button>
+            <button class="mp-tool" type="button" aria-label="Italic" aria-pressed="false" data-tip="Italic" data-toggle><Icon name="italic" /></button>
+            <button class="mp-tool" type="button" aria-label="Link" data-tip="Link"><Icon name="link" /></button>
+            <button class="mp-tool" type="button" aria-label="Image" data-tip="Image"><Icon name="image" /></button>
+            <button class="mp-tool" type="button" aria-label="More" data-tip="More"><Icon name="more" /></button>
+          </div>
+        </div>
+      </div>
+      <div class="mp-menu" id="kit-style" popover role="menu" aria-label="Text style">
+        <button class="mp-menu-item" type="button" role="menuitemradio" aria-checked="true"><Icon name="check" />Paragraph</button>
+        <button class="mp-menu-item" type="button" role="menuitemradio" aria-checked="false"><Icon name="check" />Heading</button>
+        <button class="mp-menu-item" type="button" role="menuitemradio" aria-checked="false"><Icon name="check" />Quote</button>
+      </div>
+
+      <p class="bp-caption">Corner controls</p>
+      <div class="bp-row bp-corners">
+        <button class="mp-corner-button" type="button" aria-label="Shelf"><Icon name="shelf" /></button>
+        <button class="mp-corner-button" type="button" aria-label="Shelf, open" aria-expanded="true"><Icon name="shelf" /></button>
+        <button class="mp-corner-control" type="button"><Icon name="preview" />Preview<Icon name="caret" /></button>
+        <button class="mp-corner-control" type="button" aria-expanded="true"><Icon name="markdown" />Markdown<Icon name="caret" /></button>
+        <button class="mp-corner-control mp-corner-primary" type="button">Publish</button>
+        <button class="mp-corner-control mp-corner-primary" type="button" disabled>Publish</button>
+      </div>
+
+      <p class="bp-caption">Pill</p>
+      <div class="bp-row">
+        <div class="mp-pill" role="toolbar" aria-label="Formatting, with states">
+          <button class="mp-tool" type="button" aria-label="Text style" aria-expanded="true"><Icon name="text-style" /></button>
+          <span class="mp-pill-divider" aria-hidden="true"></span>
+          <button class="mp-tool" type="button" aria-label="Bold" aria-pressed="true"><Icon name="bold" /></button>
+          <button class="mp-tool" type="button" aria-label="Italic" aria-pressed="false"><Icon name="italic" /></button>
+          <button class="mp-tool" type="button" aria-label="Quote"><Icon name="quote" /></button>
+          <button class="mp-tool" type="button" aria-label="Code"><Icon name="code" /></button>
+          <span class="mp-pill-divider" aria-hidden="true"></span>
+          <button class="mp-tool" type="button" aria-label="Undo" aria-disabled="true"><Icon name="undo" /></button>
+          <button class="mp-tool" type="button" aria-label="Redo" aria-disabled="true"><Icon name="redo" /></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="bp-section" aria-labelledby="bp-menu">
+      <h2 class="bp-label" id="bp-menu">Menu</h2>
+      <div class="bp-static">
+        <div class="mp-menu" role="menu" aria-label="Mode, shown open">
+          <button class="mp-menu-item" type="button" role="menuitemradio" aria-checked="true"><Icon name="check" />Writing</button>
+          <button class="mp-menu-item" type="button" role="menuitemradio" aria-checked="false"><Icon name="check" />Preview</button>
+          <button class="mp-menu-item" type="button" role="menuitemradio" aria-checked="false"><Icon name="check" />Markdown</button>
+          <hr class="mp-menu-separator" />
+          <button class="mp-menu-item" type="button" role="menuitem"><Icon name="download" />Download<span class="mp-menu-hint">.md</span></button>
+          <button class="mp-menu-item" type="button" role="menuitem"><Icon name="print" />Print</button>
+          <button class="mp-menu-item" type="button" role="menuitem" aria-disabled="true"><Icon name="copy" />Copy link</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="bp-section" aria-labelledby="bp-dialog">
+      <h2 class="bp-label" id="bp-dialog">Dialog, sheet and full screen</h2>
+      <div class="bp-row">
+        <button class="mp-button" type="button" data-dialog="kit-dialog">Open dialog</button>
+        <button class="mp-button" type="button" data-dialog="kit-preview">Open full screen</button>
+      </div>
+      <div class="bp-static">
+        <div class="mp-dialog" role="group" aria-labelledby="bp-static-dialog">
+          <h3 class="mp-dialog-title" id="bp-static-dialog">Publish {SAMPLE.title}</h3>
+          <div class="mp-dialog-body">
+            <p>It goes out as {SAMPLE.number} of {SAMPLE.publication}.</p>
+          </div>
+          <div class="mp-dialog-actions">
+            <button class="mp-button" type="button">Cancel</button>
+            <button class="mp-button mp-button-primary" type="button">Publish</button>
+          </div>
+          <button class="mp-icon-button mp-dialog-close" type="button" aria-label="Close"><Icon name="close" /></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="bp-section" aria-labelledby="bp-controls">
+      <h2 class="bp-label" id="bp-controls">Buttons, fields, notices</h2>
+      <div class="bp-row">
+        <button class="mp-button mp-button-primary" type="button">Publish</button>
+        <button class="mp-button" type="button">Cancel</button>
+        <button class="mp-button mp-button-text" type="button">Details</button>
+        <button class="mp-button mp-button-primary" type="button" disabled>Publish</button>
+        <button class="mp-button" type="button" disabled>Cancel</button>
+        <button class="mp-icon-button" type="button" aria-label="Copy link"><Icon name="copy" /></button>
+        <button class="mp-button" type="button"><Icon name="download" />Download</button>
+      </div>
+      <div class="bp-list">
+        <p class="mp-notice" role="status"><Icon name="check" />Saved</p>
+        <p class="mp-notice" data-tone="success" role="status"><Icon name="check" />Published</p>
+        <p class="mp-notice" data-tone="error" role="alert" data-keep><Icon name="warning" />Could not save. This browser's storage is full.<button class="mp-button mp-button-text" type="button">Try again</button></p>
+        <p class="bp-row"><span class="mp-chip">Draft</span><span class="mp-chip">{SAMPLE.number}</span><span class="mp-chip"><Icon name="check" />Signed</span></p>
+        <details class="mp-disclosure">
+          <summary><Icon name="caret" />Details</summary>
+          <p class="mp-hint">Fingerprint 9f2c 41ab 07de 3310</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="bp-section" aria-labelledby="bp-forms">
+      <h2 class="bp-label" id="bp-forms">Form controls</h2>
+      <div class="bp-fields">
+        <div class="mp-field">
+          <label class="mp-label" for="bp-name">Publication name</label>
+          <input class="mp-input" id="bp-name" type="text" value={SAMPLE.publication} autocomplete="off" autocapitalize="words" />
+          <p class="mp-hint">Shown at the top of every issue.</p>
+        </div>
+        <div class="mp-field">
+          <label class="mp-label" for="bp-empty">Empty</label>
+          <input class="mp-input" id="bp-empty" type="text" placeholder="Field Notes" autocomplete="off" />
+        </div>
+        <div class="mp-field">
+          <label class="mp-label" for="bp-number">Text size (pt)</label>
+          <input class="mp-input" id="bp-number" type="number" inputmode="decimal" min="9" max="24" step="0.25" value="11" />
+        </div>
+        <div class="mp-field">
+          <label class="mp-label" for="bp-select">Expires</label>
+          <select class="mp-input" id="bp-select">
+            <option>Never</option>
+            <option>After 1 day</option>
+            <option>After 7 days</option>
+          </select>
+        </div>
+        <div class="mp-field">
+          <label class="mp-label" for="bp-area">Description</label>
+          <textarea class="mp-input" id="bp-area" rows="2" autocomplete="off">A walk up the river path.</textarea>
+        </div>
+        <div class="mp-field">
+          <label class="mp-label" for="bp-invalid">Text size (pt)</label>
+          <input class="mp-input" id="bp-invalid" type="number" inputmode="decimal" value="99" aria-invalid="true" aria-describedby="bp-invalid-error" />
+          <p class="mp-field-error" id="bp-invalid-error"><Icon name="warning" /><span>Enter a number from 9 to 24.</span></p>
+        </div>
+        <div class="mp-field">
+          <label class="mp-label" for="bp-readonly">Link, read only</label>
+          <input class="mp-input mp-mono" id="bp-readonly" type="text" readonly autocomplete="off" value="https://manifest.page/read#p=H4sIAAAA" />
+        </div>
+        <div class="mp-field">
+          <label class="mp-label" for="bp-disabled">Expires, disabled</label>
+          <select class="mp-input" id="bp-disabled" disabled>
+            <option>Never</option>
+          </select>
+        </div>
+        <div class="mp-field">
+          <label class="mp-label" for="bp-bare">Title, with no box</label>
+          <input class="mp-title-field" id="bp-bare" type="text" autocomplete="off" autocapitalize="sentences" placeholder="Title" />
+        </div>
+        <div class="mp-field">
+          <label class="mp-label" for="bp-link">Link</label>
+          <div class="mp-inline-form">
+            <input class="mp-input" id="bp-link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="example.com" />
+            <button class="mp-button mp-button-primary" type="button">Add</button>
+          </div>
+        </div>
+      </div>
+      <div class="bp-fields">
+        <fieldset class="mp-fieldset">
+          <legend>Colors</legend>
+          <div class="mp-checks">
+            <label class="mp-check"><input type="radio" name="bp-colors" checked />Publication</label>
+            <label class="mp-check"><input type="radio" name="bp-colors" />Light</label>
+            <label class="mp-check"><input type="radio" name="bp-colors" disabled />Dark</label>
+          </div>
+          <label class="mp-check"><input type="checkbox" />Increase contrast</label>
+        </fieldset>
+        <div class="mp-field">
+          <label class="mp-label" for="bp-range">Text size</label>
+          <div class="mp-range"><input type="range" id="bp-range" min="80" max="200" step="10" value="100" /><output for="bp-range">100%</output></div>
+        </div>
+        <fieldset class="mp-choices" data-compact>
+          <legend>Style</legend>
+          <label class="mp-choice"><input type="radio" name="bp-style" checked /><span class="mp-choice-label"><Icon name="check" />Literary</span></label>
+          <label class="mp-choice"><input type="radio" name="bp-style" /><span class="mp-choice-label"><Icon name="check" />Dispatch</span></label>
+        </fieldset>
+        <div class="mp-field">
+          <span class="mp-label" id="bp-view">View</span>
+          <div class="mp-segmented" role="radiogroup" aria-labelledby="bp-view">
+            <label><input type="radio" name="bp-view" checked />Sheet</label>
+            <label><input type="radio" name="bp-view" />Pages</label>
+            <label><input type="radio" name="bp-view" />Plot</label>
+          </div>
+        </div>
+        <div class="mp-field">
+          <label class="mp-switch"><span>Fold and cut marks</span><input type="checkbox" role="switch" checked /></label>
+          <label class="mp-switch"><span>Colophon, disabled</span><input type="checkbox" role="switch" disabled /></label>
+        </div>
+        <div class="mp-field">
+          <span class="mp-label">Settings file</span>
+          <div><button class="mp-button" type="button"><Icon name="open" />Open settings file</button><input class="mp-file-input" type="file" tabindex="-1" aria-hidden="true" /></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bp-section" aria-labelledby="bp-publication">
+      <h2 class="bp-label" id="bp-publication">Publication</h2>
+      <div class="bp-pubs">
+        {looks.map((look) => <Publication palette={look.palette} typeface={look.typeface} layout={look.layout} accent={look.accent} caption={`${look.name}: ${look.palette} · ${look.typeface} · ${look.layout}`} />)}
+      </div>
+      <div class="bp-pubs">
+        <Publication palette="paper" typeface="serif" layout="column" accent={SAMPLE.accents.decorative} caption="An accent too faint for its ground, shown in a darker shade" />
+        <Publication palette="newsprint" typeface="sans" layout="folio" accent={SAMPLE.accents.text} size="card" caption="Card" />
+      </div>
+    </section>
+
+    <section class="bp-section" aria-labelledby="bp-mark">
+      <h2 class="bp-label" id="bp-mark">Mark and lockup</h2>
+      <div class="bp-row">
+        <p class="mp-lockup"><Mark size={24} /><span class="mp-wordmark">manifest<span class="mp-wordmark-tld">.page</span></span></p>
+        {[12847, 99, 4242, 31337].map((seed) => <Mark seed={seed} size={24} />)}
+      </div>
+      <p class="mp-published-with">Published with <a href="/">manifest.page</a></p>
+    </section>
+  </main>
+</div>
+
+<dialog class="mp-dialog" id="kit-dialog" aria-labelledby="kit-dialog-title">
+  <form method="dialog">
+    <h2 class="mp-dialog-title" id="kit-dialog-title">Publish {SAMPLE.title}</h2>
+    <div class="mp-dialog-body">
+      <p>It goes out as {SAMPLE.number} of {SAMPLE.publication}.</p>
+      <details class="mp-disclosure">
+        <summary><Icon name="caret" />Details</summary>
+        <p class="mp-hint">Fingerprint 9f2c 41ab 07de 3310</p>
+      </details>
+    </div>
+    <div class="mp-dialog-actions">
+      <button class="mp-button" value="cancel">Cancel</button>
+      <button class="mp-button mp-button-primary" value="publish">Publish</button>
+    </div>
+    <button class="mp-icon-button mp-dialog-close" value="cancel" aria-label="Close"><Icon name="close" /></button>
+  </form>
+</dialog>
+
+<dialog class="mp-dialog" id="kit-preview" data-size="full" aria-label="Preview">
+  <form method="dialog" class="mp-corner-end">
+    <button class="mp-corner-control" value="close"><Icon name="write" />Back to writing</button>
+    <button class="mp-corner-control mp-corner-primary" value="publish">Publish</button>
+  </form>
+  <Publication palette="paper" typeface="serif" layout="column" accent={SAMPLE.accents.text} />
+</dialog>

@@ -1,0 +1,9 @@
+{
+  "description": "Inline links to every allowed target",
+  "constructs": [
+    "link"
+  ],
+  "markdown": "[site](https://example.com \"Title\") [plain](http://example.org/a?b=c#d) [mail](mailto:a@example.com) [up](#zine-top) [ed](manifest-edition:InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0)\n",
+  "assets": [],
+  "html": "<p><a href=\"https://example.com\" title=\"Title\">site</a> <a href=\"http://example.org/a?b=c#d\">plain</a> <a href=\"mailto:a@example.com\">mail</a> <a href=\"#zine-top\">up</a> <a href=\"manifest-edition:InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0\">ed</a></p>"
+}

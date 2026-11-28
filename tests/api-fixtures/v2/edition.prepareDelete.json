@@ -1,0 +1,89 @@
+{
+  "operation": "edition.prepareDelete",
+  "format": 2,
+  "cases": [
+    {
+      "name": "prepares the ceremony that deletes a published entry",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.prepareDelete",
+        "requestId": "7201d29e-c232-4460-95d1-f9e57f6fe0a9",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+          "editionId": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.prepareDelete",
+        "requestId": "7201d29e-c232-4460-95d1-f9e57f6fe0a9",
+        "ok": true,
+        "data": {
+          "ceremony": {
+            "ceremonyId": "tommEKfN-MudSKHHtj9Bjg",
+            "kind": "sign",
+            "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+            "credentialId": "s64WJoAtmyj2RK_gfofIwg",
+            "challenge": "6fXHCYue2TI9ENXK5q1w-D3xi6_l1fmH_h70iHJmKWU",
+            "input": {
+              "purpose": "publication-head",
+              "commitmentHash": "lr9uN3bS7qE42m35ff_O0N0r61cWXpSLfme0FAbQqVw",
+              "keyId": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+              "nonce": "KaGZLowgo4LZYtwgeo9dgViTlB5qLvDvaP42pd59iUA"
+            },
+            "write": {
+              "session": "lNdmZ81Qnp4FggRnsOcvUw",
+              "previous": "kkWqsHK4HElnGreNn1x6Wgf-9D_KHIyZUhXBUTgo8vw",
+              "stream": "a4lYtUhCofFkM0vDyU7Wxu-npBkYGBf-7cl5wZAJd_23798ZJRQbT7axIaRPtjAHbF4nptagO1vjm8v6B3XtJw59P9nKlAr2QSrYBxEKTrHM0-wmPOgO3t5c_PCYatW6BkHT8OuLnyy4fLdlKZdYV4SCHnv2nqStqY23N239tSD0ZkOPkpvHLTGHX2pXfFJVv187kgkPze-Mje3NzIwQF_RyakRcPdnNfrKdM13ZzNDAyNE8FRwEqeDw-poCChvGUkcFUCKBtpnKE3OygYWIXjZSZEUoTI7ao3BtTlxDuse_r-cDMmXTerOOR1wvuaVSMyPvdeli9wiFRf-WRnDrdd1YMmHjRmebPafVc5Md5hoe1p8gNaEnWOHgqggF5nteLX3P1x6QWFFet2R-5CGTTde3Jh1kVV7bUqX83zHzPlOEQqeb5LFDBsH_tSb2PxTf71J6Ja6Ad7ZVxwylhzUTtxX_sk4PSs0DlhMpTM0RCuU2vut5fOcpNO2oYSy9aaV5qO-bQQOX6rEadq_7arIBql8bWpqZoAHRs7zh27dWhggFcdH-xt-Hnl-aZ7pcpC7CZ5Xc1EPlf_4ExNesmfFt9i2vtRG91UqgVqmSlRIsr-ilp5Yo6SgBWzLA8hrYRgVKGesWlRU7m_jpekaaWDoGJFukB0ZV6VYVpxpkRPrpGlca-eXlVoT6ZvmY-wJ1QloaQG340h3IBlB3wx-qOA1YtKbWRqgue7Uztiqz398gXnb7lJLHG8PuHBauf1P2tVLOIGyG5UkLVgagByPcDFyYFFg59ZVO_E22W8sW5zbptxJ_z4x5T6bufqt2U00sPrWS-SOTgtG6q4KJUf4bPU-v4TA771KZMb36kVV30maxNOblLaFPTb81Eg7WRoaGBgA",
+              "name": "4G8nYrrWbkBtw_eOzUhLZPmCC1G1riyfhcadrtf4hjc"
+            },
+            "covers": {
+              "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+              "title": "Renamed",
+              "size": 1,
+              "expiry": null,
+              "unsigned": null,
+              "deletedTitles": [],
+              "changed": [],
+              "changedLook": []
+            },
+            "deletes": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU"
+          }
+        }
+      }
+    },
+    {
+      "name": "an entry already deleted is not deleted again",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.prepareDelete",
+        "requestId": "7e6f7978-2d9b-4590-bca5-a9a8dcb34620",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+          "editionId": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.prepareDelete",
+        "requestId": "7e6f7978-2d9b-4590-bca5-a9a8dcb34620",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "This issue was deleted.",
+          "retryable": false,
+          "fieldPath": "/params/editionId",
+          "diagnosticCode": "edition-deleted",
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    }
+  ]
+}

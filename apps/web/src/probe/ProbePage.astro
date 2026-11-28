@@ -1,0 +1,117 @@
+---
+/*
+ * The passkey storage probe, at Studio's /probe on local and staging builds only (see routeFor).
+ * A production build does not contain it: astro.config.ts injects this page into the other builds.
+ * A test tool for the owner's devices: each button runs one WebAuthn call and writes its result on
+ * the page and into the report. Nothing is sent anywhere.
+ */
+import '@fontsource-variable/fraunces/opsz.css';
+import '@manifest/brand/kit.css';
+import '../../../../packages/brand/src/studio.css';
+import './probe.css';
+import { maxSearchWrites, SEARCH_CAP, SEARCH_START } from './payload';
+import { rpIdFor } from '../surfaces';
+
+const { profile, url } = Astro.locals;
+const searchPrompts = maxSearchWrites() + 1;
+const sizes = [64, 256, 512, 900, 1024, 2048, 4096, 8192, 16384, 65536];
+---
+
+<!doctype html>
+<html lang="en" data-surface="studio">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Passkey probe · manifest.page</title>
+    <meta name="robots" content="noindex" />
+  </head>
+  <body class="mp-app">
+    <main class="mp-page probe" data-probe data-rp-id={rpIdFor(url, profile)}>
+      <h1 class="probe-title">Passkey probe</h1>
+      <p class="mp-hint" data-part="context"></p>
+      <noscript><p>The probe needs JavaScript.</p></noscript>
+
+      <section aria-labelledby="probe-1">
+        <h2 id="probe-1">1. Capabilities</h2>
+        <div class="probe-actions"><button class="mp-button" type="button" data-run="capabilities">Check</button></div>
+        <ul class="probe-results" data-results="capabilities" aria-live="polite"></ul>
+      </section>
+
+      <section aria-labelledby="probe-2">
+        <h2 id="probe-2">2. Test passkey</h2>
+        <p class="mp-hint" data-part="stored"></p>
+        <div class="probe-actions"><button class="mp-button mp-button-primary" type="button" data-run="create">Create test passkey</button></div>
+        <ul class="probe-results" data-results="create" aria-live="polite"></ul>
+      </section>
+
+      <section aria-labelledby="probe-3">
+        <h2 id="probe-3">3. Write</h2>
+        <p class="mp-hint">Bytes. Each write is one passkey prompt.</p>
+        <div class="probe-actions">
+          {sizes.map((size) => <button class="mp-button" type="button" data-run="write" data-size={size}>{size.toLocaleString('en')}</button>)}
+        </div>
+        <div class="probe-actions">
+          <button class="mp-button" type="button" data-run="search">Find the largest</button>
+          <button class="mp-button mp-button-text" type="button" data-run="search-continue" hidden>Try again</button>
+          <button class="mp-button mp-button-text" type="button" data-run="search-refused" hidden>Count as refused</button>
+          <button class="mp-button mp-button-text" type="button" data-run="search-stop" hidden>Stop</button>
+        </div>
+        <p class="mp-hint" data-part="search">Find the largest doubles from {SEARCH_START} to {SEARCH_CAP.toLocaleString('en')} bytes, then halves the gap, then reads once: up to {searchPrompts} prompts.</p>
+        <ul class="probe-results" data-results="write" aria-live="polite"></ul>
+      </section>
+
+      <section aria-labelledby="probe-4">
+        <h2 id="probe-4">4. Read</h2>
+        <div class="probe-actions">
+          <button class="mp-button" type="button" data-run="read-stored">Read with stored id</button>
+          <button class="mp-button" type="button" data-run="read-any">Read with any passkey</button>
+          <button class="mp-button mp-button-text" type="button" data-run="adopt" hidden>Use this passkey here</button>
+        </div>
+        <ul class="probe-results" data-results="read" aria-live="polite"></ul>
+      </section>
+
+      <section aria-labelledby="probe-5">
+        <h2 id="probe-5">5. Sign and write</h2>
+        <div class="probe-actions"><button class="mp-button" type="button" data-run="sign-write">Sign and write 256</button></div>
+        <ul class="probe-results" data-results="sign-write" aria-live="polite"></ul>
+      </section>
+
+      <section aria-labelledby="probe-6">
+        <h2 id="probe-6">6. Conflict</h2>
+        <p class="mp-hint">Write 1 on the Mac, then 2 on the iPhone, wait a minute, then read on both.</p>
+        <div class="probe-actions">
+          <label class="probe-counter"><span class="mp-label">Counter</span><input class="mp-input" type="number" min="0" max="4294967295" step="1" value="1" inputmode="numeric" autocomplete="off" data-part="counter" /></label>
+          <button class="mp-button" type="button" data-run="conflict-write">Write counter</button>
+          <button class="mp-button" type="button" data-run="conflict-read">Read</button>
+        </div>
+        <ul class="probe-results" data-results="conflict" aria-live="polite"></ul>
+      </section>
+
+      <section aria-labelledby="probe-7">
+        <h2 id="probe-7">7. PRF</h2>
+        <div class="probe-actions"><button class="mp-button" type="button" data-run="prf">Evaluate</button></div>
+        <ul class="probe-results" data-results="prf" aria-live="polite"></ul>
+      </section>
+
+      <section aria-labelledby="probe-8">
+        <h2 id="probe-8">8. Clean up</h2>
+        <p class="mp-hint">Afterwards, delete the passkey named “manifest.page probe” in Passwords on each device.</p>
+        <div class="probe-actions">
+          <button class="mp-button" type="button" data-run="forget">Forget in this browser</button>
+          <button class="mp-button mp-button-danger" type="button" data-run="signal">Ask the password manager to delete it</button>
+        </div>
+        <ul class="probe-results" data-results="cleanup" aria-live="polite"></ul>
+      </section>
+
+      <section aria-labelledby="probe-report">
+        <h2 id="probe-report">Report</h2>
+        <div class="probe-actions">
+          <button class="mp-button mp-button-primary" type="button" data-run="copy">Copy report</button>
+          <button class="mp-button mp-button-text" type="button" data-run="clear">Clear</button>
+        </div>
+        <textarea class="mp-input probe-report" readonly rows="12" aria-labelledby="probe-report" data-part="report"></textarea>
+      </section>
+    </main>
+    <script src="./probe.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "name": "@manifest/reader",
+  "private": true,
+  "type": "module",
+  "sideEffects": ["*.css", "./src/worker.ts"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./reader.css": "./src/reader.css",
+    "./render": "./src/render.ts",
+    "./treated": "./src/canvas.ts",
+    "./external": "./src/external.ts",
+    "./verify": "./src/verify.ts",
+    "./worker": "./src/worker.ts",
+    "./ops": "./src/ops.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "check": "tsc --noEmit",
+    "harness": "vite --config harness/vite.config.ts",
+    "harness:build": "vite build --config harness/vite.config.ts",
+    "harness:preview": "vite preview --config harness/vite.config.ts",
+    "size": "bun harness/size.ts",
+    "shots": "bun harness/shoot.ts",
+    "journeys": "bun harness/journeys.ts"
+  },
+  "dependencies": {
+    "@manifest/adapters-browser": "workspace:*",
+    "@manifest/content": "workspace:*",
+    "@manifest/protocol": "workspace:*",
+    "@manifest/brand": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "happy-dom": "21.0.4",
+    "typescript": "^6",
+    "vite": "8.3.8"
+  }
+}

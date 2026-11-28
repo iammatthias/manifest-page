@@ -1,0 +1,113 @@
+# Computed (WCAG ratio; "need 0" is reported, not required)
+A light  14.80:1 ok   text on a standing part
+A light   7.07:1 ok   muted text on a standing part
+A light  12.43:1 ok   text on a pressed part
+A light  11.97:1 ok   text on a pressed control in a bar
+A light  10.85:1 ok   text on a pressed primary in a bar
+A light   5.94:1 ok   muted text on a pressed part
+A light   6.39:1 ok   danger text on a standing part
+A light  13.70:1 ok   chosen view in a bar: words on ink
+A light   3.39:1 ok   field edge against the ground (meaning)
+A light   3.66:1 ok   field edge against its fill (meaning)
+A light   3.66:1 ok   field edge on a sheet (meaning)
+A light  13.70:1 ok   chosen card ink edge against the ground (meaning)
+A light   3.66:1 ok   switch knob against its slot (meaning)
+A light  13.70:1      primary ink edge, lower half, against the ground
+A light   1.84:1      button edge, lower half, against the ground
+A light   1.21:1      button edge, upper half, against the ground
+A dark   14.12:1 ok   text on a standing part
+A dark    7.36:1 ok   muted text on a standing part
+A dark   15.51:1 ok   text on a pressed part
+A dark    9.34:1 ok   text on a pressed control in a bar
+A dark    7.61:1 ok   text on a pressed primary in a bar
+A dark    8.09:1 ok   muted text on a pressed part
+A dark    7.28:1 ok   danger text on a standing part
+A dark   16.00:1 ok   chosen view in a bar: words on ink
+A dark    4.35:1 ok   field edge against the ground (meaning)
+A dark    4.66:1 ok   field edge against its fill (meaning)
+A dark    3.84:1 ok   field edge on a sheet (meaning)
+A dark   16.00:1 ok   chosen card ink edge against the ground (meaning)
+A dark    4.66:1 ok   switch knob against its slot (meaning)
+A dark    6.39:1      primary ink edge, lower half, against the ground
+A dark    1.17:1      button edge, lower half, against the ground
+A dark    1.89:1      button edge, upper half, against the ground
+B light  14.80:1 ok   text on paper, top of the gradient
+B light  12.22:1 ok   text on paper, foot of the gradient
+B light   5.84:1 ok   muted text on paper, foot
+B light  11.66:1 ok   text on pressed paper
+B light   8.86:1 ok   primary words on ink, top
+B light  13.70:1 ok   primary words on ink, foot
+B light   9.54:1 ok   primary words on ink under the pointer (in a bar, the palest)
+B light   7.19:1 ok   primary words on ink pressed (in a bar)
+B light   6.89:1 ok   primary words on ink under the pointer (alone), top
+B light   5.27:1 ok   danger text on paper, foot
+B light   9.99:1 ok   text on a pressed control in a bar
+B light   3.39:1 ok   field edge against the ground (meaning)
+B light   3.72:1 ok   field edge against its fill (meaning)
+B light   3.66:1 ok   field edge on a sheet (meaning)
+B light  11.66:1 ok   chosen card ink edge against pressed paper (meaning)
+B light   3.39:1 ok   switch slot edge against the ground (meaning)
+B light   1.48:1      paper contact line against the ground
+B dark   13.03:1 ok   text on paper, top of the gradient
+B dark   14.47:1 ok   text on paper, foot of the gradient
+B dark    7.54:1 ok   muted text on paper, foot
+B dark   15.84:1 ok   text on pressed paper
+B dark   17.72:1 ok   primary words on ink, top
+B dark   13.37:1 ok   primary words on ink, foot
+B dark    9.78:1 ok   primary words on ink under the pointer (in a bar, the palest)
+B dark    7.66:1 ok   primary words on ink pressed (in a bar)
+B dark   14.05:1 ok   primary words on ink under the pointer (alone), top
+B dark    7.46:1 ok   danger text on paper, foot
+B dark    9.63:1 ok   text on a pressed control in a bar
+B dark    4.35:1 ok   field edge against the ground (meaning)
+B dark    4.66:1 ok   field edge against its fill (meaning)
+B dark    3.54:1 ok   field edge on a sheet (meaning)
+B dark   15.84:1 ok   chosen card ink edge against pressed paper (meaning)
+B dark    4.35:1 ok   switch slot edge against the ground (meaning)
+B dark    1.10:1      paper contact line against the ground
+C light  11.95:1 ok   text on a tone over the ground
+C light  10.08:1 ok   text on a pressed tone
+C light  10.71:1 ok   text on a tone over a panel
+C light   6.84:1 ok   muted text on sheet glass (over bare ground only)
+C light  14.56:1 ok   text on bar glass (over bare ground only)
+C light  13.70:1 ok   primary words on ink
+C light   9.54:1 ok   primary words on ink under the pointer
+C light   6.76:1 ok   primary words on ink pressed
+C light   4.82:1 ok   muted text on a pressed tone
+C light   5.16:1 ok   danger text on a tone
+C light   3.57:1 ok   field foot line against the field (meaning)
+C light   3.94:1 ok   field foot line against the ground (meaning)
+C light   4.12:1 ok   field foot line on a sheet (meaning)
+C light   3.94:1 ok   switch slot against the ground (meaning)
+C light   3.94:1 ok   switch knob against its slot (meaning)
+C light  10.08:1 ok   chosen card ink edge against a pressed tone (meaning)
+C light   1.15:1      a tone against the ground (the control’s shape)
+C dark   12.61:1 ok   text on a tone over the ground
+C dark    9.07:1 ok   text on a pressed tone
+C dark   13.96:1 ok   text on a tone over a panel
+C dark    7.81:1 ok   muted text on sheet glass (over bare ground only)
+C dark   14.51:1 ok   text on bar glass (over bare ground only)
+C dark   16.00:1 ok   primary words on ink
+C dark   11.51:1 ok   primary words on ink under the pointer
+C dark    8.47:1 ok   primary words on ink pressed
+C dark    4.73:1 ok   muted text on a pressed tone
+C dark    6.50:1 ok   danger text on a tone
+C dark    4.02:1 ok   field foot line against the field (meaning)
+C dark    4.72:1 ok   field foot line against the ground (meaning)
+C dark    4.42:1 ok   field foot line on a sheet (meaning)
+C dark    4.72:1 ok   switch slot against the ground (meaning)
+C dark    4.72:1 ok   switch knob against its slot (meaning)
+C dark    9.07:1 ok   chosen card ink edge against a pressed tone (meaning)
+C dark    1.27:1      a tone against the ground (the control’s shape)
+
+# Measured from the states strip at 2x (strongest pixel of the edge against the ground 6 px outside it)
+now light field top 5.04, field bottom 1.07, secondary bottom 3.75, bar bottom 3.75
+now dark  field top 1.18, field bottom 3.49, secondary bottom 1.16, bar bottom 1.16
+a   light field top 3.39, field bottom 3.39, secondary bottom 1.83, bar bottom 1.83
+a   dark  field top 4.35, field bottom 4.35, secondary bottom 1.18, bar bottom 1.17
+b   light field top 3.39, field bottom 3.39, secondary bottom 2.04, bar bottom 2.04
+b   dark  field top 4.35, field bottom 4.35, secondary bottom 1.23, bar bottom 1.23
+c   light field top 1.10, field bottom 3.94, secondary bottom 1.16, bar bottom 1.31
+c   dark  field top 1.17, field bottom 4.72, secondary bottom 1.26, bar bottom 1.19
+
+every required pair meets its minimum

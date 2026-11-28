@@ -1,0 +1,9 @@
+{
+  "description": "A tight ordered list starting at 1 emits no start",
+  "constructs": [
+    "ordered-list"
+  ],
+  "markdown": "1. one\n2. two\n",
+  "assets": [],
+  "html": "<ol><li>one</li><li>two</li></ol>"
+}

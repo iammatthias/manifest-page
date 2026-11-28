@@ -1,0 +1,230 @@
+{
+  "operation": "ceremony.commit",
+  "format": 2,
+  "cases": [
+    {
+      "name": "commits the settings head",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "ceremony.commit",
+        "requestId": "393ad4e2-be8c-47c1-ab13-6e1916a36e96",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "ceremonyId": "tb0mWMH4lRThIxiFUxsrgw",
+          "proof": {
+            "profile": "webauthn-es256-v1",
+            "purpose": "publication-head",
+            "commitmentHash": "yLIRDXEMKqLnTWWOCRSFywAg4ug43oC0RRLif4G-yg8",
+            "keyId": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+            "nonce": "FxWPgfvC59KeNacUflhMqh6Vwnf8_FBffKyY9pvaSq0",
+            "credentialId": "s64WJoAtmyj2RK_gfofIwg",
+            "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiMy1ydnNDNE4tSVk0OUFQYzhnUVp6LXpzZTBoWU4tM3kyTm5teFVNakw3TSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+            "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+            "signature": "MEQCIAUJLyLI_WM-rQZeRpL7Ig-MmJ7klbvtJtkmFl9leQPxAiAyrtURYVpPsUnLrAg2z0R5aJd74jqLYrMWZgOnhFXlNQ"
+          },
+          "written": true
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "ceremony.commit",
+        "requestId": "393ad4e2-be8c-47c1-ab13-6e1916a36e96",
+        "ok": true,
+        "data": {
+          "kind": "sign",
+          "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+          "projectRevision": 9,
+          "passkey": "current",
+          "publication": {
+            "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+            "title": "Renamed",
+            "publication": {
+              "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+              "seed": "iUYZxsIwU_8qkY_hF79EddRecA2bOoiYIuF8kbZz-js",
+              "title": "Renamed",
+              "description": "A zine about walking.",
+              "branding": {
+                "version": 1,
+                "palette": "night",
+                "typeface": "mono",
+                "layout": "folio",
+                "accent": "#6102A7",
+                "publisherMark": true
+              },
+              "rssEnabled": false,
+              "settingsRevision": 1,
+              "frozenPublicationHash": "bybMaNgFKxWM8qZ3ayV3_qufqPRb0uoqmTQzcd8tHEI",
+              "head": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU"
+            },
+            "log": {
+              "headHash": "ZKSACz-vza2ioJop4-RChPyXNfpVmwbPk5J1h3fXr8w",
+              "revision": 2,
+              "size": 1,
+              "signed": true,
+              "provenSize": 1,
+              "standing": "proven",
+              "coveredSize": 1,
+              "needsSignature": false,
+              "settingsWait": false,
+              "origin": "published",
+              "heldFrom": 0,
+              "newestEditionId": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU",
+              "expired": [],
+              "deleted": [],
+              "unsigned": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "commits the delete: the head names the entry and it leaves this browser",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "ceremony.commit",
+        "requestId": "1df37623-b970-435c-8d07-b91f628b543b",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "ceremonyId": "tommEKfN-MudSKHHtj9Bjg",
+          "proof": {
+            "profile": "webauthn-es256-v1",
+            "purpose": "publication-head",
+            "commitmentHash": "lr9uN3bS7qE42m35ff_O0N0r61cWXpSLfme0FAbQqVw",
+            "keyId": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+            "nonce": "KaGZLowgo4LZYtwgeo9dgViTlB5qLvDvaP42pd59iUA",
+            "credentialId": "s64WJoAtmyj2RK_gfofIwg",
+            "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiNmZYSENZdWUyVEk5RU5YSzVxMXctRDN4aTZfbDFmbUhfaDcwaUhKbUtXVSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+            "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+            "signature": "MEYCIQDvYGu1wfOClJDgyF8N5D0VhizC3vgWlIT_kGBdGQcMvQIhAPj5rAcMdwc2C7MEk7LBT2TM3caRlfpuglqfJyMz5dAS"
+          },
+          "written": true
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "ceremony.commit",
+        "requestId": "1df37623-b970-435c-8d07-b91f628b543b",
+        "ok": true,
+        "data": {
+          "kind": "sign",
+          "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+          "projectRevision": 10,
+          "passkey": "current",
+          "publication": {
+            "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+            "title": "Renamed",
+            "publication": {
+              "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+              "seed": "iUYZxsIwU_8qkY_hF79EddRecA2bOoiYIuF8kbZz-js",
+              "title": "Renamed",
+              "description": "A zine about walking.",
+              "branding": {
+                "version": 1,
+                "palette": "night",
+                "typeface": "mono",
+                "layout": "folio",
+                "accent": "#6102A7",
+                "publisherMark": true
+              },
+              "rssEnabled": false,
+              "settingsRevision": 1,
+              "frozenPublicationHash": "bybMaNgFKxWM8qZ3ayV3_qufqPRb0uoqmTQzcd8tHEI",
+              "head": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU"
+            },
+            "log": {
+              "headHash": "ugd_K0EgOPOxrC_iJ6AVIgLALafpsvF7DZTt4uCRfzg",
+              "revision": 3,
+              "size": 1,
+              "signed": true,
+              "provenSize": 1,
+              "standing": "proven",
+              "coveredSize": 1,
+              "needsSignature": false,
+              "settingsWait": false,
+              "origin": "published",
+              "heldFrom": 0,
+              "newestEditionId": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU",
+              "expired": [],
+              "deleted": [
+                1
+              ],
+              "unsigned": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "commits the save: the copy is current",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "ceremony.commit",
+        "requestId": "0d112bf7-6534-4cd6-b6ba-9d2c387fff6f",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "ceremonyId": "RW2_A3yuTWE8URBDmZFUKA",
+          "proof": null,
+          "written": true
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "ceremony.commit",
+        "requestId": "0d112bf7-6534-4cd6-b6ba-9d2c387fff6f",
+        "ok": true,
+        "data": {
+          "kind": "save",
+          "publicationId": null,
+          "projectRevision": 11,
+          "passkey": "current",
+          "publication": null
+        }
+      }
+    },
+    {
+      "name": "commits the close: the publication leaves this browser",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "ceremony.commit",
+        "requestId": "dc249a24-cdf5-49e6-b76f-4235df3e5721",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "ceremonyId": "a0HggGl7xCVsqe2Gob9-sg",
+          "proof": {
+            "profile": "webauthn-es256-v1",
+            "purpose": "publication-close",
+            "commitmentHash": "1N2cUoWJL9KafhYAocjB_IV5_RUGW9vHoCPtgHOaqC4",
+            "keyId": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+            "nonce": "bxdgAaqxFjJUpGOPToV2ioywuTsjFdJOEO5XHPEHDTI",
+            "credentialId": "s64WJoAtmyj2RK_gfofIwg",
+            "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoieGY0c1lBREo3X1cxZkhKeW15dFVlRnRRb2NmNHJxbUx5Q0dQSUlrME1jQSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+            "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+            "signature": "MEUCIQCxErAknkVTpkmou-kJOnrASnMPKULQXr8fb9uKC5ScuwIgUafAMHdpI0wksxZExKQM6vt8H3xLyA-lliTTEqQcZ_w"
+          },
+          "written": true
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "ceremony.commit",
+        "requestId": "dc249a24-cdf5-49e6-b76f-4235df3e5721",
+        "ok": true,
+        "data": {
+          "kind": "close",
+          "publicationId": "vGtBWFWoJLt0l5A-FpSUlyILVcuOC438qW3Z1sbpix4",
+          "projectRevision": 18,
+          "passkey": "unsupported",
+          "publication": null
+        }
+      }
+    }
+  ]
+}

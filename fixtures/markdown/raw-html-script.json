@@ -1,0 +1,21 @@
+{
+  "description": "A script block is raw HTML",
+  "constructs": [
+    "raw-html"
+  ],
+  "markdown": "Hi\n\n<script>alert(1)</script>\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "raw-html",
+      "start": [
+        3,
+        1
+      ],
+      "end": [
+        3,
+        26
+      ]
+    }
+  ]
+}

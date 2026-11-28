@@ -1,0 +1,41 @@
+{
+  "operation": "value.prepareSave",
+  "format": 2,
+  "cases": [
+    {
+      "name": "Save: one get() that writes the value and signs nothing",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "value.prepareSave",
+        "requestId": "7a31fb2d-4b16-4e08-9718-24971b71d718",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "value.prepareSave",
+        "requestId": "7a31fb2d-4b16-4e08-9718-24971b71d718",
+        "ok": true,
+        "data": {
+          "ceremony": {
+            "ceremonyId": "RW2_A3yuTWE8URBDmZFUKA",
+            "kind": "save",
+            "publicationId": null,
+            "credentialId": "s64WJoAtmyj2RK_gfofIwg",
+            "challenge": "cW5HRguABDxEV0RN4feU9FLKCPBaAxq8Tej5j8Z6AxA",
+            "input": null,
+            "write": {
+              "session": "lNdmZ81Qnp4FggRnsOcvUw",
+              "previous": "4G8nYrrWbkBtw_eOzUhLZPmCC1G1riyfhcadrtf4hjc",
+              "stream": "a4lYtUhCofFkM0vDyU7Wxu-npBkYGBf-7cl5wZAJd_23798ZJRQbT7axIaRPtjAHbF4nptagO1vjm8v6B3XtJw59P9nKlAr2QSrYBxEKTrHM0-wmPOgO3t5c_PCYatW6BkHT8OuLnyy4fLdlKZdYV4SCHnv2nqStqY23N239tSD0ZkOPkpvHLTGHX2pXfFJVv187kgkPze-Mje3NzIwQF_RyakRcPdnNfrKdM13ZzNDAyNE8FRwEqeDw-poCChvGUkcFUCKBtpnKE3OygYWIXjZSZEUoTI7ao3BtTlxDuse_r-cDMmXTerOOR1wvuaVSMyPvdeli9wiFRf-WRnDrdd1YMmHjRmebPafVc5Md5hoe1p8gNaEnWOHgqggF5nteLX3P1x6QWFFet2R-5CGTTde3Jh1kVV7bUqX83zHzPlOEQqeb5LFDBsH_tSb2PxTf71J6Ja6Ad7ZVxwylhzUTtxX_sk4PSs0DlhMpTM0RCuU2vut5fOcpNO2oYSy9aaV5qO-bQQOX6rEadq_7arIBql8bWhkiFDQXztTrUVjcdDPpjkJVf2xjxOQpcll6H95n_DNbeq-20yGit1oJ1AxVslKCZQ699NQSJR0lYNMFWEADG6VAKbO0CA_nyNJUoxBPS1e_CG_TQsNyXRfjikyz-BzDtFyP-Axzg0wPr1zv8FCgTkjTAqgNX0ID2QDqX_hDFacBy9LU2gjVZa92xlZl9vsbxMtun1LyeGPYncPC9W_KvlbKGYTNsDxpwcoAjNoIDwM3JkWG9wnZWw9-bpoy4cGJeN4ntqJtOofu_RCb0vJ_QkKsJDvPXqCSHz_XsPOUs5txb2aZvOmgf8qZu8cmTv2V1xQ1X13Z-OkFoW-NhEPyW0MDAA",
+              "name": "e0Ya7Ontgilvxt1UHa9FZEEp0vQ3XXwpwyFvN7y14bY"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

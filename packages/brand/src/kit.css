@@ -1,0 +1,765 @@
+/*
+ * manifest.page kit: the parts every screen is built from. Values come from tokens.css only.
+ * Classes all start with mp-. README.md says which part to use for which need. The reader page loads
+ * this file and nothing of studio.css, which holds the parts only Studio, the print page and the kit
+ * page draw (the writing column, the tool pill, lists, steps, the gate, the shelf).
+ *
+ * Floating controls draw at --mp-control (38px) and are hit at --mp-target (44px): the element is the
+ * 44px target and its ::before draws the visible surface. On touch screens both are 44px.
+ */
+@import './tokens.css';
+@import './chrome.css';
+@import './forms.css';
+
+/* ---------- app: the bare ground ---------- */
+
+.mp-app {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--mp-ground);
+  color: var(--mp-ink);
+  font-family: var(--mp-font-body);
+  font-size: var(--mp-text-small);
+  line-height: var(--mp-leading);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.mp-app *,
+.mp-app *::before,
+.mp-app *::after {
+  box-sizing: border-box;
+}
+
+/* The page scrolls under the floating controls; focus and scrollIntoView keep clear of them. */
+html:has(.mp-corner-start, .mp-corner-end) {
+  scroll-padding-top: calc(var(--viewport-top, 0px) + var(--mp-shell-block) + var(--mp-space-3) + var(--mp-dock-row, 0px));
+}
+
+html:has(.mp-pill-dock) {
+  scroll-padding-bottom: calc(var(--keyboard-inset, 0px) + var(--mp-safe-bottom) + var(--mp-inset) + var(--mp-control) + var(--mp-space-3));
+}
+
+/*
+ * While the on-screen keyboard is up (keyboard.ts sets data-keyboard), the tool pill takes a second row
+ * under the top corners. A browser may float its own bar over the bottom of the page above the keyboard
+ * and tells the page nothing about it, so nothing of ours sits there, and the scroll padding keeps 56px
+ * above the keyboard free (BROWSER_BAR in keyboard.ts). --mp-dock-row is the second row's height: the
+ * page and the scroll padding make room for it.
+ */
+html[data-keyboard='open']:has(.mp-corner-end):has(.mp-pill-dock) {
+  --mp-dock-row: calc(var(--mp-control) + var(--mp-space-2));
+  scroll-padding-bottom: calc(var(--keyboard-inset, 0px) + 56px + var(--mp-space-3));
+}
+
+/* Parts that a moving keyboard is about to move stay out of sight until it stops, then appear in place. */
+html[data-settling~='corners'] :is(.mp-corner-start, .mp-corner-end),
+html[data-settling~='dock'] .mp-pill-dock {
+  opacity: 0;
+  transition: none;
+}
+
+.mp-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- focus ---------- */
+
+:where(.mp-app, .mp-dialog, .mp-menu, .mp-pub) :focus-visible {
+  outline: 2px solid var(--mp-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- icons: one size and one stroke ---------- */
+
+.mp-icon {
+  display: inline-block;
+  flex: none;
+  width: var(--mp-icon);
+  height: var(--mp-icon);
+  vertical-align: middle;
+}
+
+/* The stroke is 1.5px at any size, so an icon set in a publication's text size draws the same line. */
+.mp-icon > path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- corner: controls fixed to the top corners ---------- */
+
+.mp-corner-start,
+.mp-corner-end {
+  --mp-spill: calc((var(--mp-target) - var(--mp-control)) / 2);
+  position: fixed;
+  z-index: var(--mp-layer-float);
+  top: calc(var(--viewport-top, 0px) + var(--mp-safe-top) + var(--mp-inset) - var(--mp-spill));
+  display: flex;
+  align-items: center;
+  gap: calc(var(--mp-space-2) - 2 * var(--mp-spill));
+  transition: opacity var(--mp-calm) var(--mp-ease);
+}
+
+.mp-corner-start {
+  left: calc(var(--mp-safe-left) + var(--mp-inset) - var(--mp-spill));
+}
+
+.mp-corner-end {
+  right: calc(var(--mp-safe-right) + var(--mp-inset) - var(--mp-spill));
+}
+
+.mp-corner-button,
+.mp-corner-control {
+  --mp-spill: calc((var(--mp-target) - var(--mp-control)) / 2);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mp-space-2);
+  height: var(--mp-target);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--mp-radius-pill);
+  background: transparent;
+  color: var(--mp-ink);
+  font: 500 var(--mp-text-small) / 1 var(--mp-font-body);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.mp-corner-button {
+  width: var(--mp-target);
+}
+
+.mp-corner-control {
+  padding-inline: calc(var(--mp-space-3) + var(--mp-spill));
+}
+
+.mp-corner-control .mp-icon[data-icon='caret'] {
+  color: var(--mp-ink-muted);
+}
+
+.mp-corner-button::before,
+.mp-corner-control::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--mp-spill);
+  /* The surface's own colour, with no line: depth.css draws its light and shadow, stronger where it floats. */
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-pill);
+}
+
+.mp-corner-button:focus-visible,
+.mp-corner-control:focus-visible {
+  outline-offset: calc(2px - var(--mp-spill));
+}
+
+/* The one strong action in a corner, such as Publish: it stands further out (depth.css). */
+.mp-corner-primary {
+  font-weight: 650;
+}
+
+/* Step back while the person types (corner.ts). Never on touch screens, never with focus or a failure inside. */
+@media (hover: hover) and (pointer: fine) {
+  [data-receded]:not(:focus-within, :has([data-keep])) {
+    opacity: 0;
+  }
+}
+
+/*
+ * One short note under the top-right controls: a failed save, a conflict, or a quiet line about the
+ * link. It sits inside .mp-corner-end, last. The page moves down while one shows, so it covers no text.
+ */
+.mp-corner-end > .mp-corner-note {
+  position: absolute;
+  top: calc(100% - var(--mp-spill) + var(--mp-space-1));
+  right: var(--mp-spill);
+  width: max-content;
+  max-width: min(24rem, calc(100vw - 2 * var(--mp-inset) - var(--mp-safe-left) - var(--mp-safe-right)));
+  padding: var(--mp-space-1) var(--mp-space-3);
+  /* A sheet has no line: its light and shadow are its edge (depth.css). The border is the edge in forced colors. */
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-box);
+}
+
+/* A short line keeps its own width, so the icon, the line and the action share one row. */
+.mp-corner-end > .mp-corner-note > span {
+  flex: 0 1 auto;
+}
+
+/*
+ * A sheet is a part that lies over the page: the tool pill, a menu, a popover, a dialog, a short note.
+ * It is the ground's own colour, a raised bar (depth.css), wherever it opens: one opened from a row
+ * on a panel does not take the panel's colour. Controls inside it take the ground too.
+ */
+.mp-menu,
+.mp-popover,
+.mp-dialog,
+.mp-note,
+.mp-corner-note,
+.mp-pill,
+.mp-pill-note,
+.mp-pub-notes {
+  --mp-surface: var(--mp-ground);
+  background-color: var(--mp-ground);
+}
+
+/* A short note floating over the page, such as the reader's status: the page places it. */
+.mp-note {
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-box);
+}
+
+/* An icon button: a pill tool, a dialog's close button, any lone icon. The target is 44px tall. */
+.mp-tool,
+.mp-icon-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--mp-tool);
+  height: var(--mp-target);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--mp-radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/*
+ * A tool is --mp-tool wide and 44px tall: 34px apart with a fine pointer, so the pill stays narrow
+ * (tools side by side cannot each be 44px wide without one taking the other's clicks), and a full
+ * 44px square on touch screens.
+ */
+.mp-tool {
+  margin-block: calc((var(--mp-control) - var(--mp-target)) / 2 - 1px);
+}
+
+.mp-icon-button {
+  width: var(--mp-target);
+}
+
+.mp-tool::before,
+.mp-icon-button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc((var(--mp-target) - 32px) / 2) calc((var(--mp-tool) - 32px) / 2);
+  /* Flat until the pointer is on it, pushed in while pressed or on (depth.css). */
+  border-radius: var(--mp-radius-pill);
+}
+
+.mp-icon-button::before {
+  inset: calc((var(--mp-target) - 32px) / 2);
+}
+
+.mp-tool:focus-visible,
+.mp-icon-button:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Disabled: muted ink at the ordinary weight, flat, with a dashed edge (depth.css). */
+:is(.mp-tool, .mp-icon-button, .mp-pill-button, .mp-button, .mp-corner-button, .mp-corner-control):is(:disabled, [aria-disabled='true']) {
+  color: var(--mp-ink-muted);
+  font-weight: 500;
+  cursor: default;
+}
+
+/* Tooltips from data-tip: on hover and keyboard focus, never needed to operate a control. */
+:is(.mp-tool, .mp-icon-button, .mp-corner-button)[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 4px);
+  left: 50%;
+  display: none;
+  padding: var(--mp-space-1) var(--mp-space-2);
+  border-radius: var(--mp-radius-box);
+  background: var(--mp-ink);
+  color: var(--mp-ground);
+  font: 500 var(--mp-text-caption) / 1.4 var(--mp-font-body);
+  white-space: pre;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.mp-pill [data-tip]::after {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.mp-corner-start [data-tip]::after {
+  left: var(--mp-spill);
+  transform: none;
+}
+
+.mp-corner-end [data-tip]::after {
+  right: var(--mp-spill);
+  left: auto;
+  transform: none;
+}
+
+@media (hover: hover) {
+  [data-tip]:hover::after {
+    display: block;
+  }
+}
+
+[data-tip]:focus-visible::after {
+  display: block;
+}
+
+/* The menu a button opened says what the button is; its tip would show behind the menu. */
+[data-tip][aria-expanded='true']::after {
+  display: none;
+}
+
+/* A line above the pill takes the tooltips' place while it shows. */
+.mp-pill-dock:has(> .mp-pill-note) [data-tip]::after {
+  display: none;
+}
+
+/* ---------- notice: one line of status ---------- */
+
+.mp-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--mp-space-2);
+  min-width: 0;
+  margin: 0;
+  /* A name with no place to break wraps inside the line; it never pushes the rest of the line out of sight. */
+  overflow-wrap: anywhere;
+  color: var(--mp-ink);
+  font-size: var(--mp-text-small);
+  line-height: 1.4;
+}
+
+.mp-notice > span {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.mp-notice > .mp-icon {
+  color: var(--mp-ink-muted);
+}
+
+.mp-notice[data-tone='success'] > .mp-icon {
+  color: var(--mp-success);
+}
+
+.mp-notice[data-tone='error'] > .mp-icon,
+.mp-notice[data-tone='error'] {
+  color: var(--mp-danger);
+}
+
+.mp-notice .mp-button-text {
+  min-height: var(--mp-target);
+  margin-block: calc((var(--mp-target) - 1.4em) / -2);
+  color: var(--mp-ink);
+}
+
+/* ---------- disclosure: Details ---------- */
+
+.mp-disclosure > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mp-space-1);
+  min-height: var(--mp-target);
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-small);
+  list-style: none;
+  cursor: pointer;
+}
+
+.mp-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.mp-disclosure > summary:hover {
+  color: var(--mp-ink);
+}
+
+.mp-disclosure > summary .mp-icon {
+  rotate: -90deg;
+  transition: rotate var(--mp-quick) var(--mp-ease);
+}
+
+.mp-disclosure[open] > summary .mp-icon {
+  rotate: 0deg;
+}
+
+.mp-disclosure > :not(summary) {
+  margin-block: 0 var(--mp-space-2);
+}
+
+/* Code, an address or an identifier: the monospace face at the size of the text around it. */
+.mp-mono {
+  font-family: var(--mp-font-mono);
+}
+
+/* ---------- chip: a flat pill of the other ground, sunken on the page and the ground on a panel ---------- */
+
+.mp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mp-space-1);
+  padding: var(--mp-space-1) var(--mp-space-2);
+  border-radius: var(--mp-radius-pill);
+  background: var(--mp-sunken);
+  color: var(--mp-ink-muted);
+  font: 500 var(--mp-text-caption) / 1 var(--mp-font-body);
+  white-space: nowrap;
+}
+
+/* ---------- menu ---------- */
+
+.mp-menu {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  min-width: 12rem;
+  max-width: calc(100vw - 2 * var(--mp-space-2));
+  max-height: calc(100dvh - 2 * var(--mp-space-2));
+  margin: 0;
+  padding: var(--mp-space-1);
+  overflow: auto;
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-box);
+  color: var(--mp-ink);
+  font: 400 var(--mp-text-small) / 1.3 var(--mp-font-body);
+}
+
+.mp-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--mp-space-2);
+  width: 100%;
+  min-height: var(--mp-control);
+  margin: 0;
+  padding: 0 var(--mp-space-3) 0 var(--mp-space-2);
+  border: 0;
+  border-radius: var(--mp-radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mp-menu-item:hover,
+.mp-menu-item:focus-visible {
+  background: var(--mp-sunken);
+}
+
+.mp-menu-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.mp-menu-item > .mp-icon {
+  color: var(--mp-ink-muted);
+}
+
+/* A radio item shows a check when chosen; the check holds its space either way so labels line up. */
+.mp-menu-item[role='menuitemradio'] > .mp-icon:first-child {
+  visibility: hidden;
+  color: var(--mp-ink);
+}
+
+.mp-menu-item[aria-checked='true'] > .mp-icon:first-child {
+  visibility: visible;
+}
+
+.mp-menu-item[aria-disabled='true'] {
+  color: var(--mp-ink-muted);
+  cursor: default;
+}
+
+.mp-menu-hint {
+  margin-inline-start: auto;
+  padding-inline-start: var(--mp-space-4);
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-caption);
+}
+
+/* A gap between a menu's groups: space does the work, with no line (language 3). */
+.mp-menu-separator {
+  height: 0;
+  margin: var(--mp-space-2) 0;
+  border: 0;
+}
+
+/* A menu with sentences in it, such as Studio's account menu: a fixed width, so it never wraps word by word. */
+.mp-menu[data-size='wide'] {
+  width: min(20rem, calc(100vw - 2 * var(--mp-space-2)));
+}
+
+/* Static lines at the head of a menu, such as which publisher an account menu is for. */
+.mp-menu-note {
+  display: grid;
+  justify-items: start;
+  gap: var(--mp-space-1);
+  margin: 0;
+  padding: var(--mp-space-2) var(--mp-space-3) var(--mp-space-2) var(--mp-space-2);
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-caption);
+  overflow-wrap: anywhere;
+}
+
+.mp-menu-note > strong {
+  color: var(--mp-ink);
+  font-weight: 500;
+}
+
+/* A menu item that warns: its line wraps, and its action word sits at its end. */
+.mp-menu-item[data-tone='warning'] {
+  padding-block: var(--mp-space-2);
+  line-height: 1.3;
+}
+
+.mp-menu-item[data-tone='warning'] > .mp-icon {
+  flex: none;
+  color: var(--mp-focus);
+}
+
+.mp-menu-item[data-tone='danger'] {
+  color: var(--mp-danger);
+}
+
+.mp-menu-item[data-tone='danger'] > .mp-icon {
+  color: inherit;
+}
+
+.mp-menu-action {
+  flex: none;
+  white-space: nowrap;
+  margin-inline-start: auto;
+  padding-inline-start: var(--mp-space-3);
+  color: var(--mp-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- dialog, sheet and takeover ---------- */
+
+.mp-dialog {
+  position: fixed;
+  box-sizing: border-box;
+  width: min(30rem, calc(100vw - 2 * var(--mp-gutter)));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--mp-gutter));
+  margin: auto;
+  padding: var(--mp-space-5);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-box);
+  color: var(--mp-ink);
+  font-family: var(--mp-font-body);
+  font-size: var(--mp-text-small);
+  line-height: var(--mp-leading);
+}
+
+.mp-dialog *,
+.mp-dialog *::before,
+.mp-dialog *::after {
+  box-sizing: border-box;
+}
+
+.mp-dialog::backdrop {
+  background: var(--mp-scrim);
+}
+
+.mp-dialog-title {
+  margin: 0 0 var(--mp-space-2);
+  padding-inline-end: var(--mp-space-7);
+  font-family: var(--mp-font-display);
+  font-size: var(--mp-text-heading);
+  font-weight: 400;
+  line-height: var(--mp-leading-tight);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.mp-dialog-body {
+  margin: 0 0 var(--mp-space-5);
+}
+
+.mp-dialog-body > * + * {
+  margin-top: var(--mp-space-3);
+}
+
+.mp-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--mp-space-2);
+}
+
+.mp-dialog-close {
+  position: absolute;
+  top: var(--mp-space-2);
+  right: var(--mp-space-2);
+}
+
+/* Phones: a sheet from the bottom edge, kept above the on-screen keyboard. */
+@media (max-width: 599px) {
+  .mp-dialog:not([data-size='full']) {
+    width: 100%;
+    max-height: calc(100dvh - var(--mp-safe-top) - var(--mp-space-6) - var(--keyboard-inset, 0px));
+    margin: auto 0 var(--keyboard-inset, 0px);
+    padding-bottom: calc(var(--mp-space-5) + var(--mp-safe-bottom));
+    border-width: 1px 0 0;
+    border-radius: var(--mp-radius-box) var(--mp-radius-box) 0 0;
+  }
+
+  .mp-dialog:not([data-size='full']) .mp-dialog-actions > * {
+    flex: 1 1 auto;
+  }
+}
+
+/* Takeover: the whole window, for Preview. Its own corner controls float over it. */
+.mp-dialog[data-size='full'] {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+/*
+ * Panel: a dialog that slides from the start edge, full height, for a list the writer returns to
+ * (the shelf). On phones it covers the screen.
+ */
+.mp-dialog[data-size='panel'] {
+  width: min(24rem, 100vw);
+  height: 100%;
+  max-height: none;
+  margin: 0 auto 0 0;
+  padding: calc(var(--mp-safe-top) + var(--mp-space-4)) var(--mp-space-4) calc(var(--mp-safe-bottom) + var(--mp-space-4)) max(var(--mp-space-4), var(--mp-safe-left));
+  border-width: 0 1px 0 0;
+  border-radius: 0;
+}
+
+@media (max-width: 599px) {
+  .mp-dialog[data-size='panel'] {
+    width: 100%;
+    border-width: 0;
+  }
+}
+
+/*
+ * Side: settings beside live content, such as print options. On wide screens it is a full-height panel at
+ * the end edge with a clear backdrop, so the content stays in view; on phones it is the ordinary sheet.
+ */
+@media (min-width: 600px) {
+  .mp-dialog[data-size='side'] {
+    width: min(22rem, 100vw);
+    height: 100%;
+    max-height: none;
+    margin: 0 0 0 auto;
+    padding: calc(var(--mp-safe-top) + var(--mp-space-5)) max(var(--mp-space-5), var(--mp-safe-right)) calc(var(--mp-safe-bottom) + var(--mp-space-5)) var(--mp-space-5);
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+  }
+
+  .mp-dialog[data-size='side']::backdrop {
+    background: transparent;
+  }
+}
+
+/* A publication's sheet as the whole takeover, as in Preview: it fills the window and clears the corners. */
+.mp-dialog[data-size='full'] > .mp-pub {
+  min-height: 100%;
+  padding-top: calc(var(--mp-shell-block) + var(--mp-space-6));
+}
+
+/* ---------- published with: the one line of manifest.page on a publication's pages ---------- */
+
+/* Words only. On a sheet it follows the layout's alignment, as the closing line above it does; alone it is centred. */
+.mp-published-with {
+  margin: 0;
+  text-align: var(--pub-align, center);
+  color: var(--pub-muted, var(--mp-ink-muted));
+  font: 400 var(--mp-text-caption) / 1.4 var(--mp-font-body);
+}
+
+.mp-published-with a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- forced colors ---------- */
+
+@media (forced-colors: active) {
+  .mp-corner-button::before,
+  .mp-corner-control::before,
+  .mp-menu,
+  .mp-dialog,
+  .mp-note,
+  .mp-corner-note,
+  .mp-button {
+    border-color: CanvasText;
+  }
+
+  /* A chip's fill is not drawn here, so it takes an edge. */
+  .mp-chip {
+    border: 1px solid CanvasText;
+  }
+
+  .mp-corner-primary::before,
+  .mp-button-primary {
+    border-width: 2px;
+  }
+
+  .mp-tool[aria-pressed='true'],
+  .mp-tool[aria-expanded='true'],
+  .mp-corner-control[aria-expanded='true'],
+  .mp-menu-item[aria-checked='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+
+  /* A menu item under the pointer takes the panel's fill, which is not drawn here. */
+  .mp-menu-item:hover {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+
+  [data-tip]::after {
+    border: 1px solid CanvasText;
+  }
+
+  [data-receded] {
+    opacity: 1;
+  }
+}
+
+

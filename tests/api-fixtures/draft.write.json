@@ -1,0 +1,220 @@
+{
+  "operation": "draft.write",
+  "cases": [
+    {
+      "name": "writes a new revision",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.write",
+        "requestId": "0586e772-f6fb-46e8-8d47-4b9f6aee6672",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "draftId": "925d026c-62e3-4c94-8aa8-d1e290be0089",
+          "title": "Issue one",
+          "markdown": "# Issue one\n\nWe walked to the river and back.\n",
+          "expectedRevision": 0
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.write",
+        "requestId": "0586e772-f6fb-46e8-8d47-4b9f6aee6672",
+        "ok": true,
+        "data": {
+          "draft": {
+            "id": "925d026c-62e3-4c94-8aa8-d1e290be0089",
+            "publicationId": "cpgrvRMc4B2-BEX0VDegFLvGjqMWeXW_GvXDGB2RNdg",
+            "title": "Issue one",
+            "markdown": "# Issue one\n\nWe walked to the river and back.\n",
+            "assetHashes": [],
+            "revision": 1,
+            "createdAt": "2026-11-21T10:00:04.000Z",
+            "updatedAt": "2026-11-21T10:00:06.000Z"
+          },
+          "projectRevision": 4,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "name": "a stale draft revision fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.write",
+        "requestId": "3858d8ec-58b8-41f3-abe6-ab3f427a8a5d",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "draftId": "925d026c-62e3-4c94-8aa8-d1e290be0089",
+          "title": "Issue one",
+          "markdown": "# Issue one\n\nWe walked to the river and back.\n",
+          "expectedRevision": 0
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.write",
+        "requestId": "3858d8ec-58b8-41f3-abe6-ab3f427a8a5d",
+        "ok": false,
+        "error": {
+          "code": "STALE_REVISION",
+          "message": "draft stale revision",
+          "retryable": false,
+          "fieldPath": null,
+          "diagnosticCode": "stale-revision",
+          "resolution": "reload",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "writes a draft that stays without a publication",
+      "expect": "conforming",
+      "deviation": "nullable-draft-publication",
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.write",
+        "requestId": "427217dc-46ca-4874-96e7-a4ac12120445",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "draftId": "aa373b36-ee90-4b4b-a41f-9215f23fac7c",
+          "title": "Loose",
+          "markdown": "Written before any publication.\n",
+          "expectedRevision": 0
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.write",
+        "requestId": "427217dc-46ca-4874-96e7-a4ac12120445",
+        "ok": true,
+        "data": {
+          "draft": {
+            "id": "aa373b36-ee90-4b4b-a41f-9215f23fac7c",
+            "publicationId": null,
+            "title": "Loose",
+            "markdown": "Written before any publication.\n",
+            "assetHashes": [],
+            "revision": 1,
+            "createdAt": "2026-11-21T10:00:11.000Z",
+            "updatedAt": "2026-11-21T10:00:13.000Z"
+          },
+          "projectRevision": 7,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "name": "binding to an unknown publication fails",
+      "expect": "conforming",
+      "deviation": "draft-write-publication",
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.write",
+        "requestId": "9ca8a9a9-7d45-4407-a82c-4309ade8def1",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "draftId": "aa373b36-ee90-4b4b-a41f-9215f23fac7c",
+          "title": "Loose",
+          "markdown": "Written before any publication.\n",
+          "expectedRevision": 1,
+          "publicationId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.write",
+        "requestId": "9ca8a9a9-7d45-4407-a82c-4309ade8def1",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "no such publication",
+          "retryable": false,
+          "fieldPath": "/params/publicationId",
+          "diagnosticCode": "publication-not-found",
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "binds the draft to a publication",
+      "expect": "conforming",
+      "deviation": "draft-write-publication",
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.write",
+        "requestId": "708a4fd7-8364-454b-a55f-b3e795f4c161",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "draftId": "aa373b36-ee90-4b4b-a41f-9215f23fac7c",
+          "title": "Loose",
+          "markdown": "Written before any publication.\n",
+          "expectedRevision": 1,
+          "publicationId": "cpgrvRMc4B2-BEX0VDegFLvGjqMWeXW_GvXDGB2RNdg"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.write",
+        "requestId": "708a4fd7-8364-454b-a55f-b3e795f4c161",
+        "ok": true,
+        "data": {
+          "draft": {
+            "id": "aa373b36-ee90-4b4b-a41f-9215f23fac7c",
+            "publicationId": "cpgrvRMc4B2-BEX0VDegFLvGjqMWeXW_GvXDGB2RNdg",
+            "title": "Loose",
+            "markdown": "Written before any publication.\n",
+            "assetHashes": [],
+            "revision": 2,
+            "createdAt": "2026-11-21T10:00:11.000Z",
+            "updatedAt": "2026-11-21T10:00:15.000Z"
+          },
+          "projectRevision": 8,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "name": "moves the draft to another publication",
+      "expect": "conforming",
+      "deviation": "draft-write-publication",
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.write",
+        "requestId": "f33720cb-c0ab-48b6-b2b2-11f47dd3399d",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "draftId": "aa373b36-ee90-4b4b-a41f-9215f23fac7c",
+          "title": "Loose",
+          "markdown": "Written before any publication.\n",
+          "expectedRevision": 2,
+          "publicationId": "bbp9T84kDfMygBZHIFBGgSNeB8bYExkhhigVUStD8-Q"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.write",
+        "requestId": "f33720cb-c0ab-48b6-b2b2-11f47dd3399d",
+        "ok": true,
+        "data": {
+          "draft": {
+            "id": "aa373b36-ee90-4b4b-a41f-9215f23fac7c",
+            "publicationId": "bbp9T84kDfMygBZHIFBGgSNeB8bYExkhhigVUStD8-Q",
+            "title": "Loose",
+            "markdown": "Written before any publication.\n",
+            "assetHashes": [],
+            "revision": 3,
+            "createdAt": "2026-11-21T10:00:11.000Z",
+            "updatedAt": "2026-11-21T10:00:18.000Z"
+          },
+          "projectRevision": 10,
+          "diagnostics": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,849 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://manifest.page/schemas/v2/protocol.schema.json",
+  "title": "Manifest protocol version 2",
+  "description": "The version 2 wire shapes of factory/protocol-v2/DESIGN.md. A link payload is a Link. Unchanged version 1 shapes (MP2-011) are referenced from https://manifest.page/schemas/v1/protocol.schema.json (spec/schemas/protocol.schema.json). The schema states structure and array bounds only: canonical serialization, sort order by raw record hash, hashes, proofs and the content policy are runtime checks (MP2-070).",
+  "$defs": {
+    "PublicationRecord2": {
+      "description": "MP2-012. Version 1's PublicationRecord without rssEnabled. previous is null exactly at revision 1, as in version 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "kind",
+        "publisherId",
+        "publicationId",
+        "seed",
+        "revision",
+        "previous",
+        "title",
+        "description",
+        "branding"
+      ],
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "kind": {
+          "const": "publication"
+        },
+        "publisherId": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "publicationId": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "seed": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "previous": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+            }
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "branding": {
+          "$ref": "#/$defs/Branding"
+        },
+        "expiry": {
+          "description": "MP2-153. Studio's default for each new edition's expiresAt, in seconds: 1 day, 1 week, 1 month, 1 year. Optional: absent means forever, null is not a value. It never binds a verifier.",
+          "enum": [
+            86400,
+            604800,
+            2592000,
+            31536000
+          ]
+        },
+        "externalImages": {
+          "const": "open",
+          "description": "Section 25. Present: the reader loads this publication's external images when an entry opens. Absent: only on the reader's tap"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "revision": {
+                "const": 1
+              }
+            },
+            "required": [
+              "revision"
+            ]
+          },
+          "then": {
+            "properties": {
+              "previous": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "previous": {
+                "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Head": {
+      "description": "MP2-013 as revised by MP2-120, DESIGN 29 and DESIGN 31. The unsigned state of one publication. Its hash, SHA-256 of manifest:head:2, NUL and the canonical Head, names it and is never signed. A head proof commits to SHA-256 of manifest:head-proof:2, NUL and the canonical HeadClaim of this head (DESIGN 31): the publication's identity under epoch 0 of the key history, and every other member.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "kind",
+        "publisherId",
+        "publicationId",
+        "publicationHash",
+        "revision",
+        "size",
+        "root",
+        "createdAt"
+      ],
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "kind": {
+          "const": "head"
+        },
+        "publisherId": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "publicationId": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "publicationHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash",
+          "description": "The current PublicationRecord2: title, description, branding"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295,
+          "description": "Increases by at least one with every head of this publication, settings-only heads included. At most 2^32 - 1 (DESIGN 29.7): a larger one is refused, never clamped"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536,
+          "description": "Number of editions; the tree's leaf count. A size-0 head parses, but no link can prove an edition under it (MP2-021, MP2-084)"
+        },
+        "root": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash",
+          "description": "RFC 9162 MTH of the edition leaves; SHA-256 of the empty string when size is 0"
+        },
+        "createdAt": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Timestamp"
+        },
+        "deleted": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash",
+          "description": "MP2-201 (DESIGN 29.6): SHA-256 of manifest:deleted:1, NUL and the canonical JSON array of the publication's deleted edition hashes in ascending raw byte order. Absent when no entry is deleted; null is not a value, so a head with no deletion keeps its hash"
+        }
+      }
+    },
+    "HeadClaim": {
+      "description": "MP2-211, DESIGN 31. A Head with its identifiers folded into `identity`: exactly what a head proof commits to. `identity` is SHA-256 of manifest:publication-identity:1, NUL and the canonical { authority, publicationId, publisherId }, with `authority` the record hash of epoch 0's AuthorityRecord (MP2-210). Never in a link or a value: a verifier derives it from a Head, or receives it in place of one (DESIGN 31.5).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "publicationHash",
+        "revision",
+        "size",
+        "root",
+        "createdAt"
+      ],
+      "properties": {
+        "identity": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash",
+          "description": "The publication's identity under its publisher's epoch 0 (MP2-210)"
+        },
+        "publicationHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash",
+          "description": "The current PublicationRecord2: title, description, branding"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295,
+          "description": "Increases by at least one with every head of this publication, settings-only heads included. At most 2^32 - 1 (DESIGN 29.7): a larger one is refused, never clamped"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536,
+          "description": "Number of editions; the tree's leaf count. A size-0 head parses, but no link can prove an edition under it (MP2-021, MP2-084)"
+        },
+        "root": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash",
+          "description": "RFC 9162 MTH of the edition leaves; SHA-256 of the empty string when size is 0"
+        },
+        "createdAt": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Timestamp"
+        },
+        "deleted": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash",
+          "description": "MP2-201 (DESIGN 29.6): SHA-256 of manifest:deleted:1, NUL and the canonical JSON array of the publication's deleted edition hashes in ascending raw byte order. Absent when no entry is deleted; null is not a value, so a head with no deletion keeps its hash"
+        }
+      }
+    },
+    "AuthorityChain": {
+      "description": "MP2-030 and DESIGN 24.12 item 1. Version 1's certificates from epoch 0 to the newest epoch the signer holds; the head proof's key is active in the last (MP2-190). An epoch-0 certificate may carry no approval; every later one carries one to nine.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 33,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "body",
+          "approvals"
+        ],
+        "properties": {
+          "body": {
+            "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Authority"
+          },
+          "approvals": {
+            "type": "array",
+            "maxItems": 9,
+            "items": {
+              "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/WebAuthnProof"
+            }
+          }
+        },
+        "if": {
+          "properties": {
+            "body": {
+              "properties": {
+                "epoch": {
+                  "const": 0
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "approvals": {
+              "minItems": 0
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "approvals": {
+              "minItems": 1
+            }
+          }
+        }
+      }
+    },
+    "WebAuthnProof2": {
+      "description": "Version 1's WebAuthnProof with publication-head (MP2-190) and publication-close (MP2-196) among the purposes. A head's authorization must have purpose publication-head and a key active in the last epoch of the link's key history, checked with the proof. A publication-close proof commits to the publication's identity (MP2-212, the `identity` of HeadClaim), never to a bare publicationId, and appears only in the identity passkey's value, never in a link.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "purpose",
+        "commitmentHash",
+        "keyId",
+        "nonce",
+        "credentialId",
+        "clientDataJSON",
+        "authenticatorData",
+        "signature"
+      ],
+      "properties": {
+        "profile": {
+          "const": "webauthn-es256-v1"
+        },
+        "purpose": {
+          "enum": [
+            "authority",
+            "key-accept",
+            "snapshot",
+            "publication-head",
+            "publication-close"
+          ]
+        },
+        "commitmentHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "keyId": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "nonce": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "credentialId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1366,
+          "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2}|[A-Za-z0-9_-]{3})?$"
+        },
+        "clientDataJSON": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 5462,
+          "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2}|[A-Za-z0-9_-]{3})?$"
+        },
+        "authenticatorData": {
+          "type": "string",
+          "minLength": 50,
+          "maxLength": 50,
+          "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2}|[A-Za-z0-9_-]{3})?$"
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 11,
+          "maxLength": 96,
+          "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2}|[A-Za-z0-9_-]{3})?$"
+        }
+      }
+    },
+    "ClaimProof": {
+      "description": "DESIGN 31.5. A publication-head or publication-close proof as a verifier with no key history receives it: WebAuthnProof2 without profile, purpose, commitmentHash, keyId and credentialId. The verifier knows the purpose, derives the commitment from the claim and the keyId from the public key, and never receives a credential id.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nonce",
+        "clientDataJSON",
+        "authenticatorData",
+        "signature"
+      ],
+      "properties": {
+        "nonce": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "clientDataJSON": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 5462,
+          "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2}|[A-Za-z0-9_-]{3})?$"
+        },
+        "authenticatorData": {
+          "type": "string",
+          "minLength": 50,
+          "maxLength": 50,
+          "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2}|[A-Za-z0-9_-]{3})?$"
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 11,
+          "maxLength": 96,
+          "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2}|[A-Za-z0-9_-]{3})?$"
+        }
+      }
+    },
+    "Link": {
+      "description": "MP2-190, link format 4. One edition, its inclusion path, the records to show it, and the head an identity key signed. The key MUST be active in the last epoch of authorityChain. records has no lower bound here: a missing record is MISSING_CONTENT, not a schema failure. A valid link has 4 to 9 records.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "kind",
+        "authorization",
+        "authorityChain",
+        "head",
+        "records",
+        "path"
+      ],
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "kind": {
+          "const": "link"
+        },
+        "authorization": {
+          "$ref": "#/$defs/WebAuthnProof2",
+          "description": "A publication-head proof by a key active in the last epoch of authorityChain (MP2-190) whose commitment is the digest of the head's HeadClaim under epoch 0 (DESIGN 31)"
+        },
+        "authorityChain": {
+          "$ref": "#/$defs/AuthorityChain"
+        },
+        "head": {
+          "$ref": "#/$defs/Head"
+        },
+        "records": {
+          "description": "Sorted by raw record-hash bytes, no duplicates (checked at MP2-070 step 7). Every PublicationRecord is version 2: a version 1 PublicationRecord is refused (DESIGN 29.10, L2)",
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 9,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Publisher"
+              },
+              {
+                "$ref": "#/$defs/PublicationRecord2"
+              },
+              {
+                "$ref": "#/$defs/EditionRecord2"
+              },
+              {
+                "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Document"
+              },
+              {
+                "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Asset"
+              },
+              {
+                "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Source"
+              },
+              {
+                "$ref": "#/$defs/AssetRecord2"
+              }
+            ]
+          }
+        },
+        "path": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+          }
+        }
+      }
+    },
+    "EditionRecord2": {
+      "description": "MP2-153. Version 1's EditionRecord (v stays 1; its hash without expiresAt is unchanged) with one optional member, expiresAt: a Timestamp strictly after createdAt (checked at MP2-070 step 3). Absent means the entry never expires; null is not a value. Version 1's own Edition definition stays closed, so it refuses expiresAt.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "kind",
+        "publisherId",
+        "publicationId",
+        "sequence",
+        "previous",
+        "title",
+        "createdAt",
+        "publicationHash",
+        "documentHash",
+        "assetHashes",
+        "sourceHash"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "edition"
+        },
+        "publisherId": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "publicationId": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "sequence": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Edition/properties/sequence"
+        },
+        "previous": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/NullableHash"
+        },
+        "title": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Edition/properties/title"
+        },
+        "createdAt": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Timestamp"
+        },
+        "publicationHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "documentHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "assetHashes": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Edition/properties/assetHashes"
+        },
+        "sourceHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Edition/properties/sourceHash"
+        },
+        "expiresAt": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Timestamp"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "sequence": {
+                "const": 1
+              }
+            },
+            "required": [
+              "sequence"
+            ]
+          },
+          "then": {
+            "properties": {
+              "previous": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "previous": {
+                "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Branding": {
+      "description": "DESIGN.md section 28. MP-CNT-006's six members and version 1, with the widened catalog: palette is one of ten ground names or the ground's own colour; six typefaces; eight layouts. The spec's values are the first of each list. A reader computes ink, small text, border, the counterpart ground and the adjusted accent from the signed colours.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "palette": {
+          "anyOf": [
+            {
+              "enum": [
+                "paper",
+                "night",
+                "newsprint",
+                "wheat",
+                "sage",
+                "mist",
+                "clay",
+                "dusk",
+                "deep",
+                "ember"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^#[0-9A-F]{6}$"
+            }
+          ]
+        },
+        "typeface": {
+          "enum": [
+            "serif",
+            "sans",
+            "mono",
+            "display",
+            "book",
+            "gazette"
+          ]
+        },
+        "layout": {
+          "enum": [
+            "column",
+            "folio",
+            "broadsheet",
+            "margin",
+            "cover",
+            "chapbook",
+            "card",
+            "letter"
+          ]
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9A-F]{6}$"
+        },
+        "publisherMark": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "version",
+        "palette",
+        "typeface",
+        "layout",
+        "accent",
+        "publisherMark"
+      ],
+      "additionalProperties": false
+    },
+    "ConsistencyProof": {
+      "description": "MP2-062. An RFC 9162 consistency proof between two heads of one publication, for files and tools; no link carries one.",
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+      }
+    },
+    "Treatment": {
+      "description": "Section 25. How an AssetRecord2 is drawn.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "dots",
+                "duotone",
+                "photo"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "method",
+            "tones"
+          ],
+          "properties": {
+            "kind": {
+              "const": "dither"
+            },
+            "method": {
+              "enum": [
+                "threshold",
+                "bayer-4",
+                "bayer-8",
+                "floyd-steinberg",
+                "atkinson",
+                "blue-noise",
+                "screen-3",
+                "screen-4",
+                "screen-6"
+              ]
+            },
+            "tones": {
+              "enum": [
+                2,
+                4
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ExternalImage": {
+      "description": "Section 25. An image on another site: its https address and the SHA-256 of its exact bytes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "sha256",
+        "mediaType",
+        "width",
+        "height",
+        "byteLength"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 2048,
+          "pattern": "^https://[^#]+$"
+        },
+        "sha256": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "mediaType": {
+          "enum": [
+            "image/png",
+            "image/jpeg",
+            "image/webp"
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50000000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50000000
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20971520
+        }
+      }
+    },
+    "AssetRecord2": {
+      "description": "Section 25. An asset that says how it is drawn. external is not null only with treatment dots, and then data is the placeholder (at most 128 pixels on its longer edge). A dots tone map is at most 384 pixels on its longer edge. A dithered bitmap is not a JPEG.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "kind",
+        "treatment",
+        "mediaType",
+        "width",
+        "height",
+        "byteLength",
+        "data",
+        "external"
+      ],
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "kind": {
+          "const": "asset"
+        },
+        "treatment": {
+          "$ref": "#/$defs/Treatment"
+        },
+        "mediaType": {
+          "enum": [
+            "image/png",
+            "image/jpeg",
+            "image/webp"
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "data": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 21846,
+          "pattern": "^[A-Za-z0-9_-]*$"
+        },
+        "external": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/ExternalImage"
+            }
+          ]
+        }
+      }
+    },
+    "DraftAsset": {
+      "type": "object",
+      "properties": {
+        "hash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "record": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Asset"
+        }
+      },
+      "required": [
+        "hash",
+        "record"
+      ],
+      "additionalProperties": false
+    },
+    "DraftShare": {
+      "description": "The specification's DraftShare (draft.schema.json) with the version 2 Branding of section 28, which the shared parser takes (DESIGN 29.10, L2). An unsigned draft, never a link.",
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "draft"
+        },
+        "draft": {
+          "const": true
+        },
+        "createdAt": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Timestamp"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "markdown": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1048576
+        },
+        "publication": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "description": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 1024
+            },
+            "branding": {
+              "$ref": "#/$defs/Branding"
+            }
+          },
+          "required": [
+            "title",
+            "description",
+            "branding"
+          ],
+          "additionalProperties": false
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DraftAsset"
+          },
+          "minItems": 0,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "draft",
+        "createdAt",
+        "title",
+        "markdown",
+        "publication",
+        "assets"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/$defs/Link"
+}

@@ -1,0 +1,84 @@
+/* Language 1: grouped by space alone. One colour; the pill and 24 px; depth only where ruled. */
+
+:scope {
+  --L-box: 24px;
+  --L-field: var(--mp-radius-button);
+  --L-icon: 20px;
+  --L-mark: 28px;
+  --L-caption: 0.8125rem;
+  --L-text: 0.9375rem;
+  --L-writing: 1.0625rem;
+  --L-heading: 1.375rem;
+  --L-title: 2rem;
+  --L-lead: 1.0625rem;
+  --L-gap: 16px;
+}
+
+/* A field is one line, so it is a pill; a textarea keeps 24 px (common). */
+input.mp-input,
+select.mp-input {
+  padding-inline: 16px;
+}
+
+/* A chip is words: no box, no depth. */
+.mp-chip {
+  --mp-depth: 0;
+  padding: 0;
+}
+
+/* Groups are set apart by space alone. */
+.mp-shelf-group {
+  margin-inline-start: 0;
+}
+
+.mp-shelf-group + .mp-shelf-group {
+  margin-top: 32px;
+}
+
+.mp-section-label {
+  padding-inline: 0;
+}
+
+.mp-shelf .mp-list-row {
+  padding-inline: 0;
+}
+
+.mp-list-row:hover {
+  background: none;
+}
+
+@media (hover: hover) {
+  .mp-list-row:hover .mp-list-title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.mp-shelf-group > .mp-list-item:has(> .mp-pub[data-size='strip']) {
+  margin-inline-start: 0;
+}
+
+/* A menu item under the pointer takes no fill: its words are underlined, as a row's are. */
+.mp-menu-item:hover,
+.mp-menu-item:focus-visible {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The preset row: each sample fills its raised choice, 8 px in. */
+.s-look .presets {
+  gap: 12px;
+  padding: 8px 4px 12px;
+}
+
+.mp-choice {
+  padding: 8px 8px 12px;
+  border-radius: var(--L-box);
+}
+
+/* ---- face ---- */
+
+.mp-pub[data-size='card'][data-mini] {
+  border-radius: 16px;
+}

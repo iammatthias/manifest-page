@@ -1,0 +1,30 @@
+{
+  "name": "@manifest/print-browser",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./worker": "./src/worker.ts",
+    "./print.css": "./src/print.css",
+    "./engine": "./src/engine.ts"
+  },
+  "scripts": {
+    "test": "bun test --pass-with-no-tests",
+    "check": "tsc --noEmit",
+    "fonts": "bun fonts/build.ts"
+  },
+  "dependencies": {
+    "@manifest/brand": "workspace:*",
+    "@manifest/content": "workspace:*",
+    "@manifest/print": "workspace:*",
+    "@manifest/protocol": "workspace:*",
+    "fontkit": "2.0.4"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/fontkit": "2.0.9",
+    "happy-dom": "21.0.4",
+    "harfbuzzjs": "1.6.4",
+    "typescript": "^6"
+  }
+}

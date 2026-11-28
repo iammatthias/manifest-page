@@ -1,0 +1,13 @@
+doubled-edge check, writing page, now: 22 parts in a bar draw an edge (hover: Home::before shadow; hover: Mode: Writing::before shadow; hover: Publish::before shadow; hover: Text style: Paragraph::before shadow; hover: Bold::before shadow; hover: Italic::before shadow)
+doubled-edge check, writing page, a: none
+doubled-edge check, writing page, b: none
+doubled-edge check, writing page, c: none
+doubled-edge check, Studio home, now: 5 parts in a bar draw an edge (rest: Menu::before shadow; hover: New draft::before shadow; hover: Menu::before shadow; pressed: New draft::before shadow; pressed: Menu::before shadow)
+doubled-edge check, Studio home, a: none
+doubled-edge check, Studio home, b: none
+doubled-edge check, Studio home, c: none
+doubled-edge check, the states strip (every kind of bar), now: 15 parts in a bar draw an edge (rest: Add shadow; rest: Open shadow; rest: Pages shadow; hover: Writing::before shadow; hover: Publish::before shadow; hover: Add shadow)
+doubled-edge check, the states strip (every kind of bar), a: none
+doubled-edge check, the states strip (every kind of bar), b: none
+doubled-edge check, the states strip (every kind of bar), c: none
+no overflow, no console problem

@@ -1,0 +1,21 @@
+{
+  "description": "manifest-html/1 lists start at 1 or above",
+  "constructs": [
+    "ordered-list"
+  ],
+  "markdown": "0. zero\n1. one\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "invalid-value",
+      "start": [
+        1,
+        1
+      ],
+      "end": [
+        2,
+        7
+      ]
+    }
+  ]
+}

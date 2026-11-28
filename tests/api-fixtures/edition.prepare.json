@@ -1,0 +1,656 @@
+{
+  "operation": "edition.prepare",
+  "cases": [
+    {
+      "name": "freezes the draft into an unsigned preparation",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "bd65151d-c0cb-4730-98a6-62dba47e6c6a",
+        "params": {
+          "projectId": "71779057-2f5d-4368-a3cc-ccbfc11611a2",
+          "draftId": "eb8a18a6-79c6-44ca-885f-54786f3d578a",
+          "expectedRevision": 0,
+          "selection": {
+            "publications": [],
+            "featuredEditionId": null,
+            "newEdition": {
+              "position": "last",
+              "featured": false
+            },
+            "includeExistingSources": false
+          },
+          "includeSource": false,
+          "outputFormat": "url"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "bd65151d-c0cb-4730-98a6-62dba47e6c6a",
+        "ok": true,
+        "data": {
+          "preparationId": "8bG-oNAlWrGt4hdVyTwVsHsAEIzZF7ZGkmzeE3zGq0Y",
+          "snapshotHash": "IqdV-k4TwYc0Lac9rb9OMpyWL63eJf-fffbkV4pNhX8",
+          "editionId": "DoKtq1z2q5REIKKHkJ-IyRhDcD-5urCRd-IhNbgVBoQ",
+          "manifestHash": "wEsIUwPc7alWSCny17kAC2wy4SzV0ji0fH-5lN-RulY",
+          "outputFormat": "url",
+          "estimatedUrlCharacters": 3441,
+          "estimatedCompressedBytes": 2524,
+          "canonicalBundleBytes": 5728,
+          "requiresInteraction": true,
+          "state": "ready",
+          "preview": {
+            "verification": "unsigned-preparation",
+            "snapshot": {
+              "v": 1,
+              "kind": "snapshot",
+              "publisherId": "wHsKLOMN5ex04M20JoYX9x0R1QI4o-JEc4uXiU2qD2o",
+              "publisherHash": "VLIfG3x580SK7nmzmDeGmmu15xt7pFKUf2u31CX39t8",
+              "authorityHash": "Tmke-j0gBmBSi1sdX9g7HlibO0DX_LidL5WRtcV4RJQ",
+              "manifestHash": "wEsIUwPc7alWSCny17kAC2wy4SzV0ji0fH-5lN-RulY",
+              "treeRoot": "MTShHUcKs8giAo763kKXdBqycGMn0EN8POy5vdu1gqs",
+              "leafCount": 5,
+              "sequence": 1,
+              "previous": null,
+              "createdAt": "2026-11-21T10:00:06.000Z"
+            },
+            "records": [
+              {
+                "hash": "DoKtq1z2q5REIKKHkJ-IyRhDcD-5urCRd-IhNbgVBoQ",
+                "record": {
+                  "v": 1,
+                  "kind": "edition",
+                  "publisherId": "wHsKLOMN5ex04M20JoYX9x0R1QI4o-JEc4uXiU2qD2o",
+                  "publicationId": "evGqLD6cGQnEP1i-tDZ3xpc10qQZobHdvlWPeFuwWnw",
+                  "sequence": 1,
+                  "previous": null,
+                  "title": "Issue one",
+                  "createdAt": "2026-11-21T10:00:06.000Z",
+                  "publicationHash": "SvX0SZYHzmgXyUzuyH0n9gMtKT2ivGDWkusor1oTVFo",
+                  "documentHash": "aAkqAAiUYHeFLcuCenZurmbYRfqn87ggAZ3-R2SA22U",
+                  "assetHashes": [],
+                  "sourceHash": null
+                }
+              },
+              {
+                "hash": "SvX0SZYHzmgXyUzuyH0n9gMtKT2ivGDWkusor1oTVFo",
+                "record": {
+                  "v": 1,
+                  "kind": "publication",
+                  "publisherId": "wHsKLOMN5ex04M20JoYX9x0R1QI4o-JEc4uXiU2qD2o",
+                  "publicationId": "evGqLD6cGQnEP1i-tDZ3xpc10qQZobHdvlWPeFuwWnw",
+                  "seed": "6Wy5KI5f1xrW9fAUhCZwYnrioWsHoLGOuZG3AYoHIGA",
+                  "revision": 1,
+                  "previous": null,
+                  "title": "Field Notes",
+                  "description": "A zine about walking.",
+                  "branding": {
+                    "version": 1,
+                    "palette": "newsprint",
+                    "typeface": "mono",
+                    "layout": "column",
+                    "accent": "#8320DB",
+                    "publisherMark": true
+                  },
+                  "rssEnabled": false
+                }
+              },
+              {
+                "hash": "VLIfG3x580SK7nmzmDeGmmu15xt7pFKUf2u31CX39t8",
+                "record": {
+                  "v": 1,
+                  "kind": "publisher",
+                  "publisherId": "wHsKLOMN5ex04M20JoYX9x0R1QI4o-JEc4uXiU2qD2o",
+                  "foundingKey": {
+                    "keyId": "dJByFScuqtQKooyo8vcuCOAebVdy2J7LXpMg6E85q4M",
+                    "credentialId": "6ixYsusdMFKTApFt7cUReQ",
+                    "publicKey": {
+                      "alg": "ES256",
+                      "crv": "P-256",
+                      "x": "xr29bpccAff4ihkoBdU542Tz_KFppord1eHWf_1kSy0",
+                      "y": "qpT0Yw1AMZJpCWZ73GGjZbokXj3j3rOvD9NSrcG3eX0"
+                    }
+                  },
+                  "createdAt": "2026-11-21T10:00:01.000Z"
+                }
+              },
+              {
+                "hash": "aAkqAAiUYHeFLcuCenZurmbYRfqn87ggAZ3-R2SA22U",
+                "record": {
+                  "v": 1,
+                  "kind": "document",
+                  "mediaType": "text/html",
+                  "policy": "manifest-html/1",
+                  "html": "<h1 id=\"zine-issue-one\">Issue one</h1><p>We walked to the river.</p>"
+                }
+              },
+              {
+                "hash": "wEsIUwPc7alWSCny17kAC2wy4SzV0ji0fH-5lN-RulY",
+                "record": {
+                  "v": 1,
+                  "kind": "manifest",
+                  "publisherId": "wHsKLOMN5ex04M20JoYX9x0R1QI4o-JEc4uXiU2qD2o",
+                  "createdAt": "2026-11-21T10:00:06.000Z",
+                  "publications": [
+                    {
+                      "publicationId": "evGqLD6cGQnEP1i-tDZ3xpc10qQZobHdvlWPeFuwWnw",
+                      "publicationHash": "SvX0SZYHzmgXyUzuyH0n9gMtKT2ivGDWkusor1oTVFo",
+                      "head": "DoKtq1z2q5REIKKHkJ-IyRhDcD-5urCRd-IhNbgVBoQ",
+                      "editions": [
+                        {
+                          "editionHash": "DoKtq1z2q5REIKKHkJ-IyRhDcD-5urCRd-IhNbgVBoQ",
+                          "sequence": 1,
+                          "title": "Issue one",
+                          "createdAt": "2026-11-21T10:00:06.000Z"
+                        }
+                      ]
+                    }
+                  ],
+                  "featuredEdition": null
+                }
+              }
+            ],
+            "selectedEditionId": "DoKtq1z2q5REIKKHkJ-IyRhDcD-5urCRd-IhNbgVBoQ"
+          },
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "name": "a stale draft revision fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "fa316447-b623-4087-8aba-2095f777e5a7",
+        "params": {
+          "projectId": "71779057-2f5d-4368-a3cc-ccbfc11611a2",
+          "draftId": "eb8a18a6-79c6-44ca-885f-54786f3d578a",
+          "expectedRevision": 1,
+          "selection": {
+            "publications": [],
+            "featuredEditionId": null,
+            "newEdition": {
+              "position": "last",
+              "featured": false
+            },
+            "includeExistingSources": false
+          },
+          "includeSource": false,
+          "outputFormat": "url"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "fa316447-b623-4087-8aba-2095f777e5a7",
+        "ok": false,
+        "error": {
+          "code": "STALE_REVISION",
+          "message": "the draft is at revision 0",
+          "retryable": false,
+          "fieldPath": "/params/expectedRevision",
+          "diagnosticCode": "stale-revision",
+          "resolution": "reload",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "raw HTML blocks preparation",
+      "expect": "conforming",
+      "deviation": "blocked-preparation",
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "380cbce8-92fe-4185-a882-f28e1305a5f5",
+        "params": {
+          "projectId": "71779057-2f5d-4368-a3cc-ccbfc11611a2",
+          "draftId": "825f119e-459c-49bf-a416-044d5466eda4",
+          "expectedRevision": 0,
+          "selection": {
+            "publications": [],
+            "featuredEditionId": null,
+            "newEdition": {
+              "position": "last",
+              "featured": false
+            },
+            "includeExistingSources": false
+          },
+          "includeSource": false,
+          "outputFormat": "url"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "380cbce8-92fe-4185-a882-f28e1305a5f5",
+        "ok": true,
+        "data": {
+          "state": "blocked",
+          "preparationId": null,
+          "diagnostics": [
+            {
+              "code": "raw-html",
+              "message": "HTML is allowed only inside code. See line 3, column 1.",
+              "fieldPath": "/markdown",
+              "severity": "error"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "continues the signed catalog with a second edition",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "56b11b8b-48b6-4929-ae42-818d0234f948",
+        "params": {
+          "projectId": "71779057-2f5d-4368-a3cc-ccbfc11611a2",
+          "draftId": "0ae65e61-bdaa-47a7-bc01-05726b9590d3",
+          "expectedRevision": 0,
+          "selection": {
+            "publications": [
+              {
+                "publicationId": "evGqLD6cGQnEP1i-tDZ3xpc10qQZobHdvlWPeFuwWnw",
+                "editionIds": [
+                  "DoKtq1z2q5REIKKHkJ-IyRhDcD-5urCRd-IhNbgVBoQ"
+                ],
+                "contentEditionIds": [
+                  "DoKtq1z2q5REIKKHkJ-IyRhDcD-5urCRd-IhNbgVBoQ"
+                ],
+                "head": "DoKtq1z2q5REIKKHkJ-IyRhDcD-5urCRd-IhNbgVBoQ"
+              }
+            ],
+            "featuredEditionId": null,
+            "newEdition": {
+              "position": "last",
+              "featured": false
+            },
+            "includeExistingSources": false
+          },
+          "includeSource": false,
+          "outputFormat": "url"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "56b11b8b-48b6-4929-ae42-818d0234f948",
+        "ok": true,
+        "data": {
+          "preparationId": "iJ77VWVgGbDLJEmBJlJ0r67I4LEUR5TfL89wHrqESNo",
+          "snapshotHash": "jGs1NOV1gF00jkO5AnJN9Hp7deiE2qQlsKuG4iyhsyE",
+          "editionId": "l85VdvCMZpA-a1DHDhshuLzgzMwjPlonJ1WqQzfQ4JU",
+          "manifestHash": "DQjJWbcXy3FOt8bmDwA8w2tVBOis1Vy3OVqgB5zHzG8",
+          "outputFormat": "url",
+          "estimatedUrlCharacters": 3889,
+          "estimatedCompressedBytes": 2860,
+          "canonicalBundleBytes": 7005,
+          "requiresInteraction": true,
+          "state": "ready",
+          "preview": {
+            "verification": "unsigned-preparation",
+            "snapshot": {
+              "v": 1,
+              "kind": "snapshot",
+              "publisherId": "wHsKLOMN5ex04M20JoYX9x0R1QI4o-JEc4uXiU2qD2o",
+              "publisherHash": "VLIfG3x580SK7nmzmDeGmmu15xt7pFKUf2u31CX39t8",
+              "authorityHash": "Tmke-j0gBmBSi1sdX9g7HlibO0DX_LidL5WRtcV4RJQ",
+              "manifestHash": "DQjJWbcXy3FOt8bmDwA8w2tVBOis1Vy3OVqgB5zHzG8",
+              "treeRoot": "1aFBvvC3j2Ik3TXAh9Xqoj47LUaKrogEHu40AJYl-8I",
+              "leafCount": 7,
+              "sequence": 2,
+              "previous": "IqdV-k4TwYc0Lac9rb9OMpyWL63eJf-fffbkV4pNhX8",
+              "createdAt": "2026-11-21T10:00:13.000Z"
+            },
+            "records": [
+              {
+                "hash": "DQjJWbcXy3FOt8bmDwA8w2tVBOis1Vy3OVqgB5zHzG8",
+                "record": {
+                  "v": 1,
+                  "kind": "manifest",
+                  "publisherId": "wHsKLOMN5ex04M20JoYX9x0R1QI4o-JEc4uXiU2qD2o",
+                  "createdAt": "2026-11-21T10:00:13.000Z",
+                  "publications": [
+                    {
+                      "publicationId": "evGqLD6cGQnEP1i-tDZ3xpc10qQZobHdvlWPeFuwWnw",
+                      "publicationHash": "SvX0SZYHzmgXyUzuyH0n9gMtKT2ivGDWkusor1oTVFo",
+                      "head": "l85VdvCMZpA-a1DHDhshuLzgzMwjPlonJ1WqQzfQ4JU",
+                      "editions": [
+                        {
+                          "editionHash": "DoKtq1z2q5REIKKHkJ-IyRhDcD-5urCRd-IhNbgVBoQ",
+                          "sequence": 1,
+                          "title": "Issue one",
+                          "createdAt": "2026-11-21T10:00:06.000Z"
+                        },
+                        {
+                          "editionHash": "l85VdvCMZpA-a1DHDhshuLzgzMwjPlonJ1WqQzfQ4JU",
+                          "sequence": 2,
+                          "title": "Issue two",
+                          "createdAt": "2026-11-21T10:00:13.000Z"
+                        }
+                      ]
+                    }
+                  ],
+                  "featuredEdition": null
+                }
+              },
+              {
+                "hash": "DoKtq1z2q5REIKKHkJ-IyRhDcD-5urCRd-IhNbgVBoQ",
+                "record": {
+                  "v": 1,
+                  "kind": "edition",
+                  "publisherId": "wHsKLOMN5ex04M20JoYX9x0R1QI4o-JEc4uXiU2qD2o",
+                  "publicationId": "evGqLD6cGQnEP1i-tDZ3xpc10qQZobHdvlWPeFuwWnw",
+                  "sequence": 1,
+                  "previous": null,
+                  "title": "Issue one",
+                  "createdAt": "2026-11-21T10:00:06.000Z",
+                  "publicationHash": "SvX0SZYHzmgXyUzuyH0n9gMtKT2ivGDWkusor1oTVFo",
+                  "documentHash": "aAkqAAiUYHeFLcuCenZurmbYRfqn87ggAZ3-R2SA22U",
+                  "assetHashes": [],
+                  "sourceHash": null
+                }
+              },
+              {
+                "hash": "SvX0SZYHzmgXyUzuyH0n9gMtKT2ivGDWkusor1oTVFo",
+                "record": {
+                  "v": 1,
+                  "kind": "publication",
+                  "publisherId": "wHsKLOMN5ex04M20JoYX9x0R1QI4o-JEc4uXiU2qD2o",
+                  "publicationId": "evGqLD6cGQnEP1i-tDZ3xpc10qQZobHdvlWPeFuwWnw",
+                  "seed": "6Wy5KI5f1xrW9fAUhCZwYnrioWsHoLGOuZG3AYoHIGA",
+                  "revision": 1,
+                  "previous": null,
+                  "title": "Field Notes",
+                  "description": "A zine about walking.",
+                  "branding": {
+                    "version": 1,
+                    "palette": "newsprint",
+                    "typeface": "mono",
+                    "layout": "column",
+                    "accent": "#8320DB",
+                    "publisherMark": true
+                  },
+                  "rssEnabled": false
+                }
+              },
+              {
+                "hash": "VLIfG3x580SK7nmzmDeGmmu15xt7pFKUf2u31CX39t8",
+                "record": {
+                  "v": 1,
+                  "kind": "publisher",
+                  "publisherId": "wHsKLOMN5ex04M20JoYX9x0R1QI4o-JEc4uXiU2qD2o",
+                  "foundingKey": {
+                    "keyId": "dJByFScuqtQKooyo8vcuCOAebVdy2J7LXpMg6E85q4M",
+                    "credentialId": "6ixYsusdMFKTApFt7cUReQ",
+                    "publicKey": {
+                      "alg": "ES256",
+                      "crv": "P-256",
+                      "x": "xr29bpccAff4ihkoBdU542Tz_KFppord1eHWf_1kSy0",
+                      "y": "qpT0Yw1AMZJpCWZ73GGjZbokXj3j3rOvD9NSrcG3eX0"
+                    }
+                  },
+                  "createdAt": "2026-11-21T10:00:01.000Z"
+                }
+              },
+              {
+                "hash": "aAkqAAiUYHeFLcuCenZurmbYRfqn87ggAZ3-R2SA22U",
+                "record": {
+                  "v": 1,
+                  "kind": "document",
+                  "mediaType": "text/html",
+                  "policy": "manifest-html/1",
+                  "html": "<h1 id=\"zine-issue-one\">Issue one</h1><p>We walked to the river.</p>"
+                }
+              },
+              {
+                "hash": "l85VdvCMZpA-a1DHDhshuLzgzMwjPlonJ1WqQzfQ4JU",
+                "record": {
+                  "v": 1,
+                  "kind": "edition",
+                  "publisherId": "wHsKLOMN5ex04M20JoYX9x0R1QI4o-JEc4uXiU2qD2o",
+                  "publicationId": "evGqLD6cGQnEP1i-tDZ3xpc10qQZobHdvlWPeFuwWnw",
+                  "sequence": 2,
+                  "previous": "DoKtq1z2q5REIKKHkJ-IyRhDcD-5urCRd-IhNbgVBoQ",
+                  "title": "Issue two",
+                  "createdAt": "2026-11-21T10:00:13.000Z",
+                  "publicationHash": "SvX0SZYHzmgXyUzuyH0n9gMtKT2ivGDWkusor1oTVFo",
+                  "documentHash": "64cAiX2MPEvBxsUmuFFvNsnEyNDnPDXv9mIBgkqxtsk",
+                  "assetHashes": [],
+                  "sourceHash": null
+                }
+              },
+              {
+                "hash": "64cAiX2MPEvBxsUmuFFvNsnEyNDnPDXv9mIBgkqxtsk",
+                "record": {
+                  "v": 1,
+                  "kind": "document",
+                  "mediaType": "text/html",
+                  "policy": "manifest-html/1",
+                  "html": "<h1 id=\"zine-issue-two\">Issue two</h1><p>The river again.</p>"
+                }
+              }
+            ],
+            "selectedEditionId": "l85VdvCMZpA-a1DHDhshuLzgzMwjPlonJ1WqQzfQ4JU"
+          },
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "name": "preparing the published draft unchanged warns that it repeats the latest edition",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "4ee00a1e-fbb4-4445-80e5-65a5276a7d20",
+        "params": {
+          "projectId": "71779057-2f5d-4368-a3cc-ccbfc11611a2",
+          "draftId": "eb8a18a6-79c6-44ca-885f-54786f3d578a",
+          "expectedRevision": 0,
+          "selection": {
+            "publications": [],
+            "featuredEditionId": null,
+            "newEdition": {
+              "position": "last",
+              "featured": false
+            },
+            "includeExistingSources": false
+          },
+          "includeSource": false,
+          "outputFormat": "url"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "4ee00a1e-fbb4-4445-80e5-65a5276a7d20",
+        "ok": true,
+        "data": {
+          "preparationId": "Gnxi8A6zfF9DDYSXcPPv5gBBa35GqLzy7JtK9hOwEtY",
+          "snapshotHash": "GMWxhyXz0ZE9KdUB_Wh9YAsPE9sSE0x4UPtfreGtqUE",
+          "editionId": "DYgDp-i25tzLMH2x0D1XZs5KRktTvdWLbwuMlm-xxS0",
+          "manifestHash": "Z43OoiI-2078kBkhsk4QZdfjuSn-Hb_r0DnoGO6DKUI",
+          "outputFormat": "url",
+          "estimatedUrlCharacters": 3530,
+          "estimatedCompressedBytes": 2591,
+          "canonicalBundleBytes": 5810,
+          "requiresInteraction": true,
+          "state": "ready",
+          "preview": {
+            "verification": "unsigned-preparation",
+            "snapshot": {
+              "v": 1,
+              "kind": "snapshot",
+              "publisherId": "wHsKLOMN5ex04M20JoYX9x0R1QI4o-JEc4uXiU2qD2o",
+              "publisherHash": "VLIfG3x580SK7nmzmDeGmmu15xt7pFKUf2u31CX39t8",
+              "authorityHash": "Tmke-j0gBmBSi1sdX9g7HlibO0DX_LidL5WRtcV4RJQ",
+              "manifestHash": "Z43OoiI-2078kBkhsk4QZdfjuSn-Hb_r0DnoGO6DKUI",
+              "treeRoot": "Hi6-cMV431fH0yRl-aRd4yE3xgunPDBzdukRxuZwbLo",
+              "leafCount": 5,
+              "sequence": 2,
+              "previous": "IqdV-k4TwYc0Lac9rb9OMpyWL63eJf-fffbkV4pNhX8",
+              "createdAt": "2026-11-21T10:00:14.000Z"
+            },
+            "records": [
+              {
+                "hash": "DYgDp-i25tzLMH2x0D1XZs5KRktTvdWLbwuMlm-xxS0",
+                "record": {
+                  "v": 1,
+                  "kind": "edition",
+                  "publisherId": "wHsKLOMN5ex04M20JoYX9x0R1QI4o-JEc4uXiU2qD2o",
+                  "publicationId": "evGqLD6cGQnEP1i-tDZ3xpc10qQZobHdvlWPeFuwWnw",
+                  "sequence": 2,
+                  "previous": "DoKtq1z2q5REIKKHkJ-IyRhDcD-5urCRd-IhNbgVBoQ",
+                  "title": "Issue one",
+                  "createdAt": "2026-11-21T10:00:14.000Z",
+                  "publicationHash": "SvX0SZYHzmgXyUzuyH0n9gMtKT2ivGDWkusor1oTVFo",
+                  "documentHash": "aAkqAAiUYHeFLcuCenZurmbYRfqn87ggAZ3-R2SA22U",
+                  "assetHashes": [],
+                  "sourceHash": null
+                }
+              },
+              {
+                "hash": "SvX0SZYHzmgXyUzuyH0n9gMtKT2ivGDWkusor1oTVFo",
+                "record": {
+                  "v": 1,
+                  "kind": "publication",
+                  "publisherId": "wHsKLOMN5ex04M20JoYX9x0R1QI4o-JEc4uXiU2qD2o",
+                  "publicationId": "evGqLD6cGQnEP1i-tDZ3xpc10qQZobHdvlWPeFuwWnw",
+                  "seed": "6Wy5KI5f1xrW9fAUhCZwYnrioWsHoLGOuZG3AYoHIGA",
+                  "revision": 1,
+                  "previous": null,
+                  "title": "Field Notes",
+                  "description": "A zine about walking.",
+                  "branding": {
+                    "version": 1,
+                    "palette": "newsprint",
+                    "typeface": "mono",
+                    "layout": "column",
+                    "accent": "#8320DB",
+                    "publisherMark": true
+                  },
+                  "rssEnabled": false
+                }
+              },
+              {
+                "hash": "VLIfG3x580SK7nmzmDeGmmu15xt7pFKUf2u31CX39t8",
+                "record": {
+                  "v": 1,
+                  "kind": "publisher",
+                  "publisherId": "wHsKLOMN5ex04M20JoYX9x0R1QI4o-JEc4uXiU2qD2o",
+                  "foundingKey": {
+                    "keyId": "dJByFScuqtQKooyo8vcuCOAebVdy2J7LXpMg6E85q4M",
+                    "credentialId": "6ixYsusdMFKTApFt7cUReQ",
+                    "publicKey": {
+                      "alg": "ES256",
+                      "crv": "P-256",
+                      "x": "xr29bpccAff4ihkoBdU542Tz_KFppord1eHWf_1kSy0",
+                      "y": "qpT0Yw1AMZJpCWZ73GGjZbokXj3j3rOvD9NSrcG3eX0"
+                    }
+                  },
+                  "createdAt": "2026-11-21T10:00:01.000Z"
+                }
+              },
+              {
+                "hash": "Z43OoiI-2078kBkhsk4QZdfjuSn-Hb_r0DnoGO6DKUI",
+                "record": {
+                  "v": 1,
+                  "kind": "manifest",
+                  "publisherId": "wHsKLOMN5ex04M20JoYX9x0R1QI4o-JEc4uXiU2qD2o",
+                  "createdAt": "2026-11-21T10:00:14.000Z",
+                  "publications": [
+                    {
+                      "publicationId": "evGqLD6cGQnEP1i-tDZ3xpc10qQZobHdvlWPeFuwWnw",
+                      "publicationHash": "SvX0SZYHzmgXyUzuyH0n9gMtKT2ivGDWkusor1oTVFo",
+                      "head": "DYgDp-i25tzLMH2x0D1XZs5KRktTvdWLbwuMlm-xxS0",
+                      "editions": [
+                        {
+                          "editionHash": "DYgDp-i25tzLMH2x0D1XZs5KRktTvdWLbwuMlm-xxS0",
+                          "sequence": 2,
+                          "title": "Issue one",
+                          "createdAt": "2026-11-21T10:00:14.000Z"
+                        }
+                      ]
+                    }
+                  ],
+                  "featuredEdition": null
+                }
+              },
+              {
+                "hash": "aAkqAAiUYHeFLcuCenZurmbYRfqn87ggAZ3-R2SA22U",
+                "record": {
+                  "v": 1,
+                  "kind": "document",
+                  "mediaType": "text/html",
+                  "policy": "manifest-html/1",
+                  "html": "<h1 id=\"zine-issue-one\">Issue one</h1><p>We walked to the river.</p>"
+                }
+              }
+            ],
+            "selectedEditionId": "DYgDp-i25tzLMH2x0D1XZs5KRktTvdWLbwuMlm-xxS0"
+          },
+          "diagnostics": [
+            {
+              "code": "repeats-latest-edition",
+              "message": "This is the same as No. 1. Publishing it adds an identical issue.",
+              "fieldPath": null,
+              "severity": "warning"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a draft with no publication cannot be prepared",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "85ea34cb-a2b2-41f9-804e-a1220450ed01",
+        "params": {
+          "projectId": "71779057-2f5d-4368-a3cc-ccbfc11611a2",
+          "draftId": "187ebc3d-3eb5-4e0f-bfb5-4abad60ace8b",
+          "expectedRevision": 0,
+          "selection": {
+            "publications": [],
+            "featuredEditionId": null,
+            "newEdition": {
+              "position": "last",
+              "featured": false
+            },
+            "includeExistingSources": false
+          },
+          "includeSource": false,
+          "outputFormat": "url"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "85ea34cb-a2b2-41f9-804e-a1220450ed01",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "the draft has no publication yet; bind it with draft.write publicationId",
+          "retryable": false,
+          "fieldPath": "/params/draftId",
+          "diagnosticCode": "draft-has-no-publication",
+          "resolution": "choose-publication",
+          "limitDetails": null
+        }
+      }
+    }
+  ]
+}

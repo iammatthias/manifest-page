@@ -1,0 +1,9 @@
+{
+  "description": "Block quotes, nested, holding a list",
+  "constructs": [
+    "blockquote"
+  ],
+  "markdown": "> quoted\n>\n> > nested\n>\n> - item\n",
+  "assets": [],
+  "html": "<blockquote><p>quoted</p><blockquote><p>nested</p></blockquote><ul><li>item</li></ul></blockquote>"
+}

@@ -1,0 +1,74 @@
+{
+  "operation": "asset.detach",
+  "cases": [
+    {
+      "name": "Markdown that still shows the image fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "asset.detach",
+        "requestId": "62cf7d22-c15d-481b-b0f6-379d6d9b3f6a",
+        "params": {
+          "projectId": "cfdb5e98-03ac-44aa-b965-ecb68a12b6e1",
+          "draftId": "da260e55-d9e2-44ab-aa5c-3b879ace0fd4",
+          "expectedRevision": 1,
+          "assetHash": "GocoTQG_6G3CpEVQsypOayfeMCC3TYx-RAgzRPPWzII",
+          "markdown": "# Issue one\n\n![The river at dawn](asset:GocoTQG_6G3CpEVQsypOayfeMCC3TYx-RAgzRPPWzII)\n\nThe river.\n"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "asset.detach",
+        "requestId": "62cf7d22-c15d-481b-b0f6-379d6d9b3f6a",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "the Markdown still shows this image",
+          "retryable": false,
+          "fieldPath": "/params/markdown",
+          "diagnosticCode": "asset-still-shown",
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "detaches the image with its Markdown",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "asset.detach",
+        "requestId": "fb91f643-7e9b-4d0c-9d64-427e92546cd1",
+        "params": {
+          "projectId": "cfdb5e98-03ac-44aa-b965-ecb68a12b6e1",
+          "draftId": "da260e55-d9e2-44ab-aa5c-3b879ace0fd4",
+          "expectedRevision": 1,
+          "assetHash": "GocoTQG_6G3CpEVQsypOayfeMCC3TYx-RAgzRPPWzII",
+          "markdown": "# Issue one\n\nThe river.\n"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "asset.detach",
+        "requestId": "fb91f643-7e9b-4d0c-9d64-427e92546cd1",
+        "ok": true,
+        "data": {
+          "draft": {
+            "id": "da260e55-d9e2-44ab-aa5c-3b879ace0fd4",
+            "publicationId": "1u3n9ADwWzjZCjOEDrlEg8fogTCvZnwohMDfUD88kK8",
+            "title": "Issue one",
+            "markdown": "# Issue one\n\nThe river.\n",
+            "assetHashes": [],
+            "revision": 2,
+            "createdAt": "2026-11-21T10:00:04.000Z",
+            "updatedAt": "2026-11-21T10:00:09.000Z"
+          },
+          "projectRevision": 5,
+          "diagnostics": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "operation": "publication.prepareSign",
+  "format": 2,
+  "cases": [
+    {
+      "name": "the identity key signs a settings-only head",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.prepareSign",
+        "requestId": "db234004-9a29-4844-9841-3088d20d73f7",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.prepareSign",
+        "requestId": "db234004-9a29-4844-9841-3088d20d73f7",
+        "ok": true,
+        "data": {
+          "ceremony": {
+            "ceremonyId": "tb0mWMH4lRThIxiFUxsrgw",
+            "kind": "sign",
+            "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+            "credentialId": "s64WJoAtmyj2RK_gfofIwg",
+            "challenge": "3-rvsC4N-IY49APc8gQZz-zse0hYN-3y2NnmxUMjL7M",
+            "input": {
+              "purpose": "publication-head",
+              "commitmentHash": "yLIRDXEMKqLnTWWOCRSFywAg4ug43oC0RRLif4G-yg8",
+              "keyId": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+              "nonce": "FxWPgfvC59KeNacUflhMqh6Vwnf8_FBffKyY9pvaSq0"
+            },
+            "write": {
+              "session": "lNdmZ81Qnp4FggRnsOcvUw",
+              "previous": "PWCQ81uqaKKIE7ypPAgpIVDlOAeT7d-CzSXKnLCEmUw",
+              "stream": "a4lYtUhCofFkM0vDyU7Wxu-npBkYGBf-7cl5wZAJd_23798ZJRQbT7axIaRPtjAHbF4nptagO1vjm8v6B3XtJw59P9nKlAr2QSrYBxEKTrHM0-wmPOgO3t5c_PCYatW6BkHT8OuLnyy4fLdlKZdYV4SCHnv2nqStqY23N239tSD0ZkOPkpvHLTGHX2pXfFJVv187kgkPze-Mje3NTIxQFyxviLh6spv9ZDtnurKZoYGRo3kqOAhSweH1NQUUNoyljgqgRAJtM5Un5mQDCxG9bKTIilCYHLVH4dqcuIZ0j39fzwdkyqb1Zh2PuF5yS6VmRt7r0sXuEQqL_i2N4NbrurFkwsaNzjZ7TqvnJjvMNTysP0FqQk-wwsFVEQrM97xa-p6vPSCxorxuyfzIQyabrm9NOsiqvLalSvm_Y-Z9pgiFTjfJY4cMgv9rTex_KL7fpfRKXAHvbKuOGUoPayZuK_5lnR6UmgcsJ1KYmiMUym181_P4zlNo2lHDWHrTSvNQ3zeDBi7VYzXsXvfVZANUvza0NDPCAqLDgbAfvrUyRCjYh5c7JLnMu7rtzubsSZsW9QW-b_u6RN_9zIEX564wPZ_sE9FbrQRqtipZKcEyk156aomSjhKwqQMs0IGNWKCUR1apWW5AYG52iFdEgVNgblh8drlroaWlt69_eFWgv0-gRWhlSXZprnuUAVAnpCkC1IYvYYJsAPVH_KGK04Blb2pthOqyVztjqzL7_Q3iZbdPKXm8MezOYeH6N2VfK-UMwmZYnrRgZQCGQISbgQuTgsg-28sSNsvEFv3l5ZUsPsJXP3n1xANFM9keJZzdo7XpZTKTgoLl84nTpO2bzv5U9tg8IyW4966K2_bqlF3V1lW7n1a8ZG1h-NbQ2AYP00zP4uJSUKmdGqGQwanFwDElobxV93RTVVneurQbrr-Wf96hwDj3n3tKw-3Uhm-EY6ChkaGhqYmhwsUmwxBReGWCLNEFWqJkB7cPWNIZgkq08FRwgkU0notArRw9UHnXxByxgwpp_xs1kjYj4aSd7ZaZCmwg-OUDW0dMAA",
+              "name": "kkWqsHK4HElnGreNn1x6Wgf-9D_KHIyZUhXBUTgo8vw"
+            },
+            "covers": {
+              "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+              "title": "Renamed",
+              "size": 1,
+              "expiry": null,
+              "unsigned": null,
+              "deletedTitles": [],
+              "changed": [
+                "title"
+              ],
+              "changedLook": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "nothing to sign when the head matches the settings",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.prepareSign",
+        "requestId": "fc4a0a04-438f-4b56-a45c-0a20c2af6adc",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.prepareSign",
+        "requestId": "fc4a0a04-438f-4b56-a45c-0a20c2af6adc",
+        "ok": true,
+        "data": {
+          "ceremony": null
+        }
+      }
+    }
+  ]
+}

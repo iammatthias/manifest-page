@@ -1,0 +1,111 @@
+/* Language 3: grouped on tinted panels. Two grounds; the pill and 12 px for every other box; panels are flat. */
+
+:scope {
+  --L-box: 12px;
+  --L-field: 12px;
+  --L-strip: 12px;
+  --L-icon: 20px;
+  --L-mark: 24px;
+  --L-caption: 0.8125rem;
+  --L-text: 0.9375rem;
+  --L-writing: 1.0625rem;
+  --L-heading: 1.25rem;
+  --L-title: 1.75rem;
+  --L-lead: 1.0625rem;
+  --L-gap: 12px;
+}
+
+textarea.mp-input {
+  border-radius: 12px;
+}
+
+/* Every list is a flat panel of the sunken ground; a control on it takes the panel's colour. */
+.mp-list {
+  --mp-surface: var(--mp-sunken);
+  padding: 4px 16px;
+  border-radius: var(--L-box);
+  background: var(--mp-sunken);
+}
+
+.mp-shelf-group {
+  margin-inline-start: 0;
+  gap: 8px;
+}
+
+.mp-shelf-group + .mp-shelf-group {
+  margin-top: 32px;
+}
+
+.mp-section-label {
+  padding-inline: 16px;
+}
+
+.mp-shelf-group > .mp-list-item:has(> .mp-pub[data-size='strip']) {
+  margin: 0;
+}
+
+.mp-shelf .mp-list-row {
+  padding-inline: 0;
+}
+
+.mp-list-row:hover {
+  background: none;
+}
+
+@media (hover: hover) {
+  .mp-list-row:hover .mp-list-title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* A chip is a flat pill of the other ground. */
+.mp-chip {
+  --mp-depth: 0;
+  background: var(--mp-ground);
+}
+
+.mp-list .mp-chip {
+  background: var(--mp-ground);
+}
+
+/* The preset row is one panel; its choices stand on it in the panel's colour. */
+.s-look .presets {
+  --mp-surface: var(--mp-sunken);
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--L-box);
+  background: var(--mp-sunken);
+}
+
+.mp-choice {
+  padding: 8px 8px 12px;
+  border-radius: var(--L-box);
+}
+
+/* A menu item under the pointer takes the panel's ground. */
+.mp-menu-item:hover,
+.mp-menu-item:focus-visible {
+  background: var(--mp-sunken);
+}
+
+/* The preset row's label sits above its group, as every group's does. */
+.s-look {
+  position: relative;
+}
+
+.s-look .presets {
+  margin-top: 24px;
+}
+
+.s-look .presets > legend {
+  position: absolute;
+  top: 0;
+  left: 12px;
+}
+
+/* ---- face ---- */
+
+.mp-pub[data-size='card'][data-mini] {
+  border-radius: 4px;
+}

@@ -1,0 +1,161 @@
+# reader https://manifest.page
+ok   reader / is 200
+ok   reader / sends Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+ok   reader / sends Referrer-Policy: no-referrer
+ok   reader / sends X-Content-Type-Options: nosniff
+ok   reader / sends Strict-Transport-Security: max-age=31536000
+ok   reader / sends Permissions-Policy: publickey-credentials-get=(), publickey-credentials-create=()
+ok   reader / sends X-Robots-Tag: 
+ok   reader / sends Cross-Origin-Opener-Policy: 
+ok   reader / has text/html in Content-Type
+ok   reader / sends Vary: Accept
+ok   reader / is not the Studio page
+ok   reader /docs as Markdown is 200
+ok   reader /docs as Markdown sends Content-Type: text/markdown; charset=utf-8
+ok   reader /docs as Markdown sends Vary: Accept
+ok   reader /docs as HTML has text/html in Content-Type
+ok   reader /docs as HTML sends Vary: Accept
+ok   reader /read is 200
+ok   reader /read sends Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+ok   reader /read sends Referrer-Policy: no-referrer
+ok   reader /read sends X-Content-Type-Options: nosniff
+ok   reader /read sends Strict-Transport-Security: max-age=31536000
+ok   reader /read sends Permissions-Policy: publickey-credentials-get=(), publickey-credentials-create=()
+ok   reader /read sends X-Robots-Tag: noindex
+ok   reader /read sends Cross-Origin-Opener-Policy: 
+ok   reader /read contains data-studio-origin="https://studio.manifest.page"
+ok   reader /read contains data-rp-id="studio.manifest.page"
+ok   reader /print is 200
+ok   reader /print sends Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+ok   reader /print sends Referrer-Policy: no-referrer
+ok   reader /print sends X-Content-Type-Options: nosniff
+ok   reader /print sends Strict-Transport-Security: max-age=31536000
+ok   reader /print sends Permissions-Policy: publickey-credentials-get=(), publickey-credentials-create=()
+ok   reader /print sends X-Robots-Tag: noindex
+ok   reader /print sends Cross-Origin-Opener-Policy: 
+ok   reader /print contains data-rp-id="studio.manifest.page"
+ok   reader /robots.txt is 200
+ok   reader /robots.txt contains Sitemap: https://manifest.page/sitemap.xml
+ok   reader /sitemap.xml is 200
+ok   reader /sitemap.xml contains <loc>https://manifest.page/</loc>
+ok   reader /sitemap.xml names no development origin
+ok   reader /llms.txt is 200
+ok   reader /docs/operations.json is 200
+ok   reader /write is 404
+ok   reader /publications is 404
+ok   reader /studio/ is 404
+ok   reader /studio/write is 404
+ok   reader /probe is 404
+ok   reader /brand is 404
+ok   reader /nope is 404
+ok   reader /.dev.vars is 404
+ok   reader /wrangler.json is 404
+ok   reader 404 sends Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+ok   reader 404 sends Referrer-Policy: no-referrer
+ok   reader 404 sends X-Content-Type-Options: nosniff
+ok   reader 404 sends Strict-Transport-Security: max-age=31536000
+ok   reader 404 sends Permissions-Policy: publickey-credentials-get=(), publickey-credentials-create=()
+ok   reader 404 sends X-Robots-Tag: 
+ok   reader 404 sends Cross-Origin-Opener-Policy: 
+ok   POST reader / is 405
+ok   POST reader / sends Allow: GET, HEAD
+# Studio https://studio.manifest.page
+ok   Studio / is 200
+ok   Studio / sends Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+ok   Studio / sends Referrer-Policy: no-referrer
+ok   Studio / sends X-Content-Type-Options: nosniff
+ok   Studio / sends Strict-Transport-Security: max-age=31536000
+ok   Studio / sends Permissions-Policy: publickey-credentials-get=(self), publickey-credentials-create=(self)
+ok   Studio / sends X-Robots-Tag: noindex
+ok   Studio / sends Cross-Origin-Opener-Policy: same-origin
+ok   Studio / contains data-studio
+ok   Studio / contains data-origin="https://studio.manifest.page"
+ok   Studio / contains data-rp-id="studio.manifest.page"
+ok   Studio / contains data-reader-origin="https://manifest.page"
+ok   Studio /write is 200
+ok   Studio /read is 404
+ok   Studio /docs is 404
+ok   Studio /robots.txt is 404
+ok   Studio /sitemap.xml is 404
+ok   Studio /studio/ is 404
+ok   Studio /brand is 404
+ok   Studio /nope is 404
+ok   GET Studio /usage is 405
+ok   GET Studio /usage sends Allow: POST
+ok   POST Studio /usage with no Origin is 403
+ok   POST Studio /usage from the reader's origin is 403
+ok   Studio /usage sets no cookie
+ok   Studio /usage sends Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+ok   Studio /usage sends Referrer-Policy: no-referrer
+ok   Studio /usage sends X-Content-Type-Options: nosniff
+ok   Studio /usage sends Strict-Transport-Security: max-age=31536000
+ok   Studio /usage sends Permissions-Policy: publickey-credentials-get=(self), publickey-credentials-create=(self)
+ok   Studio /usage sends X-Robots-Tag: noindex
+ok   Studio /usage sends Cross-Origin-Opener-Policy: same-origin
+ok   POST reader /usage is 405
+ok   GET reader /usage is 404
+ok   Studio /probe (test tool) on production is 404
+# service worker and versioned files
+ok   https://manifest.page/sw.js is 200
+ok   https://manifest.page/sw.js has text/javascript in Content-Type
+ok   https://manifest.page/sw.js sends Cache-Control: no-cache
+ok   https://manifest.page/sw.js is the service worker, build 7283048426409fa0
+ok   https://manifest.page/sw.js carries build 7283048426409fa0
+ok   POST https://manifest.page/sw.js is 405
+ok   https://manifest.page/_astro/_..UGJHeUM0.css is 200
+ok   https://manifest.page/_astro/_..UGJHeUM0.css sends Cache-Control: public, max-age=31536000, immutable
+ok   https://manifest.page/_astro/_..UGJHeUM0.css sends X-Content-Type-Options: nosniff
+ok   https://studio.manifest.page/sw.js is 200
+ok   https://studio.manifest.page/sw.js has text/javascript in Content-Type
+ok   https://studio.manifest.page/sw.js sends Cache-Control: no-cache
+ok   https://studio.manifest.page/sw.js is the service worker, build 7283048426409fa0
+ok   https://studio.manifest.page/sw.js carries build 7283048426409fa0
+ok   POST https://studio.manifest.page/sw.js is 405
+ok   https://studio.manifest.page/_astro/_..UGJHeUM0.css is 200
+ok   https://studio.manifest.page/_astro/_..UGJHeUM0.css sends Cache-Control: public, max-age=31536000, immutable
+ok   https://studio.manifest.page/_astro/_..UGJHeUM0.css sends X-Content-Type-Options: nosniff
+ok   Studio /_astro/StudioPage.astro_astro_type_script_index_0_lang.Ds-bFfZA.js is 200
+ok   reader /_astro/StudioPage.astro_astro_type_script_index_0_lang.Ds-bFfZA.js (Studio's alone) is 404
+ok   POST Studio /_astro/StudioPage.astro_astro_type_script_index_0_lang.Ds-bFfZA.js is 405
+# hosts the Worker must refuse (rehearsal only)
+ok   evil.example/ is 404
+ok   evil.example/sw.js is 404
+ok   evil.example/_astro/_..UGJHeUM0.css is 404
+ok   evil.example sends Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+ok   evil.example sends Referrer-Policy: no-referrer
+ok   evil.example sends X-Content-Type-Options: nosniff
+ok   evil.example sends Strict-Transport-Security: max-age=31536000
+ok   evil.example sends Permissions-Policy: publickey-credentials-get=(), publickey-credentials-create=()
+ok   evil.example sends X-Robots-Tag: noindex
+ok   evil.example sends Cross-Origin-Opener-Policy: 
+ok   www.manifest.page/ is 404
+ok   www.manifest.page/sw.js is 404
+ok   www.manifest.page/_astro/_..UGJHeUM0.css is 404
+ok   www.manifest.page sends Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+ok   www.manifest.page sends Referrer-Policy: no-referrer
+ok   www.manifest.page sends X-Content-Type-Options: nosniff
+ok   www.manifest.page sends Strict-Transport-Security: max-age=31536000
+ok   www.manifest.page sends Permissions-Policy: publickey-credentials-get=(), publickey-credentials-create=()
+ok   www.manifest.page sends X-Robots-Tag: noindex
+ok   www.manifest.page sends Cross-Origin-Opener-Policy: 
+ok   staging.manifest.page/ is 404
+ok   staging.manifest.page/sw.js is 404
+ok   staging.manifest.page/_astro/_..UGJHeUM0.css is 404
+ok   staging.manifest.page sends Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+ok   staging.manifest.page sends Referrer-Policy: no-referrer
+ok   staging.manifest.page sends X-Content-Type-Options: nosniff
+ok   staging.manifest.page sends Strict-Transport-Security: max-age=31536000
+ok   staging.manifest.page sends Permissions-Policy: publickey-credentials-get=(), publickey-credentials-create=()
+ok   staging.manifest.page sends X-Robots-Tag: noindex
+ok   staging.manifest.page sends Cross-Origin-Opener-Policy: 
+ok   studio.staging.manifest.page/ is 404
+ok   studio.staging.manifest.page/sw.js is 404
+ok   studio.staging.manifest.page/_astro/_..UGJHeUM0.css is 404
+ok   studio.staging.manifest.page sends Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+ok   studio.staging.manifest.page sends Referrer-Policy: no-referrer
+ok   studio.staging.manifest.page sends X-Content-Type-Options: nosniff
+ok   studio.staging.manifest.page sends Strict-Transport-Security: max-age=31536000
+ok   studio.staging.manifest.page sends Permissions-Policy: publickey-credentials-get=(), publickey-credentials-create=()
+ok   studio.staging.manifest.page sends X-Robots-Tag: noindex
+ok   studio.staging.manifest.page sends Cross-Origin-Opener-Policy: 
+PASS https://manifest.page and https://studio.manifest.page

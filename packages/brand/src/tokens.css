@@ -1,0 +1,168 @@
+/*
+ * manifest.page design tokens. Every surface takes its values from here.
+ *
+ * The kit's tokens all start with --mp-. Colors use light-dark(), so each one is written once and
+ * follows the viewer's setting, or data-theme="light" | "dark" on <html> or on any element. Browsers
+ * resolve light-dark() where a custom property is declared, not where it is used, so the color tokens
+ * are declared again on every [data-theme] element. test/contrast.test.ts measures every text and edge
+ * pairing below in both schemes.
+ *
+ * The values are design language 3, "Grouped on tinted panels" (owner, 2026-11-25); each one is a row
+ * of the rule table in README.md.
+ */
+
+:root {
+  color-scheme: light dark;
+}
+
+:root,
+[data-theme] {
+  /*
+   * The two fills (README, "Surfaces"): the ground, for the page, the bars, a sheet, a menu and the tool
+   * pill; and the sunken ground, a flat panel under each group (a list, the preset row) and a menu
+   * item under the pointer. Nothing else is filled.
+   */
+  --mp-ground: light-dark(#f5f3f0, #1a1815);
+  --mp-sunken: light-dark(#ebe7e0, #12100e);
+
+  /* Ink: body text, and secondary text. Both pass 4.5:1 on every ground. */
+  --mp-ink: light-dark(#2a2520, #f5f3f0);
+  --mp-ink-muted: light-dark(#5c564e, #b8b1a7);
+
+  /* A hairline in content (a rule a writer typed, a docs table's rows), never in the chrome. Nothing depends on seeing it. */
+  --mp-rule: light-dark(rgb(42 37 32 / 0.12), rgb(245 243 240 / 0.14));
+  /* Safari's tap highlight on a page with no script (buttons.css). */
+  --mp-tap: light-dark(rgb(42 37 32 / 0.14), rgb(245 243 240 / 0.16));
+  /* A line that must be seen: a disabled control's dashed edge, a quotation's rule in Writing. 3:1 on every ground. */
+  --mp-edge: light-dark(#857e73, #8a8378);
+  /* Focus ring. 3:1 on every ground. */
+  --mp-focus: light-dark(#9c740c, #d4a012);
+  /* The sun in the mark. Never text. */
+  --mp-gold: #d4a012;
+  /* Outcome text and icons. Each is paired with a word or an icon, never color alone. */
+  --mp-success: light-dark(#3a6b4a, #8cc29d);
+  --mp-danger: light-dark(#a8352a, #f29a8c);
+
+  /*
+   * Depth (README, "Depth"). A control is the colour of the surface it sits on, with no line round it:
+   * light from the top left and shadow at the bottom right are its edge. Each is drawn twice, tight
+   * against the edge (-edge) and soft further out. They are white and ink (black on a dark surface)
+   * at an opacity, so they draw on whatever lies under them: the page, a sheet, a publication's ground.
+   * On a near-white surface the shadow carries the edge and on a near-black one the light does.
+   */
+  --mp-lit: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.08));
+  --mp-lit-edge: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.4));
+  --mp-shade: light-dark(rgb(42 37 32 / 0.18), rgb(0 0 0 / 0.6));
+  --mp-shade-edge: light-dark(rgb(42 37 32 / 0.65), rgb(0 0 0 / 0.9));
+  /*
+   * The same for a control that floats over content it does not know (the reader's menu over a
+   * publication's ground, Studio's corners over text and over Preview): a stronger edge, and a soft
+   * light that does not glow on a dark ground.
+   */
+  --mp-float-lit: light-dark(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.1));
+  --mp-float-lit-edge: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.68));
+  --mp-float-shade-edge: light-dark(rgb(42 37 32 / 0.84), rgb(0 0 0 / 1));
+  /* What a control sits on, and so its own colour: the ground, or a panel's sunken ground. */
+  --mp-surface: var(--mp-ground);
+  /* What a sheet dims the page with: ink in the light scheme, black at half strength in the dark one. */
+  --mp-scrim: light-dark(rgb(26 24 21 / 0.36), rgb(0 0 0 / 0.5));
+}
+
+:root {
+  /* Type. One small scale: the writing is the largest thing on any screen. */
+  --mp-font-display: 'Fraunces Variable', Georgia, serif;
+  --mp-font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mp-font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  /*
+   * Five sizes (README, "Type"), at three weights: 400, 500 for a label and a control, 650 for a
+   * primary's label and a heading in the body face. Writing is the largest thing a column holds.
+   */
+  --mp-text-title: 1.75rem; /* 28: a page's title, in Fraunces */
+  --mp-text-heading: 1.25rem; /* 20: a sheet's or a step's title, a heading in Writing, the wordmark */
+  --mp-text-body: 1.0625rem; /* 17: writing, a document's text, and what a person types (16 or more, so iOS does not zoom) */
+  --mp-text-small: 0.9375rem; /* 15: controls and the app's text */
+  --mp-text-caption: 0.8125rem; /* 13: labels and dates */
+  --mp-leading: 1.5;
+  --mp-leading-tight: 1.2;
+
+  /* Space, on a 4px step. */
+  --mp-space-1: 0.25rem;
+  --mp-space-2: 0.5rem;
+  --mp-space-3: 0.75rem;
+  --mp-space-4: 1rem;
+  --mp-space-5: 1.5rem;
+  --mp-space-6: 2rem;
+  --mp-space-7: 3rem;
+  --mp-space-8: 4rem;
+
+  /*
+   * Two corners (README, "Shape"): the pill for what is pressed, for a bar and for a menu's item, and
+   * 12px for every other box (a field, a panel, a sheet, a menu, a textarea, a publication). A box set
+   * inside another takes the outer corner less the gap between them.
+   */
+  --mp-radius-pill: 100px;
+  --mp-radius-box: 12px;
+
+  /* How far a control's soft light and shadow reach at depth 1 (depth.css); a small part reaches less. */
+  --mp-reach: 3px;
+  --mp-reach-small: 2px;
+
+  /* Controls draw at --mp-control and are hit at --mp-target. On touch screens they draw at full size. */
+  --mp-control: 38px;
+  --mp-target: 44px;
+  /*
+   * A formatting tool is --mp-tool wide and 44px tall: 34px with a fine pointer, 44px on touch.
+   * Its drawn surface stays 32px.
+   */
+  --mp-tool: 34px;
+  /* One icon size, everywhere (language 3): the icons' own 20-unit grid at one to one, so their 1.5 stroke is 1.5px. */
+  --mp-icon: 20px;
+  /* One arch size on a screen (language 3): the lockup's, a publication's strip and card, Studio's gate. */
+  --mp-mark: 24px;
+
+  /* Motion. Zero when the viewer asks for reduced motion. */
+  --mp-quick: 120ms;
+  --mp-calm: 240ms;
+  --mp-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout: the writing column, its side padding, and how far floating controls sit from the window edge. */
+  --mp-measure: 42.5rem;
+  --mp-gutter: 1.25rem;
+  --mp-inset: 0.75rem;
+  --mp-safe-top: env(safe-area-inset-top, 0px);
+  --mp-safe-right: env(safe-area-inset-right, 0px);
+  --mp-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mp-safe-left: env(safe-area-inset-left, 0px);
+  --mp-layer-float: 10;
+
+  /*
+   * Bars (shell.css): a bar is 52px, a 44px target with 4px round it, 12px under the window's top, and
+   * stands --mp-bar-pad out past the column. The header's whole height is --mp-shell-block.
+   */
+  --mp-bar: 3.25rem;
+  --mp-bar-pad: calc(var(--mp-gutter) / 2);
+  --mp-shell-height: calc(var(--mp-space-3) + var(--mp-bar));
+  --mp-shell-block: calc(var(--mp-shell-height) + var(--mp-safe-top));
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --mp-control: 44px;
+    --mp-tool: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mp-quick: 0ms;
+    --mp-calm: 0ms;
+  }
+}

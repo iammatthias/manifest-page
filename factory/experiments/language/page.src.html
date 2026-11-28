@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Design language</title>
+<style>
+@font-face {
+  font-family: 'Fraunces Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(data:font/woff2;base64,__FRAUNCES__) format('woff2-variations');
+}
+@layer product, language;
+</style>
+<style>
+/* ===== The product's CSS (product.ts): packages/brand, the reader, the public pages, in @layer product ===== */
+__PRODUCT_CSS__
+</style>
+<style>
+/* ===== The three languages, each in @layer language and scoped to its own screens (languages.ts, lang-*.css) ===== */
+__LANGUAGE_CSS__
+</style>
+<style>
+__STUDY_CSS__
+</style>
+</head>
+<body class="study">
+<div class="wrap">
+  <header class="top">
+    <p class="pick">Pick a number.</p>
+    <p class="how">The same ten screens in four languages: Now is the product today. All three numbers keep every ruling you made. They differ in what the rulings leave open. Switch numbers and press anything.</p>
+    <p class="how">Look hardest at 4 Studio home, 8 Publication settings and 9 Passkeys. The rulings already settle the other screens, so there the numbers barely differ.</p>
+__COMMON__
+  </header>
+  <div class="bar">
+    <div class="bar-row">
+      <fieldset class="choose" aria-label="Language">
+__SWITCH__
+      </fieldset>
+      <fieldset class="choose scheme" aria-label="Scheme">
+        <label><input type="radio" name="scheme" value="device" checked>Device</label>
+        <label><input type="radio" name="scheme" value="light">Light</label>
+        <label><input type="radio" name="scheme" value="dark">Dark</label>
+      </fieldset>
+    </div>
+  </div>
+__LANGS__
+</div>
+<script>__SCRIPT__</script>
+</body>
+</html>

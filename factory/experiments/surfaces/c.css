@@ -1,0 +1,244 @@
+/*
+ * Direction C, "Tone and glass". Two kinds of part, and nothing between them. A control is a tone: a
+ * tint of ink over whatever it sits on, with no edge and no shadow in any state. Chrome (every bar,
+ * sheet, menu and the tool pill) is glass: a translucent fill that blurs what passes under it, a 1px
+ * rim lit at the top and fading toward the bottom, and one soft shadow. A control never draws an edge,
+ * so it cannot double one, and glass never sits on glass.
+ */
+&,
+& [data-theme] {
+  --sc-tone: light-dark(rgb(42 37 32 / 0.075), rgb(255 255 255 / 0.085));
+  --sc-tone-hover: light-dark(rgb(42 37 32 / 0.115), rgb(255 255 255 / 0.13));
+  --sc-tone-press: light-dark(rgb(42 37 32 / 0.16), rgb(255 255 255 / 0.18));
+  --sc-glass: light-dark(rgb(255 255 255 / 0.62), rgb(40 37 33 / 0.66));
+  --sc-glass-sheet: light-dark(rgb(250 249 246 / 0.9), rgb(34 31 28 / 0.9));
+  --sc-rim-top: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.22));
+  --sc-rim-bottom: light-dark(rgb(255 255 255 / 0.25), rgb(255 255 255 / 0.04));
+  --sc-outline: light-dark(rgb(42 37 32 / 0.1), rgb(0 0 0 / 0.55));
+  --sc-shadow: light-dark(rgb(42 37 32 / 0.2), rgb(0 0 0 / 0.6));
+  --sc-field: light-dark(rgb(42 37 32 / 0.055), rgb(255 255 255 / 0.06));
+  --sc-field-edge: light-dark(#7f786d, #8a8378);
+}
+
+/* ---------- glass: every bar, every sheet ---------- */
+
+:where(.mp-shell-header .mp-shell-start, .mp-shell-header .mp-shell-end, .mp-shell-footer > .mp-shell-inner, .mp-segmented, .mp-pill, .mp-dialog, .mp-menu, .mp-popover, .mp-note, .mp-corner-note, .mp-pill-note, .mp-pub-notes, .mp-shell-notice) {
+  --sc-g: var(--sc-glass);
+  border-color: transparent;
+  background:
+    linear-gradient(var(--sc-g), var(--sc-g)) padding-box,
+    linear-gradient(in oklab to bottom, var(--sc-rim-top), var(--sc-rim-bottom)) border-box;
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow:
+    0 0 0 1px var(--sc-outline),
+    0 8px 24px -12px var(--sc-shadow);
+}
+
+/* A sheet holds reading and fields, so its glass is nearly solid. */
+:where(.mp-dialog, .mp-menu, .mp-popover, .mp-note, .mp-corner-note, .mp-pill-note, .mp-pub-notes, .mp-shell-notice) {
+  --sc-g: var(--sc-glass-sheet);
+  box-shadow:
+    0 0 0 1px var(--sc-outline),
+    0 18px 40px -16px var(--sc-shadow);
+}
+
+.mp-dialog[data-size='full'] {
+  background: var(--mp-ground);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.mp-paper {
+  box-shadow: 0 0 0 1px var(--sc-outline), 0 18px 40px -16px var(--sc-shadow);
+}
+
+/* ---------- tone: every control, on the page, on a panel, on glass, in a bar ---------- */
+
+:where(.mp-button:not(.mp-button-text, .mp-inline-form > *), .mp-choice) {
+  border-color: transparent;
+  background: var(--sc-tone);
+  box-shadow: none;
+}
+
+/*
+ * A control that floats alone over content it does not know (the reader's More, a corner control
+ * outside a bar) is a small piece of glass: a tone of the page's ink would vanish on a publication's
+ * ground of the other scheme.
+ */
+:where(.mp-corner-button, .mp-corner-control):where(:not(:is(.mp-shell-start, .mp-shell-end) *))::before {
+  --sc-g: var(--sc-glass-sheet);
+  border-color: transparent;
+  background:
+    linear-gradient(var(--sc-g), var(--sc-g)) padding-box,
+    linear-gradient(in oklab to bottom, var(--sc-rim-top), var(--sc-rim-bottom)) border-box;
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow:
+    0 0 0 1px var(--sc-outline),
+    0 8px 24px -12px var(--sc-shadow);
+}
+
+@media (hover: hover) {
+  :where(.mp-corner-button, .mp-corner-control):where(:not(:is(.mp-shell-start, .mp-shell-end) *)):hover:not(:disabled, [aria-disabled='true'])::before {
+    --sc-g: color-mix(in oklab, var(--sc-glass-sheet), var(--mp-ink) 8%);
+  }
+}
+
+:where(.mp-corner-button, .mp-corner-control):where(:not(:is(.mp-shell-start, .mp-shell-end) *)):is(:active, [data-pressed], [aria-expanded='true'])::before {
+  --sc-g: color-mix(in oklab, var(--sc-glass-sheet), var(--mp-ink) 14%);
+}
+
+/* In a bar or a field's bar a control is clear at rest: the glass is its ground. */
+:where(.mp-shell-start, .mp-shell-end) :where(.mp-corner-button, .mp-corner-control)::before,
+:where(.mp-segmented > label, .mp-inline-form > .mp-button:not(.mp-button-text)),
+:where(.mp-tool, .mp-icon-button, .mp-pill-button)::before {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  :where(.mp-button:not(.mp-button-text, .mp-inline-form > *), .mp-choice):hover:not(:disabled, [aria-disabled='true']),
+  :where(.mp-shell-start, .mp-shell-end) :where(.mp-corner-button, .mp-corner-control):hover:not(:disabled, [aria-disabled='true'])::before,
+  .mp-segmented > label:hover:not(:has(> input:checked)),
+  :is(.mp-tool, .mp-icon-button, .mp-pill-button):hover:not(:disabled, [aria-disabled='true'])::before {
+    background: var(--sc-tone-hover);
+  }
+}
+
+:where(.mp-button:not(.mp-button-text, .mp-inline-form > *), .mp-choice):is(:active, [data-pressed], [aria-expanded='true']),
+:where(.mp-shell-start, .mp-shell-end) :where(.mp-corner-button, .mp-corner-control):is(:active, [data-pressed], [aria-expanded='true'])::before,
+.mp-segmented > label:active,
+:is(.mp-tool, .mp-icon-button, .mp-pill-button):is(:active, [data-pressed], [aria-expanded='true'])::before {
+  background: var(--sc-tone-press);
+}
+
+/* The primary is ink, in a bar and out of one. */
+.mp-button-primary:not(:disabled, [aria-disabled='true']),
+.mp-corner-primary:not(:disabled, [aria-disabled='true']) {
+  color: var(--mp-ground);
+}
+
+.mp-button-primary:not(:disabled, [aria-disabled='true']),
+.mp-corner-primary:not(:disabled, [aria-disabled='true'])::before {
+  background: var(--mp-ink);
+}
+
+@media (hover: hover) {
+  .mp-button-primary:hover:not(:disabled, [aria-disabled='true']),
+  .mp-corner-primary:hover:not(:disabled, [aria-disabled='true'])::before {
+    background: color-mix(in oklab, var(--mp-ink), var(--mp-ground) 14%);
+  }
+}
+
+.mp-button-primary:is(:active, [data-pressed]):not(:disabled, [aria-disabled='true']),
+.mp-corner-primary:is(:active, [data-pressed]):not(:disabled, [aria-disabled='true'])::before {
+  background: color-mix(in oklab, var(--mp-ink), var(--mp-ground) 26%);
+}
+
+/* Chosen or on: ink. A chosen card keeps its drawing, so it takes a 2px ink edge instead of the fill. */
+.mp-choice:is(:has(> input:checked), [aria-pressed='true']) {
+  background: var(--sc-tone-press);
+  box-shadow: inset 0 0 0 2px var(--mp-ink);
+}
+
+.mp-segmented > label:has(> input:checked),
+:is(.mp-tool, .mp-pill-button)[aria-pressed='true']:not(:disabled, [aria-disabled='true']) {
+  color: var(--mp-ground);
+}
+
+.mp-segmented > label:has(> input:checked),
+:is(.mp-tool, .mp-pill-button)[aria-pressed='true']:not(:disabled, [aria-disabled='true'])::before {
+  background: var(--mp-ink);
+}
+
+/* ---------- field: a tone with a 3:1 line along its foot, which turns ink and 2px with focus ---------- */
+
+.mp-input,
+.mp-inline-form {
+  border-color: transparent transparent var(--sc-field-edge);
+  border-radius: var(--mp-radius-box) var(--mp-radius-box) 0 0;
+  background-color: var(--sc-field);
+}
+
+.mp-inline-form > .mp-input,
+.mp-inline-form > .mp-input:focus {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .mp-input:hover:not(:disabled, :focus),
+  .mp-inline-form:hover:not(:focus-within) {
+    border-bottom-color: var(--mp-ink-muted);
+  }
+}
+
+.mp-input:focus,
+.mp-inline-form:has(> .mp-input:focus) {
+  border-bottom-color: var(--mp-ink);
+  box-shadow: inset 0 -1px 0 var(--mp-ink);
+}
+
+.mp-input[aria-invalid='true'],
+.mp-inline-form:has(> .mp-input[aria-invalid='true']) {
+  border-bottom-color: var(--mp-danger);
+  box-shadow: inset 0 -1px 0 var(--mp-danger);
+}
+
+.mp-switch > input {
+  background: var(--sc-field-edge);
+}
+
+.mp-switch > input::before {
+  background: var(--mp-ground);
+  box-shadow: 0 0 0 1px var(--sc-outline), 0 1px 3px var(--sc-shadow);
+}
+
+.mp-switch > input:checked {
+  background: var(--mp-ink);
+}
+
+/* ---------- disabled: no tone, a dashed edge, muted words ---------- */
+
+:is(.mp-button:not(.mp-button-text, .mp-inline-form > *), .mp-choice):is(:disabled, [aria-disabled='true']),
+.mp-input:disabled {
+  border: 1px dashed var(--mp-edge);
+  background: transparent;
+  box-shadow: none;
+}
+
+/* A field's foot is square while it has its line; disabled, the dashed edge goes all round, so the corners do too. */
+.mp-input:disabled {
+  border-radius: var(--mp-radius-box);
+}
+
+:is(.mp-corner-button, .mp-corner-control):is(:disabled, [aria-disabled='true'])::before,
+:is(.mp-tool, .mp-icon-button, .mp-pill-button):is(:disabled, [aria-disabled='true'])::before {
+  border: 1px dashed var(--mp-edge);
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (forced-colors: active) {
+  :where(.mp-button:not(.mp-button-text, .mp-inline-form > *), .mp-choice, .mp-input, .mp-inline-form, .mp-segmented, .mp-pill, .mp-shell-header .mp-shell-start, .mp-shell-header .mp-shell-end, .mp-shell-footer > .mp-shell-inner, .mp-dialog, .mp-menu, .mp-popover, .mp-note, .mp-corner-note, .mp-shell-notice),
+  :where(.mp-corner-button, .mp-corner-control)::before {
+    border-color: CanvasText;
+  }
+
+  .mp-input,
+  .mp-inline-form > .mp-input {
+    border-radius: var(--mp-radius-box);
+  }
+
+  .mp-inline-form > .mp-input {
+    border-color: Canvas;
+  }
+
+  .mp-segmented > label:has(> input:checked) {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+}

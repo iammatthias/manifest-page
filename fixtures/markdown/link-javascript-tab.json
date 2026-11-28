@@ -1,0 +1,21 @@
+{
+  "description": "A tab-obfuscated scheme",
+  "constructs": [
+    "unsafe-link"
+  ],
+  "markdown": "[a](<java\tscript:alert(1)>)\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "unsafe-link",
+      "start": [
+        1,
+        1
+      ],
+      "end": [
+        1,
+        28
+      ]
+    }
+  ]
+}

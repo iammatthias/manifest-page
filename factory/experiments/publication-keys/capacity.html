@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Passkey capacity test</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="/keys.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Passkey capacity test</h1>
+      <ol class="steps">
+        <li><button type="button" data-step="create-a">Create passkey A</button></li>
+        <li><button type="button" data-step="create-b">Create passkey B</button></li>
+        <li><button type="button" data-step="write-a">Write 100 KB to A</button></li>
+        <li><button type="button" data-step="write-b">Write 100 KB to B</button></li>
+        <li><button type="button" data-step="read-a">Read A</button></li>
+        <li><button type="button" data-step="read-b">Read B</button></li>
+        <li><button type="button" data-step="clean-a">Remove A</button></li>
+        <li><button type="button" data-step="clean-b">Remove B</button></li>
+      </ol>
+      <h2>Answer</h2>
+      <p data-answer>Not known yet.</p>
+      <p><button type="button" data-step="copy">Copy report</button></p>
+      <h2>Results</h2>
+      <ol class="log" data-log reversed></ol>
+    </main>
+    <script src="/capacity.js"></script>
+  </body>
+</html>

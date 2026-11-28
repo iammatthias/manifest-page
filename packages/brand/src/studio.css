@@ -1,0 +1,1003 @@
+/*
+ * manifest.page kit, the parts the reader page never draws: the writing column and its text, images
+ * and their treatments in Writing, the tool pill, facts, steps, popovers, lists, the gate and the
+ * shelf. Studio, the print page, the probe and the kit page load this after kit.css; /read does not,
+ * which keeps its stylesheet inside the release budget (packages/reader/harness/size.ts). A part the
+ * reader page starts to use moves back to kit.css. Values come from tokens.css only.
+ */
+/* ---------- page: the writing and reading column ---------- */
+
+.mp-page {
+  width: 100%;
+  max-width: calc(var(--mp-measure) + 2 * var(--mp-gutter));
+  margin-inline: auto;
+  padding-top: calc(var(--mp-shell-block) + var(--mp-space-5) + var(--mp-dock-row, 0px));
+  padding-right: max(var(--mp-gutter), var(--mp-safe-right));
+  padding-bottom: calc(var(--mp-safe-bottom) + var(--mp-inset) + var(--mp-control) + var(--mp-space-8));
+  padding-left: max(var(--mp-gutter), var(--mp-safe-left));
+}
+
+.mp-page-title,
+.mp-title-field {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mp-ink);
+  font-family: var(--mp-font-display);
+  font-size: var(--mp-text-title);
+  font-weight: 400;
+  line-height: var(--mp-leading-tight);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.mp-page-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mp-space-1) var(--mp-space-2);
+  margin: var(--mp-space-2) 0 var(--mp-space-3);
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-small);
+}
+
+/* Writing and app text. A publication's own text uses publication.css instead. */
+.mp-prose {
+  font-size: var(--mp-text-body);
+  line-height: var(--mp-leading);
+  overflow-wrap: break-word;
+}
+
+.mp-prose > :first-child {
+  margin-top: 0;
+}
+
+.mp-prose :is(p, ul, ol, blockquote, pre, figure, table) {
+  margin: 0 0 var(--mp-space-3);
+}
+
+.mp-prose :is(h1, h2) {
+  margin: var(--mp-space-6) 0 var(--mp-space-2);
+  font-family: var(--mp-font-display);
+  font-size: var(--mp-text-heading);
+  font-weight: 400;
+  line-height: var(--mp-leading-tight);
+  text-wrap: balance;
+}
+
+.mp-prose :is(h3, h4, h5, h6) {
+  margin: var(--mp-space-5) 0 var(--mp-space-1);
+  font-size: var(--mp-text-body);
+  font-weight: 650;
+  line-height: var(--mp-leading-tight);
+}
+
+/* Bold is the kit's heaviest weight, 650, as a heading is. */
+.mp-prose :is(strong, b) {
+  font-weight: 650;
+}
+
+.mp-prose :is(ul, ol) {
+  padding-inline-start: var(--mp-space-5);
+}
+
+.mp-prose li + li {
+  margin-top: var(--mp-space-1);
+}
+
+/* A list item's own paragraph (rich editors always write one) and a nested list sit tight. */
+.mp-prose li > :is(p, ul, ol) {
+  margin-bottom: 0;
+}
+
+.mp-prose li > :is(ul, ol) {
+  margin-top: var(--mp-space-1);
+}
+
+.mp-prose blockquote {
+  padding-inline-start: var(--mp-space-3);
+  border-inline-start: 2px solid var(--mp-edge);
+  color: var(--mp-ink-muted);
+}
+
+.mp-prose code {
+  padding: 0 var(--mp-space-1);
+  border-radius: var(--mp-radius-box);
+  background: var(--mp-sunken);
+  font-family: var(--mp-font-mono);
+}
+
+.mp-prose pre {
+  overflow-x: auto;
+  padding: var(--mp-space-3) var(--mp-space-4);
+  border-radius: var(--mp-radius-box);
+  background: var(--mp-sunken);
+  line-height: 1.45;
+}
+
+.mp-prose pre code {
+  padding: 0;
+  background: none;
+}
+
+.mp-prose hr {
+  height: 1px;
+  margin: var(--mp-space-6) 0;
+  border: 0;
+  background: var(--mp-rule);
+}
+
+.mp-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--mp-radius-box);
+}
+
+/* An image in Writing with its description under it, edited in place. */
+.mp-prose .mp-image {
+  display: block;
+  margin: var(--mp-space-2) 0;
+}
+
+.mp-prose .mp-image {
+  position: relative;
+}
+
+/* At the column's width; the width and height attributes reserve its place before it decodes. */
+.mp-prose .mp-image img {
+  width: 100%;
+}
+
+/* Replace and Remove, over the corner of a selected image only. */
+.mp-prose .mp-image-tools {
+  position: absolute;
+  top: var(--mp-space-2);
+  right: var(--mp-space-2);
+  display: none;
+}
+
+/* Also while its description has focus, so a keyboard reaches them with Tab. */
+.mp-prose .mp-image.ProseMirror-selectednode > .mp-image-tools,
+.mp-prose .mp-image:focus-within > .mp-image-tools {
+  display: inline-flex;
+}
+
+/* A treated image drawn on a canvas takes the column's width like a photo. */
+.mp-prose .mp-image .mp-treated {
+  margin: 0;
+}
+
+/* The treatment and its cost under every image in Writing, a secondary button; tapping it opens the strip. */
+.mp-prose .mp-treat-chip {
+  margin-top: var(--mp-space-1);
+  font-variant-numeric: tabular-nums;
+}
+.mp-prose .mp-treat-chip[hidden],
+.mp-prose .mp-image.ProseMirror-selectednode > .mp-treat-chip {
+  display: none;
+}
+
+/*
+ * The treatment strip under a selected image: small tiles of the writer's own image in each
+ * treatment with its cost, smallest first, scrolling sideways on a phone; the chosen one's steps;
+ * then the entry's numbers. Shown only while the image is selected.
+ */
+.mp-prose .mp-image-choices {
+  display: none;
+  margin-top: var(--mp-space-1);
+  font-family: var(--mp-font-body);
+  font-size: var(--mp-text-caption);
+  color: var(--mp-ink-muted);
+}
+.mp-prose .mp-image.ProseMirror-selectednode > .mp-image-choices,
+.mp-prose .mp-image:focus-within > .mp-image-choices {
+  display: block;
+}
+.mp-prose .mp-treat-row,
+.mp-prose .mp-treat-steps {
+  display: flex;
+  gap: var(--mp-space-1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  padding-bottom: var(--mp-space-1);
+}
+.mp-prose .mp-treat-steps {
+  margin-top: var(--mp-space-1);
+}
+/* A tile and a step are choices (forms.css, depth.css): shallow wells, the chosen one cut deep. */
+.mp-prose .mp-treat-tile,
+.mp-prose .mp-treat-step {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--mp-space-1);
+  padding: var(--mp-space-1);
+  font: inherit;
+  text-align: start;
+}
+.mp-prose .mp-treat-tile {
+  width: 5.75rem;
+}
+.mp-prose .mp-treat-step {
+  justify-content: center;
+  padding-inline: var(--mp-space-3);
+}
+.mp-prose .mp-treat-over,
+.mp-prose .mp-treat-bounds [data-over] {
+  color: var(--mp-danger);
+}
+.mp-prose .mp-treat-size,
+.mp-prose .mp-treat-over {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.mp-prose .mp-treat-size {
+  color: var(--mp-ink-muted);
+}
+.mp-prose .mp-treat-thumb {
+  display: block;
+  height: 3.5rem;
+  overflow: hidden;
+  /* The tile's corner less its padding and border. */
+  border-radius: calc(var(--mp-radius-box) - var(--mp-space-1) - 1px);
+  background: var(--mp-ground);
+}
+/* A close-up of the middle half, so a dither shows its texture rather than a shrunk gray. */
+.mp-prose .mp-treat-thumb {
+  position: relative;
+}
+.mp-prose .mp-treat-thumb > * {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 200%;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+.mp-prose .mp-treat-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+.mp-prose .mp-treat-bounds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--mp-space-3);
+  margin-top: var(--mp-space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A picture being made smaller: a quiet box where it will sit, with a moving line. */
+.mp-prose .mp-image-pending {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  margin: var(--mp-space-2) 0;
+  border-radius: var(--mp-radius-box);
+  background: var(--mp-sunken);
+  aspect-ratio: 3 / 2;
+}
+
+.mp-prose .mp-image-pending > span,
+.mp-prose .mp-image-replacing::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 30%;
+  height: 2px;
+  background: var(--mp-ink-muted);
+  animation: mp-image-making 1.4s var(--mp-ease) infinite;
+}
+
+.mp-prose .mp-image-replacing img {
+  opacity: 0.5;
+}
+
+.mp-prose a,
+.mp-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.mp-prose a:hover,
+.mp-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* A selection kept visible while focus is in another field, such as the link field. */
+.mp-held-selection {
+  background: color-mix(in srgb, var(--mp-focus) 24%, transparent);
+}
+
+/* The title's placeholder. */
+.mp-title-field::placeholder {
+  color: var(--mp-ink-muted);
+  opacity: 1;
+}
+
+/*
+ * The writing itself shows no box when focused: the caret is the focus indicator, as the owner asked
+ * ("ANOTHER border when actually editing"). Everything else keeps its focus ring.
+ */
+.mp-prose[contenteditable]:focus,
+.mp-prose [contenteditable]:focus {
+  outline: none;
+}
+
+@keyframes mp-image-making {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-prose .mp-image-pending > span,
+  .mp-prose .mp-image-replacing::after {
+    width: 100%;
+    opacity: 0.4;
+    animation: none;
+  }
+}
+
+/* A short note under the top-right controls (kit.css) moves the page down, so it covers no text. */
+body:has(.mp-corner-end > .mp-corner-note) .mp-page {
+  padding-top: calc(var(--mp-shell-block) + var(--mp-space-5) + var(--mp-target) + var(--mp-space-3) + var(--mp-dock-row, 0px));
+}
+
+/*
+ * ---------- the writing's editor (packages/editor RichEditor.svelte): selection, kept Markdown, the empty hint ----------
+ */
+.mp-rich .ProseMirror {
+  min-height: 40dvh;
+  white-space: pre-wrap;
+}
+/*
+ * Nothing in the writing draws a border, outline or box on focus or selection (the owner's rule).
+ * A whole selected block (an image, a rule, a literal block) gets a quiet tint instead, and
+ * ProseMirror's own selected-node outline is removed.
+ */
+.mp-rich .ProseMirror-selectednode,
+.mp-rich .ProseMirror :focus,
+.mp-rich .ProseMirror :focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.mp-rich .ProseMirror-selectednode {
+  border-radius: var(--mp-radius-box);
+  background: var(--mp-sunken);
+}
+.mp-rich li.ProseMirror-selectednode::after {
+  display: none;
+}
+.mp-rich img.ProseMirror-selectednode,
+.mp-rich .mp-image.ProseMirror-selectednode img {
+  opacity: 0.8;
+}
+/* A selected image is marked by its own tint and its Replace and Remove, never a box around it. */
+.mp-rich .mp-image.ProseMirror-selectednode {
+  background: none;
+}
+/* A paragraph that holds an image is the image: ProseMirror's caret helpers around it add empty lines. */
+.mp-rich p:has(> .mp-image) > img.ProseMirror-separator,
+.mp-rich p:has(> .mp-image) > br.ProseMirror-trailingBreak {
+  display: none;
+}
+.mp-rich hr.ProseMirror-selectednode {
+  background: var(--mp-ink-muted);
+}
+/* Forced colours paint over the tint, so there a selected block needs the system's own mark to be seen at all. */
+@media (forced-colors: active) {
+  .mp-rich .ProseMirror-selectednode {
+    outline: 2px solid Highlight;
+  }
+}
+/* Markdown kept as it is: a calm sunken block, like code, with its note shown only while selected. */
+.mp-rich pre.literal-block {
+  border: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--mp-font-mono);
+}
+.mp-rich pre.literal-block.ProseMirror-selectednode::after {
+  content: 'Kept as Markdown. Change it in Markdown mode.';
+  display: block;
+  margin-top: var(--mp-space-2);
+  color: var(--mp-ink-muted);
+  font-family: var(--mp-font-body);
+  font-size: var(--mp-text-caption);
+}
+/* The empty-text hint is drawn from a class, never an inline style. */
+.mp-rich .ProseMirror > p:only-child:has(> br.ProseMirror-trailingBreak:only-child)::before,
+.mp-rich .ProseMirror > p:only-child:empty::before {
+  content: 'Start writing';
+  position: absolute;
+  color: var(--mp-ink-muted);
+  pointer-events: none;
+}
+
+/* ---------- pill: the floating tool pill ---------- */
+
+.mp-pill-dock {
+  position: fixed;
+  z-index: var(--mp-layer-float);
+  right: 0;
+  bottom: calc(var(--keyboard-inset, 0px) + max(var(--mp-inset), var(--mp-safe-bottom) - var(--keyboard-inset, 0px)));
+  left: 0;
+  display: flex;
+  justify-content: center;
+  padding-inline: max(var(--mp-inset), var(--mp-safe-left)) max(var(--mp-inset), var(--mp-safe-right));
+  pointer-events: none;
+  transition: opacity var(--mp-calm) var(--mp-ease);
+}
+
+.mp-pill-dock > * {
+  pointer-events: auto;
+}
+
+/* Keyboard up: the second row under the corners, and under a corner note when one shows. */
+html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock {
+  top: calc(var(--viewport-top, 0px) + var(--mp-shell-block) + var(--mp-space-2));
+  bottom: auto;
+}
+
+html[data-keyboard='open'] body:has(.mp-corner-end > .mp-corner-note) .mp-pill-dock {
+  top: calc(var(--viewport-top, 0px) + var(--mp-shell-block) + var(--mp-space-2) + 3.5rem);
+}
+
+html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
+  top: calc(100% + var(--mp-space-2));
+  bottom: auto;
+}
+
+/* One short line above the pill, such as why a picture could not be added. It clears by itself. */
+.mp-pill-dock > .mp-pill-note {
+  position: absolute;
+  bottom: calc(100% + var(--mp-space-2));
+  left: 50%;
+  width: max-content;
+  max-width: min(24rem, calc(100vw - 2 * var(--mp-inset) - var(--mp-safe-left) - var(--mp-safe-right)));
+  padding: var(--mp-space-1) var(--mp-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-box);
+  translate: -50% 0;
+  flex-wrap: nowrap;
+}
+
+.mp-pill-dock > .mp-pill-note > span {
+  flex: 0 1 auto;
+}
+
+.mp-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: var(--mp-control);
+  padding-inline: var(--mp-space-1);
+  /* No line is drawn: the border is the edge in forced colors. A raised bar in the ground colour (depth.css), as a corner control stands. */
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-pill);
+  color: var(--mp-ink);
+}
+
+/* A gap between the pill's groups of tools: space does the work, with no line (language 3). */
+.mp-pill-divider {
+  flex: none;
+  width: 0;
+  margin-inline: var(--mp-space-1);
+}
+
+/* A pill tool with a word beside its icon, for actions a reader may not know by icon alone. */
+.mp-pill-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--mp-space-2);
+  height: var(--mp-target);
+  margin: calc((var(--mp-control) - var(--mp-target)) / 2 - 1px) 0;
+  padding: 0 var(--mp-space-3);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 500 var(--mp-text-small) / 1 var(--mp-font-body);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mp-pill-button .mp-icon {
+  color: var(--mp-ink-muted);
+}
+
+.mp-pill-button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc((var(--mp-target) - 32px) / 2) 2px;
+  border-radius: var(--mp-radius-pill);
+}
+
+.mp-pill-button:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Facts inside Details: a term and its value per row, small. Long values such as ids wrap anywhere. */
+.mp-facts {
+  display: grid;
+  grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr);
+  gap: var(--mp-space-1) var(--mp-space-3);
+  margin: 0;
+  font-size: var(--mp-text-small);
+}
+
+.mp-facts > dt {
+  color: var(--mp-ink-muted);
+}
+
+.mp-facts > dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mp-facts ol,
+.mp-facts ul {
+  margin: 0;
+  padding-inline-start: var(--mp-space-5);
+}
+
+@media (max-width: 399px) {
+  .mp-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mp-facts > dd + dt {
+    margin-top: var(--mp-space-2);
+  }
+}
+
+/* A dot on a corner button: something in its menu needs action. */
+.mp-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--mp-ground);
+  border-radius: 50%;
+  background: var(--mp-gold);
+  pointer-events: none;
+}
+
+/* Takeover content: one calm column, for a step-by-step screen inside a full dialog. */
+.mp-step {
+  width: 100%;
+  max-width: calc(34rem + 2 * var(--mp-gutter));
+  margin-inline: auto;
+  padding: calc(var(--mp-safe-top) + var(--mp-inset) + var(--mp-control) + var(--mp-space-6)) max(var(--mp-gutter), var(--mp-safe-right)) calc(var(--mp-safe-bottom) + var(--mp-space-8)) max(var(--mp-gutter), var(--mp-safe-left));
+}
+
+.mp-step-title {
+  margin: 0 0 var(--mp-space-2);
+  font-family: var(--mp-font-display);
+  font-size: var(--mp-text-heading);
+  font-weight: 400;
+  line-height: var(--mp-leading-tight);
+  text-wrap: balance;
+}
+
+.mp-step > * + * {
+  margin-top: var(--mp-space-4);
+}
+
+.mp-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mp-space-2);
+  margin-top: var(--mp-space-6);
+}
+
+/* Parts stacked with even space between them, such as the fieldsets of a form. */
+.mp-stack {
+  display: grid;
+  gap: var(--mp-space-5);
+  min-width: 0;
+}
+
+/* Narrow screens: the tools scroll sideways inside the pill, never the page. */
+@media (max-width: 599px) {
+  .mp-pill {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .mp-pill::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ---------- popover: a small floating form, such as a link address ---------- */
+
+.mp-popover {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  width: min(24rem, calc(100vw - 2 * var(--mp-space-2)));
+  margin: 0;
+  padding: var(--mp-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-box);
+  color: var(--mp-ink);
+  font: 400 var(--mp-text-small) / 1.4 var(--mp-font-body);
+}
+
+.mp-popover *,
+.mp-popover *::before,
+.mp-popover *::after {
+  box-sizing: border-box;
+}
+
+/* A field takes no ring here either: it is in its bar, which sinks while it has focus (forms.css). */
+.mp-popover :focus-visible:not(.mp-input) {
+  outline: 2px solid var(--mp-focus);
+  outline-offset: 2px;
+}
+
+/*
+ * ---------- panel: a flat panel of the sunken ground under a group ----------
+ * The second of the two fills (README, "Surfaces"): every list and the preset row. The tint groups
+ * what is on it, with no line and no shadow, and a control on it takes the panel's colour so its
+ * light still shows. Its transparent border is the panel's edge in forced colors, where the tint is
+ * not drawn.
+ */
+
+.mp-list,
+.mp-look-presets {
+  --mp-surface: var(--mp-sunken);
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-box);
+  background: var(--mp-sunken);
+}
+
+/* ---------- list: rows on a panel, such as drafts on the shelf ---------- */
+
+.mp-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  /* Its rows' text starts 16px inside its edge, its transparent border included, where its label starts. */
+  padding: var(--mp-space-1) calc(var(--mp-space-4) - 1px);
+  list-style: none;
+}
+
+.mp-list-row {
+  display: grid;
+  gap: var(--mp-space-1);
+  width: 100%;
+  min-height: var(--mp-target);
+  margin: 0;
+  padding: var(--mp-space-3) 0;
+  border: 0;
+  border-radius: var(--mp-radius-box);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* A row's title is underlined under the pointer; the row takes no fill. */
+@media (hover: hover) {
+  a.mp-list-row:hover .mp-list-title,
+  button.mp-list-row:hover .mp-list-title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.mp-list-row:focus-visible {
+  outline-offset: 2px;
+}
+
+/* A chip in a row takes the panel's other ground. */
+.mp-list-row .mp-chip {
+  background: var(--mp-ground);
+}
+
+.mp-list-title {
+  overflow: hidden;
+  color: var(--mp-ink);
+  font-size: var(--mp-text-small);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A title that is never cut, such as a passkey's name, whose end tells two apart: it wraps instead. */
+.mp-list-title-whole {
+  overflow: visible;
+  overflow-wrap: break-word;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.mp-list-meta {
+  overflow: hidden;
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A line with an excerpt cuts the excerpt, never the date after it. */
+.mp-list-meta:has(> .mp-list-excerpt) {
+  display: flex;
+  gap: var(--mp-space-1);
+}
+
+.mp-list-excerpt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-list-meta > time {
+  flex: none;
+}
+
+/*
+ * A publication's notes on home, and a row's line with a chip in it ("Just published", then the date):
+ * they wrap under the chip instead of cutting the date short on a narrow phone.
+ */
+.mp-list-meta[data-part='publication-notes'],
+.mp-list-meta:has(> .mp-chip) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mp-space-1) var(--mp-space-2);
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* A row with a main part and small actions at its end. */
+.mp-list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--mp-space-1);
+  min-width: 0;
+}
+
+.mp-list-item > .mp-list-row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The gate: an app page with the lockup and its few actions, and nothing else. It names no account (DESIGN 33.3). */
+.mp-gate {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--mp-space-4);
+}
+
+.mp-gate > p {
+  margin: 0;
+}
+
+.mp-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mp-space-2);
+  margin-top: var(--mp-space-4);
+}
+
+.mp-gate-other {
+  margin-top: var(--mp-space-6);
+}
+
+/* The first run's one field: the publication's name under its title. */
+.mp-gate-name {
+  display: grid;
+  gap: var(--mp-space-4);
+  justify-items: start;
+  width: 100%;
+  max-width: 28rem;
+}
+
+.mp-gate-name .mp-step-title {
+  margin: 0;
+}
+
+.mp-gate-name .mp-field {
+  width: 100%;
+}
+
+.mp-section-label {
+  margin: var(--mp-space-5) 0 var(--mp-space-1);
+  /* A group's label starts where the text of its panel's rows does. */
+  padding-inline: var(--mp-space-4);
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-caption);
+  font-weight: 500;
+}
+
+/* A few lines above a publication's masthead inside a takeover: problems, or a note on the look. */
+.mp-pub-notes {
+  display: grid;
+  gap: var(--mp-space-2);
+  margin: 0 0 var(--mp-space-6);
+  padding: var(--mp-space-3) var(--mp-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-box);
+  color: var(--mp-ink);
+  font-family: var(--mp-font-body);
+}
+
+/*
+ * ---------- shelf: Studio's home, drafts and then each publication ----------
+ * Each group is a heading (a label, or a publication's strip) over its panel of rows. Groups are 32px
+ * apart; a panel's rows are set apart by space, and every row's text starts on one line.
+ */
+.mp-shelf {
+  display: grid;
+  align-content: start;
+  gap: var(--mp-space-3);
+}
+
+.mp-shelf > p {
+  margin: 0;
+}
+
+.mp-shelf-note:empty {
+  display: none;
+}
+
+/* A panel starts at the column's edge, so its rows' text starts a panel's padding in. */
+.mp-shelf-group {
+  display: grid;
+  gap: var(--mp-space-2);
+  margin-top: var(--mp-space-5);
+}
+
+.mp-shelf-group + .mp-shelf-group {
+  margin-top: var(--mp-space-6);
+}
+
+.mp-shelf-group > .mp-section-label {
+  margin: 0;
+}
+
+.mp-shelf-group > .mp-list-item:has(> .mp-pub[data-size='strip']) {
+  margin: 0;
+}
+
+.mp-shelf-group > p {
+  margin: 0;
+  padding-inline: var(--mp-space-4);
+}
+
+.mp-shelf-end {
+  margin-top: var(--mp-space-6);
+}
+
+/*
+ * ---------- the look chooser: the preset row, the live page and the fields ----------
+ * The ten presets are one panel, a row that scrolls sideways at every width so the preview, the presets
+ * and the fields are on screen together; each choice stands on the panel in its colour. The row's label
+ * sits above the panel, where its choices' text starts, as every group's label does.
+ */
+.mp-look {
+  position: relative;
+}
+
+.mp-look-presets {
+  display: flex;
+  gap: var(--mp-space-3);
+  margin-top: var(--mp-space-5);
+  /* Its choices start 12px inside its edge, its transparent border included, where its label starts. */
+  padding: calc(var(--mp-space-3) - 1px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+
+.mp-look-presets > legend {
+  position: absolute;
+  top: 0;
+  left: var(--mp-space-3);
+}
+
+.mp-look-presets > .mp-choice {
+  flex: 0 0 7.5rem;
+  scroll-snap-align: start;
+}
+
+/* Every small page is the same height, whatever its layout, so the names under them stand on one line. */
+.mp-look-presets .mp-pub {
+  height: 8.5rem;
+}
+
+.mp-look-preview {
+  max-width: 30rem;
+}
+
+.mp-look-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--mp-space-3);
+  align-items: start;
+}
+
+/* A colour's hex code and its picker in one bar: the picker's colour is its own edge, with no line. */
+.mp-colour > .mp-input {
+  text-transform: uppercase;
+}
+
+.mp-colour > input[type='color'] {
+  flex: none;
+  width: var(--mp-target);
+  height: var(--mp-target);
+  padding: var(--mp-space-1);
+  border: 0;
+  border-radius: var(--mp-radius-pill);
+  background: transparent;
+  cursor: pointer;
+}
+
+.mp-colour > input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.mp-colour > input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: var(--mp-radius-pill);
+}
+
+/* A shortcut that duplicates a menu item, left out on the narrowest phones so the row's text keeps its room. */
+@media (max-width: 359px) {
+  .mp-wide-only {
+    display: none;
+  }
+}
+
+/* ---------- forced colors ---------- */
+
+@media (forced-colors: active) {
+  .mp-pill,
+  .mp-pill-note,
+  .mp-popover,
+  .mp-pub-notes,
+  .mp-list,
+  .mp-look-presets {
+    border-color: CanvasText;
+  }
+
+  .mp-held-selection {
+    background: Highlight;
+    color: HighlightText;
+  }
+}

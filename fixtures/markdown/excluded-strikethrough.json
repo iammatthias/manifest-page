@@ -1,0 +1,22 @@
+{
+  "description": "Strikethrough",
+  "constructs": [
+    "strikethrough"
+  ],
+  "markdown": "This is ~~gone~~.\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "unsupported-syntax",
+      "construct": "strikethrough",
+      "start": [
+        1,
+        9
+      ],
+      "end": [
+        1,
+        17
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "description": "Display math",
+  "constructs": [
+    "math"
+  ],
+  "markdown": "$$\nE = mc^2\n$$\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "unsupported-syntax",
+      "construct": "math",
+      "start": [
+        1,
+        1
+      ],
+      "end": [
+        3,
+        3
+      ]
+    }
+  ]
+}

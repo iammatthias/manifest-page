@@ -1,0 +1,373 @@
+/*
+ * The page shell: one header and one footer for every page on both origins. Class names are the
+ * SHELL constants in shell.ts, which the Astro layouts and the DOM helpers both read.
+ *
+ * Bars hold everything (owner, 2026-11-24: "3"), and a bar fits what it holds: it never stretches to
+ * fill a window or a column (owner, 2026-11-25: "too wide as well, lets split this and fit them (home)
+ * | (writing / publish)"). So the header is two bars at the two ends of the page's column: the start bar
+ * holds an optional Back control and the lockup (always a link to the reader's home), the end bar the
+ * page's controls or links, flat in it. The writing page's floating header is the same two bars. The
+ * footer is one bar round its links, centred under the column. All three are the one bar: raised, as
+ * high, their links set alike (owner, 2026-11-27: "it looks weird having the headers and the footer
+ * with different treatments"). No line is drawn between the bars and the page: depth.css draws their
+ * light and shadow.
+ *
+ * The container is the page's column, one measure and its gutters (--mp-shell-width), centred in the
+ * window; the bars stand out past the column by --mp-bar-pad, so the lockup starts where the column's
+ * text starts and the end bar's last control ends where it ends. A page whose content is wider sets
+ * --mp-shell-width on its root (the docs, with their tree beside the column).
+ *
+ * Two bases load this file: the public pages (base.css) and the kit (.mp-app). So the shell sets its
+ * own type, box model and colors from --mp-* tokens and does not inherit the base's.
+ */
+
+:root {
+  --mp-shell-width: calc(var(--mp-measure) + 2 * var(--mp-gutter));
+  /*
+   * The end padding of a text column: the container's width with one measure of text that starts at
+   * the container's left edge, where the lockup starts. Used on a box that is the container's width
+   * (100% of its parent, at most --mp-shell-width). In the column's own container it is the gutter.
+   */
+  --mp-shell-column-end: max(var(--mp-gutter), var(--mp-safe-right), min(100%, var(--mp-shell-width)) - var(--mp-measure) - var(--mp-gutter));
+}
+
+.mp-shell-header,
+.mp-shell-footer {
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--mp-ink);
+  font-family: var(--mp-font-body);
+  font-size: var(--mp-text-small);
+  line-height: var(--mp-leading);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.mp-shell-header *,
+.mp-shell-header *::before,
+.mp-shell-header *::after,
+.mp-shell-footer *,
+.mp-shell-footer *::before,
+.mp-shell-footer *::after {
+  box-sizing: border-box;
+}
+
+.mp-shell-inner {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--mp-shell-width);
+  margin-inline: auto;
+  padding-inline: max(var(--mp-gutter), var(--mp-safe-left)) max(var(--mp-gutter), var(--mp-safe-right));
+}
+
+/* ---------- bars: the header's two and the footer's one ---------- */
+
+.mp-shell-header,
+.mp-shell-footer {
+  padding-inline: calc(max(var(--mp-gutter), var(--mp-safe-left)) - var(--mp-bar-pad)) calc(max(var(--mp-gutter), var(--mp-safe-right)) - var(--mp-bar-pad));
+}
+
+.mp-shell-header > .mp-shell-inner,
+.mp-shell-footer > .mp-shell-inner {
+  max-width: calc(var(--mp-shell-width) - 2 * (var(--mp-gutter) - var(--mp-bar-pad)));
+  padding-inline: 0;
+}
+
+.mp-shell-header :is(.mp-shell-start, .mp-shell-end),
+.mp-shell-footer > .mp-shell-inner {
+  /* No line is drawn: the border keeps the box's size and is the edge in forced colors. */
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-pill);
+  background-color: var(--mp-ground);
+}
+
+/* ---------- header ---------- */
+
+.mp-shell-header {
+  height: var(--mp-shell-block);
+  padding-top: calc(var(--mp-safe-top) + var(--mp-space-3));
+}
+
+.mp-shell-header > .mp-shell-inner {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mp-space-3);
+  height: var(--mp-bar);
+}
+
+/* Each bar is --mp-bar tall and fits what it holds; its parts start --mp-bar-pad inside its edge, its border included, which is where the column's text starts. */
+.mp-shell-header :is(.mp-shell-start, .mp-shell-end),
+.mp-shell-footer > .mp-shell-inner {
+  position: relative;
+  inset: auto;
+  display: flex;
+  align-items: center;
+  height: var(--mp-bar);
+  padding-inline: calc(var(--mp-bar-pad) - 1px);
+}
+
+.mp-shell-header .mp-shell-start {
+  flex: 0 1 auto;
+  gap: var(--mp-space-3);
+  min-width: 0;
+}
+
+.mp-shell-header .mp-shell-end {
+  flex: none;
+  gap: var(--mp-space-2);
+  margin-inline-start: auto;
+}
+
+/* A page with no controls of its own has no end bar. */
+.mp-shell-header .mp-shell-end:not(:has(> *)) {
+  display: none;
+}
+
+.mp-shell-header .mp-lockup {
+  flex: none;
+  gap: var(--mp-space-3);
+  font-size: var(--mp-text-small);
+  line-height: 1;
+}
+
+.mp-shell-header .mp-wordmark {
+  line-height: 1;
+}
+
+.mp-shell-header .mp-lockup:focus-visible {
+  border-radius: var(--mp-radius-box);
+}
+
+/*
+ * The page's own controls sit at the container edge, so a drawn control is its whole 44px box. One
+ * that shows only its icon (New draft under 360px) would otherwise be 40px wide.
+ */
+.mp-shell-header :is(.mp-corner-control, .mp-corner-button) {
+  --mp-spill: 0px;
+  min-width: var(--mp-target);
+}
+
+/* Links in a bar, the header's and the footer's alike: a control's size and ink, each a 44px target. */
+.mp-shell-nav,
+.mp-shell-links {
+  display: flex;
+  align-items: center;
+  gap: var(--mp-space-4);
+  padding-inline: var(--mp-space-2);
+}
+
+.mp-shell-nav a,
+.mp-shell-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--mp-target);
+  color: inherit;
+  text-decoration: none;
+}
+
+/* A link's focus ring takes a box's corner, as every other box does. */
+.mp-shell-nav a,
+.mp-shell-links a {
+  border-radius: var(--mp-radius-box);
+}
+
+.mp-shell-nav a:hover,
+.mp-shell-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* A short note under the header's controls clears the bar. */
+.mp-shell-header .mp-corner-end > .mp-corner-note {
+  top: calc(100% + var(--mp-space-3));
+}
+
+.mp-shell-menu {
+  display: inline-flex;
+}
+
+.mp-shell-menu:empty {
+  display: none;
+}
+
+/* A shortcut label that repeats a control's aria-label gives up its room on a phone. */
+@media (max-width: 479px) {
+  .mp-shell-header .mp-wide-only {
+    display: none;
+  }
+}
+
+/*
+ * On the narrowest phones a control's caret gives up its room too, so the writing page's two bars stand
+ * well apart (the mode control's word, "Markdown" the longest, stays): their light and shadow must not meet.
+ */
+@media (max-width: 359px) {
+  .mp-shell-header .mp-corner-control .mp-icon[data-icon='caret'] {
+    display: none;
+  }
+}
+
+/*
+ * The writing page and Preview: the canvas runs to the edge, so the header's two bars float over it,
+ * at the same edges and height as every other page: Home in one, the mode control and Publish in the
+ * other. They keep .mp-corner-start and .mp-corner-end, so they step back while typing and carry the
+ * page's short notes; the two step back together, and while either holds focus or a failure both stay.
+ */
+.mp-shell-header[data-bare] {
+  position: fixed;
+  z-index: var(--mp-layer-float);
+  top: var(--viewport-top, 0px);
+  left: 0;
+  right: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.mp-shell-header[data-bare] > .mp-shell-inner {
+  transition: opacity var(--mp-calm) var(--mp-ease);
+}
+
+.mp-shell-header[data-bare] :is(.mp-shell-start, .mp-shell-end) {
+  padding-inline: var(--mp-space-1);
+  pointer-events: auto;
+}
+
+/* The two bars fade as one (below), not each on its own as a floating corner does (kit.css). */
+.mp-shell-header[data-bare] > .mp-shell-inner > [data-receded] {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mp-shell-header[data-bare] > .mp-shell-inner:not(:has(> :not([data-receded]))) {
+    opacity: 0;
+  }
+}
+
+html[data-settling~='corners'] .mp-shell-header[data-bare] > .mp-shell-inner {
+  opacity: 0;
+  transition: none;
+}
+
+/* The lockup's words give way to the mark where the row has no room for them: by width, and on a
+   page with a Back control, which takes the room. The link keeps its aria-label. */
+@media (max-width: 599px) {
+  .mp-shell-header[data-back] .mp-wordmark {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .mp-shell-header:has(.mp-shell-end > *) .mp-wordmark {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .mp-shell-header .mp-surface {
+    display: none;
+  }
+}
+
+/* ---------- footer ---------- */
+
+/* The footer's bar stands as far above the window's bottom as the header's stands below its top. */
+.mp-shell-footer {
+  padding-block: var(--mp-space-5) max(var(--mp-space-3), var(--mp-safe-bottom));
+}
+
+/* One bar round the links, centred: it fits them and never stretches across the column. */
+.mp-shell-footer > .mp-shell-inner {
+  width: fit-content;
+}
+
+@media (forced-colors: active) {
+  .mp-shell-header :is(.mp-shell-start, .mp-shell-end),
+  .mp-shell-footer > .mp-shell-inner {
+    border-color: CanvasText;
+  }
+}
+
+/*
+ * ---------- notice: one line from the site itself, such as a newer version ----------
+ * A sheet (depth.css), placed above the writing page's tool pill and Studio's own note. Every page has
+ * this file, the public ones too, which load no kit.css, so it brings its own ground.
+ */
+.mp-shell-notice {
+  --mp-surface: var(--mp-ground);
+  position: fixed;
+  z-index: 30;
+  bottom: calc(148px + var(--mp-safe-bottom));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--mp-space-3);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--mp-space-4));
+  margin: 0;
+  padding: var(--mp-space-1) var(--mp-space-1) var(--mp-space-1) var(--mp-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-box);
+  background: var(--mp-ground);
+  color: var(--mp-ink);
+  font-family: var(--mp-font-body);
+  font-size: var(--mp-text-small);
+  line-height: 1.35;
+  transform: translateX(-50%);
+}
+
+.mp-shell-notice[hidden] {
+  display: none;
+}
+
+.mp-shell-notice:not(:has(button)) {
+  padding: var(--mp-space-2) var(--mp-space-4);
+}
+
+@media (forced-colors: active) {
+  .mp-shell-notice {
+    border-color: CanvasText;
+  }
+}
+
+/* ---------- page: the footer sits at the bottom of a short page ---------- */
+
+/*
+ * An app page under a header: its column starts at the container's left edge, like the header and the
+ * footer, and is one measure wide. It needs no room for corner controls above it. The writing page
+ * ([data-save]) keeps its centred canvas. With scripts off the page's one line is inside <noscript>.
+ */
+.mp-shell-page > .mp-page:not([data-save]),
+.mp-shell-page > noscript > .mp-page {
+  max-width: var(--mp-shell-width);
+  padding-top: var(--mp-space-6);
+  padding-right: var(--mp-shell-column-end);
+  padding-bottom: var(--mp-space-7);
+}
+
+
+.mp-shell-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.mp-shell-main {
+  flex: 1 0 auto;
+  padding-block: var(--mp-space-8);
+}
+
+.mp-shell-page > .mp-shell-footer {
+  margin-top: auto;
+}
+
+.mp-shell-page > main {
+  flex: 1 0 auto;
+}
+
+/* A short note under the page's controls (a failed save, a conflict) moves the column down to make room. */
+body:has(.mp-shell-header .mp-corner-note) .mp-shell-page > .mp-page:not([data-save]) {
+  padding-top: calc(var(--mp-space-6) + var(--mp-target) + var(--mp-space-3));
+}

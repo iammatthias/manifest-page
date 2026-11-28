@@ -1,0 +1,908 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://manifest.page/schemas/v1/protocol.schema.json",
+  "title": "Manifest v1 publication bundle",
+  "$ref": "#/$defs/Bundle",
+  "$defs": {
+    "Hash": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+      "minLength": 43,
+      "maxLength": 43
+    },
+    "NullableHash": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Hash"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "SafeInteger": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "Timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+    },
+    "PublicKey": {
+      "type": "object",
+      "properties": {
+        "alg": {
+          "const": "ES256"
+        },
+        "crv": {
+          "const": "P-256"
+        },
+        "x": {
+          "$ref": "#/$defs/Hash"
+        },
+        "y": {
+          "$ref": "#/$defs/Hash"
+        }
+      },
+      "required": [
+        "alg",
+        "crv",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "KeyDescriptor": {
+      "type": "object",
+      "properties": {
+        "keyId": {
+          "$ref": "#/$defs/Hash"
+        },
+        "credentialId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1366,
+          "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2}|[A-Za-z0-9_-]{3})?$"
+        },
+        "publicKey": {
+          "$ref": "#/$defs/PublicKey"
+        }
+      },
+      "required": [
+        "keyId",
+        "credentialId",
+        "publicKey"
+      ],
+      "additionalProperties": false
+    },
+    "Branding": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "palette": {
+          "enum": [
+            "paper",
+            "night",
+            "newsprint"
+          ]
+        },
+        "typeface": {
+          "enum": [
+            "serif",
+            "sans",
+            "mono"
+          ]
+        },
+        "layout": {
+          "enum": [
+            "column",
+            "folio"
+          ]
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9A-F]{6}$"
+        },
+        "publisherMark": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "version",
+        "palette",
+        "typeface",
+        "layout",
+        "accent",
+        "publisherMark"
+      ],
+      "additionalProperties": false
+    },
+    "Publisher": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "publisher"
+        },
+        "publisherId": {
+          "$ref": "#/$defs/Hash"
+        },
+        "foundingKey": {
+          "$ref": "#/$defs/KeyDescriptor"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "publisherId",
+        "foundingKey",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "Publication": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "publication"
+        },
+        "publisherId": {
+          "$ref": "#/$defs/Hash"
+        },
+        "publicationId": {
+          "$ref": "#/$defs/Hash"
+        },
+        "seed": {
+          "$ref": "#/$defs/Hash"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "previous": {
+          "$ref": "#/$defs/NullableHash"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1024
+        },
+        "branding": {
+          "$ref": "#/$defs/Branding"
+        },
+        "rssEnabled": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "publisherId",
+        "publicationId",
+        "seed",
+        "revision",
+        "previous",
+        "title",
+        "description",
+        "branding"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "revision": {
+                "const": 1
+              }
+            },
+            "required": [
+              "revision"
+            ]
+          },
+          "then": {
+            "properties": {
+              "previous": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "previous": {
+                "$ref": "#/$defs/Hash"
+              }
+            }
+          }
+        }
+      ],
+      "$comment": "Prelaunch v1 policy amendment: omitted rssEnabled means false. New settings write an explicit boolean. Interpret absence without inserting a field into canonical signed bytes. The selected signed catalog publicationHash governs that publication's selected feed items, including historical editions; existing strict-reader forward compatibility is not claimed."
+    },
+    "Document": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "document"
+        },
+        "mediaType": {
+          "const": "text/html"
+        },
+        "policy": {
+          "const": "manifest-html/1"
+        },
+        "html": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 262144
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "mediaType",
+        "policy",
+        "html"
+      ],
+      "additionalProperties": false,
+      "$comment": "Runtime also enforces <=262144 UTF-8 bytes and the inert HTML profile."
+    },
+    "Source": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "source"
+        },
+        "mediaType": {
+          "const": "text/markdown"
+        },
+        "dialect": {
+          "const": "manifest-markdown/1"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1048576
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "mediaType",
+        "dialect",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "Asset": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "asset"
+        },
+        "mediaType": {
+          "enum": [
+            "image/png",
+            "image/jpeg",
+            "image/webp"
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "data": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 21846,
+          "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2}|[A-Za-z0-9_-]{3})?$"
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "mediaType",
+        "width",
+        "height",
+        "byteLength",
+        "data"
+      ],
+      "additionalProperties": false,
+      "$comment": "Runtime checks decoded byte count, codec, still-image dimensions, and pixel budgets."
+    },
+    "Edition": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "edition"
+        },
+        "publisherId": {
+          "$ref": "#/$defs/Hash"
+        },
+        "publicationId": {
+          "$ref": "#/$defs/Hash"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "previous": {
+          "$ref": "#/$defs/NullableHash"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "publicationHash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "documentHash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "assetHashes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hash"
+          },
+          "minItems": 0,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "sourceHash": {
+          "$ref": "#/$defs/NullableHash"
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "publisherId",
+        "publicationId",
+        "sequence",
+        "previous",
+        "title",
+        "createdAt",
+        "publicationHash",
+        "documentHash",
+        "assetHashes",
+        "sourceHash"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "sequence": {
+                "const": 1
+              }
+            },
+            "required": [
+              "sequence"
+            ]
+          },
+          "then": {
+            "properties": {
+              "previous": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "previous": {
+                "$ref": "#/$defs/Hash"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EditionListing": {
+      "type": "object",
+      "properties": {
+        "editionHash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "editionHash",
+        "sequence",
+        "title",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "PublicationListing": {
+      "type": "object",
+      "properties": {
+        "publicationId": {
+          "$ref": "#/$defs/Hash"
+        },
+        "publicationHash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "head": {
+          "$ref": "#/$defs/NullableHash"
+        },
+        "editions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EditionListing"
+          },
+          "minItems": 0,
+          "maxItems": 2048
+        }
+      },
+      "required": [
+        "publicationId",
+        "publicationHash",
+        "head",
+        "editions"
+      ],
+      "additionalProperties": false
+    },
+    "Manifest": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "manifest"
+        },
+        "publisherId": {
+          "$ref": "#/$defs/Hash"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "publications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PublicationListing"
+          },
+          "minItems": 0,
+          "maxItems": 64
+        },
+        "featuredEdition": {
+          "$ref": "#/$defs/NullableHash"
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "publisherId",
+        "createdAt",
+        "publications",
+        "featuredEdition"
+      ],
+      "additionalProperties": false,
+      "$comment": "Runtime caps total edition listings at2048, validates references, and rejects duplicate IDs."
+    },
+    "Authority": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "authority"
+        },
+        "publisherId": {
+          "$ref": "#/$defs/Hash"
+        },
+        "publisherHash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "previous": {
+          "$ref": "#/$defs/NullableHash"
+        },
+        "activeKeys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/KeyDescriptor"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "publisherId",
+        "publisherHash",
+        "epoch",
+        "previous",
+        "activeKeys",
+        "createdAt"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "epoch": {
+                "const": 0
+              }
+            },
+            "required": [
+              "epoch"
+            ]
+          },
+          "then": {
+            "properties": {
+              "previous": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "previous": {
+                "$ref": "#/$defs/Hash"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "epoch": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "activeKeys": {
+                "maxItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Snapshot": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "snapshot"
+        },
+        "publisherId": {
+          "$ref": "#/$defs/Hash"
+        },
+        "publisherHash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "authorityHash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "manifestHash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "treeRoot": {
+          "$ref": "#/$defs/Hash"
+        },
+        "leafCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "previous": {
+          "$ref": "#/$defs/NullableHash"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "publisherId",
+        "publisherHash",
+        "authorityHash",
+        "manifestHash",
+        "treeRoot",
+        "leafCount",
+        "sequence",
+        "previous",
+        "createdAt"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "sequence": {
+                "const": 1
+              }
+            },
+            "required": [
+              "sequence"
+            ]
+          },
+          "then": {
+            "properties": {
+              "previous": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "previous": {
+                "$ref": "#/$defs/Hash"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "WebAuthnProof": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "const": "webauthn-es256-v1"
+        },
+        "purpose": {
+          "enum": [
+            "authority",
+            "key-accept",
+            "snapshot"
+          ]
+        },
+        "commitmentHash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "keyId": {
+          "$ref": "#/$defs/Hash"
+        },
+        "nonce": {
+          "$ref": "#/$defs/Hash"
+        },
+        "credentialId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1366,
+          "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2}|[A-Za-z0-9_-]{3})?$"
+        },
+        "clientDataJSON": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 5462,
+          "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2}|[A-Za-z0-9_-]{3})?$"
+        },
+        "authenticatorData": {
+          "type": "string",
+          "minLength": 50,
+          "maxLength": 50,
+          "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2}|[A-Za-z0-9_-]{3})?$"
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 11,
+          "maxLength": 96,
+          "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2}|[A-Za-z0-9_-]{3})?$"
+        }
+      },
+      "required": [
+        "profile",
+        "purpose",
+        "commitmentHash",
+        "keyId",
+        "nonce",
+        "credentialId",
+        "clientDataJSON",
+        "authenticatorData",
+        "signature"
+      ],
+      "additionalProperties": false
+    },
+    "AuthorityCertificate": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "$ref": "#/$defs/Authority"
+        },
+        "approvals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WebAuthnProof"
+          },
+          "minItems": 1,
+          "maxItems": 9
+        }
+      },
+      "required": [
+        "body",
+        "approvals"
+      ],
+      "additionalProperties": false
+    },
+    "InclusionProof": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "siblings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hash"
+          },
+          "minItems": 0,
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "index",
+        "siblings"
+      ],
+      "additionalProperties": false
+    },
+    "Record": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Publisher"
+        },
+        {
+          "$ref": "#/$defs/Publication"
+        },
+        {
+          "$ref": "#/$defs/Document"
+        },
+        {
+          "$ref": "#/$defs/Source"
+        },
+        {
+          "$ref": "#/$defs/Asset"
+        },
+        {
+          "$ref": "#/$defs/Edition"
+        },
+        {
+          "$ref": "#/$defs/Manifest"
+        }
+      ]
+    },
+    "RecordEntry": {
+      "type": "object",
+      "properties": {
+        "hash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "record": {
+          "$ref": "#/$defs/Record"
+        },
+        "proof": {
+          "$ref": "#/$defs/InclusionProof"
+        }
+      },
+      "required": [
+        "hash",
+        "record",
+        "proof"
+      ],
+      "additionalProperties": false
+    },
+    "Bundle": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "bundle"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/Snapshot"
+        },
+        "authorization": {
+          "$ref": "#/$defs/WebAuthnProof"
+        },
+        "authorityChain": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AuthorityCertificate"
+          },
+          "minItems": 1,
+          "maxItems": 33
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecordEntry"
+          },
+          "minItems": 1,
+          "maxItems": 512
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "snapshot",
+        "authorization",
+        "authorityChain",
+        "records"
+      ],
+      "additionalProperties": false,
+      "$comment": "Cross-field cryptographic and graph invariants require the protocol verifier."
+    }
+  }
+}

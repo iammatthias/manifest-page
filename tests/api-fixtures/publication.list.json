@@ -1,0 +1,125 @@
+{
+  "operation": "publication.list",
+  "cases": [
+    {
+      "name": "lists the first page",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.list",
+        "requestId": "74a62df2-b69b-437b-85eb-f660496a4946",
+        "params": {
+          "projectId": "bf9494e8-5476-4fe3-91ef-7cc703bffffb",
+          "cursor": null,
+          "limit": 1
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.list",
+        "requestId": "74a62df2-b69b-437b-85eb-f660496a4946",
+        "ok": true,
+        "data": {
+          "items": [
+            {
+              "publicationId": "GDFEvAG3dj--FT8moOS5m06fbeszJdAUDCDaOJBZOlk",
+              "seed": "tADqRiLWwkwWWP7SXPGWUhNSGrWqj4zAkq0_499lsbw",
+              "title": "Field Notes, revised",
+              "description": "A zine about walking.",
+              "branding": {
+                "version": 1,
+                "palette": "night",
+                "typeface": "serif",
+                "layout": "folio",
+                "accent": "#EF35E6",
+                "publisherMark": true
+              },
+              "rssEnabled": true,
+              "settingsRevision": 1,
+              "frozenPublicationHash": null,
+              "head": null
+            }
+          ],
+          "nextCursor": "eyJmaWx0ZXIiOm51bGwsImxpc3QiOiJwdWJsaWNhdGlvbiIsIm9mZnNldCI6MSwicHJvamVjdElkIjoiYmY5NDk0ZTgtNTQ3Ni00ZmUzLTkxZWYtN2NjNzAzYmZmZmZiIiwicmV2aXNpb24iOjR9",
+          "projectRevision": 4
+        }
+      }
+    },
+    {
+      "name": "lists the next page",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.list",
+        "requestId": "e89cc36c-f8ac-4a27-8a1c-da0368035569",
+        "params": {
+          "projectId": "bf9494e8-5476-4fe3-91ef-7cc703bffffb",
+          "cursor": "eyJmaWx0ZXIiOm51bGwsImxpc3QiOiJwdWJsaWNhdGlvbiIsIm9mZnNldCI6MSwicHJvamVjdElkIjoiYmY5NDk0ZTgtNTQ3Ni00ZmUzLTkxZWYtN2NjNzAzYmZmZmZiIiwicmV2aXNpb24iOjR9",
+          "limit": 1
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.list",
+        "requestId": "e89cc36c-f8ac-4a27-8a1c-da0368035569",
+        "ok": true,
+        "data": {
+          "items": [
+            {
+              "publicationId": "yCwKHWHpkTfdhC06bhhfHio0LC8IurI38lQt8n9bXqo",
+              "seed": "fui-ZrMBrx5fO9gcQPclkTswpsafPgro3vyEzuNjiiE",
+              "title": "Night Walks",
+              "description": "A zine about walking.",
+              "branding": {
+                "version": 1,
+                "palette": "newsprint",
+                "typeface": "sans",
+                "layout": "column",
+                "accent": "#EB57ED",
+                "publisherMark": true
+              },
+              "rssEnabled": false,
+              "settingsRevision": 0,
+              "frozenPublicationHash": null,
+              "head": null
+            }
+          ],
+          "nextCursor": null,
+          "projectRevision": 4
+        }
+      }
+    },
+    {
+      "name": "a malformed cursor fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.list",
+        "requestId": "a331bb48-49ab-4833-9ffc-a17e871db85b",
+        "params": {
+          "projectId": "bf9494e8-5476-4fe3-91ef-7cc703bffffb",
+          "cursor": "not-a-cursor",
+          "limit": 1
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.list",
+        "requestId": "a331bb48-49ab-4833-9ffc-a17e871db85b",
+        "ok": false,
+        "error": {
+          "code": "INVALID_CURSOR",
+          "message": "malformed cursor",
+          "retryable": false,
+          "fieldPath": "/params/cursor",
+          "diagnosticCode": null,
+          "resolution": "restart-query",
+          "limitDetails": null
+        }
+      }
+    }
+  ]
+}

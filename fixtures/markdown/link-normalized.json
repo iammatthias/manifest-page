@@ -1,0 +1,9 @@
+{
+  "description": "Destinations are percent-encoded as CommonMark specifies",
+  "constructs": [
+    "link"
+  ],
+  "markdown": "[a](<https://example.com/a b>) [b](https://例え.jp/パス)\n",
+  "assets": [],
+  "html": "<p><a href=\"https://example.com/a%20b\">a</a> <a href=\"https://%E4%BE%8B%E3%81%88.jp/%E3%83%91%E3%82%B9\">b</a></p>"
+}

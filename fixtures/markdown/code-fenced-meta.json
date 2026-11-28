@@ -1,0 +1,9 @@
+{
+  "description": "Only the first info word becomes the language",
+  "constructs": [
+    "fenced-code"
+  ],
+  "markdown": "```c++ title=\"main\"\nint main() {}\n```\n",
+  "assets": [],
+  "html": "<pre><code data-language=\"c++\">int main() {}\n</code></pre>"
+}

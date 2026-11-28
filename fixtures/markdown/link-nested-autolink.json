@@ -1,0 +1,22 @@
+{
+  "description": "An autolink inside link text would nest anchors",
+  "constructs": [
+    "unsafe-link"
+  ],
+  "markdown": "[<https://a.example>](https://b.example)\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "unsupported-syntax",
+      "construct": "nested-link",
+      "start": [
+        1,
+        2
+      ],
+      "end": [
+        1,
+        21
+      ]
+    }
+  ]
+}

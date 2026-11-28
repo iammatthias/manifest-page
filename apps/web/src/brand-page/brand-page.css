@@ -1,0 +1,293 @@
+/*
+ * Layout for the kit page only. Kit parts are never restyled here, except to show a floating part in
+ * place. The page is in the language it shows: sections apart by space, no line in its own chrome; a
+ * colour swatch and the small window keep an edge, because each is a sample of something with one.
+ */
+
+.bp-wrap {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: var(--mp-space-5) max(var(--mp-gutter), var(--mp-safe-right)) var(--mp-space-8) max(var(--mp-gutter), var(--mp-safe-left));
+}
+
+.bp-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mp-space-3) var(--mp-space-5);
+  padding-bottom: var(--mp-space-5);
+}
+
+.bp-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mp-space-1) var(--mp-space-4);
+  font-size: var(--mp-text-small);
+}
+
+.bp-nav [aria-current='page'] {
+  text-decoration-thickness: 2px;
+  font-weight: 650;
+}
+
+.bp-section {
+  padding-block: var(--mp-space-6);
+}
+
+.bp-section > :not(:first-child) {
+  margin-top: var(--mp-space-4);
+}
+
+.bp-label {
+  margin: 0;
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-small);
+  font-weight: 650;
+}
+
+.bp-caption {
+  margin: 0;
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-caption);
+}
+
+.bp-code {
+  color: var(--mp-ink-muted);
+  font-family: var(--mp-font-mono);
+  font-size: var(--mp-text-caption);
+  overflow-wrap: anywhere;
+}
+
+.bp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mp-space-3);
+  margin: 0;
+}
+
+.bp-list {
+  display: grid;
+  gap: var(--mp-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- color ---- */
+
+.bp-schemes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--mp-space-3);
+}
+
+.bp-scheme {
+  display: grid;
+  gap: var(--mp-space-3);
+  padding: var(--mp-space-4);
+  border-radius: var(--mp-radius-box);
+  background: var(--mp-ground);
+  color: var(--mp-ink);
+}
+
+.bp-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--mp-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bp-swatches li {
+  display: grid;
+  gap: var(--mp-space-1);
+  min-width: 0;
+}
+
+.bp-swatch {
+  display: block;
+  height: 2.5rem;
+  border: 1px solid var(--mp-rule);
+  border-radius: var(--mp-radius-box);
+}
+
+.bp-swatch[data-token='mp-ground'] { background: var(--mp-ground); }
+.bp-swatch[data-token='mp-sunken'] { background: var(--mp-sunken); }
+.bp-swatch[data-token='mp-ink'] { background: var(--mp-ink); }
+.bp-swatch[data-token='mp-ink-muted'] { background: var(--mp-ink-muted); }
+.bp-swatch[data-token='mp-rule'] { background: var(--mp-rule); }
+.bp-swatch[data-token='mp-edge'] { background: var(--mp-edge); }
+.bp-swatch[data-token='mp-focus'] { background: var(--mp-focus); }
+.bp-swatch[data-token='mp-gold'] { background: var(--mp-gold); }
+.bp-swatch[data-token='mp-success'] { background: var(--mp-success); }
+.bp-swatch[data-token='mp-danger'] { background: var(--mp-danger); }
+.bp-swatch[data-token='mp-scrim'] { background: var(--mp-scrim); }
+.bp-swatch[data-token='mp-lit'] { background: var(--mp-lit); }
+.bp-swatch[data-token='mp-lit-edge'] { background: var(--mp-lit-edge); }
+.bp-swatch[data-token='mp-shade'] { background: var(--mp-shade); }
+.bp-swatch[data-token='mp-shade-edge'] { background: var(--mp-shade-edge); }
+.bp-swatch[data-token='mp-float-lit'] { background: var(--mp-float-lit); }
+.bp-swatch[data-token='mp-float-lit-edge'] { background: var(--mp-float-lit-edge); }
+.bp-swatch[data-token='mp-float-shade-edge'] { background: var(--mp-float-shade-edge); }
+
+/* ---- type, space, radius ---- */
+
+.bp-type-row {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--mp-space-3);
+}
+
+.bp-type { min-width: 0; overflow-wrap: anywhere; }
+.bp-type[data-token='mp-text-title'] { font-family: var(--mp-font-display); font-size: var(--mp-text-title); line-height: var(--mp-leading-tight); }
+.bp-type[data-token='mp-text-heading'] { font-family: var(--mp-font-display); font-size: var(--mp-text-heading); line-height: var(--mp-leading-tight); }
+.bp-type[data-token='mp-text-body'] { font-size: var(--mp-text-body); }
+.bp-type[data-token='mp-text-small'] { font-size: var(--mp-text-small); color: var(--mp-ink-muted); }
+.bp-type[data-token='mp-text-caption'] { font-size: var(--mp-text-caption); color: var(--mp-ink-muted); }
+
+.bp-space {
+  display: block;
+  height: 0.75rem;
+  border-radius: var(--mp-radius-pill);
+  background: var(--mp-focus);
+}
+
+.bp-space[data-step='1'] { width: var(--mp-space-1); }
+.bp-space[data-step='2'] { width: var(--mp-space-2); }
+.bp-space[data-step='3'] { width: var(--mp-space-3); }
+.bp-space[data-step='4'] { width: var(--mp-space-4); }
+.bp-space[data-step='5'] { width: var(--mp-space-5); }
+.bp-space[data-step='6'] { width: var(--mp-space-6); }
+.bp-space[data-step='7'] { width: var(--mp-space-7); }
+.bp-space[data-step='8'] { width: var(--mp-space-8); }
+
+.bp-radius {
+  display: grid;
+  place-items: center;
+  width: 10.5rem;
+  height: 4.5rem;
+  background: var(--mp-sunken);
+}
+
+.bp-radius[data-radius='pill'] { border-radius: var(--mp-radius-pill); }
+.bp-radius[data-radius='box'] { border-radius: var(--mp-radius-box); }
+/* --mp-depth at each value a part uses: a button's box with the number pinned, on the page's ground. */
+.bp-depth.bp-depth { width: 7rem; height: 3.5rem; border: 0; }
+.bp-depth.bp-depth[data-depth='-1.5'] { --mp-depth: -1.5; }
+.bp-depth.bp-depth[data-depth='-1'] { --mp-depth: -1; }
+.bp-depth.bp-depth[data-depth='0'] { --mp-depth: 0; }
+.bp-depth.bp-depth[data-depth='1'] { --mp-depth: 1; }
+.bp-depth.bp-depth[data-depth='2'] { --mp-depth: 2; }
+
+.bp-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--mp-space-2) var(--mp-space-5);
+  margin: 0;
+}
+
+.bp-values > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--mp-space-3);
+  min-width: 0;
+  padding-block: var(--mp-space-1);
+}
+
+.bp-values dd {
+  margin: 0;
+  font-size: var(--mp-text-small);
+  overflow-wrap: anywhere;
+}
+
+/* ---- icons ---- */
+
+.bp-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--mp-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bp-icons li {
+  display: grid;
+  justify-items: center;
+  gap: var(--mp-space-2);
+  padding: var(--mp-space-3) var(--mp-space-1);
+  border-radius: var(--mp-radius-box);
+  background: var(--mp-sunken);
+  text-align: center;
+}
+
+/* ---- floating parts shown in place ---- */
+
+/*
+ * A small window: the transform makes it the containing block of its fixed children, so the corner
+ * controls and the pill sit in its corners exactly as they sit in a browser window.
+ */
+.bp-window {
+  position: relative;
+  height: 24rem;
+  overflow: hidden;
+  border: 1px solid var(--mp-rule);
+  border-radius: var(--mp-radius-box);
+  background: var(--mp-ground);
+  transform: translateZ(0);
+}
+
+.bp-window .mp-page {
+  padding-bottom: var(--mp-space-4);
+}
+
+.bp-corners {
+  gap: var(--mp-space-2);
+}
+
+/* A menu and a dialog shown open, in the flow of the page. */
+.bp-static > .mp-menu,
+.bp-static > .mp-dialog {
+  position: relative;
+  inset: auto;
+  margin: 0;
+}
+
+.bp-static > .mp-menu {
+  width: 16rem;
+}
+
+/* ---- fields ---- */
+
+.bp-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--mp-space-5);
+  align-items: start;
+}
+
+/* ---- publications ---- */
+
+.bp-pubs {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  gap: var(--mp-space-5);
+}
+
+.bp-pub {
+  display: grid;
+  align-content: start;
+  gap: var(--mp-space-2);
+  min-width: 0;
+  margin: 0;
+}
+
+.bp-pubs .mp-pub:not([data-size]) {
+  border-radius: var(--mp-radius-box);
+}

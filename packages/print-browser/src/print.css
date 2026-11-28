@@ -1,0 +1,25 @@
+/*
+ * Print output (MP-PRT-017). Each sheet side is one page at the plan's exact size, with no
+ * margin of the browser's own. The page name comes from the sheet: paper and orientation.
+ */
+@page a4-portrait { size: 210mm 297mm; margin: 0; }
+@page a4-landscape { size: 297mm 210mm; margin: 0; }
+@page a3-portrait { size: 297mm 420mm; margin: 0; }
+@page a3-landscape { size: 420mm 297mm; margin: 0; }
+
+.mp-print-output { display: none; }
+
+.mp-print-sheet { overflow: hidden; break-after: page; }
+.mp-print-sheet:last-child { break-after: auto; }
+.mp-print-sheet > svg { display: block; width: 100%; height: 100%; }
+.mp-page-a4-portrait { page: a4-portrait; width: 210mm; height: 297mm; }
+.mp-page-a4-landscape { page: a4-landscape; width: 297mm; height: 210mm; }
+.mp-page-a3-portrait { page: a3-portrait; width: 297mm; height: 420mm; }
+.mp-page-a3-landscape { page: a3-landscape; width: 420mm; height: 297mm; }
+
+@media print {
+  html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  body > :not(.mp-print-output) { display: none !important; }
+  .mp-print-output { display: block; }
+  .print-overlay { display: none; }
+}

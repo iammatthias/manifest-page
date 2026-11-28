@@ -1,0 +1,9 @@
+{
+  "description": "A heading id is cut to 64 characters after the prefix",
+  "constructs": [
+    "heading"
+  ],
+  "markdown": "# word word word word word word word word word word word word word word word word word word word word\n",
+  "assets": [],
+  "html": "<h1 id=\"zine-word-word-word-word-word-word-word-word-word-word-word-word-word\">word word word word word word word word word word word word word word word word word word word word</h1>"
+}

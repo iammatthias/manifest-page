@@ -1,0 +1,78 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // One Worker per environment, each serving both surfaces with bundled Static Assets. There is no
+  // KV, R2, Images or session binding in any environment; the build fails if one appears. The one
+  // database is USAGE, counters for usage counts and nothing else, with USAGE_LIMIT, Cloudflare's
+  // per-address limiter for that endpoint (factory/amendments.md 2026-11-23, DESIGN.md section 30).
+  // The one secret is USAGE_HASH_KEY, which keys the hashes that table's rows are found by. It is
+  // set with `wrangler secret put`, never written here (factory/reference/deploy.md section 4.1).
+  // Bindings are not inherited, so each environment names its own database and limiter namespace.
+  // No database id: wrangler finds or creates the database by name (factory/reference/deploy.md).
+  // `bun run build` builds this top-level local profile; `build:staging` and `build:production`
+  // set CLOUDFLARE_ENV so the generated dist/server/wrangler.json deploys that environment.
+  "name": "manifest-page-local",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": { "binding": "ASSETS", "run_worker_first": true },
+  "workers_dev": false,
+  "preview_urls": false,
+  // Workers Logs and traces default to on for a new Worker and record each request's URL. Product
+  // telemetry stays local (MP-OPS-006), so every environment turns them off; turning them on is the
+  // owner's decision (factory/reference/deploy.md).
+  "observability": { "enabled": false, "logs": { "enabled": false, "invocation_logs": false }, "traces": { "enabled": false } },
+  "vars": {
+    "MANIFEST_ENV": "local",
+    "READER_HOST": "manifest.localhost",
+    "STUDIO_HOST": "studio.manifest.localhost",
+    "PREVIEW_READER_ORIGIN": "",
+    "PREVIEW_STUDIO_ORIGIN": ""
+  },
+  "d1_databases": [{ "binding": "USAGE", "database_name": "manifest-usage-local" }],
+  "ratelimits": [{ "name": "USAGE_LIMIT", "namespace_id": "4201", "simple": { "limit": 10, "period": 60 } }],
+  "secrets": { "required": ["USAGE_HASH_KEY"] },
+  "dev": { "port": 8787 },
+  "env": {
+    // A test deployment on its own hostnames. Studio pages there say they are a test build, and
+    // editions signed there name the staging Studio origin, so they never verify on manifest.page.
+    "staging": {
+      "name": "manifest-page-staging",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [
+        { "pattern": "staging.manifest.page", "custom_domain": true },
+        { "pattern": "studio.staging.manifest.page", "custom_domain": true }
+      ],
+      "d1_databases": [{ "binding": "USAGE", "database_name": "manifest-usage-staging" }],
+      "ratelimits": [{ "name": "USAGE_LIMIT", "namespace_id": "4202", "simple": { "limit": 10, "period": 60 } }],
+      "secrets": { "required": ["USAGE_HASH_KEY"] },
+      "vars": {
+        "MANIFEST_ENV": "staging",
+        "READER_HOST": "staging.manifest.page",
+        "STUDIO_HOST": "studio.staging.manifest.page",
+        "PREVIEW_READER_ORIGIN": "",
+        "PREVIEW_STUDIO_ORIGIN": ""
+      }
+    },
+    // The production profile accepts only manifest.page and studio.manifest.page (surfaces.ts
+    // ignores the host variables here). Both custom domains attach to this one Worker.
+    "production": {
+      "name": "manifest-page",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [
+        { "pattern": "manifest.page", "custom_domain": true },
+        { "pattern": "studio.manifest.page", "custom_domain": true }
+      ],
+      "d1_databases": [{ "binding": "USAGE", "database_name": "manifest-usage" }],
+      "ratelimits": [{ "name": "USAGE_LIMIT", "namespace_id": "4203", "simple": { "limit": 10, "period": 60 } }],
+      "secrets": { "required": ["USAGE_HASH_KEY"] },
+      "vars": {
+        "MANIFEST_ENV": "production",
+        "READER_HOST": "manifest.page",
+        "STUDIO_HOST": "studio.manifest.page",
+        "PREVIEW_READER_ORIGIN": "",
+        "PREVIEW_STUDIO_ORIGIN": ""
+      }
+    }
+  }
+}

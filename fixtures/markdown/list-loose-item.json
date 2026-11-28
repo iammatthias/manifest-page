@@ -1,0 +1,9 @@
+{
+  "description": "One spread item makes the whole list loose",
+  "constructs": [
+    "loose-list"
+  ],
+  "markdown": "- x\n- y\n\n  z\n- w\n",
+  "assets": [],
+  "html": "<ul><li><p>x</p></li><li><p>y</p><p>z</p></li><li><p>w</p></li></ul>"
+}

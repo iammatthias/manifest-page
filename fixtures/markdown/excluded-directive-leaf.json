@@ -1,0 +1,22 @@
+{
+  "description": "A leaf directive, the usual embed syntax",
+  "constructs": [
+    "directive"
+  ],
+  "markdown": "::youtube[Video]{#id}\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "unsupported-syntax",
+      "construct": "directive",
+      "start": [
+        1,
+        1
+      ],
+      "end": [
+        1,
+        22
+      ]
+    }
+  ]
+}

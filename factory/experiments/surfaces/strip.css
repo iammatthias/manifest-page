@@ -1,0 +1,56 @@
+/* The states strip's own layout (shots.ts), on the kit page with the rest of that page hidden. Not a product rule. */
+html.sx-strip-on body > :not(#sx-strip) {
+  display: none !important;
+}
+
+#sx-strip {
+  display: grid;
+  gap: 20px;
+  width: max-content;
+  min-height: 0;
+  height: auto;
+  align-content: start;
+  padding: 28px 32px 32px;
+  background: var(--mp-ground);
+  color: var(--mp-ink);
+  font: 500 13px / 1.2 system-ui, sans-serif;
+}
+
+#sx-strip .sx-head,
+#sx-strip .sx-row {
+  display: grid;
+  grid-template-columns: 84px repeat(5, 252px);
+  align-items: center;
+  column-gap: 16px;
+}
+
+#sx-strip .sx-head > span,
+#sx-strip .sx-label {
+  color: var(--mp-ink-muted);
+}
+
+#sx-strip .sx-cell {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+}
+
+#sx-strip .sx-bar {
+  width: auto;
+  height: auto;
+  padding: 0;
+}
+
+#sx-strip .sx-bar > .mp-shell-inner {
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+
+#sx-strip .mp-input {
+  width: 210px;
+}
+
+#sx-strip .sx-form {
+  width: 236px;
+}

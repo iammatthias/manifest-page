@@ -1,0 +1,227 @@
+
+ ⛅️ wrangler 4.166.0 (update available 4.169.0)
+───────────────────────────────────────────────
+Using redirected Wrangler configuration.
+ - Configuration being used: "dist/server/wrangler.json"
+ - Original user's configuration: "wrangler.jsonc"
+ - Deploy configuration file: ".wrangler/deploy/config.json"
+Attaching additional modules:
+┌───────────────────────────────────────────────────────────┬──────┬─────────────┐
+│ Name                                                      │ Type │ Size        │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/Mark_CZ5QjJQL.mjs                                  │ esm  │ 8.66 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/StudioPage_DHGoGvYE.mjs                            │ esm  │ 3.38 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/_.._CJ2QEFBO.mjs                                   │ esm  │ 7.76 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/_astro_assets_uxY6coe1.mjs                         │ esm  │ 35.43 KiB   │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/_file__CUHkgib3.mjs                                │ esm  │ 0.68 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/_file__DXQEBmEN.mjs                                │ esm  │ 0.67 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/_virtual_astro_server-island-manifest_CddHi3Kr.mjs │ esm  │ 0.25 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/_virtual_astro_session-driver_CPZhEqd2.mjs         │ esm  │ 0.20 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/astro-component_B3DSPDaB.mjs                       │ esm  │ 1.27 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/brand_56eFYN-q.mjs                                 │ esm  │ 33.39 KiB   │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/compiler_CaIsErEV.mjs                              │ esm  │ 2.33 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/dist_CI5FtvdA.mjs                                  │ esm  │ 2.44 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/image-passthrough-endpoint_BlT8X-dF.mjs            │ esm  │ 5.24 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/import_DvCd0o4s.mjs                                │ esm  │ 36.96 KiB   │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/index_DXlfYsaK.mjs                                 │ esm  │ 1.16 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/llms_CNPxOI5A.mjs                                  │ esm  │ 2.48 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/noop-entrypoint_Cx5UkKLo.mjs                       │ esm  │ 0.13 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/operations_DUI8cpQJ.mjs                            │ esm  │ 722.17 KiB  │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/operations_SyKQra41.mjs                            │ esm  │ 0.81 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/print_DOPVSPZ5.mjs                                 │ esm  │ 2.89 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/read_sVe06J11.mjs                                  │ esm  │ 4.05 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/reader_n18yLSW9.mjs                                │ esm  │ 275.91 KiB  │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/registry_CsY9WXwC.mjs                              │ esm  │ 732.87 KiB  │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/robots_C_0Zr7_W.mjs                                │ esm  │ 0.66 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/rolldown-runtime_COXxpbMV.mjs                      │ esm  │ 0.39 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/schemas_CtNm2vZr.mjs                               │ esm  │ 537.67 KiB  │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/server_CC-SrCHt.mjs                                │ esm  │ 136.98 KiB  │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/shell_DiKW-Gt3.mjs                                 │ esm  │ 4.35 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/site-links_BLANwtYG.mjs                            │ esm  │ 1.32 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/sitemap_CVK4sqJi.mjs                               │ esm  │ 0.92 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/src_Cx8X6wOR.mjs                                   │ esm  │ 106.69 KiB  │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/surfaces_DMpFbbcH.mjs                              │ esm  │ 74.83 KiB   │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/usage_Dz1Su83w.mjs                                 │ esm  │ 14.84 KiB   │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/v2_BXTlgtOK.mjs                                    │ esm  │ 113.90 KiB  │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/write_CyF3hvT1.mjs                                 │ esm  │ 1.16 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ virtual_astro_middleware.mjs                              │ esm  │ 4.29 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ Total (36 modules)                                        │      │ 2879.15 KiB │
+└───────────────────────────────────────────────────────────┴──────┴─────────────┘
+🌀 Building list of assets...
+✨ Read 129 files from the assets directory <release clone>
+🌀 Starting asset upload...
+🌀 Found 126 new or modified static assets to upload. Proceeding with upload...
++ /_astro/choices-words.DCg5Gt3E.js
++ /_astro/source.DUuOZEYZ.js
++ /_astro/tree.CEUHnsls.js
++ /_astro/shell.BHn1HIkx.js
++ /_astro/size.BtZRYCGQ.js
++ /_astro/notices.C1Kh0GiK.js
++ /_astro/StudioPage.CrgX151k.css
++ /_astro/dialog.BEn-g27a.js
++ /_astro/client.BYMj56QK.js
++ /favicon.ico
++ /_astro/publication.D0Eq8ZBy.js
++ /_astro/Register.astro_astro_type_script_index_0_lang.D6hvW1dO.js
++ /_astro/lockup.DLvPlzbk.js
++ /_astro/Covers.DtVaSwe3.js
++ /_astro/corner.DfoGcBV-.js
++ /_astro/media.DDhrljCu.js
++ /_astro/source.BiMCBiNa.js
++ /_astro/treated.BS79dIyI.js
++ /icon-192.png
++ /_astro/render.D66sYo1M.js
++ /_astro/treat.KHuL2cgR.js
++ /_astro/publish.DvCkIyVB.js
++ /_astro/shell.BK-pzvwz.css
++ /_astro/src.CW2nTjey.js
++ /_astro/LookChooser.D8rkS5Se.js
++ /_astro/read.CkXb6DEY.js
++ /_astro/system.PU7H32tg.js
++ /_astro/SettingsDialog.BuCwVVPH.js
++ /_astro/_..UGJHeUM0.css
++ /_astro/fraunces-vietnamese-opsz-normal.Czevyj-6.woff2
++ /_astro/publication.q3KldH09.css
++ /_astro/images-worker-C_Y1BQ_3.js
++ /_astro/kit.BxaHUvmH.css
++ /_astro/v2.BXaV8FrC.js
++ /_astro/fraunces-latin-ext-opsz-normal.CJcjJNj7.woff2
++ /_astro/disclose-version.BHZDfjFg.js
++ /_astro/params.B66_kTV0.js
++ /_astro/worker-DflqDRdG.js
++ /_astro/analysis-worker-XdMgIjTm.js
++ /_astro/NotoSans-Bold-DSuif0FL.ttf
++ /_astro/NotoSerif-Bold-ClJjjezS.ttf
++ /_astro/NotoSerif-Italic-F_hTW4Ky.ttf
++ /_astro/source-limits.ECRIHwBv.js
++ /_astro/src.DOse_Yxa.js
++ /_astro/rolldown-runtime.DK3Fl9T5.js
++ /_astro/render.ZkJm51QY.js
++ /_astro/treatments.BnRWFInf.js
++ /_astro/notice.B24WnOXq.js
++ /_astro/ExpiryField.B1-qmftJ.js
++ /_astro/canvas.hotoSYvC.js
++ /_astro/treated.dAU9Q6AF.js
++ /_astro/home.BXbod9ux.js
++ /surface-assets.json
++ /_astro/choices.IExP8TfO.js
++ /_astro/brand.astro_astro_type_script_index_0_lang.DARiuCX8.js
++ /_astro/unsigned.DVUP2dOA.js
++ /_astro/usage.DXn8RqBP.js
++ /_astro/menu.BwvRQlMJ.js
++ /_astro/verification.CAdgvU67.js
++ /apple-touch-icon.png
++ /_astro/keyboard.BaihAxno.js
++ /_astro/print.astro_astro_type_script_index_0_lang.CR2SWljy.js
++ /_astro/BridgeReview.gNGlV5gZ.js
++ /_astro/treatments.BZD_eWpF.js
++ /_astro/brand.CZpXMWwU.css
++ /_astro/print.Cje7pkip.css
++ /icon-maskable-512.png
++ /_astro/branding.B1HANvy8.js
++ /_astro/credentials.B2FlkRSc.js
++ /_astro/studio.aH4IWCsq.css
++ /_astro/NotoSansHebrew-Regular-CEcujZkV.ttf
++ /_astro/PublishDialog.BatdM4Qp.js
++ /_astro/passkey.DmD7aWe6.js
++ /og.png
++ /_astro/read.astro_astro_type_script_index_0_lang.DR5nlEYf.js
++ /_astro/forget.TYZsTDlb.js
++ /_astro/Home.C0SNxlx0.js
++ /_astro/export.BhpXD10X.js
++ /_astro/NotoNaskhArabic-Regular-DiEpItlp.ttf
++ /_astro/StudioPage.astro_astro_type_script_index_0_lang.Ds-bFfZA.js
++ /_astro/NotoSansMono-Regular-Dv43iZl3.ttf
++ /_astro/NotoSans-BoldItalic-DM3Pm5md.ttf
++ /_astro/NotoSerif-Regular-BfEdhFFA.ttf
++ /_astro/worker-DmZzlSro.js
++ /_astro/canvas.CrBHs6de.js
++ /_astro/images.CcdXhPHp.js
++ /_astro/offline.pRPeL7YF.js
++ /_astro/update.DG9mypLu.js
++ /site.webmanifest
++ /_astro/press.BtxR0-Ir.js
++ /_astro/slot.ikwklfj_.js
++ /favicon.svg
++ /_astro/look.D-yI2Aec.js
++ /_astro/StudioHeader.KI0d2ztu.js
++ /_astro/external-view.F2rATvNI.js
++ /_astro/preload-helper.DygEbaNj.js
++ /_astro/external.CQqzb8KR.js
++ /_astro/NamePublication.Ej5brP5s.js
++ /_astro/EditionCard.DelDzcMc.js
++ /_astro/search.BKfbpgIH.js
+   (truncating changed assets log, set `WRANGLER_LOG=debug` environment variable to see full diff)
+Uploaded 42 of 126 assets
+Uploaded 84 of 126 assets
+Uploaded 126 of 126 assets
+✨ Success! Uploaded 126 files (7.10 sec)
+
+Total Upload: 3178.24 KiB / gzip: 648.75 KiB
+
+The following bindings need to be provisioned:
+Binding           Resource         
+env.USAGE         D1 Database      
+
+
+Provisioning USAGE (D1 Database)...
+Resource name found in config: manifest-usage
+🌀 Creating new D1 Database "manifest-usage"...
+✨ USAGE provisioned 🎉
+
+🎉 Resources provisioned, continuing with deployment...
+
+Worker Startup Time: 17 ms
+Your Worker has access to the following bindings:
+Binding                                                 Resource                  
+env.USAGE (manifest-usage)                              D1 Database               
+env.USAGE_LIMIT (10 requests/60s)                       Rate Limit                
+env.ASSETS                                              Assets                    
+env.MANIFEST_ENV ("production")                         Environment Variable      
+env.READER_HOST ("manifest.page")                       Environment Variable      
+env.STUDIO_HOST ("studio.manifest.page")                Environment Variable      
+env.PREVIEW_READER_ORIGIN ("")                          Environment Variable      
+env.PREVIEW_STUDIO_ORIGIN ("")                          Environment Variable      
+env.USAGE_HASH_KEY ("(hidden)")                         Environment Variable      
+
+Uploaded manifest-page (14.26 sec)
+Deployed manifest-page triggers (1.77 sec)
+  manifest.page (custom domain)
+  studio.manifest.page (custom domain)
+Current Version ID: c931d421-b242-4427-bec8-a62187b6fa6e

@@ -1,0 +1,108 @@
+{
+  "operation": "project.open",
+  "cases": [
+    {
+      "name": "opens the project with its deletion scope",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "project.open",
+        "requestId": "b27ce9b6-1493-4b36-b945-5d82795a3108",
+        "params": {
+          "projectId": "3b320eee-4de1-44e2-a0fe-b5b42dd1322b"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "project.open",
+        "requestId": "b27ce9b6-1493-4b36-b945-5d82795a3108",
+        "ok": true,
+        "data": {
+          "projectId": "3b320eee-4de1-44e2-a0fe-b5b42dd1322b",
+          "revision": 5,
+          "label": "Press",
+          "publisherId": "N_zEjBDy3ys5yapsyTFGgLrutY1jGivGse7LDESKEm0",
+          "selectedSnapshotHash": "dLQvPMaQKTbeEQXIVFQdTXNFsZL3_x4szpnWzUw8srw",
+          "publicationCount": 1,
+          "draftCount": 2,
+          "snapshotCount": 1,
+          "scopeDigest": "In6laFXMmZ1ckmeFcsDytiEafFKYdN1hm52j7M0z3w8",
+          "capabilities": {
+            "surface": "studio",
+            "persistentStorage": false,
+            "webAuthn": false,
+            "userVerification": "unknown",
+            "offlineAssetsReady": false,
+            "signer": {
+              "adapterId": null,
+              "adapterVersion": null,
+              "credentialProfile": null,
+              "credentialOwner": "unspecified",
+              "approvalMode": "unavailable",
+              "registrationAvailability": "unavailable",
+              "assertionAvailability": "unavailable",
+              "unattendedSupport": "unsupported",
+              "evidenceStatus": "unverified",
+              "executionContext": "unavailable"
+            },
+            "operations": [
+              "publisher.read",
+              "publication.create",
+              "publication.update",
+              "publication.list",
+              "draft.create",
+              "draft.read",
+              "draft.write",
+              "draft.delete",
+              "draft.list",
+              "edition.prepare",
+              "preparation.read",
+              "edition.discardPreparation",
+              "edition.publish",
+              "bundle.export",
+              "bundle.inspect",
+              "system.describe",
+              "project.list",
+              "project.open",
+              "project.export",
+              "project.import",
+              "project.delete",
+              "asset.attach",
+              "asset.detach",
+              "asset.read"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "an unknown project fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "project.open",
+        "requestId": "7187bb35-5110-4acf-993f-8e0812e6050f",
+        "params": {
+          "projectId": "00000000-0000-4000-8000-000000000000"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "project.open",
+        "requestId": "7187bb35-5110-4acf-993f-8e0812e6050f",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "no such project",
+          "retryable": false,
+          "fieldPath": "/params/projectId",
+          "diagnosticCode": "project-not-found",
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,303 @@
+{
+  "operation": "value.merge",
+  "format": 2,
+  "cases": [
+    {
+      "name": "a host that holds no key judges nothing",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "value.merge",
+        "requestId": "2338b089-1e7f-4853-b797-ed4889ccea53",
+        "params": {
+          "projectId": "10f889d3-8e08-4a7a-80cd-a7397cca3060",
+          "bytes": "CLRrwSmvo6VGAogYbmZxr5oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALxIvNRSswIQaBzjY56D_SViHIIIOd4dW9BwVM-xzAPOa4lYtUhCofFkM0vDyU7Wxu-npBkYGBf-7cl5wZAJd_23798ZJRQbT7axIaRPtjAHbF4nptagO1vjm8v6B3XtJw59P9nKlAr2QSrYBxEKTrHM0-wmPOgO3t5c_PCYatW6BkHT8OuLnyy4fLdlKZdYV4SCHnv2nqStqY23N239tSD0ZkOPkpvHLTGHX2pXfFJVv187kgkPze-Mje3NjIxQF3Q4ROw42c1-sp0zXdnM0MDI0TwVHASp4PD6mgIKG8ZSRwVQIoG2mcoTc7KBhYheNlJkfYtQWPRvaQS3XteNJRM2bnS22XNaPTfZYa7hYf0JUhN6ghUOropQYL7n1dL3fO0BiRXldUvmRx4y2XR9a9JBVuW1LVXK_x0z7zNGKHS6SR47ZBD8X2ti_0Px_S6lV-IKeGdbdcxQelgzcVvxL-tst8xUYCHplw-sIZiaIxTKbXzX8_jOU2jaUcNYetNK81DfN4MGLtVjNexe99VkA1S_NnxrYfjW0NgG926mZ3FxKagcSY1QyODUYuCYklDeqnu6qaosb13aDddfyz_vUGCc-889peF2asM3oFaGhsYmhgoXmwxDRG7JBJmhCzRDyQ5uHDBrGYKyUHgqOIQQrbUiULWqB8pgAA"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "value.merge",
+        "requestId": "2338b089-1e7f-4853-b797-ed4889ccea53",
+        "ok": true,
+        "data": {
+          "outcome": "refused",
+          "reason": "no-key",
+          "added": 0,
+          "changed": 0,
+          "closed": 0,
+          "deleted": 0,
+          "forks": [],
+          "needs": [],
+          "resign": [],
+          "keyHistory": "same",
+          "histories": null,
+          "vouchedBy": null,
+          "lineage": "unknown",
+          "passkey": "stale",
+          "projectRevision": 1
+        }
+      }
+    },
+    {
+      "name": "merges the value: the publication and its entries arrive, vouched by the passkey read",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "value.merge",
+        "requestId": "9d81318c-322e-47e1-a5fa-138764aac884",
+        "params": {
+          "projectId": "10f889d3-8e08-4a7a-80cd-a7397cca3060",
+          "bytes": "CLRrwSmvo6VGAogYbmZxr5oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALxIvNRSswIQaBzjY56D_SViHIIIOd4dW9BwVM-xzAPOa4lYtUhCofFkM0vDyU7Wxu-npBkYGBf-7cl5wZAJd_23798ZJRQbT7axIaRPtjAHbF4nptagO1vjm8v6B3XtJw59P9nKlAr2QSrYBxEKTrHM0-wmPOgO3t5c_PCYatW6BkHT8OuLnyy4fLdlKZdYV4SCHnv2nqStqY23N239tSD0ZkOPkpvHLTGHX2pXfFJVv187kgkPze-Mje3NjIxQF3Q4ROw42c1-sp0zXdnM0MDI0TwVHASp4PD6mgIKG8ZSRwVQIoG2mcoTc7KBhYheNlJkfYtQWPRvaQS3XteNJRM2bnS22XNaPTfZYa7hYf0JUhN6ghUOropQYL7n1dL3fO0BiRXldUvmRx4y2XR9a9JBVuW1LVXK_x0z7zNGKHS6SR47ZBD8X2ti_0Px_S6lV-IKeGdbdcxQelgzcVvxL-tst8xUYCHplw-sIZiaIxTKbXzX8_jOU2jaUcNYetNK81DfN4MGLtVjNexe99VkA1S_NnxrYfjW0NgG926mZ3FxKagcSY1QyODUYuCYklDeqnu6qaosb13aDddfyz_vUGCc-889peF2asM3oFaGhsYmhgoXmwxDRG7JBJmhCzRDyQ5uHDBrGYKyUHgqOIQQrbUiULWqB8pgAA"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "value.merge",
+        "requestId": "9d81318c-322e-47e1-a5fa-138764aac884",
+        "ok": true,
+        "data": {
+          "outcome": "merged",
+          "reason": null,
+          "added": 1,
+          "changed": 1,
+          "closed": 0,
+          "deleted": 0,
+          "forks": [],
+          "needs": [],
+          "resign": [],
+          "keyHistory": "same",
+          "histories": null,
+          "vouchedBy": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+          "lineage": "first",
+          "passkey": "current",
+          "projectRevision": 3
+        }
+      }
+    },
+    {
+      "name": "the same value again is nothing new",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "value.merge",
+        "requestId": "ed43fe77-9989-4ecb-9131-57716cccb77e",
+        "params": {
+          "projectId": "10f889d3-8e08-4a7a-80cd-a7397cca3060",
+          "bytes": "CLRrwSmvo6VGAogYbmZxr5oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALxIvNRSswIQaBzjY56D_SViHIIIOd4dW9BwVM-xzAPOa4lYtUhCofFkM0vDyU7Wxu-npBkYGBf-7cl5wZAJd_23798ZJRQbT7axIaRPtjAHbF4nptagO1vjm8v6B3XtJw59P9nKlAr2QSrYBxEKTrHM0-wmPOgO3t5c_PCYatW6BkHT8OuLnyy4fLdlKZdYV4SCHnv2nqStqY23N239tSD0ZkOPkpvHLTGHX2pXfFJVv187kgkPze-Mje3NjIxQF3Q4ROw42c1-sp0zXdnM0MDI0TwVHASp4PD6mgIKG8ZSRwVQIoG2mcoTc7KBhYheNlJkfYtQWPRvaQS3XteNJRM2bnS22XNaPTfZYa7hYf0JUhN6ghUOropQYL7n1dL3fO0BiRXldUvmRx4y2XR9a9JBVuW1LVXK_x0z7zNGKHS6SR47ZBD8X2ti_0Px_S6lV-IKeGdbdcxQelgzcVvxL-tst8xUYCHplw-sIZiaIxTKbXzX8_jOU2jaUcNYetNK81DfN4MGLtVjNexe99VkA1S_NnxrYfjW0NgG926mZ3FxKagcSY1QyODUYuCYklDeqnu6qaosb13aDddfyz_vUGCc-889peF2asM3oFaGhsYmhgoXmwxDRG7JBJmhCzRDyQ5uHDBrGYKyUHgqOIQQrbUiULWqB8pgAA"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "value.merge",
+        "requestId": "ed43fe77-9989-4ecb-9131-57716cccb77e",
+        "ok": true,
+        "data": {
+          "outcome": "nothing-new",
+          "reason": null,
+          "added": 0,
+          "changed": 0,
+          "closed": 0,
+          "deleted": 0,
+          "forks": [],
+          "needs": [],
+          "resign": [],
+          "keyHistory": "same",
+          "histories": null,
+          "vouchedBy": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+          "lineage": "same",
+          "passkey": "current",
+          "projectRevision": 3
+        }
+      }
+    },
+    {
+      "name": "a value whose tag does not verify under the key of the passkey read is refused whole",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "value.merge",
+        "requestId": "1bef7bbd-36b2-4541-9dfd-52bbc152008a",
+        "params": {
+          "projectId": "10f889d3-8e08-4a7a-80cd-a7397cca3060",
+          "bytes": "CLRrwSmvo6VGAogYbmZxr5oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALxIvNRSswIQaBzjYp6D_SViHIIIOd4dW9BwVM-xzAPOa4lYtUhCofFkM0vDyU7Wxu-npBkYGBf-7cl5wZAJd_23798ZJRQbT7axIaRPtjAHbF4nptagO1vjm8v6B3XtJw59P9nKlAr2QSrYBxEKTrHM0-wmPOgO3t5c_PCYatW6BkHT8OuLnyy4fLdlKZdYV4SCHnv2nqStqY23N239tSD0ZkOPkpvHLTGHX2pXfFJVv187kgkPze-Mje3NjIxQF3Q4ROw42c1-sp0zXdnM0MDI0TwVHASp4PD6mgIKG8ZSRwVQIoG2mcoTc7KBhYheNlJkfYtQWPRvaQS3XteNJRM2bnS22XNaPTfZYa7hYf0JUhN6ghUOropQYL7n1dL3fO0BiRXldUvmRx4y2XR9a9JBVuW1LVXK_x0z7zNGKHS6SR47ZBD8X2ti_0Px_S6lV-IKeGdbdcxQelgzcVvxL-tst8xUYCHplw-sIZiaIxTKbXzX8_jOU2jaUcNYetNK81DfN4MGLtVjNexe99VkA1S_NnxrYfjW0NgG926mZ3FxKagcSY1QyODUYuCYklDeqnu6qaosb13aDddfyz_vUGCc-889peF2asM3oFaGhsYmhgoXmwxDRG7JBJmhCzRDyQ5uHDBrGYKyUHgqOIQQrbUiULWqB8pgAA"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "value.merge",
+        "requestId": "1bef7bbd-36b2-4541-9dfd-52bbc152008a",
+        "ok": true,
+        "data": {
+          "outcome": "refused",
+          "reason": "unvouched",
+          "added": 0,
+          "changed": 0,
+          "closed": 0,
+          "deleted": 0,
+          "forks": [],
+          "needs": [],
+          "resign": [],
+          "keyHistory": "same",
+          "histories": null,
+          "vouchedBy": null,
+          "lineage": "unknown",
+          "passkey": "ahead",
+          "projectRevision": 4
+        }
+      }
+    },
+    {
+      "name": "a value the host could not hand over is refused, and the copy is ahead",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "value.merge",
+        "requestId": "cbdbb2a5-2259-49b5-acb5-14c900bf32d5",
+        "params": {
+          "projectId": "10f889d3-8e08-4a7a-80cd-a7397cca3060",
+          "bytes": null
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "value.merge",
+        "requestId": "cbdbb2a5-2259-49b5-acb5-14c900bf32d5",
+        "ok": true,
+        "data": {
+          "outcome": "refused",
+          "reason": "unreadable",
+          "added": 0,
+          "changed": 0,
+          "closed": 0,
+          "deleted": 0,
+          "forks": [],
+          "needs": [],
+          "resign": [],
+          "keyHistory": "same",
+          "histories": null,
+          "vouchedBy": null,
+          "lineage": "unknown",
+          "passkey": "ahead",
+          "projectRevision": 5
+        }
+      }
+    },
+    {
+      "name": "bytes of an older format are refused, and the copy stays ahead",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "value.merge",
+        "requestId": "556c370b-f2b2-4b9c-83c6-b728d2b1ce5d",
+        "params": {
+          "projectId": "10f889d3-8e08-4a7a-80cd-a7397cca3060",
+          "bytes": "BwECAw"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "value.merge",
+        "requestId": "556c370b-f2b2-4b9c-83c6-b728d2b1ce5d",
+        "ok": true,
+        "data": {
+          "outcome": "refused",
+          "reason": "older-format",
+          "added": 0,
+          "changed": 0,
+          "closed": 0,
+          "deleted": 0,
+          "forks": [],
+          "needs": [],
+          "resign": [],
+          "keyHistory": "same",
+          "histories": null,
+          "vouchedBy": null,
+          "lineage": "unknown",
+          "passkey": "ahead",
+          "projectRevision": 6
+        }
+      }
+    },
+    {
+      "name": "bytes of a newer format are refused, and the copy stays ahead",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "value.merge",
+        "requestId": "c7049188-52c4-44e0-8878-57c5553aa4ff",
+        "params": {
+          "projectId": "10f889d3-8e08-4a7a-80cd-a7397cca3060",
+          "bytes": "CQECAw"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "value.merge",
+        "requestId": "c7049188-52c4-44e0-8878-57c5553aa4ff",
+        "ok": true,
+        "data": {
+          "outcome": "refused",
+          "reason": "newer-format",
+          "added": 0,
+          "changed": 0,
+          "closed": 0,
+          "deleted": 0,
+          "forks": [],
+          "needs": [],
+          "resign": [],
+          "keyHistory": "same",
+          "histories": null,
+          "vouchedBy": null,
+          "lineage": "unknown",
+          "passkey": "ahead",
+          "projectRevision": 7
+        }
+      }
+    },
+    {
+      "name": "no bytes from a passkey seen to hold a value is unreadable",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "value.merge",
+        "requestId": "cca56228-e062-4314-8467-36a82c2ef3e2",
+        "params": {
+          "projectId": "10f889d3-8e08-4a7a-80cd-a7397cca3060",
+          "bytes": "",
+          "heldValue": true
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "value.merge",
+        "requestId": "cca56228-e062-4314-8467-36a82c2ef3e2",
+        "ok": true,
+        "data": {
+          "outcome": "refused",
+          "reason": "unreadable",
+          "added": 0,
+          "changed": 0,
+          "closed": 0,
+          "deleted": 0,
+          "forks": [],
+          "needs": [],
+          "resign": [],
+          "keyHistory": "same",
+          "histories": null,
+          "vouchedBy": null,
+          "lineage": "unknown",
+          "passkey": "ahead",
+          "projectRevision": 8
+        }
+      }
+    }
+  ]
+}

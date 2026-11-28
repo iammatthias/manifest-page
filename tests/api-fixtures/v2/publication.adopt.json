@@ -1,0 +1,100 @@
+{
+  "operation": "publication.adopt",
+  "format": 2,
+  "cases": [
+    {
+      "name": "adopts the publication from its newest link, with the head proof it carries",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.adopt",
+        "requestId": "545b2b2d-1ac0-43f9-8a98-c32e23e54431",
+        "params": {
+          "projectId": "ae5e9353-b660-49f3-a003-278030860811",
+          "input": {
+            "kind": "url",
+            "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL__bkvGDIhDv92_fvjCe7GI83l2DTz8p4rImhQgafvd8DNq8TU2vQna3xzWX9g7r2E4e-RyiIi_Y3_j70_NI80-UidRE-q-SmHir_8ycgvmbNjG-zb3mtLcSIzwLkMAeF3okIB1ZOfaUTf5Pt1rLFuU36rcTfM2Pek6m736rdVBOLT61k_mi07qpgYpT_Rs_TazjMzrtUZkyvfmTVnbRZLI15eUvoU9OTXbwwPy9vSAEZGqGQr3Ym4wartmjPp2Xl2arl_1bPX_El-tIrrZkmxoX3dWWcIhQW_Vsawa3XdWPJhI0bnW32nFbPTXaYa3hYf4LUhJ5ghYOrvjN9Z2RKAcVtQ-vJNq4KF5sMQ0SCzSwuLk3VBdaLSnaeICaoigSmbkNQKg4HZf2cbESDqQhUs-mB0ngGLAVlwtNxPloKZzzZzX6ynTNd2czQwMjRPBWcJFLB6edrCiitMJY6KoDcAG1DgqwCFqp62UghG6EwOWqPwrU5cQ3pHv--ng_IlE3rzToecb3klkrNjLzXpYvdv39nilDodJM8dsgg-L_WxP6H4vtdSq_EFfDOtuqYofSwZuK24l_W6UGpecBSL4XpZC9DAyyIOxy-p0OT_zdi7GH8lgkPIWr4DZSSCTs92y0zFVid-eUD63Kmk21siExxsoUZMymfbGVKBWfaVHCmjVBwimWeZjfhQXfw9ubih8dUq9Y1CJqGX1_8ZMHluy1LucS6IhT02LP3JG1Nbby9aeuvBaE3G3qU3DxuiTn8Urvik6r6_dqRTHgBAkxHAA"
+          }
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.adopt",
+        "requestId": "545b2b2d-1ac0-43f9-8a98-c32e23e54431",
+        "ok": true,
+        "data": {
+          "publications": [
+            {
+              "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+              "outcome": "adopted",
+              "stored": true,
+              "size": 1,
+              "held": 1,
+              "mayNotBeNewest": true,
+              "reason": null
+            }
+          ],
+          "merge": {
+            "outcome": "merged",
+            "reason": null,
+            "changed": true,
+            "forks": [],
+            "needs": false,
+            "deleted": 0,
+            "resign": false,
+            "projectRevision": 2
+          },
+          "projectRevision": 2
+        }
+      }
+    },
+    {
+      "name": "the same link again changes nothing",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.adopt",
+        "requestId": "420bb73e-c49a-4d5d-9164-dad71cfe866c",
+        "params": {
+          "projectId": "ae5e9353-b660-49f3-a003-278030860811",
+          "input": {
+            "kind": "url",
+            "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL__bkvGDIhDv92_fvjCe7GI83l2DTz8p4rImhQgafvd8DNq8TU2vQna3xzWX9g7r2E4e-RyiIi_Y3_j70_NI80-UidRE-q-SmHir_8ycgvmbNjG-zb3mtLcSIzwLkMAeF3okIB1ZOfaUTf5Pt1rLFuU36rcTfM2Pek6m736rdVBOLT61k_mi07qpgYpT_Rs_TazjMzrtUZkyvfmTVnbRZLI15eUvoU9OTXbwwPy9vSAEZGqGQr3Ym4wartmjPp2Xl2arl_1bPX_El-tIrrZkmxoX3dWWcIhQW_Vsawa3XdWPJhI0bnW32nFbPTXaYa3hYf4LUhJ5ghYOrvjN9Z2RKAcVtQ-vJNq4KF5sMQ0SCzSwuLk3VBdaLSnaeICaoigSmbkNQKg4HZf2cbESDqQhUs-mB0ngGLAVlwtNxPloKZzzZzX6ynTNd2czQwMjRPBWcJFLB6edrCiitMJY6KoDcAG1DgqwCFqp62UghG6EwOWqPwrU5cQ3pHv--ng_IlE3rzToecb3klkrNjLzXpYvdv39nilDodJM8dsgg-L_WxP6H4vtdSq_EFfDOtuqYofSwZuK24l_W6UGpecBSL4XpZC9DAyyIOxy-p0OT_zdi7GH8lgkPIWr4DZSSCTs92y0zFVid-eUD63Kmk21siExxsoUZMymfbGVKBWfaVHCmjVBwimWeZjfhQXfw9ubih8dUq9Y1CJqGX1_8ZMHluy1LucS6IhT02LP3JG1Nbby9aeuvBaE3G3qU3DxuiTn8Urvik6r6_dqRTHgBAkxHAA"
+          }
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.adopt",
+        "requestId": "420bb73e-c49a-4d5d-9164-dad71cfe866c",
+        "ok": true,
+        "data": {
+          "publications": [
+            {
+              "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+              "outcome": "same",
+              "stored": false,
+              "size": 1,
+              "held": 1,
+              "mayNotBeNewest": true,
+              "reason": null
+            }
+          ],
+          "merge": {
+            "outcome": "nothing-new",
+            "reason": null,
+            "changed": false,
+            "forks": [],
+            "needs": false,
+            "deleted": 0,
+            "resign": false,
+            "projectRevision": 2
+          },
+          "projectRevision": 2
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,3589 @@
+{
+ "note": "Frozen output of the colour rules for 64 colours: 18 chosen (the study's suggested and awkward picks, the primaries, greys) and 46 from a fixed sequence. Generated once from factory/experiments/themes/colour.ts. A port on any platform reproduces every value.",
+ "cases": [
+  {
+   "colour": "#8C3B2E",
+   "tones": {
+    "scheme": "dark",
+    "background": "#8C3B2E",
+    "foreground": "#FFF4F1",
+    "muted": "#FFFFFF",
+    "border": "#826862"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F8EEEB",
+    "foreground": "#221815",
+    "muted": "#645854",
+    "border": "#9C8F8B"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#1B1413",
+    "foreground": "#F9E9E6",
+    "muted": "#C2B3B1",
+    "border": "#796B69"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#8C3B2E",
+    "foreground": "#FFF4F1",
+    "muted": "#FFFFFF",
+    "border": "#826862"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F9EDEB",
+    "foreground": "#231715",
+    "muted": "#665754",
+    "border": "#9E8E8B"
+   },
+   "onLight": {
+    "text": "#8C3B2E",
+    "mark": "#8C3B2E",
+    "fill": "#8C3B2E",
+    "onFill": "#F8EEEB"
+   },
+   "onDark": {
+    "text": "#BD6757",
+    "mark": "#BD6757",
+    "fill": "#8C3B2E",
+    "onFill": "#F9E9E6"
+   },
+   "onWhite": {
+    "text": "#8C3B2E",
+    "mark": "#8C3B2E",
+    "fill": "#8C3B2E",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#D4A012",
+   "tones": {
+    "scheme": "light",
+    "background": "#D4A012",
+    "foreground": "#211909",
+    "muted": "#322919",
+    "border": "#9C917A"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F4F0E7",
+    "foreground": "#1E1A10",
+    "muted": "#5F5A4F",
+    "border": "#979285"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#191610",
+    "foreground": "#F3ECDF",
+    "muted": "#BDB7AA",
+    "border": "#746E63"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#D4A012",
+    "foreground": "#211909",
+    "muted": "#322919",
+    "border": "#9C917A"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#191610",
+    "foreground": "#F3ECDF",
+    "muted": "#BDB7AA",
+    "border": "#746E63"
+   },
+   "onLight": {
+    "text": "#8C6800",
+    "mark": "#8C6800",
+    "fill": "#D4A012",
+    "onFill": "#1E1A10"
+   },
+   "onDark": {
+    "text": "#D4A012",
+    "mark": "#D4A012",
+    "fill": "#D4A012",
+    "onFill": "#191610"
+   },
+   "onWhite": {
+    "text": "#977000",
+    "mark": "#977000",
+    "fill": "#D4A012",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#1F5FA8",
+   "tones": {
+    "scheme": "dark",
+    "background": "#1F5FA8",
+    "foreground": "#FFFFFF",
+    "muted": "#FFFFFF",
+    "border": "#617083"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EAF1F9",
+    "foreground": "#141B24",
+    "muted": "#535B65",
+    "border": "#8A939E"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#12161B",
+    "foreground": "#E5EEF9",
+    "muted": "#B0B8C3",
+    "border": "#686F79"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#1859A2",
+    "foreground": "#FEFFFF",
+    "muted": "#FFFFFF",
+    "border": "#617083"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#EAF1F9",
+    "foreground": "#141B24",
+    "muted": "#535B65",
+    "border": "#8A939E"
+   },
+   "onLight": {
+    "text": "#1F5FA8",
+    "mark": "#1F5FA8",
+    "fill": "#1F5FA8",
+    "onFill": "#EAF1F9"
+   },
+   "onDark": {
+    "text": "#4281CC",
+    "mark": "#4281CC",
+    "fill": "#1F5FA8",
+    "onFill": "#E5EEF9"
+   },
+   "onWhite": {
+    "text": "#1F5FA8",
+    "mark": "#1F5FA8",
+    "fill": "#1F5FA8",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#2F5D3F",
+   "tones": {
+    "scheme": "dark",
+    "background": "#2F5D3F",
+    "foreground": "#E5FBEB",
+    "muted": "#FFFFFF",
+    "border": "#5F7565"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EDF2EE",
+    "foreground": "#171C18",
+    "muted": "#565C58",
+    "border": "#8D948F"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#141715",
+    "foreground": "#E8EFEA",
+    "muted": "#B3B9B5",
+    "border": "#6B706C"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#2F5D3F",
+    "foreground": "#E5FBEB",
+    "muted": "#FFFFFF",
+    "border": "#5F7565"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#EAF3EC",
+    "foreground": "#141D16",
+    "muted": "#535D55",
+    "border": "#8A968C"
+   },
+   "onLight": {
+    "text": "#2F5D3F",
+    "mark": "#2F5D3F",
+    "fill": "#2F5D3F",
+    "onFill": "#EDF2EE"
+   },
+   "onDark": {
+    "text": "#5A8A69",
+    "mark": "#5A8A69",
+    "fill": "#2F5D3F",
+    "onFill": "#E8EFEA"
+   },
+   "onWhite": {
+    "text": "#2F5D3F",
+    "mark": "#2F5D3F",
+    "fill": "#2F5D3F",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#753A66",
+   "tones": {
+    "scheme": "dark",
+    "background": "#753A66",
+    "foreground": "#FCE7F5",
+    "muted": "#FFFBFD",
+    "border": "#7D6776"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F5EEF2",
+    "foreground": "#1F181C",
+    "muted": "#61585D",
+    "border": "#998F94"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#191418",
+    "foreground": "#F4E9F2",
+    "muted": "#BEB4BC",
+    "border": "#756B73"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#753A66",
+    "foreground": "#FCE7F5",
+    "muted": "#FFFBFD",
+    "border": "#7D6776"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F6EDF3",
+    "foreground": "#20171E",
+    "muted": "#62575F",
+    "border": "#9A8E96"
+   },
+   "onLight": {
+    "text": "#753A66",
+    "mark": "#753A66",
+    "fill": "#753A66",
+    "onFill": "#F5EEF2"
+   },
+   "onDark": {
+    "text": "#A96A98",
+    "mark": "#A96A98",
+    "fill": "#753A66",
+    "onFill": "#F4E9F2"
+   },
+   "onWhite": {
+    "text": "#753A66",
+    "mark": "#753A66",
+    "fill": "#753A66",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#FFFF00",
+   "tones": {
+    "scheme": "light",
+    "background": "#FFFF00",
+    "foreground": "#1B1C0B",
+    "muted": "#5C5D49",
+    "border": "#93947C"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F0F1E7",
+    "foreground": "#1B1C11",
+    "muted": "#5B5B4F",
+    "border": "#929486"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#161710",
+    "foreground": "#ECEFDF",
+    "muted": "#B7B9AB",
+    "border": "#6E7063"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#FFFF00",
+    "foreground": "#1B1C0B",
+    "muted": "#5C5D49",
+    "border": "#93947C"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#161710",
+    "foreground": "#ECEFDF",
+    "muted": "#B7B9AB",
+    "border": "#6E7063"
+   },
+   "onLight": {
+    "text": "#727100",
+    "mark": "#727100",
+    "fill": "#FFFF00",
+    "onFill": "#1B1C11"
+   },
+   "onDark": {
+    "text": "#FFFF00",
+    "mark": "#FFFF00",
+    "fill": "#FFFF00",
+    "onFill": "#161710"
+   },
+   "onWhite": {
+    "text": "#7B7A00",
+    "mark": "#7B7A00",
+    "fill": "#FFFF00",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#C8C8C8",
+   "tones": {
+    "scheme": "light",
+    "background": "#C8C8C8",
+    "foreground": "#1B1B1B",
+    "muted": "#424242",
+    "border": "#929292"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F0F0F0",
+    "foreground": "#1B1B1B",
+    "muted": "#5A5A5A",
+    "border": "#929292"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#161616",
+    "foreground": "#EDEDED",
+    "muted": "#B7B7B7",
+    "border": "#6F6F6F"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#C8C8C8",
+    "foreground": "#1B1B1B",
+    "muted": "#424242",
+    "border": "#929292"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#161616",
+    "foreground": "#EDEDED",
+    "muted": "#B7B7B7",
+    "border": "#6F6F6F"
+   },
+   "onLight": {
+    "text": "#6D6D6D",
+    "mark": "#6D6D6D",
+    "fill": "#C8C8C8",
+    "onFill": "#1B1B1B"
+   },
+   "onDark": {
+    "text": "#C8C8C8",
+    "mark": "#C8C8C8",
+    "fill": "#C8C8C8",
+    "onFill": "#161616"
+   },
+   "onWhite": {
+    "text": "#767676",
+    "mark": "#767676",
+    "fill": "#C8C8C8",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#0A0A0A",
+   "tones": {
+    "scheme": "dark",
+    "background": "#0A0A0A",
+    "foreground": "#EDEDED",
+    "muted": "#B7B7B7",
+    "border": "#6F6F6F"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F0F0F0",
+    "foreground": "#1B1B1B",
+    "muted": "#5A5A5A",
+    "border": "#929292"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#161616",
+    "foreground": "#EDEDED",
+    "muted": "#B7B7B7",
+    "border": "#6F6F6F"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#0A0A0A",
+    "foreground": "#EDEDED",
+    "muted": "#B7B7B7",
+    "border": "#6F6F6F"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F0F0F0",
+    "foreground": "#1B1B1B",
+    "muted": "#5A5A5A",
+    "border": "#929292"
+   },
+   "onLight": {
+    "text": "#0A0A0A",
+    "mark": "#0A0A0A",
+    "fill": "#0A0A0A",
+    "onFill": "#F0F0F0"
+   },
+   "onDark": {
+    "text": "#7F7F7F",
+    "mark": "#7F7F7F",
+    "fill": "#7F7F7F",
+    "onFill": "#161616"
+   },
+   "onWhite": {
+    "text": "#0A0A0A",
+    "mark": "#0A0A0A",
+    "fill": "#0A0A0A",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#FAFAFA",
+   "tones": {
+    "scheme": "light",
+    "background": "#FAFAFA",
+    "foreground": "#1B1B1B",
+    "muted": "#5B5B5B",
+    "border": "#929292"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F0F0F0",
+    "foreground": "#1B1B1B",
+    "muted": "#5A5A5A",
+    "border": "#929292"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#161616",
+    "foreground": "#EDEDED",
+    "muted": "#B7B7B7",
+    "border": "#6F6F6F"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#FAFAFA",
+    "foreground": "#1B1B1B",
+    "muted": "#5B5B5B",
+    "border": "#929292"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#161616",
+    "foreground": "#EDEDED",
+    "muted": "#B7B7B7",
+    "border": "#6F6F6F"
+   },
+   "onLight": {
+    "text": "#6D6D6D",
+    "mark": "#6D6D6D",
+    "fill": "#6D6D6D",
+    "onFill": "#F0F0F0"
+   },
+   "onDark": {
+    "text": "#FAFAFA",
+    "mark": "#FAFAFA",
+    "fill": "#FAFAFA",
+    "onFill": "#161616"
+   },
+   "onWhite": {
+    "text": "#767676",
+    "mark": "#767676",
+    "fill": "#767676",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#0038FF",
+   "tones": {
+    "scheme": "dark",
+    "background": "#0038FF",
+    "foreground": "#FFFFFF",
+    "muted": "#FFFFFF",
+    "border": "#646F84"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#ECF0F9",
+    "foreground": "#161A24",
+    "muted": "#565A65",
+    "border": "#8D929E"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#13161C",
+    "foreground": "#E6EDFA",
+    "muted": "#B1B8C4",
+    "border": "#696F7A"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#0036FD",
+    "foreground": "#FCFDFF",
+    "muted": "#FFFFFF",
+    "border": "#646F84"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#ECF0F9",
+    "foreground": "#161A24",
+    "muted": "#565A65",
+    "border": "#8D929E"
+   },
+   "onLight": {
+    "text": "#0038FF",
+    "mark": "#0038FF",
+    "fill": "#0038FF",
+    "onFill": "#ECF0F9"
+   },
+   "onDark": {
+    "text": "#3C76FF",
+    "mark": "#3C76FF",
+    "fill": "#0038FF",
+    "onFill": "#E6EDFA"
+   },
+   "onWhite": {
+    "text": "#0038FF",
+    "mark": "#0038FF",
+    "fill": "#0038FF",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#000000",
+   "tones": {
+    "scheme": "dark",
+    "background": "#000000",
+    "foreground": "#EDEDED",
+    "muted": "#B7B7B7",
+    "border": "#6F6F6F"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F0F0F0",
+    "foreground": "#1B1B1B",
+    "muted": "#5A5A5A",
+    "border": "#929292"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#161616",
+    "foreground": "#EDEDED",
+    "muted": "#B7B7B7",
+    "border": "#6F6F6F"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#000000",
+    "foreground": "#EDEDED",
+    "muted": "#B7B7B7",
+    "border": "#6F6F6F"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F0F0F0",
+    "foreground": "#1B1B1B",
+    "muted": "#5A5A5A",
+    "border": "#929292"
+   },
+   "onLight": {
+    "text": "#000000",
+    "mark": "#000000",
+    "fill": "#000000",
+    "onFill": "#F0F0F0"
+   },
+   "onDark": {
+    "text": "#7F7F7F",
+    "mark": "#7F7F7F",
+    "fill": "#000000",
+    "onFill": "#EDEDED"
+   },
+   "onWhite": {
+    "text": "#000000",
+    "mark": "#000000",
+    "fill": "#000000",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#FFFFFF",
+   "tones": {
+    "scheme": "light",
+    "background": "#FFFFFF",
+    "foreground": "#1B1B1B",
+    "muted": "#5B5B5B",
+    "border": "#929292"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F0F0F0",
+    "foreground": "#1B1B1B",
+    "muted": "#5A5A5A",
+    "border": "#929292"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#161616",
+    "foreground": "#EDEDED",
+    "muted": "#B7B7B7",
+    "border": "#6F6F6F"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#FFFFFF",
+    "foreground": "#1B1B1B",
+    "muted": "#5B5B5B",
+    "border": "#929292"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#161616",
+    "foreground": "#EDEDED",
+    "muted": "#B7B7B7",
+    "border": "#6F6F6F"
+   },
+   "onLight": {
+    "text": "#6D6D6D",
+    "mark": "#6D6D6D",
+    "fill": "#6D6D6D",
+    "onFill": "#F0F0F0"
+   },
+   "onDark": {
+    "text": "#FFFFFF",
+    "mark": "#FFFFFF",
+    "fill": "#FFFFFF",
+    "onFill": "#161616"
+   },
+   "onWhite": {
+    "text": "#767676",
+    "mark": "#767676",
+    "fill": "#767676",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#FF0000",
+   "tones": {
+    "scheme": "light",
+    "background": "#FF0000",
+    "foreground": "#000000",
+    "muted": "#000000",
+    "border": "#A78B86"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F9EDEB",
+    "foreground": "#231715",
+    "muted": "#665754",
+    "border": "#9E8E8B"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#1B1413",
+    "foreground": "#F9E9E6",
+    "muted": "#C2B3B1",
+    "border": "#796B69"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#FF6352",
+    "foreground": "#0C0101",
+    "muted": "#261411",
+    "border": "#A78B86"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#1B1413",
+    "foreground": "#F9E9E6",
+    "muted": "#C2B3B1",
+    "border": "#796B69"
+   },
+   "onLight": {
+    "text": "#DD0000",
+    "mark": "#FF0000",
+    "fill": "#FF0000",
+    "onFill": "#000000"
+   },
+   "onDark": {
+    "text": "#FF0000",
+    "mark": "#FF0000",
+    "fill": "#FF0000",
+    "onFill": "#1B1413"
+   },
+   "onWhite": {
+    "text": "#EE0000",
+    "mark": "#FF0000",
+    "fill": "#FF0000",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#00FF00",
+   "tones": {
+    "scheme": "light",
+    "background": "#00FF00",
+    "foreground": "#121E11",
+    "muted": "#455244",
+    "border": "#869884"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EBF2EB",
+    "foreground": "#151D16",
+    "muted": "#545D54",
+    "border": "#8C958C"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#131712",
+    "foreground": "#E7F0E5",
+    "muted": "#B2BAB0",
+    "border": "#6A7168"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#00FF00",
+    "foreground": "#121E11",
+    "muted": "#455244",
+    "border": "#869884"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#131712",
+    "foreground": "#E7F0E5",
+    "muted": "#B2BAB0",
+    "border": "#6A7168"
+   },
+   "onLight": {
+    "text": "#008000",
+    "mark": "#008000",
+    "fill": "#00FF00",
+    "onFill": "#151D16"
+   },
+   "onDark": {
+    "text": "#00FF00",
+    "mark": "#00FF00",
+    "fill": "#00FF00",
+    "onFill": "#131712"
+   },
+   "onWhite": {
+    "text": "#008A00",
+    "mark": "#008A00",
+    "fill": "#00FF00",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#0000FF",
+   "tones": {
+    "scheme": "dark",
+    "background": "#0000FF",
+    "foreground": "#E4EDFF",
+    "muted": "#F3F7FF",
+    "border": "#646F84"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#ECF0F9",
+    "foreground": "#161A24",
+    "muted": "#565A65",
+    "border": "#8D929E"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#13161C",
+    "foreground": "#E6EDFA",
+    "muted": "#B1B8C4",
+    "border": "#696F7A"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#0000FF",
+    "foreground": "#E4EDFF",
+    "muted": "#F3F7FF",
+    "border": "#646F84"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#ECF0F9",
+    "foreground": "#161A24",
+    "muted": "#565A65",
+    "border": "#8D929E"
+   },
+   "onLight": {
+    "text": "#0000FF",
+    "mark": "#0000FF",
+    "fill": "#0000FF",
+    "onFill": "#ECF0F9"
+   },
+   "onDark": {
+    "text": "#3D76FF",
+    "mark": "#3D76FF",
+    "fill": "#0000FF",
+    "onFill": "#E6EDFA"
+   },
+   "onWhite": {
+    "text": "#0000FF",
+    "mark": "#0000FF",
+    "fill": "#0000FF",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#808080",
+   "tones": {
+    "scheme": "light",
+    "background": "#808080",
+    "foreground": "#000000",
+    "muted": "#000000",
+    "border": "#929292"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F0F0F0",
+    "foreground": "#1B1B1B",
+    "muted": "#5A5A5A",
+    "border": "#929292"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#161616",
+    "foreground": "#EDEDED",
+    "muted": "#B7B7B7",
+    "border": "#6F6F6F"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#595959",
+    "foreground": "#FFFFFE",
+    "muted": "#FFFFFF",
+    "border": "#6F6F6F"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F0F0F0",
+    "foreground": "#1B1B1B",
+    "muted": "#5A5A5A",
+    "border": "#929292"
+   },
+   "onLight": {
+    "text": "#6D6D6D",
+    "mark": "#808080",
+    "fill": "#808080",
+    "onFill": "#000000"
+   },
+   "onDark": {
+    "text": "#808080",
+    "mark": "#808080",
+    "fill": "#808080",
+    "onFill": "#161616"
+   },
+   "onWhite": {
+    "text": "#767676",
+    "mark": "#808080",
+    "fill": "#808080",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#E0A458",
+   "tones": {
+    "scheme": "light",
+    "background": "#E0A458",
+    "foreground": "#23180A",
+    "muted": "#3B2E21",
+    "border": "#A08F7B"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F5EFE8",
+    "foreground": "#201912",
+    "muted": "#615951",
+    "border": "#999187"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#191510",
+    "foreground": "#F4EBE0",
+    "muted": "#BEB6AC",
+    "border": "#756D64"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#E0A458",
+    "foreground": "#23180A",
+    "muted": "#3B2E21",
+    "border": "#A08F7B"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#1A1510",
+    "foreground": "#F6EBE0",
+    "muted": "#C0B5AB",
+    "border": "#766D63"
+   },
+   "onLight": {
+    "text": "#996100",
+    "mark": "#996100",
+    "fill": "#E0A458",
+    "onFill": "#201912"
+   },
+   "onDark": {
+    "text": "#E0A458",
+    "mark": "#E0A458",
+    "fill": "#E0A458",
+    "onFill": "#191510"
+   },
+   "onWhite": {
+    "text": "#A36A14",
+    "mark": "#A36A14",
+    "fill": "#E0A458",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#72C595",
+   "tones": {
+    "scheme": "light",
+    "background": "#72C595",
+    "foreground": "#0E1F15",
+    "muted": "#26382D",
+    "border": "#81998A"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EBF2ED",
+    "foreground": "#151D18",
+    "muted": "#555C57",
+    "border": "#8B958E"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#121814",
+    "foreground": "#E4F1E8",
+    "muted": "#AFBBB3",
+    "border": "#67726A"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#72C595",
+    "foreground": "#0E1F15",
+    "muted": "#26382D",
+    "border": "#81998A"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#121814",
+    "foreground": "#E4F1E8",
+    "muted": "#AFBBB3",
+    "border": "#67726A"
+   },
+   "onLight": {
+    "text": "#257C51",
+    "mark": "#257C51",
+    "fill": "#72C595",
+    "onFill": "#151D18"
+   },
+   "onDark": {
+    "text": "#72C595",
+    "mark": "#72C595",
+    "fill": "#72C595",
+    "onFill": "#121814"
+   },
+   "onWhite": {
+    "text": "#308559",
+    "mark": "#308559",
+    "fill": "#72C595",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#C43A86",
+   "tones": {
+    "scheme": "dark",
+    "background": "#C43A86",
+    "foreground": "#FFFFFF",
+    "muted": "#FFFFFF",
+    "border": "#7F6771"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F8EDF1",
+    "foreground": "#22171B",
+    "muted": "#64575C",
+    "border": "#9C8E93"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#1A1417",
+    "foreground": "#F6E8EF",
+    "muted": "#C0B3B9",
+    "border": "#776B71"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#A7186D",
+    "foreground": "#FFFFFF",
+    "muted": "#FFFFFF",
+    "border": "#7F6771"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F8EDF1",
+    "foreground": "#22171B",
+    "muted": "#64575C",
+    "border": "#9C8E93"
+   },
+   "onLight": {
+    "text": "#C03582",
+    "mark": "#C43A86",
+    "fill": "#C43A86",
+    "onFill": "#FFFFFF"
+   },
+   "onDark": {
+    "text": "#D44A94",
+    "mark": "#C43A86",
+    "fill": "#C43A86",
+    "onFill": "#FFFFFF"
+   },
+   "onWhite": {
+    "text": "#C43A86",
+    "mark": "#C43A86",
+    "fill": "#C43A86",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#CD502D",
+   "tones": {
+    "scheme": "light",
+    "background": "#CD502D",
+    "foreground": "#000000",
+    "muted": "#000000",
+    "border": "#A68B84"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F9EDEA",
+    "foreground": "#231714",
+    "muted": "#665753",
+    "border": "#9E8E8A"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#1B1412",
+    "foreground": "#F9E9E4",
+    "muted": "#C3B4AF",
+    "border": "#796B67"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#A42B00",
+    "foreground": "#FFFCFA",
+    "muted": "#FFFFFF",
+    "border": "#826861"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F9EDEA",
+    "foreground": "#231714",
+    "muted": "#665753",
+    "border": "#9E8E8A"
+   },
+   "onLight": {
+    "text": "#C0431F",
+    "mark": "#CD502D",
+    "fill": "#CD502D",
+    "onFill": "#000000"
+   },
+   "onDark": {
+    "text": "#D45734",
+    "mark": "#CD502D",
+    "fill": "#CD502D",
+    "onFill": "#000000"
+   },
+   "onWhite": {
+    "text": "#CB4E2B",
+    "mark": "#CD502D",
+    "fill": "#CD502D",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#32F3A8",
+   "tones": {
+    "scheme": "light",
+    "background": "#32F3A8",
+    "foreground": "#0D1F16",
+    "muted": "#3C4F45",
+    "border": "#80998B"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#E9F3ED",
+    "foreground": "#121E17",
+    "muted": "#525D57",
+    "border": "#88968E"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#111814",
+    "foreground": "#E2F1E8",
+    "muted": "#ADBBB3",
+    "border": "#65726B"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#32F3A8",
+    "foreground": "#0D1F16",
+    "muted": "#3C4F45",
+    "border": "#80998B"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#111814",
+    "foreground": "#E2F1E8",
+    "muted": "#ADBBB3",
+    "border": "#65726B"
+   },
+   "onLight": {
+    "text": "#007E53",
+    "mark": "#007E53",
+    "fill": "#32F3A8",
+    "onFill": "#121E17"
+   },
+   "onDark": {
+    "text": "#32F3A8",
+    "mark": "#32F3A8",
+    "fill": "#32F3A8",
+    "onFill": "#111814"
+   },
+   "onWhite": {
+    "text": "#00875A",
+    "mark": "#00875A",
+    "fill": "#32F3A8",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#8242E7",
+   "tones": {
+    "scheme": "dark",
+    "background": "#8242E7",
+    "foreground": "#FFFFFF",
+    "muted": "#FFFFFF",
+    "border": "#706B81"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F0EFF8",
+    "foreground": "#1A1922",
+    "muted": "#5B5964",
+    "border": "#92909D"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#16151B",
+    "foreground": "#EDEBF8",
+    "muted": "#B7B5C2",
+    "border": "#6F6D78"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#712BD2",
+    "foreground": "#FFFEFF",
+    "muted": "#FFFFFF",
+    "border": "#706B81"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F0EFF8",
+    "foreground": "#1A1922",
+    "muted": "#5B5964",
+    "border": "#92909D"
+   },
+   "onLight": {
+    "text": "#8242E7",
+    "mark": "#8242E7",
+    "fill": "#8242E7",
+    "onFill": "#F0EFF8"
+   },
+   "onDark": {
+    "text": "#965BFF",
+    "mark": "#8242E7",
+    "fill": "#8242E7",
+    "onFill": "#EDEBF8"
+   },
+   "onWhite": {
+    "text": "#8242E7",
+    "mark": "#8242E7",
+    "fill": "#8242E7",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#43631A",
+   "tones": {
+    "scheme": "dark",
+    "background": "#43631A",
+    "foreground": "#FFFFFF",
+    "muted": "#FFFFFF",
+    "border": "#68735E"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EEF2EA",
+    "foreground": "#181C14",
+    "muted": "#585C53",
+    "border": "#8F9489"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#141712",
+    "foreground": "#E9EFE4",
+    "muted": "#B3BAAF",
+    "border": "#6B7167"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#426218",
+    "foreground": "#FEFFFE",
+    "muted": "#FFFFFF",
+    "border": "#68735E"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#EDF2E9",
+    "foreground": "#171D13",
+    "muted": "#575C52",
+    "border": "#8E9588"
+   },
+   "onLight": {
+    "text": "#43631A",
+    "mark": "#43631A",
+    "fill": "#43631A",
+    "onFill": "#EEF2EA"
+   },
+   "onDark": {
+    "text": "#678941",
+    "mark": "#678941",
+    "fill": "#43631A",
+    "onFill": "#E9EFE4"
+   },
+   "onWhite": {
+    "text": "#43631A",
+    "mark": "#43631A",
+    "fill": "#43631A",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#E157B1",
+   "tones": {
+    "scheme": "light",
+    "background": "#E157B1",
+    "foreground": "#000000",
+    "muted": "#0E0208",
+    "border": "#A28A98"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F7EDF2",
+    "foreground": "#21171C",
+    "muted": "#63575D",
+    "border": "#9B8E95"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#1A1417",
+    "foreground": "#F6E8EF",
+    "muted": "#C0B3B9",
+    "border": "#776B71"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#ED62BC",
+    "foreground": "#060003",
+    "muted": "#22131D",
+    "border": "#A28A98"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#1A1417",
+    "foreground": "#F6E8EF",
+    "muted": "#C0B3B9",
+    "border": "#776B71"
+   },
+   "onLight": {
+    "text": "#BD3491",
+    "mark": "#BD3491",
+    "fill": "#E157B1",
+    "onFill": "#21171C"
+   },
+   "onDark": {
+    "text": "#E157B1",
+    "mark": "#E157B1",
+    "fill": "#E157B1",
+    "onFill": "#1A1417"
+   },
+   "onWhite": {
+    "text": "#C83F9B",
+    "mark": "#E157B1",
+    "fill": "#E157B1",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#19ED5C",
+   "tones": {
+    "scheme": "light",
+    "background": "#19ED5C",
+    "foreground": "#111E12",
+    "muted": "#3A493B",
+    "border": "#859886"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EBF3EB",
+    "foreground": "#151D15",
+    "muted": "#545D54",
+    "border": "#8B968B"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#131813",
+    "foreground": "#E5F0E5",
+    "muted": "#B0BBB0",
+    "border": "#687268"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#19ED5C",
+    "foreground": "#111E12",
+    "muted": "#3A493B",
+    "border": "#859886"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#131813",
+    "foreground": "#E5F0E5",
+    "muted": "#B0BBB0",
+    "border": "#687268"
+   },
+   "onLight": {
+    "text": "#007F2C",
+    "mark": "#007F2C",
+    "fill": "#19ED5C",
+    "onFill": "#151D15"
+   },
+   "onDark": {
+    "text": "#19ED5C",
+    "mark": "#19ED5C",
+    "fill": "#19ED5C",
+    "onFill": "#131813"
+   },
+   "onWhite": {
+    "text": "#008930",
+    "mark": "#008930",
+    "fill": "#19ED5C",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#4EA90B",
+   "tones": {
+    "scheme": "light",
+    "background": "#4EA90B",
+    "foreground": "#000000",
+    "muted": "#10190B",
+    "border": "#889883"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#ECF2EA",
+    "foreground": "#161D14",
+    "muted": "#565C53",
+    "border": "#8D958A"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#141712",
+    "foreground": "#E9EFE4",
+    "muted": "#B3BAAF",
+    "border": "#6B7167"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#4EA90B",
+    "foreground": "#000000",
+    "muted": "#10190B",
+    "border": "#889883"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#141712",
+    "foreground": "#E9EFE4",
+    "muted": "#B3BAAF",
+    "border": "#6B7167"
+   },
+   "onLight": {
+    "text": "#367D00",
+    "mark": "#367D00",
+    "fill": "#4EA90B",
+    "onFill": "#161D14"
+   },
+   "onDark": {
+    "text": "#4EA90B",
+    "mark": "#4EA90B",
+    "fill": "#4EA90B",
+    "onFill": "#141712"
+   },
+   "onWhite": {
+    "text": "#3B8700",
+    "mark": "#3B8700",
+    "fill": "#4EA90B",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#DAEAEE",
+   "tones": {
+    "scheme": "light",
+    "background": "#DAEAEE",
+    "foreground": "#0A1E22",
+    "muted": "#44585D",
+    "border": "#80979C"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EFF0F1",
+    "foreground": "#1B1B1B",
+    "muted": "#5A5A5A",
+    "border": "#929292"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#151616",
+    "foreground": "#EDEDED",
+    "muted": "#B7B7B7",
+    "border": "#6F6F6F"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#DAEAEE",
+    "foreground": "#0A1E22",
+    "muted": "#44585D",
+    "border": "#80979C"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#101819",
+    "foreground": "#E0F1F3",
+    "muted": "#ABBBBD",
+    "border": "#637274"
+   },
+   "onLight": {
+    "text": "#627074",
+    "mark": "#627074",
+    "fill": "#627074",
+    "onFill": "#EFF0F1"
+   },
+   "onDark": {
+    "text": "#DAEAEE",
+    "mark": "#DAEAEE",
+    "fill": "#DAEAEE",
+    "onFill": "#151616"
+   },
+   "onWhite": {
+    "text": "#6B797D",
+    "mark": "#6B797D",
+    "fill": "#6B797D",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#65B575",
+   "tones": {
+    "scheme": "light",
+    "background": "#65B575",
+    "foreground": "#0F1C12",
+    "muted": "#1B2A1E",
+    "border": "#849987"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EBF3EC",
+    "foreground": "#151D16",
+    "muted": "#545D55",
+    "border": "#8B968C"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#121813",
+    "foreground": "#E4F1E6",
+    "muted": "#AFBBB1",
+    "border": "#677269"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#65B575",
+    "foreground": "#0F1C12",
+    "muted": "#1B2A1E",
+    "border": "#849987"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#121813",
+    "foreground": "#E4F1E6",
+    "muted": "#AFBBB1",
+    "border": "#677269"
+   },
+   "onLight": {
+    "text": "#2B7D41",
+    "mark": "#2B7D41",
+    "fill": "#65B575",
+    "onFill": "#151D16"
+   },
+   "onDark": {
+    "text": "#65B575",
+    "mark": "#65B575",
+    "fill": "#65B575",
+    "onFill": "#121813"
+   },
+   "onWhite": {
+    "text": "#358649",
+    "mark": "#358649",
+    "fill": "#65B575",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#52C850",
+   "tones": {
+    "scheme": "light",
+    "background": "#52C850",
+    "foreground": "#121E11",
+    "muted": "#283427",
+    "border": "#869885"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EBF3EB",
+    "foreground": "#151D15",
+    "muted": "#545D54",
+    "border": "#8B968B"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#131713",
+    "foreground": "#E7F0E7",
+    "muted": "#B2BAB2",
+    "border": "#697169"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#52C850",
+    "foreground": "#121E11",
+    "muted": "#283427",
+    "border": "#869885"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#131713",
+    "foreground": "#E7F0E7",
+    "muted": "#B2BAB2",
+    "border": "#697169"
+   },
+   "onLight": {
+    "text": "#00800A",
+    "mark": "#00800A",
+    "fill": "#52C850",
+    "onFill": "#151D15"
+   },
+   "onDark": {
+    "text": "#52C850",
+    "mark": "#52C850",
+    "fill": "#52C850",
+    "onFill": "#131713"
+   },
+   "onWhite": {
+    "text": "#008A0C",
+    "mark": "#008A0C",
+    "fill": "#52C850",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#42FF6F",
+   "tones": {
+    "scheme": "light",
+    "background": "#42FF6F",
+    "foreground": "#111E12",
+    "muted": "#455446",
+    "border": "#859886"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EBF3EB",
+    "foreground": "#151D15",
+    "muted": "#545D54",
+    "border": "#8B968B"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#131813",
+    "foreground": "#E5F0E5",
+    "muted": "#B0BBB0",
+    "border": "#687268"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#42FF6F",
+    "foreground": "#111E12",
+    "muted": "#455446",
+    "border": "#859886"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#131813",
+    "foreground": "#E5F0E5",
+    "muted": "#B0BBB0",
+    "border": "#687268"
+   },
+   "onLight": {
+    "text": "#00802B",
+    "mark": "#00802B",
+    "fill": "#42FF6F",
+    "onFill": "#151D15"
+   },
+   "onDark": {
+    "text": "#42FF6F",
+    "mark": "#42FF6F",
+    "fill": "#42FF6F",
+    "onFill": "#131813"
+   },
+   "onWhite": {
+    "text": "#00892F",
+    "mark": "#00892F",
+    "fill": "#42FF6F",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#732602",
+   "tones": {
+    "scheme": "dark",
+    "background": "#732602",
+    "foreground": "#FFE7DE",
+    "muted": "#F4DDD3",
+    "border": "#81685F"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F8EEEA",
+    "foreground": "#221814",
+    "muted": "#645853",
+    "border": "#9C8F89"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#1B1412",
+    "foreground": "#F9E9E4",
+    "muted": "#C3B4AF",
+    "border": "#796B67"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#732602",
+    "foreground": "#FFE7DE",
+    "muted": "#F4DDD3",
+    "border": "#81685F"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F8EDEA",
+    "foreground": "#231815",
+    "muted": "#655754",
+    "border": "#9D8E8A"
+   },
+   "onLight": {
+    "text": "#732602",
+    "mark": "#732602",
+    "fill": "#732602",
+    "onFill": "#F8EEEA"
+   },
+   "onDark": {
+    "text": "#BC6849",
+    "mark": "#BC6849",
+    "fill": "#732602",
+    "onFill": "#F9E9E4"
+   },
+   "onWhite": {
+    "text": "#732602",
+    "mark": "#732602",
+    "fill": "#732602",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#9EAD79",
+   "tones": {
+    "scheme": "light",
+    "background": "#9EAD79",
+    "foreground": "#181D0D",
+    "muted": "#262B1A",
+    "border": "#8F967E"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EFF1EC",
+    "foreground": "#191B16",
+    "muted": "#595B56",
+    "border": "#91938C"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#151713",
+    "foreground": "#EAEFE6",
+    "muted": "#B5B9B1",
+    "border": "#6C7069"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#9EAD79",
+    "foreground": "#181D0D",
+    "muted": "#262B1A",
+    "border": "#8F967E"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#151711",
+    "foreground": "#EAEFE2",
+    "muted": "#B5B9AD",
+    "border": "#6D7165"
+   },
+   "onLight": {
+    "text": "#667342",
+    "mark": "#667342",
+    "fill": "#9EAD79",
+    "onFill": "#191B16"
+   },
+   "onDark": {
+    "text": "#9EAD79",
+    "mark": "#9EAD79",
+    "fill": "#9EAD79",
+    "onFill": "#151713"
+   },
+   "onWhite": {
+    "text": "#6F7C4B",
+    "mark": "#6F7C4B",
+    "fill": "#9EAD79",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#6CF884",
+   "tones": {
+    "scheme": "light",
+    "background": "#6CF884",
+    "foreground": "#111E12",
+    "muted": "#435345",
+    "border": "#859886"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EBF3EB",
+    "foreground": "#151D15",
+    "muted": "#545D54",
+    "border": "#8B968B"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#131813",
+    "foreground": "#E5F0E5",
+    "muted": "#B0BBB0",
+    "border": "#687268"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#6CF884",
+    "foreground": "#111E12",
+    "muted": "#435345",
+    "border": "#859886"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#131813",
+    "foreground": "#E5F0E5",
+    "muted": "#B0BBB0",
+    "border": "#687268"
+   },
+   "onLight": {
+    "text": "#007F2C",
+    "mark": "#007F2C",
+    "fill": "#6CF884",
+    "onFill": "#151D15"
+   },
+   "onDark": {
+    "text": "#6CF884",
+    "mark": "#6CF884",
+    "fill": "#6CF884",
+    "onFill": "#131813"
+   },
+   "onWhite": {
+    "text": "#008930",
+    "mark": "#008930",
+    "fill": "#6CF884",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#E02A13",
+   "tones": {
+    "scheme": "dark",
+    "background": "#E02A13",
+    "foreground": "#FFFFFF",
+    "muted": "#FFFFFF",
+    "border": "#826762"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F9EDEB",
+    "foreground": "#231715",
+    "muted": "#665754",
+    "border": "#9E8E8B"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#1B1413",
+    "foreground": "#F9E9E6",
+    "muted": "#C2B3B1",
+    "border": "#796B69"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#B21200",
+    "foreground": "#FFFEFE",
+    "muted": "#FFFFFF",
+    "border": "#826762"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F9EDEB",
+    "foreground": "#231715",
+    "muted": "#665754",
+    "border": "#9E8E8B"
+   },
+   "onLight": {
+    "text": "#D71D03",
+    "mark": "#E02A13",
+    "fill": "#E02A13",
+    "onFill": "#FFFFFF"
+   },
+   "onDark": {
+    "text": "#ED3923",
+    "mark": "#E02A13",
+    "fill": "#E02A13",
+    "onFill": "#FFFFFF"
+   },
+   "onWhite": {
+    "text": "#E02A13",
+    "mark": "#E02A13",
+    "fill": "#E02A13",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#6FA856",
+   "tones": {
+    "scheme": "light",
+    "background": "#6FA856",
+    "foreground": "#040C02",
+    "muted": "#141F10",
+    "border": "#889883"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#ECF2EA",
+    "foreground": "#161D14",
+    "muted": "#565C53",
+    "border": "#8D958A"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#141712",
+    "foreground": "#E9EFE4",
+    "muted": "#B3BAAF",
+    "border": "#6B7167"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#6FA856",
+    "foreground": "#040C02",
+    "muted": "#141F10",
+    "border": "#889883"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#141712",
+    "foreground": "#E9EFE4",
+    "muted": "#B3BAAF",
+    "border": "#6B7167"
+   },
+   "onLight": {
+    "text": "#447A28",
+    "mark": "#447A28",
+    "fill": "#6FA856",
+    "onFill": "#161D14"
+   },
+   "onDark": {
+    "text": "#6FA856",
+    "mark": "#6FA856",
+    "fill": "#6FA856",
+    "onFill": "#141712"
+   },
+   "onWhite": {
+    "text": "#4D8433",
+    "mark": "#4D8433",
+    "fill": "#6FA856",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#92C3BD",
+   "tones": {
+    "scheme": "light",
+    "background": "#92C3BD",
+    "foreground": "#071F1D",
+    "muted": "#253C39",
+    "border": "#7B9A96"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#ECF1F1",
+    "foreground": "#161C1C",
+    "muted": "#565B5C",
+    "border": "#8D9494"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#131716",
+    "foreground": "#E6EFED",
+    "muted": "#B1B9B7",
+    "border": "#69716F"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#92C3BD",
+    "foreground": "#071F1D",
+    "muted": "#253C39",
+    "border": "#7B9A96"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#101817",
+    "foreground": "#E0F1EF",
+    "muted": "#ABBBB9",
+    "border": "#637270"
+   },
+   "onLight": {
+    "text": "#477570",
+    "mark": "#477570",
+    "fill": "#92C3BD",
+    "onFill": "#161C1C"
+   },
+   "onDark": {
+    "text": "#92C3BD",
+    "mark": "#92C3BD",
+    "fill": "#92C3BD",
+    "onFill": "#131716"
+   },
+   "onWhite": {
+    "text": "#507F7A",
+    "mark": "#507F7A",
+    "fill": "#92C3BD",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#5531F8",
+   "tones": {
+    "scheme": "dark",
+    "background": "#5531F8",
+    "foreground": "#FFFFFF",
+    "muted": "#FFFFFF",
+    "border": "#6A6D83"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EEEFF9",
+    "foreground": "#191A24",
+    "muted": "#595965",
+    "border": "#90919F"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#15161C",
+    "foreground": "#EAECF9",
+    "muted": "#B4B7C3",
+    "border": "#6C6E79"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#522AF3",
+    "foreground": "#FEFFFF",
+    "muted": "#FFFFFF",
+    "border": "#6A6D83"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#EEEFF9",
+    "foreground": "#191A24",
+    "muted": "#595965",
+    "border": "#90919F"
+   },
+   "onLight": {
+    "text": "#5531F8",
+    "mark": "#5531F8",
+    "fill": "#5531F8",
+    "onFill": "#EEEFF9"
+   },
+   "onDark": {
+    "text": "#6F6CFF",
+    "mark": "#6F6CFF",
+    "fill": "#5531F8",
+    "onFill": "#EAECF9"
+   },
+   "onWhite": {
+    "text": "#5531F8",
+    "mark": "#5531F8",
+    "fill": "#5531F8",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#E34CF7",
+   "tones": {
+    "scheme": "light",
+    "background": "#E34CF7",
+    "foreground": "#000000",
+    "muted": "#180C19",
+    "border": "#9D8B9F"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F5EDF5",
+    "foreground": "#201720",
+    "muted": "#615761",
+    "border": "#998E99"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#191419",
+    "foreground": "#F4E9F4",
+    "muted": "#BEB3BE",
+    "border": "#756B75"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#E852FC",
+    "foreground": "#030004",
+    "muted": "#1F1321",
+    "border": "#9D8B9F"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#191419",
+    "foreground": "#F4E9F4",
+    "muted": "#BEB3BE",
+    "border": "#756B75"
+   },
+   "onLight": {
+    "text": "#BA12CE",
+    "mark": "#BA12CE",
+    "fill": "#E34CF7",
+    "onFill": "#201720"
+   },
+   "onDark": {
+    "text": "#E34CF7",
+    "mark": "#E34CF7",
+    "fill": "#E34CF7",
+    "onFill": "#191419"
+   },
+   "onWhite": {
+    "text": "#C527D9",
+    "mark": "#E34CF7",
+    "fill": "#E34CF7",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#C345EA",
+   "tones": {
+    "scheme": "light",
+    "background": "#C345EA",
+    "foreground": "#000000",
+    "muted": "#000000",
+    "border": "#9B8CA1"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F4EEF6",
+    "foreground": "#1E1820",
+    "muted": "#5F5862",
+    "border": "#978F9A"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#18141A",
+    "foreground": "#F2E9F6",
+    "muted": "#BCB4C0",
+    "border": "#736B77"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#D962FF",
+    "foreground": "#060109",
+    "muted": "#1F1523",
+    "border": "#9B8CA1"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#18141A",
+    "foreground": "#F2E9F6",
+    "muted": "#BCB4C0",
+    "border": "#736B77"
+   },
+   "onLight": {
+    "text": "#AE2AD4",
+    "mark": "#C345EA",
+    "fill": "#C345EA",
+    "onFill": "#000000"
+   },
+   "onDark": {
+    "text": "#C345EA",
+    "mark": "#C345EA",
+    "fill": "#C345EA",
+    "onFill": "#18141A"
+   },
+   "onWhite": {
+    "text": "#B838DE",
+    "mark": "#C345EA",
+    "fill": "#C345EA",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#0EBC41",
+   "tones": {
+    "scheme": "light",
+    "background": "#0EBC41",
+    "foreground": "#0E1B10",
+    "muted": "#1B291C",
+    "border": "#859886"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EBF3EB",
+    "foreground": "#151D15",
+    "muted": "#545D54",
+    "border": "#8B968B"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#131813",
+    "foreground": "#E5F0E5",
+    "muted": "#B0BBB0",
+    "border": "#687268"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#0EBC41",
+    "foreground": "#0E1B10",
+    "muted": "#1B291C",
+    "border": "#859886"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#131813",
+    "foreground": "#E5F0E5",
+    "muted": "#B0BBB0",
+    "border": "#687268"
+   },
+   "onLight": {
+    "text": "#008028",
+    "mark": "#008028",
+    "fill": "#0EBC41",
+    "onFill": "#151D15"
+   },
+   "onDark": {
+    "text": "#0EBC41",
+    "mark": "#0EBC41",
+    "fill": "#0EBC41",
+    "onFill": "#131813"
+   },
+   "onWhite": {
+    "text": "#00892B",
+    "mark": "#00892B",
+    "fill": "#0EBC41",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#8968AC",
+   "tones": {
+    "scheme": "light",
+    "background": "#8968AC",
+    "foreground": "#000000",
+    "muted": "#000000",
+    "border": "#978DA4"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F2EEF6",
+    "foreground": "#1D1921",
+    "muted": "#5D5862",
+    "border": "#95909A"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#17151A",
+    "foreground": "#EFEAF6",
+    "muted": "#B9B5C0",
+    "border": "#706D76"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#6A4A8B",
+    "foreground": "#FEFEFF",
+    "muted": "#FFFFFF",
+    "border": "#736A7F"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F2EEF7",
+    "foreground": "#1D1822",
+    "muted": "#5D5864",
+    "border": "#958F9C"
+   },
+   "onLight": {
+    "text": "#7F5FA2",
+    "mark": "#8968AC",
+    "fill": "#8968AC",
+    "onFill": "#000000"
+   },
+   "onDark": {
+    "text": "#9271B5",
+    "mark": "#8968AC",
+    "fill": "#8968AC",
+    "onFill": "#000000"
+   },
+   "onWhite": {
+    "text": "#8968AC",
+    "mark": "#8968AC",
+    "fill": "#8968AC",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#E9CC1B",
+   "tones": {
+    "scheme": "light",
+    "background": "#E9CC1B",
+    "foreground": "#1E1B0A",
+    "muted": "#494533",
+    "border": "#97937B"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F2F0E7",
+    "foreground": "#1D1B11",
+    "muted": "#5D5A50",
+    "border": "#959286"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#171610",
+    "foreground": "#EFEDE0",
+    "muted": "#BAB8AB",
+    "border": "#716F64"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#E9CC1B",
+    "foreground": "#1E1B0A",
+    "muted": "#494533",
+    "border": "#97937B"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#171610",
+    "foreground": "#EFEDE0",
+    "muted": "#BAB8AB",
+    "border": "#716F64"
+   },
+   "onLight": {
+    "text": "#7E6D00",
+    "mark": "#7E6D00",
+    "fill": "#E9CC1B",
+    "onFill": "#1D1B11"
+   },
+   "onDark": {
+    "text": "#E9CC1B",
+    "mark": "#E9CC1B",
+    "fill": "#E9CC1B",
+    "onFill": "#171610"
+   },
+   "onWhite": {
+    "text": "#897600",
+    "mark": "#897600",
+    "fill": "#E9CC1B",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#4412BE",
+   "tones": {
+    "scheme": "dark",
+    "background": "#4412BE",
+    "foreground": "#E9EBFF",
+    "muted": "#E2E4FA",
+    "border": "#6B6D83"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EEEFF9",
+    "foreground": "#191A24",
+    "muted": "#595965",
+    "border": "#90919F"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#15151B",
+    "foreground": "#EBEBF9",
+    "muted": "#B6B6C3",
+    "border": "#6D6D79"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#4412BE",
+    "foreground": "#E9EBFF",
+    "muted": "#E2E4FA",
+    "border": "#6B6D83"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#EEEFF9",
+    "foreground": "#191A24",
+    "muted": "#595965",
+    "border": "#90919F"
+   },
+   "onLight": {
+    "text": "#4412BE",
+    "mark": "#4412BE",
+    "fill": "#4412BE",
+    "onFill": "#EEEFF9"
+   },
+   "onDark": {
+    "text": "#7768FF",
+    "mark": "#7768FF",
+    "fill": "#4412BE",
+    "onFill": "#EBEBF9"
+   },
+   "onWhite": {
+    "text": "#4412BE",
+    "mark": "#4412BE",
+    "fill": "#4412BE",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#E99B05",
+   "tones": {
+    "scheme": "light",
+    "background": "#E99B05",
+    "foreground": "#23180A",
+    "muted": "#372B1D",
+    "border": "#A08F7B"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F6EFE7",
+    "foreground": "#201911",
+    "muted": "#62594F",
+    "border": "#9A9085"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#191510",
+    "foreground": "#F4EBE0",
+    "muted": "#BEB6AC",
+    "border": "#756D64"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#E99B05",
+    "foreground": "#23180A",
+    "muted": "#372B1D",
+    "border": "#A08F7B"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#191510",
+    "foreground": "#F4EBE0",
+    "muted": "#BEB6AC",
+    "border": "#756D64"
+   },
+   "onLight": {
+    "text": "#976200",
+    "mark": "#976200",
+    "fill": "#E99B05",
+    "onFill": "#201911"
+   },
+   "onDark": {
+    "text": "#E99B05",
+    "mark": "#E99B05",
+    "fill": "#E99B05",
+    "onFill": "#191510"
+   },
+   "onWhite": {
+    "text": "#A36B00",
+    "mark": "#A36B00",
+    "fill": "#E99B05",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#8CD0A0",
+   "tones": {
+    "scheme": "light",
+    "background": "#8CD0A0",
+    "foreground": "#0F1F14",
+    "muted": "#304135",
+    "border": "#839988"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EBF2ED",
+    "foreground": "#151D18",
+    "muted": "#555C57",
+    "border": "#8B958E"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#131714",
+    "foreground": "#E7EFE9",
+    "muted": "#B2BAB3",
+    "border": "#69716B"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#8CD0A0",
+    "foreground": "#0F1F14",
+    "muted": "#304135",
+    "border": "#839988"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#121813",
+    "foreground": "#E4F1E6",
+    "muted": "#AFBBB1",
+    "border": "#677269"
+   },
+   "onLight": {
+    "text": "#387A4F",
+    "mark": "#387A4F",
+    "fill": "#8CD0A0",
+    "onFill": "#151D18"
+   },
+   "onDark": {
+    "text": "#8CD0A0",
+    "mark": "#8CD0A0",
+    "fill": "#8CD0A0",
+    "onFill": "#131714"
+   },
+   "onWhite": {
+    "text": "#418458",
+    "mark": "#418458",
+    "fill": "#8CD0A0",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#554B7F",
+   "tones": {
+    "scheme": "dark",
+    "background": "#554B7F",
+    "foreground": "#F3F2FF",
+    "muted": "#FFFFFF",
+    "border": "#6E6B82"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F0EFF5",
+    "foreground": "#1B1A20",
+    "muted": "#5A5960",
+    "border": "#929199"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#16151A",
+    "foreground": "#EDEBF6",
+    "muted": "#B8B6C0",
+    "border": "#6F6D77"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#554B7F",
+    "foreground": "#F3F2FF",
+    "muted": "#FFFFFF",
+    "border": "#6E6B82"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F0EFF8",
+    "foreground": "#1A1922",
+    "muted": "#5B5964",
+    "border": "#92909D"
+   },
+   "onLight": {
+    "text": "#554B7F",
+    "mark": "#554B7F",
+    "fill": "#554B7F",
+    "onFill": "#F0EFF5"
+   },
+   "onDark": {
+    "text": "#8178AF",
+    "mark": "#8178AF",
+    "fill": "#554B7F",
+    "onFill": "#EDEBF6"
+   },
+   "onWhite": {
+    "text": "#554B7F",
+    "mark": "#554B7F",
+    "fill": "#554B7F",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#3F62D2",
+   "tones": {
+    "scheme": "dark",
+    "background": "#3F62D2",
+    "foreground": "#FFFFFF",
+    "muted": "#FFFFFF",
+    "border": "#656E84"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#ECF0F9",
+    "foreground": "#161A24",
+    "muted": "#565A65",
+    "border": "#8D929E"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#14161C",
+    "foreground": "#E8ECFA",
+    "muted": "#B3B7C4",
+    "border": "#6A6E7A"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#304FBE",
+    "foreground": "#FEFFFF",
+    "muted": "#FFFFFF",
+    "border": "#666E84"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#ECF0F9",
+    "foreground": "#161A24",
+    "muted": "#565A65",
+    "border": "#8D929E"
+   },
+   "onLight": {
+    "text": "#3F62D2",
+    "mark": "#3F62D2",
+    "fill": "#3F62D2",
+    "onFill": "#ECF0F9"
+   },
+   "onDark": {
+    "text": "#5278EA",
+    "mark": "#3F62D2",
+    "fill": "#3F62D2",
+    "onFill": "#E8ECFA"
+   },
+   "onWhite": {
+    "text": "#3F62D2",
+    "mark": "#3F62D2",
+    "fill": "#3F62D2",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#88A409",
+   "tones": {
+    "scheme": "light",
+    "background": "#88A409",
+    "foreground": "#060A00",
+    "muted": "#191D0D",
+    "border": "#8F967E"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EFF2E8",
+    "foreground": "#191C11",
+    "muted": "#595C50",
+    "border": "#909487"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#151711",
+    "foreground": "#EAEFE2",
+    "muted": "#B5B9AD",
+    "border": "#6D7165"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#88A409",
+    "foreground": "#060A00",
+    "muted": "#191D0D",
+    "border": "#8F967E"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#151711",
+    "foreground": "#EAEFE2",
+    "muted": "#B5B9AD",
+    "border": "#6D7165"
+   },
+   "onLight": {
+    "text": "#617600",
+    "mark": "#617600",
+    "fill": "#88A409",
+    "onFill": "#191C11"
+   },
+   "onDark": {
+    "text": "#88A409",
+    "mark": "#88A409",
+    "fill": "#88A409",
+    "onFill": "#151711"
+   },
+   "onWhite": {
+    "text": "#697F00",
+    "mark": "#697F00",
+    "fill": "#88A409",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#9BDDD4",
+   "tones": {
+    "scheme": "light",
+    "background": "#9BDDD4",
+    "foreground": "#081F1C",
+    "muted": "#344C49",
+    "border": "#7B9A95"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EBF2F1",
+    "foreground": "#151C1B",
+    "muted": "#545C5C",
+    "border": "#8B9593"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#131716",
+    "foreground": "#E6EFED",
+    "muted": "#B1B9B7",
+    "border": "#69716F"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#9BDDD4",
+    "foreground": "#081F1C",
+    "muted": "#344C49",
+    "border": "#7B9A95"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#101817",
+    "foreground": "#E0F1EF",
+    "muted": "#ABBBB9",
+    "border": "#637270"
+   },
+   "onLight": {
+    "text": "#377871",
+    "mark": "#377871",
+    "fill": "#9BDDD4",
+    "onFill": "#151C1B"
+   },
+   "onDark": {
+    "text": "#9BDDD4",
+    "mark": "#9BDDD4",
+    "fill": "#9BDDD4",
+    "onFill": "#131716"
+   },
+   "onWhite": {
+    "text": "#41817A",
+    "mark": "#41817A",
+    "fill": "#9BDDD4",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#6FAF23",
+   "tones": {
+    "scheme": "light",
+    "background": "#6FAF23",
+    "foreground": "#0C1406",
+    "muted": "#1B2314",
+    "border": "#8A9781"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EDF2E9",
+    "foreground": "#171D13",
+    "muted": "#575C52",
+    "border": "#8E9588"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#141712",
+    "foreground": "#E9EFE4",
+    "muted": "#B3BAAF",
+    "border": "#6B7167"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#6FAF23",
+    "foreground": "#0C1406",
+    "muted": "#1B2314",
+    "border": "#8A9781"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#141712",
+    "foreground": "#E9EFE4",
+    "muted": "#B3BAAF",
+    "border": "#6B7167"
+   },
+   "onLight": {
+    "text": "#497A00",
+    "mark": "#497A00",
+    "fill": "#6FAF23",
+    "onFill": "#171D13"
+   },
+   "onDark": {
+    "text": "#6FAF23",
+    "mark": "#6FAF23",
+    "fill": "#6FAF23",
+    "onFill": "#141712"
+   },
+   "onWhite": {
+    "text": "#4F8400",
+    "mark": "#4F8400",
+    "fill": "#6FAF23",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#4DCA26",
+   "tones": {
+    "scheme": "light",
+    "background": "#4DCA26",
+    "foreground": "#131E11",
+    "muted": "#293526",
+    "border": "#879884"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#ECF2EA",
+    "foreground": "#161D14",
+    "muted": "#565C53",
+    "border": "#8D958A"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#131712",
+    "foreground": "#E7F0E5",
+    "muted": "#B2BAB0",
+    "border": "#6A7168"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#4DCA26",
+    "foreground": "#131E11",
+    "muted": "#293526",
+    "border": "#879884"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#131712",
+    "foreground": "#E7F0E5",
+    "muted": "#B2BAB0",
+    "border": "#6A7168"
+   },
+   "onLight": {
+    "text": "#257E00",
+    "mark": "#257E00",
+    "fill": "#4DCA26",
+    "onFill": "#161D14"
+   },
+   "onDark": {
+    "text": "#4DCA26",
+    "mark": "#4DCA26",
+    "fill": "#4DCA26",
+    "onFill": "#131712"
+   },
+   "onWhite": {
+    "text": "#288800",
+    "mark": "#288800",
+    "fill": "#4DCA26",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#A35B4D",
+   "tones": {
+    "scheme": "dark",
+    "background": "#A35B4D",
+    "foreground": "#FFFFFF",
+    "muted": "#FFFFFF",
+    "border": "#826862"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F7EEEC",
+    "foreground": "#211816",
+    "muted": "#635855",
+    "border": "#9B8F8C"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#1A1413",
+    "foreground": "#F7E9E7",
+    "muted": "#C1B4B2",
+    "border": "#776C6A"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#894437",
+    "foreground": "#FFFDFC",
+    "muted": "#FFFFFF",
+    "border": "#826862"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F9EDEB",
+    "foreground": "#231715",
+    "muted": "#665754",
+    "border": "#9E8E8B"
+   },
+   "onLight": {
+    "text": "#A15A4C",
+    "mark": "#A35B4D",
+    "fill": "#A35B4D",
+    "onFill": "#FFFFFF"
+   },
+   "onDark": {
+    "text": "#B46B5C",
+    "mark": "#A35B4D",
+    "fill": "#A35B4D",
+    "onFill": "#FFFFFF"
+   },
+   "onWhite": {
+    "text": "#A35B4D",
+    "mark": "#A35B4D",
+    "fill": "#A35B4D",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#A04448",
+   "tones": {
+    "scheme": "dark",
+    "background": "#A04448",
+    "foreground": "#FFFFFF",
+    "muted": "#FFFFFF",
+    "border": "#826766"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F8EDED",
+    "foreground": "#221718",
+    "muted": "#655757",
+    "border": "#9D8E8E"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#1B1414",
+    "foreground": "#F8E8E8",
+    "muted": "#C2B3B3",
+    "border": "#796B6B"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#963B40",
+    "foreground": "#FFFFFE",
+    "muted": "#FFFFFF",
+    "border": "#826766"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F9EDEC",
+    "foreground": "#231716",
+    "muted": "#655756",
+    "border": "#9E8E8C"
+   },
+   "onLight": {
+    "text": "#A04448",
+    "mark": "#A04448",
+    "fill": "#A04448",
+    "onFill": "#F8EDED"
+   },
+   "onDark": {
+    "text": "#C26264",
+    "mark": "#C26264",
+    "fill": "#A04448",
+    "onFill": "#F8E8E8"
+   },
+   "onWhite": {
+    "text": "#A04448",
+    "mark": "#A04448",
+    "fill": "#A04448",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#CF1B07",
+   "tones": {
+    "scheme": "dark",
+    "background": "#CF1B07",
+    "foreground": "#FFFFFF",
+    "muted": "#FFFFFF",
+    "border": "#826763"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F9EDEB",
+    "foreground": "#231715",
+    "muted": "#665754",
+    "border": "#9E8E8B"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#1B1413",
+    "foreground": "#F9E9E6",
+    "muted": "#C2B3B1",
+    "border": "#796B69"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#B30E00",
+    "foreground": "#FFFEFE",
+    "muted": "#FFFFFF",
+    "border": "#826763"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F9EDEB",
+    "foreground": "#231715",
+    "muted": "#665754",
+    "border": "#9E8E8B"
+   },
+   "onLight": {
+    "text": "#CF1B07",
+    "mark": "#CF1B07",
+    "fill": "#CF1B07",
+    "onFill": "#F9EDEB"
+   },
+   "onDark": {
+    "text": "#EA3E2A",
+    "mark": "#CF1B07",
+    "fill": "#CF1B07",
+    "onFill": "#F9E9E6"
+   },
+   "onWhite": {
+    "text": "#CF1B07",
+    "mark": "#CF1B07",
+    "fill": "#CF1B07",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#671CBA",
+   "tones": {
+    "scheme": "dark",
+    "background": "#671CBA",
+    "foreground": "#EFE9FF",
+    "muted": "#F8F6FF",
+    "border": "#716B81"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F1EEF8",
+    "foreground": "#1C1923",
+    "muted": "#5C5865",
+    "border": "#94909D"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#17151B",
+    "foreground": "#EFEAF8",
+    "muted": "#B9B5C2",
+    "border": "#706C78"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#671CBA",
+    "foreground": "#EFE9FF",
+    "muted": "#F8F6FF",
+    "border": "#716B81"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F1EEF8",
+    "foreground": "#1C1923",
+    "muted": "#5C5865",
+    "border": "#94909D"
+   },
+   "onLight": {
+    "text": "#671CBA",
+    "mark": "#671CBA",
+    "fill": "#671CBA",
+    "onFill": "#F1EEF8"
+   },
+   "onDark": {
+    "text": "#985DF6",
+    "mark": "#985DF6",
+    "fill": "#671CBA",
+    "onFill": "#EFEAF8"
+   },
+   "onWhite": {
+    "text": "#671CBA",
+    "mark": "#671CBA",
+    "fill": "#671CBA",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#4784D1",
+   "tones": {
+    "scheme": "light",
+    "background": "#4784D1",
+    "foreground": "#000000",
+    "muted": "#000000",
+    "border": "#8494A8"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EAF1F9",
+    "foreground": "#141B24",
+    "muted": "#535B65",
+    "border": "#8A939E"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#12161C",
+    "foreground": "#E5EEFB",
+    "muted": "#B0B8C5",
+    "border": "#686F7B"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#5B98E7",
+    "foreground": "#000209",
+    "muted": "#0F1826",
+    "border": "#8494A8"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#12161C",
+    "foreground": "#E5EEFB",
+    "muted": "#B0B8C5",
+    "border": "#686F7B"
+   },
+   "onLight": {
+    "text": "#326EBA",
+    "mark": "#4784D1",
+    "fill": "#4784D1",
+    "onFill": "#141B24"
+   },
+   "onDark": {
+    "text": "#4784D1",
+    "mark": "#4784D1",
+    "fill": "#4784D1",
+    "onFill": "#12161C"
+   },
+   "onWhite": {
+    "text": "#3B78C3",
+    "mark": "#4784D1",
+    "fill": "#4784D1",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#64F7FC",
+   "tones": {
+    "scheme": "light",
+    "background": "#64F7FC",
+    "foreground": "#071F20",
+    "muted": "#3E5658",
+    "border": "#7A999A"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#E7F3F3",
+    "foreground": "#101D1E",
+    "muted": "#4F5D5E",
+    "border": "#859696"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#101818",
+    "foreground": "#E0F1F1",
+    "muted": "#ABBBBB",
+    "border": "#637272"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#64F7FC",
+    "foreground": "#071F20",
+    "muted": "#3E5658",
+    "border": "#7A999A"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#101818",
+    "foreground": "#E0F1F1",
+    "muted": "#ABBBBB",
+    "border": "#637272"
+   },
+   "onLight": {
+    "text": "#007A7E",
+    "mark": "#007A7E",
+    "fill": "#64F7FC",
+    "onFill": "#101D1E"
+   },
+   "onDark": {
+    "text": "#64F7FC",
+    "mark": "#64F7FC",
+    "fill": "#64F7FC",
+    "onFill": "#101818"
+   },
+   "onWhite": {
+    "text": "#008488",
+    "mark": "#008488",
+    "fill": "#64F7FC",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#F9F32B",
+   "tones": {
+    "scheme": "light",
+    "background": "#F9F32B",
+    "foreground": "#1C1C0A",
+    "muted": "#5A5947",
+    "border": "#94947C"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F1F1E7",
+    "foreground": "#1C1B10",
+    "muted": "#5C5B4F",
+    "border": "#939385"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#161610",
+    "foreground": "#EEEEE1",
+    "muted": "#B8B8AC",
+    "border": "#6F7064"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#F9F32B",
+    "foreground": "#1C1C0A",
+    "muted": "#5A5947",
+    "border": "#94947C"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#161610",
+    "foreground": "#EEEEE1",
+    "muted": "#B8B8AC",
+    "border": "#6F7064"
+   },
+   "onLight": {
+    "text": "#747100",
+    "mark": "#747100",
+    "fill": "#F9F32B",
+    "onFill": "#1C1B10"
+   },
+   "onDark": {
+    "text": "#F9F32B",
+    "mark": "#F9F32B",
+    "fill": "#F9F32B",
+    "onFill": "#161610"
+   },
+   "onWhite": {
+    "text": "#7D7A00",
+    "mark": "#7D7A00",
+    "fill": "#F9F32B",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#366E8E",
+   "tones": {
+    "scheme": "dark",
+    "background": "#366E8E",
+    "foreground": "#FFFFFF",
+    "muted": "#FFFFFF",
+    "border": "#5C7281"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EBF1F5",
+    "foreground": "#151C20",
+    "muted": "#545B60",
+    "border": "#8B9499"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#131719",
+    "foreground": "#E6EEF3",
+    "muted": "#B1B9BD",
+    "border": "#687074"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#255E7D",
+    "foreground": "#FEFEFF",
+    "muted": "#FFFFFF",
+    "border": "#5B7281"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#E8F2F8",
+    "foreground": "#111C23",
+    "muted": "#505C64",
+    "border": "#87959D"
+   },
+   "onLight": {
+    "text": "#366E8E",
+    "mark": "#366E8E",
+    "fill": "#366E8E",
+    "onFill": "#EBF1F5"
+   },
+   "onDark": {
+    "text": "#4E86A7",
+    "mark": "#366E8E",
+    "fill": "#366E8E",
+    "onFill": "#E6EEF3"
+   },
+   "onWhite": {
+    "text": "#366E8E",
+    "mark": "#366E8E",
+    "fill": "#366E8E",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#1D2495",
+   "tones": {
+    "scheme": "dark",
+    "background": "#1D2495",
+    "foreground": "#E6ECFF",
+    "muted": "#CBD2E7",
+    "border": "#676E84"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EDF0F9",
+    "foreground": "#171A23",
+    "muted": "#575A66",
+    "border": "#8E929E"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#14161C",
+    "foreground": "#E8ECFA",
+    "muted": "#B3B7C4",
+    "border": "#6A6E7A"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#1D2495",
+    "foreground": "#E6ECFF",
+    "muted": "#CBD2E7",
+    "border": "#676E84"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#EDF0F9",
+    "foreground": "#171A23",
+    "muted": "#575A66",
+    "border": "#8E929E"
+   },
+   "onLight": {
+    "text": "#1D2495",
+    "mark": "#1D2495",
+    "fill": "#1D2495",
+    "onFill": "#EDF0F9"
+   },
+   "onDark": {
+    "text": "#5A76EC",
+    "mark": "#5A76EC",
+    "fill": "#1D2495",
+    "onFill": "#E8ECFA"
+   },
+   "onWhite": {
+    "text": "#1D2495",
+    "mark": "#1D2495",
+    "fill": "#1D2495",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#0A2CF0",
+   "tones": {
+    "scheme": "dark",
+    "background": "#0A2CF0",
+    "foreground": "#E9F1FF",
+    "muted": "#FFFFFF",
+    "border": "#656F84"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#ECF0F9",
+    "foreground": "#161A24",
+    "muted": "#565A65",
+    "border": "#8D929E"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#13161C",
+    "foreground": "#E6EDFA",
+    "muted": "#B1B8C4",
+    "border": "#696F7A"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#0A2CF0",
+    "foreground": "#E9F1FF",
+    "muted": "#FFFFFF",
+    "border": "#656F84"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#ECF0F9",
+    "foreground": "#161A24",
+    "muted": "#565A65",
+    "border": "#8D929E"
+   },
+   "onLight": {
+    "text": "#0A2CF0",
+    "mark": "#0A2CF0",
+    "fill": "#0A2CF0",
+    "onFill": "#ECF0F9"
+   },
+   "onDark": {
+    "text": "#4176FF",
+    "mark": "#4176FF",
+    "fill": "#0A2CF0",
+    "onFill": "#E6EDFA"
+   },
+   "onWhite": {
+    "text": "#0A2CF0",
+    "mark": "#0A2CF0",
+    "fill": "#0A2CF0",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#4ADB8F",
+   "tones": {
+    "scheme": "light",
+    "background": "#4ADB8F",
+    "foreground": "#0E1F15",
+    "muted": "#314237",
+    "border": "#829989"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#EAF3EC",
+    "foreground": "#141D16",
+    "muted": "#535D55",
+    "border": "#8A968C"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#121814",
+    "foreground": "#E4F1E8",
+    "muted": "#AFBBB3",
+    "border": "#67726A"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#4ADB8F",
+    "foreground": "#0E1F15",
+    "muted": "#314237",
+    "border": "#829989"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#121814",
+    "foreground": "#E4F1E8",
+    "muted": "#AFBBB3",
+    "border": "#67726A"
+   },
+   "onLight": {
+    "text": "#007E4A",
+    "mark": "#007E4A",
+    "fill": "#4ADB8F",
+    "onFill": "#141D16"
+   },
+   "onDark": {
+    "text": "#4ADB8F",
+    "mark": "#4ADB8F",
+    "fill": "#4ADB8F",
+    "onFill": "#121814"
+   },
+   "onWhite": {
+    "text": "#008850",
+    "mark": "#008850",
+    "fill": "#4ADB8F",
+    "onFill": "#000000"
+   }
+  },
+  {
+   "colour": "#AE13A2",
+   "tones": {
+    "scheme": "dark",
+    "background": "#AE13A2",
+    "foreground": "#FFFFFF",
+    "muted": "#FFFFFF",
+    "border": "#7B6778"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F6EDF4",
+    "foreground": "#20171F",
+    "muted": "#625760",
+    "border": "#9A8E97"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#191418",
+    "foreground": "#F4E9F2",
+    "muted": "#BEB4BC",
+    "border": "#756B73"
+   },
+   "own": {
+    "scheme": "dark",
+    "background": "#A10096",
+    "foreground": "#FFFDFF",
+    "muted": "#FFFFFF",
+    "border": "#7B6778"
+   },
+   "counterpart": {
+    "scheme": "light",
+    "background": "#F6EDF4",
+    "foreground": "#20171F",
+    "muted": "#625760",
+    "border": "#9A8E97"
+   },
+   "onLight": {
+    "text": "#AE13A2",
+    "mark": "#AE13A2",
+    "fill": "#AE13A2",
+    "onFill": "#F6EDF4"
+   },
+   "onDark": {
+    "text": "#D140C2",
+    "mark": "#D140C2",
+    "fill": "#AE13A2",
+    "onFill": "#F4E9F2"
+   },
+   "onWhite": {
+    "text": "#AE13A2",
+    "mark": "#AE13A2",
+    "fill": "#AE13A2",
+    "onFill": "#FFFFFF"
+   }
+  },
+  {
+   "colour": "#EA7E99",
+   "tones": {
+    "scheme": "light",
+    "background": "#EA7E99",
+    "foreground": "#1F0E12",
+    "muted": "#301D21",
+    "border": "#A68A8F"
+   },
+   "light": {
+    "scheme": "light",
+    "background": "#F8EDEF",
+    "foreground": "#221719",
+    "muted": "#645759",
+    "border": "#9D8E91"
+   },
+   "dark": {
+    "scheme": "dark",
+    "background": "#1B1415",
+    "foreground": "#F8E8EA",
+    "muted": "#C2B3B5",
+    "border": "#786B6C"
+   },
+   "own": {
+    "scheme": "light",
+    "background": "#EA7E99",
+    "foreground": "#1F0E12",
+    "muted": "#301D21",
+    "border": "#A68A8F"
+   },
+   "counterpart": {
+    "scheme": "dark",
+    "background": "#1B1415",
+    "foreground": "#F8E8EA",
+    "muted": "#C2B3B5",
+    "border": "#786B6C"
+   },
+   "onLight": {
+    "text": "#B14B68",
+    "mark": "#B14B68",
+    "fill": "#EA7E99",
+    "onFill": "#221719"
+   },
+   "onDark": {
+    "text": "#EA7E99",
+    "mark": "#EA7E99",
+    "fill": "#EA7E99",
+    "onFill": "#1B1415"
+   },
+   "onWhite": {
+    "text": "#BB5571",
+    "mark": "#BB5571",
+    "fill": "#EA7E99",
+    "onFill": "#000000"
+   }
+  }
+ ]
+}

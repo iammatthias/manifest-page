@@ -1,0 +1,11 @@
+{
+  "description": "HTML inside code stays text",
+  "constructs": [
+    "fenced-code",
+    "inline-code",
+    "code-literal"
+  ],
+  "markdown": "```html\n<script>alert(1)</script>\n<!-- c -->\n```\n\nInline `<b>bold</b>`.\n",
+  "assets": [],
+  "html": "<pre><code data-language=\"html\">&lt;script&gt;alert(1)&lt;/script&gt;\n&lt;!-- c --&gt;\n</code></pre><p>Inline <code>&lt;b&gt;bold&lt;/b&gt;</code>.</p>"
+}

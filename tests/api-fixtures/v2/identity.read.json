@@ -1,0 +1,58 @@
+{
+  "operation": "identity.read",
+  "format": 2,
+  "cases": [
+    {
+      "name": "reads the value’s copy state and the heads that lack their proof here",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "identity.read",
+        "requestId": "f0615915-e1d4-4342-b968-7f839c569ab9",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "identity.read",
+        "requestId": "f0615915-e1d4-4342-b968-7f839c569ab9",
+        "ok": true,
+        "data": {
+          "passkey": "current",
+          "unread": null,
+          "publications": 1,
+          "unsigned": []
+        }
+      }
+    },
+    {
+      "name": "says why the copy is ahead",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "identity.read",
+        "requestId": "ca00a79d-939a-4f14-bf3b-b5d61c54ca51",
+        "params": {
+          "projectId": "10f889d3-8e08-4a7a-80cd-a7397cca3060"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "identity.read",
+        "requestId": "ca00a79d-939a-4f14-bf3b-b5d61c54ca51",
+        "ok": true,
+        "data": {
+          "passkey": "ahead",
+          "unread": "unreadable",
+          "publications": 1,
+          "unsigned": [
+            "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao"
+          ]
+        }
+      }
+    }
+  ]
+}

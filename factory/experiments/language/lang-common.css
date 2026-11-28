@@ -1,0 +1,158 @@
+/*
+ * What all three languages share (languages.ts, COMMON). build.ts puts this file and the language's own
+ * file together inside `@layer language` and `@scope ([data-lang="n"]) to (.mp-pub > *)`, so nothing here
+ * reaches the words or the look inside a publication. The part after the face marker below is scoped
+ * without that limit: it is the frame a language puts round a publication (its border, corners, the size
+ * of its arch), never its look. Each language sets the --L-* values on :scope.
+ */
+
+/* ---------- a sheet, a menu and the tool pill are the ground, lit as a bar is ---------- */
+
+:scope {
+  --mp-raised: var(--mp-ground);
+  --mp-radius-card: var(--L-box);
+  --mp-radius-dialog: var(--L-box);
+  --mp-radius-field: var(--L-field);
+  --mp-radius-m: var(--mp-radius-button);
+  --mp-radius-s: var(--mp-radius-button);
+}
+
+.mp-dialog,
+.mp-menu,
+.mp-popover,
+.mp-corner-note,
+.mp-pill,
+.mp-pill-note {
+  --mp-depth: 1;
+  /* It floats over what it does not know, as the tool pill does: the stronger pair. */
+  --mp-well-lit: var(--mp-float-lit);
+  --mp-well-lit-edge: var(--mp-float-lit-edge);
+  --mp-well-shade-edge: var(--mp-float-shade-edge);
+  /* RECIPE */
+}
+
+/* In the dark scheme the product's scrim is the ground's own colour and dims nothing; here it is black at half strength. */
+.s-scrim {
+  background: light-dark(rgb(26 24 21 / 0.36), rgb(0 0 0 / 0.5));
+}
+
+/* A part in a sheet or a menu takes its own light and shadow, not the sheet's. */
+:is(.mp-dialog, .mp-menu, .mp-popover, .mp-pill) > * {
+  --mp-well-lit: initial;
+  --mp-well-lit-edge: initial;
+  --mp-well-shade-edge: initial;
+}
+
+textarea.mp-input {
+  border-radius: var(--L-box);
+}
+
+/* ---------- no line in the chrome: space does that work ---------- */
+
+.mp-menu-separator {
+  height: 0;
+  margin: 8px 0;
+  background: none;
+}
+
+.mp-pill-divider {
+  width: 0;
+  margin-inline: 4px;
+  background: none;
+}
+
+/* ---------- one icon size and one stroke (a language may set a second size for an icon beside text) ---------- */
+
+.mp-icon {
+  width: var(--L-icon);
+  height: var(--L-icon);
+}
+
+:is(.mp-notice > .mp-icon, .mp-choice-label .mp-icon, .mp-field-error .mp-icon, .mp-disclosure > summary .mp-icon, .mp-menu-item > .mp-icon, .mp-pub-signature > .mp-icon),
+.mp-corner-control .mp-icon[data-icon='caret'] {
+  width: var(--L-icon-text, var(--L-icon));
+  height: var(--L-icon-text, var(--L-icon));
+}
+
+/* ---------- one arch size ---------- */
+
+.mp-lockup > .mp-mark,
+.mp-corner-button > .mp-mark {
+  width: var(--L-mark);
+  height: var(--L-mark);
+}
+
+/* ---------- type: the language's scale through the kit's own tokens ---------- */
+
+:scope {
+  --mp-text-caption: var(--L-caption);
+  --mp-text-small: var(--L-text);
+  --mp-text-body: var(--L-writing);
+  --mp-text-heading: var(--L-heading);
+  --mp-text-title: var(--L-title);
+}
+
+.mp-dialog {
+  font-size: var(--L-text);
+}
+
+.mp-dialog-title {
+  margin-bottom: var(--L-gap);
+}
+
+:is([data-site]) h1,
+.doc h1,
+.doc.home h1 {
+  font-size: var(--L-title);
+}
+
+.doc-lead {
+  font-size: var(--L-lead, var(--L-text));
+}
+
+.prose {
+  font-size: var(--L-writing);
+}
+
+.prose h2 {
+  font-size: var(--L-writing);
+}
+
+/* Code is set at the size of the text around it, so it adds no size to the scale. */
+:is(.prose, .mp-prose) code {
+  font-size: 1em;
+}
+
+.mp-label,
+.mp-choices > legend,
+.mp-fieldset > legend {
+  font-size: var(--L-caption);
+}
+
+/* The colour swatch beside the accent's hex code: its colour is its edge, with no line. */
+.colour > input[type='color'] {
+  border-color: transparent;
+}
+
+/* Three weights: 400, 500 for labels, 650 for a primary label, a doc's heading and bold words. */
+.prose :is(h2, h3, th, strong, b),
+.doc-group-label {
+  font-weight: 650;
+}
+
+/* ---- face ---- */
+
+/* A publication is never framed by a card of ours. */
+.mp-pub:is([data-size='card'], [data-size='strip']) {
+  border-color: transparent;
+  border-radius: var(--L-box);
+}
+
+.mp-pub[data-size='strip'] {
+  border-radius: var(--L-strip, var(--mp-radius-button));
+}
+
+/* Its arch at the language's one size: --mk is the arch, the box is a sixth larger (publication.css). */
+.mp-pub:is([data-size='strip'], [data-size='card']:not([data-mini])) .mp-pub-masthead .mp-mark {
+  --mk: calc(var(--L-mark) * 0.83);
+}

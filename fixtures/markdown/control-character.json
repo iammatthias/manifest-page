@@ -1,0 +1,21 @@
+{
+  "description": "A C0 control character in text",
+  "constructs": [
+    "control-character"
+  ],
+  "markdown": "a\u0007b\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "invalid-character",
+      "start": [
+        1,
+        1
+      ],
+      "end": [
+        1,
+        4
+      ]
+    }
+  ]
+}

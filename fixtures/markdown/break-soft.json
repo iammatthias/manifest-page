@@ -1,0 +1,9 @@
+{
+  "description": "A soft break stays a line feed",
+  "constructs": [
+    "soft-break"
+  ],
+  "markdown": "line one\nline two\n",
+  "assets": [],
+  "html": "<p>line one\nline two</p>"
+}

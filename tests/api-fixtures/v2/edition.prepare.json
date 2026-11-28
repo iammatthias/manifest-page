@@ -1,0 +1,619 @@
+{
+  "operation": "edition.prepare",
+  "format": 2,
+  "cases": [
+    {
+      "name": "freezes the draft as the next edition; the ceremony signs its head with the identity key and writes the value",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "ef0d6312-f95b-4428-9f20-6e866d2ad773",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "draftId": "2cd42f01-2a20-49ce-9c25-3e0e4076840b",
+          "expectedRevision": 0,
+          "includeSource": false,
+          "outputFormat": "url"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "ef0d6312-f95b-4428-9f20-6e866d2ad773",
+        "ok": true,
+        "data": {
+          "preparationId": "xTN34EXs9zwFN0NpdQPV6wtLNcktCBvEMTEh3g2A0KE",
+          "headHash": "UEJ01NHtMVJROZ7wKn7msL7nTS2r9mV8n_3Ztlgp97g",
+          "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+          "editionId": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU",
+          "sequence": 1,
+          "revision": 1,
+          "outputFormat": "url",
+          "estimatedUrlCharacters": 1309,
+          "estimatedCompressedBytes": 957,
+          "canonicalLinkBytes": 3398,
+          "requiresInteraction": true,
+          "state": "ready",
+          "preview": {
+            "verification": "unsigned-preparation",
+            "head": {
+              "v": 2,
+              "kind": "head",
+              "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+              "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+              "publicationHash": "k1q8INacXoBnSP71z1BpHWaNasdY13TaJHyYbut1o0c",
+              "revision": 1,
+              "size": 1,
+              "root": "DKBFgfxhFKbR4USo3Tx908f-p2H7nFBSmsoO6qo9usY",
+              "createdAt": "2026-11-21T10:00:08.000Z"
+            },
+            "records": [
+              {
+                "hash": "k1q8INacXoBnSP71z1BpHWaNasdY13TaJHyYbut1o0c",
+                "record": {
+                  "v": 2,
+                  "kind": "publication",
+                  "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+                  "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+                  "seed": "iUYZxsIwU_8qkY_hF79EddRecA2bOoiYIuF8kbZz-js",
+                  "revision": 1,
+                  "previous": null,
+                  "title": "Field Notes",
+                  "description": "A zine about walking.",
+                  "branding": {
+                    "version": 1,
+                    "palette": "night",
+                    "typeface": "mono",
+                    "layout": "folio",
+                    "accent": "#6102A7",
+                    "publisherMark": true
+                  }
+                }
+              },
+              {
+                "hash": "aAkqAAiUYHeFLcuCenZurmbYRfqn87ggAZ3-R2SA22U",
+                "record": {
+                  "v": 1,
+                  "kind": "document",
+                  "mediaType": "text/html",
+                  "policy": "manifest-html/1",
+                  "html": "<h1 id=\"zine-issue-one\">Issue one</h1><p>We walked to the river.</p>"
+                }
+              },
+              {
+                "hash": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU",
+                "record": {
+                  "v": 1,
+                  "kind": "edition",
+                  "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+                  "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+                  "sequence": 1,
+                  "previous": null,
+                  "title": "Issue one",
+                  "createdAt": "2026-11-21T10:00:08.000Z",
+                  "publicationHash": "k1q8INacXoBnSP71z1BpHWaNasdY13TaJHyYbut1o0c",
+                  "documentHash": "aAkqAAiUYHeFLcuCenZurmbYRfqn87ggAZ3-R2SA22U",
+                  "assetHashes": [],
+                  "sourceHash": null
+                }
+              }
+            ],
+            "selectedEditionId": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU"
+          },
+          "diagnostics": [],
+          "ceremony": {
+            "ceremonyId": "1znK3hUQa_u6eiHAxFd56g",
+            "kind": "publish",
+            "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+            "credentialId": "s64WJoAtmyj2RK_gfofIwg",
+            "challenge": "Hju6mPQmkTJXpBQmV_kwEq99KMOWzQOLQ8UytkumGZ0",
+            "input": {
+              "purpose": "publication-head",
+              "commitmentHash": "U4uNnYny1cVYFxtZhoF48j9r-Np1Hphfw9PxPbNyLPU",
+              "keyId": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+              "nonce": "P1d3QGJEntW23LNrkrKijlHvhvWkL0fMwOjO1ALnk0w"
+            },
+            "write": {
+              "session": "lNdmZ81Qnp4FggRnsOcvUw",
+              "previous": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "stream": "a4lYtUhCofFkM0vDyU7Wxu-npBkYGBf-7cl5wZAJd_23798ZJRQbT7axIaRPtjAHbF4nptagO1vjm8v6B3XtJw59P9nKlAr2QSrYBxEKTrHM0-wmPOgO3t5c_PCYatW6BkHT8OuLnyy4fLdlKZdYV4SCHnv2nqStqY23N239tSD0ZkOPkpvHLTGHX2pXfFJVv187kgkPze-Mje3NjIxQF3Q4ROw42c1-sp0zXdnM0MDI0TwVHASp4PD6mgIKG8ZSRwVQIoG2mcoTc7KBhYheNlJkfYtQWPRvaQS3XteNJRM2bnS22XNaPTfZYa7hYf0JUhN6ghUOropQYL7n1dL3fO0BiRXldUvmRx4y2XR9a9JBVuW1LVXK_x0z7zNGKHS6SR47ZBD8X2ti_0Px_S6lV-IKeGdbdcxQelgzcVvxL-tst8xUYCHplw-sIZiaIxTKbXzX8_jOU2jaUcNYetNK81DfN4MGLtVjNexe99VkA1S_NnxrYfjW0NgG926mZ3FxKagcSY1QyODUYuCYklDeqnu6qaosb13aDddfyz_vUGCc-889peF2asM3oFaGhsYmhgoXmwxDRG7JBJmhCzRDyQ5uHDBrGYKyUHgqOIQQrbUiULWqB8pgAA",
+              "name": "PWCQ81uqaKKIE7ypPAgpIVDlOAeT7d-CzSXKnLCEmUw"
+            },
+            "covers": {
+              "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+              "title": "Field Notes",
+              "size": 1,
+              "expiry": null,
+              "unsigned": null,
+              "deletedTitles": [],
+              "changed": [],
+              "changedLook": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a stale draft revision fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "31b455e9-fd66-486b-a1b0-d35a3eabc1ca",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "draftId": "2cd42f01-2a20-49ce-9c25-3e0e4076840b",
+          "expectedRevision": 1,
+          "includeSource": false,
+          "outputFormat": "url"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "31b455e9-fd66-486b-a1b0-d35a3eabc1ca",
+        "ok": false,
+        "error": {
+          "code": "STALE_REVISION",
+          "message": "the draft is at revision 0",
+          "retryable": false,
+          "fieldPath": "/params/expectedRevision",
+          "diagnosticCode": "stale-revision",
+          "resolution": "reload",
+          "limitDetails": null
+        }
+      }
+    },
+    {
+      "name": "raw HTML blocks preparation",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "56f9f5ab-44ee-41ae-b4f5-b73eac2d050f",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "draftId": "473d84a3-6244-48f2-9a90-67bb5cd5c7ee",
+          "expectedRevision": 0,
+          "includeSource": false,
+          "outputFormat": "url"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "56f9f5ab-44ee-41ae-b4f5-b73eac2d050f",
+        "ok": true,
+        "data": {
+          "state": "blocked",
+          "preparationId": null,
+          "diagnostics": [
+            {
+              "code": "raw-html",
+              "message": "HTML is allowed only inside code. See line 3, column 1.",
+              "fieldPath": "/markdown",
+              "severity": "error"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "prepares edition 2 on the right edge",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "99fae66a-6cfd-401d-966c-e3d90781a841",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "draftId": "a1fc9fa7-7e47-42c1-9ddd-6168b72935f9",
+          "expectedRevision": 0,
+          "includeSource": false,
+          "outputFormat": "url"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "99fae66a-6cfd-401d-966c-e3d90781a841",
+        "ok": true,
+        "data": {
+          "preparationId": "DsspD4rzFtaSqmhWuL44nsJ_5GCN9f0-C9HoHWoJjIY",
+          "headHash": "gJLW0-4e3a-nzNXsyP67UgB1MztCo7hC4Xx2GOr2J_o",
+          "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+          "editionId": "bSBmJHgKeF5JwFzge3dDqanUFwV4e_5k7Okix5MIlUY",
+          "sequence": 2,
+          "revision": 2,
+          "outputFormat": "url",
+          "estimatedUrlCharacters": 1405,
+          "estimatedCompressedBytes": 1029,
+          "canonicalLinkBytes": 3477,
+          "requiresInteraction": true,
+          "state": "ready",
+          "preview": {
+            "verification": "unsigned-preparation",
+            "head": {
+              "v": 2,
+              "kind": "head",
+              "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+              "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+              "publicationHash": "k1q8INacXoBnSP71z1BpHWaNasdY13TaJHyYbut1o0c",
+              "revision": 2,
+              "size": 2,
+              "root": "80KMfoOgAZOZhovkioeJcSy0kEUPtao8axaDTeu4wPM",
+              "createdAt": "2026-11-21T10:00:14.000Z"
+            },
+            "records": [
+              {
+                "hash": "64cAiX2MPEvBxsUmuFFvNsnEyNDnPDXv9mIBgkqxtsk",
+                "record": {
+                  "v": 1,
+                  "kind": "document",
+                  "mediaType": "text/html",
+                  "policy": "manifest-html/1",
+                  "html": "<h1 id=\"zine-issue-two\">Issue two</h1><p>The river again.</p>"
+                }
+              },
+              {
+                "hash": "bSBmJHgKeF5JwFzge3dDqanUFwV4e_5k7Okix5MIlUY",
+                "record": {
+                  "v": 1,
+                  "kind": "edition",
+                  "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+                  "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+                  "sequence": 2,
+                  "previous": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU",
+                  "title": "Issue two",
+                  "createdAt": "2026-11-21T10:00:14.000Z",
+                  "publicationHash": "k1q8INacXoBnSP71z1BpHWaNasdY13TaJHyYbut1o0c",
+                  "documentHash": "64cAiX2MPEvBxsUmuFFvNsnEyNDnPDXv9mIBgkqxtsk",
+                  "assetHashes": [],
+                  "sourceHash": null
+                }
+              }
+            ],
+            "selectedEditionId": "bSBmJHgKeF5JwFzge3dDqanUFwV4e_5k7Okix5MIlUY"
+          },
+          "diagnostics": [],
+          "ceremony": {
+            "ceremonyId": "96YeK2EGlr625_xyMVwm1A",
+            "kind": "publish",
+            "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+            "credentialId": "s64WJoAtmyj2RK_gfofIwg",
+            "challenge": "nzlcA0NaYMPCNgfZbR0PYBiYl_nkjkFs_XrGKIb1wrY",
+            "input": {
+              "purpose": "publication-head",
+              "commitmentHash": "yG7kZ-fOAkg_RSFLW5180HFuETuW4QkeLtwLUKBREPE",
+              "keyId": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+              "nonce": "bZjPMPpa4X-s-EQTK1IUF-Bg1A_tz_2ZQz1RhB2reGo"
+            },
+            "write": {
+              "session": "lNdmZ81Qnp4FggRnsOcvUw",
+              "previous": "PWCQ81uqaKKIE7ypPAgpIVDlOAeT7d-CzSXKnLCEmUw",
+              "stream": "a4lYtUhCofFkM0vDyU7Wxu-npBkYGBf-7cl5wZAJd_23798ZJRQbT7axIaRPtjAHbF4nptagO1vjm8v6B3XtJw59P9nKlAr2QSrYBxEKTrHM0-wmPOgO3t5c_PCYatW6BkHT8OuLnyy4fLdlKZdYV4SCHnv2nqStqY23N239tSD0ZkOPkpvHLTGHX2pXfFJVv187kgkPze-Mje3NTExQF8zfELHjZDf7yXbOdGUzQwMjR_NUcBCkgsPrawoobBhLHRVAiQTaZipPzMkGFiJ62UiR9S1CYdG_pRHcel03lkzYuNHZZs9p9dxkh7mGh_UnSE3oCVY4uCpCgfmeV0vf87UHJFaU1y2ZH3nIZNP1rUkHWZXXtlQp_3fMvM8YodDpJnnskEHwf62J_Q_F97uUXokr4J1t1TFD6WHNxG3Fv6yz3TJTgYWkXz6whmBqjlDIVUhTqeCqiPM8EPOgutx55cor4qwV1f9S3rxUOj6ZY6rbl8YIhc9OPXXNCxgnz2zrftLV3lmos2WCK__WVTbZYs2-r3cc-NzSzMgIDY0Oh2_fWhkiFOzDyx2SXOZd3XZnc_akTYv6At-3fV2i737mwItzV5ieT_aJ6K1WAjVNlayUYBlGLz21RElHCdicARbawIYqUMojq9QsNyAwNzvEK6LAKTA3LD673LXQ0tLb1z-8KtDfJ9AitLIkuzTXPcoAqBPS3ABqw5f4QDaA-hz-UMVpwPI1tTZCddmrnbFVmf3-BvGy26eUPN4YduewcP2bsq-VcgZhMyxPWrAyAD0Y4WbgwqQgss_2soTNMrFFf3l5JYuP8NVPXj3xQNFMtkcJZ_dobXqZzKSgYPl84jRp-6azP5U9Ns9ICe69q-K2vTplV7V11e6nFS9ZWxi-NTS1wYMs07O4uBRUMqdGKGRwajFwTEkob9U93VRVlrcu7Ybrr-Wfdygwzv3nntJwO7Xh27c2eMqDaiwpz49QeN3O0FnbY-N98NhRtR2B-WYnj5y48NzG9P23JMYmr43bTgI1NjQyNDQ2MVTY2mQYIgquTJAZukAzlOzgxgFLOUNQaRYC7iyBxg_AfUk9UCEHAA",
+              "name": "ieqZlvBJ77orX6Pc_a1tr1ygO353Yrnws2oRy7-FycM"
+            },
+            "covers": {
+              "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+              "title": "Field Notes",
+              "size": 2,
+              "expiry": null,
+              "unsigned": null,
+              "deletedTitles": [],
+              "changed": [],
+              "changedLook": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "freezes an entry that expires at an exact time",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "4eb5912b-d928-43e1-b8d5-49a01e3a777e",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "draftId": "3c5fe425-69ef-46e7-8bdf-80b4598a6d66",
+          "expectedRevision": 0,
+          "includeSource": false,
+          "outputFormat": "url",
+          "expires": {
+            "kind": "at",
+            "at": "2026-12-01T00:00:00.000Z"
+          }
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "4eb5912b-d928-43e1-b8d5-49a01e3a777e",
+        "ok": true,
+        "data": {
+          "preparationId": "7HlJeQeCfKNBfDA5msauzt9EeaGhWLFsRHjQfksSsXE",
+          "headHash": "wxnIxgDHd6ioYLB-8-zz7IKLDkk6Hcmj5jKWByi4YqY",
+          "publicationId": "QhHm_UOl6rCRmz-Y-meDUIqGvjwOAFlFR1okQVEMlh8",
+          "editionId": "lt6JrtZG_qXp2ggfNuY2fAZlldDxovu78mRg2yKWE6E",
+          "sequence": 1,
+          "revision": 1,
+          "outputFormat": "url",
+          "estimatedUrlCharacters": 1293,
+          "estimatedCompressedBytes": 945,
+          "canonicalLinkBytes": 3410,
+          "requiresInteraction": true,
+          "state": "ready",
+          "preview": {
+            "verification": "unsigned-preparation",
+            "head": {
+              "v": 2,
+              "kind": "head",
+              "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+              "publicationId": "QhHm_UOl6rCRmz-Y-meDUIqGvjwOAFlFR1okQVEMlh8",
+              "publicationHash": "4uScDW1iHPYAkfGfXbdwoadpAGMOjGAxu-Yg1RbcLgw",
+              "revision": 1,
+              "size": 1,
+              "root": "6Q-OZNL8JTtS5omdYypTsk7rfTBY-znm0J12g_Ju7lU",
+              "createdAt": "2026-11-21T10:00:47.000Z"
+            },
+            "records": [
+              {
+                "hash": "4uScDW1iHPYAkfGfXbdwoadpAGMOjGAxu-Yg1RbcLgw",
+                "record": {
+                  "v": 2,
+                  "kind": "publication",
+                  "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+                  "publicationId": "QhHm_UOl6rCRmz-Y-meDUIqGvjwOAFlFR1okQVEMlh8",
+                  "seed": "6owDqYmjvagKFuvA_UI9uWDuRfH-yARWuhpiBD0prpg",
+                  "revision": 1,
+                  "previous": null,
+                  "title": "Fades",
+                  "description": "",
+                  "branding": {
+                    "version": 1,
+                    "palette": "paper",
+                    "typeface": "serif",
+                    "layout": "folio",
+                    "accent": "#DDFF35",
+                    "publisherMark": true
+                  },
+                  "expiry": 604800
+                }
+              },
+              {
+                "hash": "2T5k-1QK55LNMgCwSkz4uJS1pOz8BTPhs6zkOwbLF9E",
+                "record": {
+                  "v": 1,
+                  "kind": "document",
+                  "mediaType": "text/html",
+                  "policy": "manifest-html/1",
+                  "html": "<h1 id=\"zine-soon\">Soon</h1><p>Gone by the new year.</p>"
+                }
+              },
+              {
+                "hash": "lt6JrtZG_qXp2ggfNuY2fAZlldDxovu78mRg2yKWE6E",
+                "record": {
+                  "v": 1,
+                  "kind": "edition",
+                  "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+                  "publicationId": "QhHm_UOl6rCRmz-Y-meDUIqGvjwOAFlFR1okQVEMlh8",
+                  "sequence": 1,
+                  "previous": null,
+                  "title": "Soon",
+                  "createdAt": "2026-11-21T10:00:47.000Z",
+                  "publicationHash": "4uScDW1iHPYAkfGfXbdwoadpAGMOjGAxu-Yg1RbcLgw",
+                  "documentHash": "2T5k-1QK55LNMgCwSkz4uJS1pOz8BTPhs6zkOwbLF9E",
+                  "assetHashes": [],
+                  "sourceHash": null,
+                  "expiresAt": "2026-12-01T00:00:00.000Z"
+                }
+              }
+            ],
+            "selectedEditionId": "lt6JrtZG_qXp2ggfNuY2fAZlldDxovu78mRg2yKWE6E"
+          },
+          "diagnostics": [],
+          "ceremony": {
+            "ceremonyId": "k3p05eknqvDrz7eLR31jaQ",
+            "kind": "publish",
+            "publicationId": "QhHm_UOl6rCRmz-Y-meDUIqGvjwOAFlFR1okQVEMlh8",
+            "credentialId": "s64WJoAtmyj2RK_gfofIwg",
+            "challenge": "_Jc76tT-629ADjQm0g9qM36fmzFogSt5Zcya66xMgg0",
+            "input": {
+              "purpose": "publication-head",
+              "commitmentHash": "ExI7uP2FfmjV2k1bUrCWjqS0yG5mdmCtEpd_Nen_ZPI",
+              "keyId": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+              "nonce": "G0uGGpX9Ato3Lo-AWSvzwcvXXDaMdJUAIe2CRaNNxmc"
+            },
+            "write": null,
+            "covers": {
+              "publicationId": "QhHm_UOl6rCRmz-Y-meDUIqGvjwOAFlFR1okQVEMlh8",
+              "title": "Fades",
+              "size": 1,
+              "expiry": 604800,
+              "unsigned": null,
+              "deletedTitles": [],
+              "changed": [],
+              "changedLook": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "freezes an entry that never expires, whatever the default",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "96b4d0fa-9dcf-4e30-850f-d66f56821df4",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "draftId": "3c5fe425-69ef-46e7-8bdf-80b4598a6d66",
+          "expectedRevision": 0,
+          "includeSource": false,
+          "outputFormat": "url",
+          "expires": {
+            "kind": "never"
+          }
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "96b4d0fa-9dcf-4e30-850f-d66f56821df4",
+        "ok": true,
+        "data": {
+          "preparationId": "wIooSykz3Nxv0VRLkrrssLLUPTtXOclqVusUafauLUg",
+          "headHash": "nWdnu9HvBN7SAWgAgbO2LjuW4b1w6LhyF_6y1QDomaY",
+          "publicationId": "QhHm_UOl6rCRmz-Y-meDUIqGvjwOAFlFR1okQVEMlh8",
+          "editionId": "iI9IX76OYkrGTpN4dYT_FEbIK4l-3XipRFdLeRo_WiM",
+          "sequence": 1,
+          "revision": 1,
+          "outputFormat": "url",
+          "estimatedUrlCharacters": 1285,
+          "estimatedCompressedBytes": 939,
+          "canonicalLinkBytes": 3371,
+          "requiresInteraction": true,
+          "state": "ready",
+          "preview": {
+            "verification": "unsigned-preparation",
+            "head": {
+              "v": 2,
+              "kind": "head",
+              "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+              "publicationId": "QhHm_UOl6rCRmz-Y-meDUIqGvjwOAFlFR1okQVEMlh8",
+              "publicationHash": "4uScDW1iHPYAkfGfXbdwoadpAGMOjGAxu-Yg1RbcLgw",
+              "revision": 1,
+              "size": 1,
+              "root": "ONYkD-TfO9bneK0xoYqTu_PsZA4o-CstnpaURW0Z_dk",
+              "createdAt": "2026-11-21T10:00:48.000Z"
+            },
+            "records": [
+              {
+                "hash": "4uScDW1iHPYAkfGfXbdwoadpAGMOjGAxu-Yg1RbcLgw",
+                "record": {
+                  "v": 2,
+                  "kind": "publication",
+                  "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+                  "publicationId": "QhHm_UOl6rCRmz-Y-meDUIqGvjwOAFlFR1okQVEMlh8",
+                  "seed": "6owDqYmjvagKFuvA_UI9uWDuRfH-yARWuhpiBD0prpg",
+                  "revision": 1,
+                  "previous": null,
+                  "title": "Fades",
+                  "description": "",
+                  "branding": {
+                    "version": 1,
+                    "palette": "paper",
+                    "typeface": "serif",
+                    "layout": "folio",
+                    "accent": "#DDFF35",
+                    "publisherMark": true
+                  },
+                  "expiry": 604800
+                }
+              },
+              {
+                "hash": "2T5k-1QK55LNMgCwSkz4uJS1pOz8BTPhs6zkOwbLF9E",
+                "record": {
+                  "v": 1,
+                  "kind": "document",
+                  "mediaType": "text/html",
+                  "policy": "manifest-html/1",
+                  "html": "<h1 id=\"zine-soon\">Soon</h1><p>Gone by the new year.</p>"
+                }
+              },
+              {
+                "hash": "iI9IX76OYkrGTpN4dYT_FEbIK4l-3XipRFdLeRo_WiM",
+                "record": {
+                  "v": 1,
+                  "kind": "edition",
+                  "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+                  "publicationId": "QhHm_UOl6rCRmz-Y-meDUIqGvjwOAFlFR1okQVEMlh8",
+                  "sequence": 1,
+                  "previous": null,
+                  "title": "Soon",
+                  "createdAt": "2026-11-21T10:00:48.000Z",
+                  "publicationHash": "4uScDW1iHPYAkfGfXbdwoadpAGMOjGAxu-Yg1RbcLgw",
+                  "documentHash": "2T5k-1QK55LNMgCwSkz4uJS1pOz8BTPhs6zkOwbLF9E",
+                  "assetHashes": [],
+                  "sourceHash": null
+                }
+              }
+            ],
+            "selectedEditionId": "iI9IX76OYkrGTpN4dYT_FEbIK4l-3XipRFdLeRo_WiM"
+          },
+          "diagnostics": [],
+          "ceremony": {
+            "ceremonyId": "Uwd_kWyEA_HahfV2etK8fQ",
+            "kind": "publish",
+            "publicationId": "QhHm_UOl6rCRmz-Y-meDUIqGvjwOAFlFR1okQVEMlh8",
+            "credentialId": "s64WJoAtmyj2RK_gfofIwg",
+            "challenge": "VEZZmJ0Rf3zrSa-zTDuQ9b1il8VUKyuxZF0hj_LHUbY",
+            "input": {
+              "purpose": "publication-head",
+              "commitmentHash": "amz8rl2Pmu4Mp_fuzkGCzejxX06YifQXHqC821jxh84",
+              "keyId": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+              "nonce": "c5kAv96bCifqu8UDeMqKaLtkRPb2iBGzYqBNrfh3I5I"
+            },
+            "write": null,
+            "covers": {
+              "publicationId": "QhHm_UOl6rCRmz-Y-meDUIqGvjwOAFlFR1okQVEMlh8",
+              "title": "Fades",
+              "size": 1,
+              "expiry": 604800,
+              "unsigned": null,
+              "deletedTitles": [],
+              "changed": [],
+              "changedLook": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "an entry cannot expire before it is made",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "24af75cc-e9cd-495f-81bc-71787ef5b9f4",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "draftId": "3c5fe425-69ef-46e7-8bdf-80b4598a6d66",
+          "expectedRevision": 0,
+          "includeSource": false,
+          "outputFormat": "url",
+          "expires": {
+            "kind": "at",
+            "at": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.prepare",
+        "requestId": "24af75cc-e9cd-495f-81bc-71787ef5b9f4",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "An issue has to expire after it is made.",
+          "retryable": false,
+          "fieldPath": "/params/expires/at",
+          "diagnosticCode": "expires-not-after-created",
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    }
+  ]
+}

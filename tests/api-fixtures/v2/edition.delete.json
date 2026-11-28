@@ -1,0 +1,60 @@
+{
+  "operation": "edition.delete",
+  "format": 2,
+  "cases": [
+    {
+      "name": "drops an entry no signature here covers, with no prompt",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.delete",
+        "requestId": "147e191c-d0a6-4b05-83a6-13e1be7aeb8c",
+        "params": {
+          "projectId": "db40313b-15e2-4444-8373-9ff3406d7e30",
+          "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+          "editionId": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.delete",
+        "requestId": "147e191c-d0a6-4b05-83a6-13e1be7aeb8c",
+        "ok": true,
+        "data": {
+          "projectRevision": 2
+        }
+      }
+    },
+    {
+      "name": "a published entry is not deleted without a signature",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.delete",
+        "requestId": "8f32ccf2-e783-4329-b7c1-0a901bfedd62",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+          "editionId": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.delete",
+        "requestId": "8f32ccf2-e783-4329-b7c1-0a901bfedd62",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "a published issue is deleted with a signature: edition.prepareDelete",
+          "retryable": false,
+          "fieldPath": "/params/editionId",
+          "diagnosticCode": "delete-needs-signature",
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    }
+  ]
+}

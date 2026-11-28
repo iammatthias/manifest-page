@@ -1,0 +1,72 @@
+/*
+ * Application chrome shared by every manifest.page surface. Values come from tokens.css. Every surface
+ * loads this file, so it brings the buttons with it.
+ */
+@import './buttons.css';
+
+
+.mp-lockup {
+  display: flex;
+  align-items: center;
+  gap: var(--mp-space-3);
+  margin: 0;
+  color: var(--mp-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mp-mark {
+  flex: none;
+}
+
+.mp-lockup > .mp-mark {
+  width: var(--mp-mark);
+  height: var(--mp-mark);
+}
+
+.mp-mark-frame {
+  stroke: currentColor;
+}
+
+.mp-mark-hills {
+  fill: currentColor;
+}
+
+.mp-mark-sun {
+  fill: var(--mp-gold);
+}
+
+.mp-wordmark {
+  font-family: var(--mp-font-body);
+  font-size: var(--mp-text-heading);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.mp-wordmark-tld {
+  color: var(--mp-ink-muted);
+}
+
+.mp-surface {
+  margin-inline-start: var(--mp-space-2);
+  font-family: var(--mp-font-body);
+  font-size: var(--mp-text-caption);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--mp-ink-muted);
+}
+
+.mp-lockup {
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .mp-lockup {
+    gap: var(--mp-space-2);
+  }
+
+  .mp-surface {
+    display: none;
+  }
+}

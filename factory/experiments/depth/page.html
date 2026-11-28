@@ -1,0 +1,646 @@
+<title>Carved Button Study</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&display=swap">
+<style>
+/* Layout: one sticky bar of study controls, then three columns (one per direction) that each stack the same screens; one column with a switcher below 1100px. */
+:root {
+  /* The product's tokens, light values (packages/brand/src/tokens.css). */
+  --mp-ground: #f5f3f0;
+  --mp-raised: #ffffff;
+  --mp-sunken: #ebe7e0;
+  --mp-ink: #2a2520;
+  --mp-ink-muted: #5c564e;
+  --mp-rule: rgb(42 37 32 / 0.12);
+  --mp-edge: #857e73;
+  --mp-focus: #9c740c;
+  --mp-gold: #d4a012;
+  --mp-danger: #a8352a;
+  /* New in this study: what depth is drawn with. */
+  --edge-soft: #c9c3b9;
+  --shade: rgb(42 37 32 / 0.26);
+  --shade-soft: rgb(42 37 32 / 0.12);
+  --shade-faint: rgb(42 37 32 / 0.09);
+  --lit: rgb(255 255 255 / 1);
+  --lit-soft: rgb(255 255 255 / 0.6);
+  --backdrop: #a6a4a1;
+  /* A publication's own colours, the same in both themes. */
+  --pub-bg: #f4efe2;
+  --pub-ink: #2a2520;
+  --pub-edge: #9d9584;
+  --pub-sun: #8f3a2a;
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --r: 6px;
+  --quick: 120ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --mp-ground: #1a1815; --mp-raised: #24211d; --mp-sunken: #12100e;
+    --mp-ink: #f5f3f0; --mp-ink-muted: #b8b1a7;
+    --mp-rule: rgb(245 243 240 / 0.14); --mp-edge: #8a8378; --mp-focus: #d4a012; --mp-danger: #f29a8c;
+    --edge-soft: #4d4841;
+    --shade: rgb(0 0 0 / 0.7); --shade-soft: rgb(0 0 0 / 0.5); --shade-faint: rgb(0 0 0 / 0.4);
+    --lit: rgb(245 243 240 / 0.26); --lit-soft: rgb(245 243 240 / 0.07);
+    --backdrop: #0d0c0a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --mp-ground: #1a1815; --mp-raised: #24211d; --mp-sunken: #12100e;
+  --mp-ink: #f5f3f0; --mp-ink-muted: #b8b1a7;
+  --mp-rule: rgb(245 243 240 / 0.14); --mp-edge: #8a8378; --mp-focus: #d4a012; --mp-danger: #f29a8c;
+  --edge-soft: #4d4841;
+  --shade: rgb(0 0 0 / 0.7); --shade-soft: rgb(0 0 0 / 0.5); --shade-faint: rgb(0 0 0 / 0.4);
+  --lit: rgb(245 243 240 / 0.26); --lit-soft: rgb(245 243 240 / 0.07);
+  --backdrop: #0d0c0a;
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce) { :root { --quick: 0ms; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--mp-ground);
+  color: var(--mp-ink);
+  font: 400 16px/1.5 var(--font-body);
+  -webkit-text-size-adjust: 100%;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--mp-ground); }
+.wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-block: 20px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+:focus-visible { outline: 2px solid var(--mp-focus); outline-offset: 2px; }
+
+/* ---------- the study's own chrome (flat on purpose, so it is not mistaken for a specimen) ---------- */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.top h1 { margin: 0; font: 400 1.375rem/1.2 var(--font-display); text-wrap: balance; }
+.top p { margin: 2px 0 0; color: var(--mp-ink-muted); font-size: 0.8125rem; }
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  margin: 12px 0 20px; padding: 8px 0;
+  background: var(--mp-ground);
+  border-bottom: 1px solid var(--mp-rule);
+}
+.seg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.seg > span { color: var(--mp-ink-muted); font-size: 0.8125rem; }
+.seg > div { display: inline-flex; border: 1px solid var(--mp-edge); border-radius: 4px; overflow: hidden; }
+.seg button {
+  min-width: 40px; min-height: 36px; padding: 0 10px;
+  border: 0; border-inline-start: 1px solid var(--mp-edge);
+  background: transparent; color: var(--mp-ink);
+  font: 500 0.8125rem/1 var(--font-body); font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.seg button:first-child { border-inline-start: 0; }
+.seg button[aria-pressed="true"] { background: var(--mp-ink); color: var(--mp-ground); }
+.seg button:focus-visible { outline-offset: -3px; }
+@media (pointer: coarse) { .seg button { min-height: 40px; } }
+
+.dirs { display: grid; gap: 40px 24px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) {
+  .dirs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #seg-dir { display: none; }
+}
+@media (max-width: 1099.98px) {
+  .dirs[data-show="a"] .dir:not([data-direction="a"]),
+  .dirs[data-show="b"] .dir:not([data-direction="b"]),
+  .dirs[data-show="c"] .dir:not([data-direction="c"]) { display: none; }
+  .dir { max-width: 30rem; margin-inline: auto; width: 100%; }
+}
+.dir { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; min-width: 0; }
+.dir > header h2 { margin: 0; font: 400 1.375rem/1.2 var(--font-display); }
+.dir > header p { margin: 4px 0 0; color: var(--mp-ink-muted); font-size: 0.9375rem; min-height: 3em; }
+.cap { margin: 0 0 6px; color: var(--mp-ink-muted); font-size: 0.8125rem; }
+.notes { margin: 0; padding: 12px 0 0; border-top: 1px solid var(--mp-rule); font-size: 0.8125rem; color: var(--mp-ink-muted); }
+.notes dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; margin: 0 0 10px; }
+.notes dt { min-width: 0; }
+.notes dd { margin: 0; color: var(--mp-ink); font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
+.notes p { margin: 6px 0 0; max-width: 65ch; }
+
+/* ---------- a screen: the product's page at phone size ---------- */
+.screen {
+  --surface: var(--mp-ground);
+  border: 1px solid var(--mp-rule); border-radius: 14px; overflow: hidden;
+  background: var(--surface);
+}
+.s-head { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 6px 16px; border-bottom: 1px solid var(--mp-rule); }
+.lockup { display: inline-flex; align-items: center; gap: 10px; margin-inline-end: auto; }
+.lockup svg { width: 30px; height: 30px; flex: none; }
+.wordmark { font: 500 1.125rem/1 var(--font-body); letter-spacing: -0.02em; }
+.wordmark span { color: var(--mp-ink-muted); }
+.navlink { color: var(--mp-ink); font-size: 0.9375rem; text-decoration: none; padding: 10px 0 10px 12px; }
+@media (max-width: 360px) { .s-head { padding-inline: 12px; } .wordmark { font-size: 1rem; } .lockup { gap: 6px; } .lockup svg { width: 26px; height: 26px; } .navlink { padding-left: 8px; } }
+.s-body { display: grid; gap: 16px; justify-items: start; padding: 24px 16px 28px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row.end { justify-content: flex-end; width: 100%; }
+.row:has(> .text) { column-gap: 12px; }
+.s-body h3 { margin: 0; font: 400 1.625rem/1.2 var(--font-display); text-wrap: balance; }
+.s-body p { margin: 0; }
+.lede { color: var(--mp-ink-muted); }
+
+.mark-frame { fill: none; stroke: currentColor; stroke-width: 5; }
+.mark-hill { fill: currentColor; }
+.mark-sun { fill: var(--mp-gold); }
+.ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- controls: structure shared by every direction ---------- */
+.btn, .ctl {
+  --ring: var(--mp-edge);
+  --bd: var(--edge-soft);
+  --sh: none; --sh-hover: none; --sh-press: none;
+  --img: none; --press-y: 1px;
+  display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px;
+  margin: 0;
+  border: 1px solid var(--bd); border-radius: var(--r);
+  background-color: var(--surface); background-image: var(--img);
+  color: var(--mp-ink);
+  box-shadow: var(--sh);
+  font: 500 0.9375rem/1.2 var(--font-body);
+  text-decoration: none; cursor: pointer;
+  transition: box-shadow var(--quick) var(--ease), transform var(--quick) var(--ease);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.btn { min-height: 44px; padding: 0 16px; }
+.btn.primary, .ctl.primary { font-weight: 650; }
+.ctl { position: relative; width: 44px; height: 44px; padding: 0; }
+.ctl .mark { width: 26px; height: 26px; }
+.ctl .window { display: none; }
+.danger { --ring: var(--mp-danger); color: var(--mp-danger); }
+.niche { display: none; }
+
+@media (hover: hover) { :is(.btn, .ctl):hover { box-shadow: var(--sh-hover); } }
+:is(.btn, .ctl)[data-state="hover"] { box-shadow: var(--sh-hover); }
+:is(.btn, .ctl):is(:active, [data-state="pressed"]) { box-shadow: var(--sh-press); transform: translateY(var(--press-y)); }
+:is(.btn, .ctl)[data-state="focus"] { outline: 2px solid var(--mp-focus); outline-offset: 2px; }
+
+/* Disabled: no depth at all and a dashed edge, so it differs when shadows are gone too. */
+.dir :is(.btn, .ctl):is(:disabled, [aria-disabled="true"]) {
+  border-style: dashed; border-color: var(--mp-edge);
+  background-image: none; box-shadow: none; transform: none;
+  color: var(--mp-ink-muted); font-weight: 500; cursor: default; pointer-events: none;
+}
+
+/* A text action: words with an underline, the same in every direction. */
+.dir .btn.text, .dir .btn.text:is(:hover, :active, [data-state]) {
+  justify-content: flex-start; min-width: 44px; padding-inline: 0;
+  border-color: transparent; background: none; box-shadow: none; transform: none;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em;
+}
+@media (hover: hover) { .dir .btn.text:hover { text-decoration-thickness: 2px; } }
+.dir .btn.text[data-state="hover"] { text-decoration-thickness: 2px; }
+.dir .btn.text:is(:active, [data-state="pressed"]) { text-decoration-thickness: 2px; color: var(--mp-ink-muted); }
+.dir .btn.text:is(:disabled, [aria-disabled="true"]) { border-color: transparent; text-decoration: none; }
+
+/* A quiet icon in a row: no boundary at rest, as in the product today. */
+.ghost { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid transparent; border-radius: var(--r); background: none; color: var(--mp-ink); cursor: pointer; }
+@media (hover: hover) { .ghost:hover { background: var(--mp-sunken); } }
+.ghost:active { background: var(--mp-sunken); }
+
+/* ---------- A. Carved in ---------- */
+[data-direction="a"] :is(.btn, .ctl) {
+  --img: linear-gradient(var(--shade-faint), transparent 60%);
+  --sh: inset 0 3px 4px -1px var(--shade), 0 1px 0 var(--lit);
+  --sh-hover: inset 0 4px 6px -1px var(--shade), 0 1px 0 var(--lit);
+  --sh-press: inset 0 5px 8px -1px var(--shade), inset 0 0 0 1px var(--shade-soft), 0 1px 0 var(--lit);
+}
+[data-direction="a"] :is(.btn, .ctl).primary {
+  --bd: var(--ring);
+  --sh: inset 0 1px 0 var(--ring), inset 0 6px 8px -2px var(--shade), 0 1px 0 var(--lit), 0 2px 0 var(--lit-soft);
+  --sh-hover: inset 0 1px 0 var(--ring), inset 0 8px 10px -2px var(--shade), 0 1px 0 var(--lit), 0 2px 0 var(--lit-soft);
+  --sh-press: inset 0 2px 0 var(--ring), inset 0 9px 12px -2px var(--shade), 0 1px 0 var(--lit);
+}
+
+/* ---------- B. Raised ---------- */
+[data-direction="b"] :is(.btn, .ctl) {
+  --img: linear-gradient(var(--lit-soft), transparent 70%);
+  --sh: inset 0 1px 0 var(--lit), 0 1px 0 var(--edge-soft), 0 2px 4px var(--shade-soft);
+  --sh-hover: inset 0 1px 0 var(--lit), 0 1px 0 var(--edge-soft), 0 4px 9px var(--shade-soft);
+  --sh-press: inset 0 1px 2px var(--shade-soft);
+}
+[data-direction="b"] :is(.btn, .ctl).primary {
+  --bd: var(--ring); --press-y: 2px;
+  --sh: inset 0 1px 0 var(--lit), 0 2px 0 var(--ring), 0 6px 10px -2px var(--shade);
+  --sh-hover: inset 0 1px 0 var(--lit), 0 2px 0 var(--ring), 0 9px 16px -3px var(--shade);
+  --sh-press: inset 0 1px 2px var(--shade-soft), 0 0 0 var(--ring);
+}
+
+/* ---------- C. Arch ---------- */
+[data-direction="c"] :is(.btn, .ctl) {
+  --img: linear-gradient(var(--lit-soft), transparent 70%);
+  --sh: inset 0 1px 0 var(--lit), 0 1px 3px var(--shade-soft);
+  --sh-hover: inset 0 1px 0 var(--lit), 0 3px 8px var(--shade-soft);
+  --sh-press: inset 0 1px 2px var(--shade-soft);
+}
+[data-direction="c"] :is(.btn, .ctl).primary {
+  --bd: var(--ring);
+  --sh: inset 0 1px 0 var(--lit), 0 1px 0 var(--ring), 0 5px 9px -2px var(--shade);
+  --sh-hover: inset 0 1px 0 var(--lit), 0 1px 0 var(--ring), 0 8px 14px -3px var(--shade);
+  --sh-press: inset 0 1px 2px var(--shade-soft);
+}
+/* The primary action carries the mark's window, carved into its leading end. It replaces a leading icon. */
+[data-direction="c"] .btn.primary { padding-inline: 9px 14px; gap: 8px; }
+[data-direction="c"] .btn.primary .niche { display: block; width: 22px; height: 28px; flex: none; overflow: visible; }
+[data-direction="c"] .btn.primary .ico { display: none; }
+.n-well { fill: var(--mp-sunken); }
+.n-shade { fill: none; stroke: var(--shade); stroke-width: 5; }
+.n-frame { fill: none; stroke: var(--ring); stroke-width: 5; }
+.n-hill { fill: var(--mp-ink); }
+.n-sun { fill: var(--mp-gold); transition: transform 240ms var(--ease); }
+.danger .n-sun { fill: var(--mp-danger); }
+.danger .n-hill { fill: var(--mp-danger); }
+@media (hover: hover) { .btn:hover .n-sun { transform: translateY(-5px); } }
+.btn[data-state="hover"] .n-sun { transform: translateY(-5px); }
+.btn:is(:active, [data-state="pressed"]) .n-sun { transform: translateY(20px); }
+.btn:is(:disabled, [aria-disabled="true"]) :is(.n-sun, .n-shade) { display: none; }
+.btn:is(:disabled, [aria-disabled="true"]) .n-hill { fill: var(--mp-ink-muted); }
+.btn:is(:disabled, [aria-disabled="true"]) .n-well { fill: none; }
+@media (prefers-reduced-motion: reduce) { .n-sun { transition: none; } }
+/* Header controls take the arch's own outline: a half circle on straight sides, 60 to 78 as the mark draws it. */
+[data-direction="c"] .ctl { width: 36px; height: 46px; border-radius: 18px 18px var(--r) var(--r); overflow: hidden; }
+[data-direction="c"] .ctl .ico { margin-top: 6px; }
+[data-direction="c"] .ctl .mark { display: none; }
+[data-direction="c"] .ctl .window { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- field, card, chip, list, dialog ---------- */
+.field { display: grid; gap: 4px; width: 100%; max-width: 22rem; }
+.field label { font-size: 0.9375rem; font-weight: 500; }
+.input {
+  width: 100%; min-height: 44px; margin: 0; padding: 0 12px;
+  border: 1px solid var(--mp-edge); border-radius: var(--r);
+  background: var(--mp-raised); color: var(--mp-ink);
+  box-shadow: inset 0 2px 3px -1px var(--shade), 0 1px 0 var(--lit);
+  font: 400 1rem/1.4 var(--font-body);
+  -webkit-appearance: none; appearance: none;
+}
+.pubrow { display: flex; align-items: center; gap: 4px; width: 100%; }
+.pubcard {
+  display: flex; flex: 1 1 auto; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--pub-edge); border-radius: var(--r);
+  background: var(--pub-bg); color: var(--pub-ink);
+  font: 600 0.75rem/1 var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none;
+}
+.pubcard svg { width: 24px; height: 24px; flex: none; }
+.pubcard .mark-sun { fill: var(--pub-sun); }
+[data-direction="a"] .pubcard { box-shadow: inset 0 2px 4px -1px rgb(42 37 32 / 0.3), 0 1px 0 var(--lit); }
+[data-direction="b"] .pubcard { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 1px 0 var(--pub-edge), 0 3px 6px var(--shade-soft); }
+[data-direction="c"] .pubcard { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 1px 3px var(--shade-soft); }
+.list { display: grid; width: 100%; margin: 0; padding: 0; list-style: none; }
+.list li { display: flex; align-items: center; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--mp-rule); }
+.list li:last-child { border-bottom: 0; }
+.list .what { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.list .title { font-size: 0.9375rem; font-weight: 500; }
+.list .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--mp-ink-muted); font-size: 0.8125rem; }
+.chip { padding: 2px 8px; border-radius: var(--r); background: var(--mp-sunken); color: var(--mp-ink-muted); font-weight: 500; }
+
+.stage { padding: 20px 10px; background: var(--backdrop); }
+.dialog {
+  --surface: var(--mp-raised);
+  padding: 20px 16px 16px;
+  border: 1px solid var(--mp-rule); border-radius: calc(var(--r) * 2 + 4px);
+  background: var(--surface);
+  box-shadow: inset 0 1px 0 var(--lit-soft), 0 1px 2px var(--shade-soft), 0 14px 32px -6px var(--shade);
+}
+.dialog h3 { margin: 0 0 8px; font: 400 1.375rem/1.2 var(--font-display); text-wrap: balance; }
+.dialog p { margin: 0 0 20px; }
+
+/* ---------- the state sheet ---------- */
+.states { display: grid; gap: 12px; padding: 16px; }
+.states .kind { display: flex; flex-wrap: wrap; gap: 10px 8px; align-items: end; }
+.states .cell { display: grid; gap: 6px; justify-items: center; min-width: 0; }
+.states .cell > span { color: var(--mp-ink-muted); font-size: 0.6875rem; }
+.states .btn { padding-inline: 10px; font-size: 0.8125rem; max-width: 100%; }
+.states .btn.text { padding-inline: 0; min-width: 0; }
+[data-direction="c"] .states .btn.primary { padding-inline-start: 6px; gap: 6px; }
+
+/* ---------- forced colours: shadows are gone, so edges do the work ---------- */
+@media (forced-colors: active) {
+  .btn, .ctl { border-color: ButtonText; background-image: none; }
+  .btn.primary, .ctl.primary { border-width: 2px; }
+  .dir :is(.btn, .ctl):is(:disabled, [aria-disabled="true"]) { border-color: GrayText; color: GrayText; }
+  .dir .btn.text, .ghost { border-color: Canvas; }
+  .n-well { fill: Canvas; } .n-frame { stroke: ButtonText; } .n-hill { fill: ButtonText; } html .btn .n-sun { fill: ButtonText; } html .btn .n-hill { fill: ButtonText; } .n-shade { stroke: none; }
+  .mark-sun { fill: CanvasText; }
+  .seg button[aria-pressed="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  :focus-visible, [data-state="focus"] { outline-color: Highlight; }
+}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Buttons the colour of the surface</h1>
+      <p>Three ways to give manifest.page controls depth. Every button here is the colour of what it sits on.</p>
+    </div>
+    <div class="seg" id="seg-theme" role="group" aria-label="Theme">
+      <span>Theme</span>
+      <div>
+        <button type="button" id="theme-system" data-theme-set="" aria-pressed="true">System</button>
+        <button type="button" id="theme-light" data-theme-set="light" aria-pressed="false">Light</button>
+        <button type="button" id="theme-dark" data-theme-set="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="seg" id="seg-dir" role="group" aria-label="Direction">
+      <div>
+        <button type="button" id="dir-a" data-dir-set="a" aria-pressed="true">Carved</button>
+        <button type="button" id="dir-b" data-dir-set="b" aria-pressed="false">Raised</button>
+        <button type="button" id="dir-c" data-dir-set="c" aria-pressed="false">Arch</button>
+      </div>
+    </div>
+    <div class="seg" id="seg-radius" role="group" aria-label="Corner radius">
+      <span>Corner</span>
+      <div>
+        <button type="button" id="r-2" data-r-set="2" aria-pressed="false">2</button>
+        <button type="button" id="r-4" data-r-set="4" aria-pressed="false">4</button>
+        <button type="button" id="r-6" data-r-set="6" aria-pressed="true" title="The product's value today">6</button>
+        <button type="button" id="r-10" data-r-set="10" aria-pressed="false">10</button>
+      </div>
+      <span>px, 6 is today's</span>
+    </div>
+  </div>
+
+  <div class="dirs" id="dirs" data-show="a">
+    <section class="dir" data-direction="a" aria-labelledby="h-a">
+      <header><h2 id="h-a">A. Carved in</h2><p>Controls sit pressed into the surface. The primary is the deepest well, with a full edge. Pressing deepens it.</p></header>
+    </section>
+    <section class="dir" data-direction="b" aria-labelledby="h-b">
+      <header><h2 id="h-b">B. Raised</h2><p>Controls stand out of the surface. The primary stands tallest, on a solid lower edge. Pressing sinks it level.</p></header>
+    </section>
+    <section class="dir" data-direction="c" aria-labelledby="h-c">
+      <header><h2 id="h-c">C. Arch</h2><p>Gently raised. The one primary action carries the mark's window and sun. Header controls take the arch's outline.</p></header>
+    </section>
+  </div>
+</div>
+
+<template id="screens">
+  <div>
+    <p class="cap">Studio gate</p>
+    <div class="screen">
+      <div class="s-head"><span class="lockup"><i data-mark="brand"></i><span class="wordmark">manifest<span>.page</span></span></span><a class="navlink" href="#top">Docs</a></div>
+      <div class="s-body">
+        <div class="row">
+          <button type="button" class="btn primary"><i data-mark="niche"></i>Create a passkey</button>
+          <button type="button" class="btn">Sign in</button>
+        </div>
+        <button type="button" class="btn text">Restore a backup</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="cap">Studio home</p>
+    <div class="screen">
+      <div class="s-head">
+        <span class="lockup"><i data-mark="brand"></i><span class="wordmark">manifest<span>.page</span></span></span>
+        <button type="button" class="ctl primary" aria-label="New draft"><i data-icon="write"></i></button>
+        <button type="button" class="ctl" aria-label="Menu"><i data-mark="menu"></i></button>
+      </div>
+      <div class="s-body">
+        <button type="button" class="btn primary"><i data-mark="niche"></i><i data-icon="passkey"></i>Save</button>
+        <div class="pubrow">
+          <a class="pubcard" href="#top"><i data-mark="pub"></i>Shore Notes</a>
+          <button type="button" class="ghost" aria-label="Publication settings"><i data-icon="settings"></i></button>
+        </div>
+        <ul class="list">
+          <li><span class="what"><span class="title">No. 3 · An image</span><span class="meta"><span class="chip">Just published</span>Today, 8:40 PM</span></span><button type="button" class="ghost" aria-label="Copy link"><i data-icon="copy"></i></button><button type="button" class="ghost" aria-label="More"><i data-icon="more"></i></button></li>
+          <li><span class="what"><span class="title">No. 2 · Two</span><span class="meta">Today, 8:40 PM</span></span><button type="button" class="ghost" aria-label="Copy link"><i data-icon="copy"></i></button><button type="button" class="ghost" aria-label="More"><i data-icon="more"></i></button></li>
+        </ul>
+        <button type="button" class="btn text">New publication</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="cap">Dialog</p>
+    <div class="screen">
+      <div class="stage">
+        <div class="dialog">
+          <h3>Delete your account?</h3>
+          <p>Studio deletes your drafts and publications in this browser and asks your device to delete your passkey.</p>
+          <div class="row end">
+            <button type="button" class="btn text">Back up</button>
+            <button type="button" class="btn">Cancel</button>
+            <button type="button" class="btn primary danger"><i data-mark="niche"></i>Delete account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="cap">Naming a publication</p>
+    <div class="screen">
+      <div class="s-body">
+        <div class="field"><label data-for="name">Name</label><input class="input" type="text" value="Shore Notes" autocomplete="off" data-id="name"></div>
+        <div class="row">
+          <button type="button" class="btn primary"><i data-mark="niche"></i>Continue</button>
+          <button type="button" class="btn primary" disabled><i data-mark="niche"></i>Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="cap">Reader home</p>
+    <div class="screen">
+      <div class="s-head"><span class="lockup"><i data-mark="brand"></i><span class="wordmark">manifest<span>.page</span></span></span><a class="navlink" href="#top">Docs</a><a class="navlink" href="#top">Studio</a></div>
+      <div class="s-body">
+        <h3>Publish a zine as a single link</h3>
+        <p class="lede">Write in your browser. Sign with a passkey. Share one link.</p>
+        <a class="btn primary" href="#top"><i data-mark="niche"></i>Open Studio</a>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="cap">States: rest, hover, pressed, keyboard focus, disabled</p>
+    <div class="screen"><div class="states" data-states></div></div>
+  </div>
+
+  <div class="notes" data-notes></div>
+</template>
+
+<script>
+(function () {
+  // The mark's two paths, copied from packages/brand/src/hills.ts: ARCH_PATH and hillPath(12847), the brand seed.
+  var ARCH = 'M 20 88 L 20 40 A 30 30 0 0 1 80 40 L 80 88 Z';
+  var HILL = 'M 20 63.1 Q 22 64.04 23 64.8 Q 24 65.56 25 66.57 Q 26 67.57 27 68.76 Q 28 69.95 29 71.26 Q 30 72.56 31 73.91 Q 32 75.26 33 76.57 Q 34 77.88 35 79.07 Q 36 80.27 37 81.28 Q 38 82.29 39 83.06 Q 40 83.83 41 84.32 Q 42 84.8 43 84.98 Q 44 85.15 45 84.99 Q 46 84.84 47 84.38 Q 48 83.91 49 83.16 Q 50 82.4 51 81.4 Q 52 80.41 53 79.23 Q 54 78.05 55 76.75 Q 56 75.45 57 74.11 Q 58 72.77 59 71.47 Q 60 70.17 61 68.98 Q 62 67.8 63 66.79 Q 64 65.78 65 65.02 Q 66 64.25 67 63.76 Q 68 63.28 69 63.11 Q 70 62.94 71 63.08 Q 72 63.23 73 63.69 Q 74 64.16 75 64.9 Q 76 65.65 77 66.63 Q 78 67.62 79 68.79 L 80 88 L 20 88 Z';
+  var dot = function (x) { return 'M' + (x + 1) + ' 10a1 1 0 1 1-2 0 1 1 0 0 1 2 0z'; };
+  // Icons from packages/brand/src/icons.ts.
+  var ICONS = {
+    write: ['M4 16l.7-3.3 8.6-8.6a1.6 1.6 0 0 1 2.3 0l.3.3a1.6 1.6 0 0 1 0 2.3l-8.6 8.6z', 'M11.9 5.5l2.6 2.6'],
+    passkey: ['M8 9.5a3 3 0 1 1 0-6 3 3 0 0 1 0 6z', 'M3 16.5v-1a4 4 0 0 1 4-4h2', 'M14 10.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z', 'M14 14.5v3', 'M14 16h1.5'],
+    copy: ['M8.5 7.5h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z', 'M12.5 5.5v-1a1 1 0 0 0-1-1h-7a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h1'],
+    more: [dot(5), dot(10), dot(15)],
+    settings: ['M3.5 6.5h6.5', 'M14.5 6.5h2', 'M3.5 13.5h2', 'M9.5 13.5h7', 'M14.5 6.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0z', 'M9.5 13.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0z']
+  };
+  var MARK = '<path class="mark-frame" d="' + ARCH + '"/><path class="mark-hill" d="' + HILL + '"/><circle class="mark-sun" cx="50" cy="46" r="10"/>';
+  var SVGS = {
+    brand: '<svg class="mark" viewBox="0 0 100 100" aria-hidden="true">' + MARK + '</svg>',
+    pub: '<svg class="mark" viewBox="0 0 100 100" aria-hidden="true">' + MARK + '</svg>',
+    menu: '<svg class="mark" viewBox="0 0 100 100" aria-hidden="true">' + MARK + '</svg>' +
+      '<svg class="window" viewBox="20 10 60 78" preserveAspectRatio="none" aria-hidden="true"><circle class="mark-sun" cx="50" cy="46" r="10"/><path class="mark-hill" d="' + HILL + '"/></svg>',
+    niche: '<svg class="niche" viewBox="16 6 68 86" aria-hidden="true"><path class="n-well" d="' + ARCH + '"/><circle class="n-sun" cx="50" cy="46" r="10"/><path class="n-hill" d="' + HILL + '"/><path class="n-shade" d="M 25 44 A 25 25 0 0 1 75 44"/><path class="n-frame" d="' + ARCH + '"/></svg>'
+  };
+  function icon(name) {
+    return '<svg class="ico" viewBox="0 0 20 20" aria-hidden="true">' + ICONS[name].map(function (d) { return '<path d="' + d + '"/>'; }).join('') + '</svg>';
+  }
+
+  var KINDS = [
+    { label: 'Publish', cls: 'btn primary', niche: true },
+    { label: 'Cancel', cls: 'btn' },
+    { label: 'Delete', cls: 'btn primary danger', niche: true },
+    { label: '', cls: 'ctl primary', icon: 'write', name: 'New draft' },
+    { label: 'Back up', cls: 'btn text' }
+  ];
+  var STATES = ['rest', 'hover', 'pressed', 'focus', 'disabled'];
+
+  function statesMarkup() {
+    return KINDS.map(function (kind) {
+      return '<div class="kind">' + STATES.map(function (state) {
+        var attrs = state === 'disabled' ? ' disabled' : state === 'rest' ? '' : ' data-state="' + state + '" tabindex="-1"';
+        var inner = (kind.niche ? SVGS.niche : '') + (kind.icon ? icon(kind.icon) : '') + kind.label;
+        var name = kind.name ? ' aria-label="' + kind.name + ', ' + state + '"' : '';
+        return '<div class="cell"><button type="button" class="' + kind.cls + '"' + attrs + name + '>' + inner + '</button><span>' + state + '</span></div>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+
+  var template = document.getElementById('screens');
+  document.querySelectorAll('.dir').forEach(function (dir) {
+    var key = dir.dataset.direction;
+    var copy = template.content.cloneNode(true);
+    copy.querySelectorAll('[data-mark]').forEach(function (el) { el.outerHTML = SVGS[el.dataset.mark]; });
+    copy.querySelectorAll('[data-icon]').forEach(function (el) { el.outerHTML = icon(el.dataset.icon); });
+    copy.querySelectorAll('[data-id]').forEach(function (el) { el.id = el.dataset.id + '-' + key; });
+    copy.querySelectorAll('[data-for]').forEach(function (el) { el.setAttribute('for', el.dataset.for + '-' + key); });
+    copy.querySelector('[data-states]').innerHTML = statesMarkup();
+    dir.appendChild(copy);
+  });
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest && event.target.closest('a[href="#top"]');
+    if (link) event.preventDefault();
+  });
+  // iOS Safari shows :active only when a touch listener exists.
+  document.addEventListener('touchstart', function () {}, { passive: true });
+
+  // ---------- contrast, measured from the colours the page is drawn with ----------
+  var probe = document.createElement('span');
+  probe.hidden = true;
+  document.body.appendChild(probe);
+  function colour(token) {
+    probe.style.color = 'var(' + token + ')';
+    var parts = getComputedStyle(probe).color.match(/[\d.]+/g).map(Number);
+    return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
+  }
+  function over(top, under) {
+    var a = top.a;
+    return { r: top.r * a + under.r * (1 - a), g: top.g * a + under.g * (1 - a), b: top.b * a + under.b * (1 - a), a: 1 };
+  }
+  function luminance(c) {
+    var lin = function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+  }
+  function ratio(a, b) {
+    var x = luminance(a), y = luminance(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+  // Rounded down, so a figure never reads better than it is.
+  function fmt(value) { return (Math.floor(value * 100) / 100).toFixed(2) + ':1'; }
+
+  function measure() {
+    var ground = colour('--mp-ground'), raised = colour('--mp-raised');
+    var surfaces = [ground, raised];
+    var worst = function (token, tint) {
+      return Math.min.apply(null, surfaces.map(function (s) {
+        var under = tint ? over(colour(tint), s) : s;
+        return ratio(over(colour(token), under), under);
+      }));
+    };
+    var line = function (token) { return Math.min.apply(null, surfaces.map(function (s) { return ratio(over(colour(token), s), s); })); };
+    return {
+      label: { a: worst('--mp-ink', '--shade-faint'), b: worst('--mp-ink', '--lit-soft'), c: worst('--mp-ink', '--lit-soft') },
+      danger: { a: worst('--mp-danger', '--shade-faint'), b: worst('--mp-danger', '--lit-soft'), c: worst('--mp-danger', '--lit-soft') },
+      disabled: worst('--mp-ink-muted'),
+      edge: line('--mp-edge'),
+      dangerEdge: line('--mp-danger'),
+      soft: line('--edge-soft'),
+      lit: ratio(over(colour('--lit'), ground), ground),
+      focus: line('--mp-focus'),
+      gold: line('--mp-gold'),
+      field: ratio(colour('--mp-ink'), raised),
+      chip: ratio(colour('--mp-ink-muted'), colour('--mp-sunken'))
+    };
+  }
+
+  var PROSE = {
+    a: ['Forced colours: the shadows go. Each control keeps its border in the system colour; the primary’s is 2px and a disabled one is dashed.',
+        'Dark: a shadow inside a dark well barely shows, so the edge line and the lit lower lip carry the carve.'],
+    b: ['Forced colours: the shadows go. Each control keeps its border in the system colour; the primary’s is 2px and a disabled one is dashed.',
+        'Dark: the drop shadow is lost on the dark ground, so the solid lower edge and a light top highlight carry the lift.'],
+    c: ['Forced colours: the shadows go. Borders stay, the primary’s is 2px, and the window keeps its arch outline, hill and sun in the system text colour.',
+        'Dark: the lift comes from the edge and a light top highlight. The gold sun is at its strongest here.']
+  };
+
+  function renderNotes() {
+    var m = measure();
+    document.querySelectorAll('.dir').forEach(function (dir) {
+      var key = dir.dataset.direction;
+      var rows = [
+        ['Label on its control, worst case', fmt(m.label[key])],
+        ['Destructive label, worst case', fmt(m.danger[key])],
+        ['Disabled label', fmt(m.disabled)],
+        ['Primary: a solid 1px edge', fmt(m.edge)],
+        ['Destructive primary: its edge', fmt(m.dangerEdge)],
+        ['Field: its edge', fmt(m.edge)],
+        ['Secondary: label and depth; its line', fmt(m.soft)],
+        ['Focus ring', fmt(m.focus)]
+      ];
+      if (key === 'a') rows.push(['Lit lower lip, depth only', fmt(m.lit)]);
+      if (key === 'c') rows.push(['Gold sun, decoration only', fmt(m.gold)]);
+      if (window.matchMedia && window.matchMedia('(forced-colors: active)').matches) {
+        dir.querySelector('[data-notes]').innerHTML = '<p>Forced colours are on, so the system\u2019s colours replace these and no figures are shown.</p>' + PROSE[key].map(function (text) { return '<p>' + text + '</p>'; }).join('');
+        return;
+      }
+      var html = '<dl>' + rows.map(function (row) { return '<dt>' + row[0] + '</dt><dd>' + row[1] + '</dd>'; }).join('') + '</dl>';
+      html += '<p>Measured for the theme on screen, against the page and the dialog, lower figure shown. Text needs 4.5:1; an edge that must be seen needs 3:1.</p>';
+      html += PROSE[key].map(function (text) { return '<p>' + text + '</p>'; }).join('');
+      dir.querySelector('[data-notes]').innerHTML = html;
+    });
+  }
+
+  // ---------- study controls ----------
+  function group(selector, attribute, apply) {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll(selector));
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        buttons.forEach(function (other) { other.setAttribute('aria-pressed', String(other === button)); });
+        apply(button.getAttribute(attribute));
+      });
+    });
+  }
+  var root = document.documentElement;
+  var hostTheme = root.getAttribute('data-theme');
+  group('[data-theme-set]', 'data-theme-set', function (value) {
+    if (value) root.setAttribute('data-theme', value);
+    else if (hostTheme) root.setAttribute('data-theme', hostTheme);
+    else root.removeAttribute('data-theme');
+    renderNotes();
+  });
+  group('[data-dir-set]', 'data-dir-set', function (value) { document.getElementById('dirs').dataset.show = value; });
+  group('[data-r-set]', 'data-r-set', function (value) { root.style.setProperty('--r', value + 'px'); });
+  if (window.matchMedia) {
+    var query = window.matchMedia('(prefers-color-scheme: dark)');
+    if (query.addEventListener) query.addEventListener('change', renderNotes);
+  }
+  renderNotes();
+})();
+</script>

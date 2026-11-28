@@ -1,0 +1,547 @@
+{
+  "fixtureClass": "SOFTWARE KEY FIXTURE; PRIVATE SCALAR 1 IS PUBLIC; DETERMINISTIC RFC 6979 SIGNATURES; NOT A PASSKEY CEREMONY",
+  "description": "The partial form of a head proof and of a close proof (DESIGN.md section 31.5, MP2-211, MP2-212): what a verifier with a public key and no key history checks. `identity` is SHA-256(\"manifest:publication-identity:1\" NUL canonical { authority, publicationId, publisherId }), with `authority` the record hash of epoch 0. A head proof commits to SHA-256(\"manifest:head-proof:2\" NUL canonical claim); a close commits to the identity. The proof carries no credentialId, commitmentHash or keyId: the verifier derives the last two. `expect` is `verified` or the error code. Passing says only that the holder of the public key signed the claim: not that the key is in any key history.",
+  "rule": "MP2-210, MP2-211, MP2-212",
+  "authority": "N5v1cTb0PmO3M512cbYsv8himr0TQLfDCxTTrB5u_wI",
+  "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+  "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+  "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+  "head": {
+    "v": 2,
+    "kind": "head",
+    "publisherId": "gFz67QQWwEO8b2C9cgsOUmGBSAC8lnchfAuuJ1wjI2E",
+    "publicationId": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+    "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+    "revision": 9,
+    "size": 9,
+    "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+    "createdAt": "2026-11-21T10:09:30.000Z"
+  },
+  "claim": {
+    "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+    "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+    "revision": 9,
+    "size": 9,
+    "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+    "createdAt": "2026-11-21T10:09:30.000Z"
+  },
+  "canonicalClaim": "{\"createdAt\":\"2026-11-21T10:09:30.000Z\",\"identity\":\"Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg\",\"publicationHash\":\"62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs\",\"revision\":9,\"root\":\"f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws\",\"size\":9}",
+  "commitment": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+  "heads": [
+    {
+      "why": "the claim of the size 9 head, with the proof link.json carries for it",
+      "expect": "verified",
+      "claim": {
+        "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 9,
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-21T10:09:30.000Z"
+      },
+      "proof": {
+        "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "a head that names deleted entries, signed with them",
+      "expect": "verified",
+      "claim": {
+        "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 10,
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-21T10:09:30.000Z",
+        "deleted": "Wm5AU_urHESx5hJU1sPcPDomGpbwzTvBOpE-npTi9J0"
+      },
+      "proof": {
+        "nonce": "hcLsstvs_zure5JERZjhmGZocQQrP2STR_p_iq4h5ug",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoibkRCX3VyaVdKT1ZqdHhjZnRDbUlNZHRMNTIzdjg0cW9zWVJuUU5hR2E5ayIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEYCIQC1XLfazC-kT-Yo_laPv_BvXU_2kMtxe-WfIzkaodE9HQIhAJJeH6VcGM1woVTChHLavRQ2qkVJyXFpLCRRgjGsthcg"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "size raised by one after signing",
+      "expect": "INVALID_PROOF",
+      "claim": {
+        "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 9,
+        "size": 10,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-21T10:09:30.000Z"
+      },
+      "proof": {
+        "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "size lowered to 0 after signing",
+      "expect": "INVALID_PROOF",
+      "claim": {
+        "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 9,
+        "size": 0,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-21T10:09:30.000Z"
+      },
+      "proof": {
+        "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "another root",
+      "expect": "INVALID_PROOF",
+      "claim": {
+        "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 9,
+        "size": 9,
+        "root": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+        "createdAt": "2026-11-21T10:09:30.000Z"
+      },
+      "proof": {
+        "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "revision raised after signing",
+      "expect": "INVALID_PROOF",
+      "claim": {
+        "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 10,
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-21T10:09:30.000Z"
+      },
+      "proof": {
+        "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "another publicationHash",
+      "expect": "INVALID_PROOF",
+      "claim": {
+        "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+        "publicationHash": "BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ",
+        "revision": 9,
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-21T10:09:30.000Z"
+      },
+      "proof": {
+        "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "another createdAt",
+      "expect": "INVALID_PROOF",
+      "claim": {
+        "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 9,
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-22T00:00:00.000Z"
+      },
+      "proof": {
+        "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "a deleted digest added to a head signed without one",
+      "expect": "INVALID_PROOF",
+      "claim": {
+        "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 9,
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-21T10:09:30.000Z",
+        "deleted": "Wm5AU_urHESx5hJU1sPcPDomGpbwzTvBOpE-npTi9J0"
+      },
+      "proof": {
+        "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "the deleted digest removed from a head signed with one",
+      "expect": "INVALID_PROOF",
+      "claim": {
+        "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 10,
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-21T10:09:30.000Z"
+      },
+      "proof": {
+        "nonce": "hcLsstvs_zure5JERZjhmGZocQQrP2STR_p_iq4h5ug",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoibkRCX3VyaVdKT1ZqdHhjZnRDbUlNZHRMNTIzdjg0cW9zWVJuUU5hR2E5ayIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEYCIQC1XLfazC-kT-Yo_laPv_BvXU_2kMtxe-WfIzkaodE9HQIhAJJeH6VcGM1woVTChHLavRQ2qkVJyXFpLCRRgjGsthcg"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "another deleted digest",
+      "expect": "INVALID_PROOF",
+      "claim": {
+        "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 10,
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-21T10:09:30.000Z",
+        "deleted": "A-81lmwmYddjA6JT96Ixsp_fLCPSXJmwt1zz4GK1d6U"
+      },
+      "proof": {
+        "nonce": "hcLsstvs_zure5JERZjhmGZocQQrP2STR_p_iq4h5ug",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoibkRCX3VyaVdKT1ZqdHhjZnRDbUlNZHRMNTIzdjg0cW9zWVJuUU5hR2E5ayIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEYCIQC1XLfazC-kT-Yo_laPv_BvXU_2kMtxe-WfIzkaodE9HQIhAJJeH6VcGM1woVTChHLavRQ2qkVJyXFpLCRRgjGsthcg"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "the identity of another publication of this publisher",
+      "expect": "INVALID_PROOF",
+      "claim": {
+        "identity": "qpG3iKbaNSCMX1UmT-_Qt2i6QfHE0b4Gsltc060Gj1I",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 9,
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-21T10:09:30.000Z"
+      },
+      "proof": {
+        "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "the bare publicationId where the identity belongs",
+      "expect": "INVALID_PROOF",
+      "claim": {
+        "identity": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 9,
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-21T10:09:30.000Z"
+      },
+      "proof": {
+        "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "a proof signed with purpose snapshot over the same commitment",
+      "expect": "INVALID_PROOF",
+      "claim": {
+        "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 9,
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-21T10:09:30.000Z"
+      },
+      "proof": {
+        "nonce": "_6Miz1HcfdMHUHBrArZF5u30EYDdoozR-4s83yZlVl8",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoidi1TYy1BM1VUYlFYOHN0NkJ1MVRfUnpoS0IybjdTNGg5RHpDeVozeDNFcyIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEUCIAMjp3UCZGnThzOeCU3fCmSzpYO0qYTYwNixVEIfe-oKAiEAv9SUXQf90aDQ8B6JHgUl1ZSUP5Z7_HwKMTWnxyvNKkI"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "a proof signed with purpose publication-close over the same commitment",
+      "expect": "INVALID_PROOF",
+      "claim": {
+        "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 9,
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-21T10:09:30.000Z"
+      },
+      "proof": {
+        "nonce": "oDH5324qgWp_P5kFa_xk3pptsyir98DL5szk7aNIKk0",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoia2NMMTY0MGdEOURKaVVTRVVCc3I5Q1ZwYzJvWHM5UlprNVFYRkFiUHZSRSIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEYCIQDZYAdhOepnEpVTepegVIcBx2EU8sMiGPPq2cRwTMKdcAIhANuQnBiTcs4Ornmw737rGYD9WDJmBbWMbyycq1Uzx9GD"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "another public key than the signer's",
+      "expect": "INVALID_PROOF",
+      "claim": {
+        "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 9,
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-21T10:09:30.000Z"
+      },
+      "proof": {
+        "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "UVkLelFRQNLXhMhWCGaP3--Mgv0fW-UkIVVKDcPQM-0",
+        "y": "4MF9qJBKcn2K4b82v4p5Jg0BLwDU2AiI0dC7RP2hbaQ"
+      }
+    },
+    {
+      "why": "the last signature byte changed",
+      "expect": "INVALID_SIGNATURE",
+      "claim": {
+        "identity": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+        "publicationHash": "62d3q5vnjdMNmUUG67bEsD6eHhEBTiJpLrJUK1wCDXs",
+        "revision": 9,
+        "size": 9,
+        "root": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+        "createdAt": "2026-11-21T10:09:30.000Z"
+      },
+      "proof": {
+        "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpQ"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    }
+  ],
+  "closes": [
+    {
+      "why": "a close of the publication, over its identity",
+      "expect": "verified",
+      "commitment": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+      "proof": {
+        "nonce": "fGpSbqdNHmIO2hUE_vqBAGHSI9Vy1EqxlN68hhBdKo8",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiTUltZmtadllnUUUxVl9wYmVHaC1acmNldldBOXAwMDJEU3pabVh1RkgybyIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEUCIQCri1PLTKm0keGVXQowh95Ojwfx7BnzrKB4woTdgLYJVwIga8DsZTLGVRUf959uVur1OXs-8-Urasl_UPx3wMQCRYs"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "the identity of another publication",
+      "expect": "INVALID_PROOF",
+      "commitment": "qpG3iKbaNSCMX1UmT-_Qt2i6QfHE0b4Gsltc060Gj1I",
+      "proof": {
+        "nonce": "fGpSbqdNHmIO2hUE_vqBAGHSI9Vy1EqxlN68hhBdKo8",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiTUltZmtadllnUUUxVl9wYmVHaC1acmNldldBOXAwMDJEU3pabVh1RkgybyIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEUCIQCri1PLTKm0keGVXQowh95Ojwfx7BnzrKB4woTdgLYJVwIga8DsZTLGVRUf959uVur1OXs-8-Urasl_UPx3wMQCRYs"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "the bare publicationId, which a close no longer signs",
+      "expect": "INVALID_PROOF",
+      "commitment": "ghnoZpYIiOIC8HaxN7ygHBBy9LO3tTSyvbsVnLGtncc",
+      "proof": {
+        "nonce": "fGpSbqdNHmIO2hUE_vqBAGHSI9Vy1EqxlN68hhBdKo8",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiTUltZmtadllnUUUxVl9wYmVHaC1acmNldldBOXAwMDJEU3pabVh1RkgybyIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEUCIQCri1PLTKm0keGVXQowh95Ojwfx7BnzrKB4woTdgLYJVwIga8DsZTLGVRUf959uVur1OXs-8-Urasl_UPx3wMQCRYs"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "a close signed over the bare publicationId, offered for the identity",
+      "expect": "INVALID_PROOF",
+      "commitment": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+      "proof": {
+        "nonce": "iZ3N0CUOBKwR0jgstTUX2606VTrR5SgpyoGU7-bDwWo",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiSWU2QUE1QUhDZmtDbWRsY1VhLU1TaUJJU29uTEVFQUYweTJhOUpGMkFDMCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEUCIFyRhTzUhK5CJAaf8jpSpZZkysCa46P8TMg9Z5AEVgziAiEAk4XpeiM5fYsU2NYA9QYyxQtLQBhy0wcsX4NgmHEnHGU"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "a head proof offered as a close of its own commitment",
+      "expect": "INVALID_PROOF",
+      "commitment": "9aDaFEoBtjGNsZ6s6QwJEvvcrGE0UBQynkSChQDun30",
+      "proof": {
+        "nonce": "dX8UpDTGpQPXMorMU1LTjMQCsuXhT1pjEDqyuacplhA",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoid25qWWVjb2FDSi1NSVk0VnBRTmpDR2k0Wlp6NDhGZFYyZDI5cWdua0tnOCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEQCIHUz7YKPPUNHzDRNCzAmpSRcf9IEI1k2xHNoDcDk4U7cAiBQ3kt4TAUvL0XikgmthnvuqEpR5FYpu0QlatGkc0UlpA"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+        "y": "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+      }
+    },
+    {
+      "why": "another public key than the signer's",
+      "expect": "INVALID_PROOF",
+      "commitment": "Lskx6WzC6ZAZ9PURQuyWJ648CPiMywYXox5Amv_PULg",
+      "proof": {
+        "nonce": "fGpSbqdNHmIO2hUE_vqBAGHSI9Vy1EqxlN68hhBdKo8",
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiTUltZmtadllnUUUxVl9wYmVHaC1acmNldldBOXAwMDJEU3pabVh1RkgybyIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+        "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+        "signature": "MEUCIQCri1PLTKm0keGVXQowh95Ojwfx7BnzrKB4woTdgLYJVwIga8DsZTLGVRUf959uVur1OXs-8-Urasl_UPx3wMQCRYs"
+      },
+      "publicKey": {
+        "alg": "ES256",
+        "crv": "P-256",
+        "x": "UVkLelFRQNLXhMhWCGaP3--Mgv0fW-UkIVVKDcPQM-0",
+        "y": "4MF9qJBKcn2K4b82v4p5Jg0BLwDU2AiI0dC7RP2hbaQ"
+      }
+    }
+  ]
+}

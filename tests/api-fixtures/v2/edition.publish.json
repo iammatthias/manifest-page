@@ -1,0 +1,142 @@
+{
+  "operation": "edition.publish",
+  "format": 2,
+  "cases": [
+    {
+      "name": "the identity key signs the head and the value is written",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.publish",
+        "requestId": "62fabd02-9dc8-4419-ac77-ce5de26977f9",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "preparationId": "xTN34EXs9zwFN0NpdQPV6wtLNcktCBvEMTEh3g2A0KE",
+          "ceremonyId": "1znK3hUQa_u6eiHAxFd56g",
+          "proof": {
+            "profile": "webauthn-es256-v1",
+            "purpose": "publication-head",
+            "commitmentHash": "U4uNnYny1cVYFxtZhoF48j9r-Np1Hphfw9PxPbNyLPU",
+            "keyId": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+            "nonce": "P1d3QGJEntW23LNrkrKijlHvhvWkL0fMwOjO1ALnk0w",
+            "credentialId": "s64WJoAtmyj2RK_gfofIwg",
+            "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiSGp1Nm1QUW1rVEpYcEJRbVZfa3dFcTk5S01PV3pRT0xROFV5dGt1bUdaMCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+            "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+            "signature": "MEQCIBS-PdMYPKYWov0NDRlzxA5_k6uRwHKZBuJgzbwqsuljAiAgOeeRlhs_gs35I0izmGRTjd0kRrd7ZLp7O3q75XjpBQ"
+          },
+          "written": true
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.publish",
+        "requestId": "62fabd02-9dc8-4419-ac77-ce5de26977f9",
+        "ok": true,
+        "data": {
+          "preparationId": "xTN34EXs9zwFN0NpdQPV6wtLNcktCBvEMTEh3g2A0KE",
+          "headHash": "UEJ01NHtMVJROZ7wKn7msL7nTS2r9mV8n_3Ztlgp97g",
+          "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+          "editionId": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU",
+          "sequence": 1,
+          "outputFormat": "url",
+          "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL__bkvGDIhDv92_fvjCe7GI83l2DTz8p4rImhQgafvd8DNq8TU2vQna3xzWX9g7r2E4e-RyjYh5c7JLnMu7rtzubsSZsW9QW-b_u6RN_9zIEX564wPZ_sU4gRnwXIYQ4KvRMRDiL7bC9L2CwTW_SXl1ey-Ahf_eTVEw8UzWR7lHB2j9aml8kKls8nTpO2bzr7U9lj84yU4N67Km7bq1N2VVtX7X5a8ZL1ZBcvzM8dDikgQ78DffudkSkFFDMNLSfbuCpcbDIMEckts7i4NFUXWKsp2XmCmKAKDpg2DUFpMByUcXOyEc2dIlC9pAdKoRmw-M-Ep8J8tPTJeLKXoQHhmu_p0JTyDeSkb5lw2xhPdrOfbOdMVzYzNDByNE8FR3wqOJV8TQGlCMZSRwWQW6EtRZCTgEWnXjZS-IHiNEKh003y2CGD4P9aE_sfiu93Kb0SV8A726pjhtLDmonbin9ZZ7tlpgILdr98YK3GdLKNDZE8TrYwY0bqyVamVHDyTQUn3wgFp1jmaXYTHnQHb28ufnhMtWpdg6Bp-PXFTxZcvtuylEusK0JBjz17T9LW1Mbbm7b-WhB6s6FHyc3jlpjDL7UrPqmq368dyYRnJWCcAAA",
+          "linkBytes": "BDvZId54spml4WQna-P3U9IMDIwL__bkvGDIhDv92_fvjCe7GI83l2DTz8p4rImhQgafvd8DNq8TU2vQna3xzWX9g7r2E4e-RyjYh5c7JLnMu7rtzubsSZsW9QW-b_u6RN_9zIEX564wPZ_sU4gRnwXIYQ4KvRMRDiL7bC9L2CwTW_SXl1ey-Ahf_eTVEw8UzWR7lHB2j9aml8kKls8nTpO2bzr7U9lj84yU4N67Km7bq1N2VVtX7X5a8ZL1ZBcvzM8dDikgQ78DffudkSkFFDMNLSfbuCpcbDIMEckts7i4NFUXWKsp2XmCmKAKDpg2DUFpMByUcXOyEc2dIlC9pAdKoRmw-M-Ep8J8tPTJeLKXoQHhmu_p0JTyDeSkb5lw2xhPdrOfbOdMVzYzNDByNE8FR3wqOJV8TQGlCMZSRwWQW6EtRZCTgEWnXjZS-IHiNEKh003y2CGD4P9aE_sfiu93Kb0SV8A726pjhtLDmonbin9ZZ7tlpgILdr98YK3GdLKNDZE8TrYwY0bqyVamVHDyTQUn3wgFp1jmaXYTHnQHb28ufnhMtWpdg6Bp-PXFTxZcvtuylEusK0JBjz17T9LW1Mbbm7b-WhB6s6FHyc3jlpjDL7UrPqmq368dyYRnJWCcAAA",
+          "compressedByteLength": 485,
+          "urlCharacters": 680,
+          "projectRevision": 5,
+          "receiptId": "62fabd02-9dc8-4419-ac77-ce5de26977f9"
+        }
+      }
+    },
+    {
+      "name": "a replayed request returns the same receipt",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.publish",
+        "requestId": "62fabd02-9dc8-4419-ac77-ce5de26977f9",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "preparationId": "xTN34EXs9zwFN0NpdQPV6wtLNcktCBvEMTEh3g2A0KE",
+          "ceremonyId": "1znK3hUQa_u6eiHAxFd56g",
+          "proof": {
+            "profile": "webauthn-es256-v1",
+            "purpose": "publication-head",
+            "commitmentHash": "U4uNnYny1cVYFxtZhoF48j9r-Np1Hphfw9PxPbNyLPU",
+            "keyId": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+            "nonce": "P1d3QGJEntW23LNrkrKijlHvhvWkL0fMwOjO1ALnk0w",
+            "credentialId": "s64WJoAtmyj2RK_gfofIwg",
+            "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiSGp1Nm1QUW1rVEpYcEJRbVZfa3dFcTk5S01PV3pRT0xROFV5dGt1bUdaMCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+            "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+            "signature": "MEQCIBS-PdMYPKYWov0NDRlzxA5_k6uRwHKZBuJgzbwqsuljAiAgOeeRlhs_gs35I0izmGRTjd0kRrd7ZLp7O3q75XjpBQ"
+          },
+          "written": true
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.publish",
+        "requestId": "62fabd02-9dc8-4419-ac77-ce5de26977f9",
+        "ok": true,
+        "data": {
+          "preparationId": "xTN34EXs9zwFN0NpdQPV6wtLNcktCBvEMTEh3g2A0KE",
+          "headHash": "UEJ01NHtMVJROZ7wKn7msL7nTS2r9mV8n_3Ztlgp97g",
+          "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+          "editionId": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU",
+          "sequence": 1,
+          "outputFormat": "url",
+          "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL__bkvGDIhDv92_fvjCe7GI83l2DTz8p4rImhQgafvd8DNq8TU2vQna3xzWX9g7r2E4e-RyjYh5c7JLnMu7rtzubsSZsW9QW-b_u6RN_9zIEX564wPZ_sU4gRnwXIYQ4KvRMRDiL7bC9L2CwTW_SXl1ey-Ahf_eTVEw8UzWR7lHB2j9aml8kKls8nTpO2bzr7U9lj84yU4N67Km7bq1N2VVtX7X5a8ZL1ZBcvzM8dDikgQ78DffudkSkFFDMNLSfbuCpcbDIMEckts7i4NFUXWKsp2XmCmKAKDpg2DUFpMByUcXOyEc2dIlC9pAdKoRmw-M-Ep8J8tPTJeLKXoQHhmu_p0JTyDeSkb5lw2xhPdrOfbOdMVzYzNDByNE8FR3wqOJV8TQGlCMZSRwWQW6EtRZCTgEWnXjZS-IHiNEKh003y2CGD4P9aE_sfiu93Kb0SV8A726pjhtLDmonbin9ZZ7tlpgILdr98YK3GdLKNDZE8TrYwY0bqyVamVHDyTQUn3wgFp1jmaXYTHnQHb28ufnhMtWpdg6Bp-PXFTxZcvtuylEusK0JBjz17T9LW1Mbbm7b-WhB6s6FHyc3jlpjDL7UrPqmq368dyYRnJWCcAAA",
+          "linkBytes": "BDvZId54spml4WQna-P3U9IMDIwL__bkvGDIhDv92_fvjCe7GI83l2DTz8p4rImhQgafvd8DNq8TU2vQna3xzWX9g7r2E4e-RyjYh5c7JLnMu7rtzubsSZsW9QW-b_u6RN_9zIEX564wPZ_sU4gRnwXIYQ4KvRMRDiL7bC9L2CwTW_SXl1ey-Ahf_eTVEw8UzWR7lHB2j9aml8kKls8nTpO2bzr7U9lj84yU4N67Km7bq1N2VVtX7X5a8ZL1ZBcvzM8dDikgQ78DffudkSkFFDMNLSfbuCpcbDIMEckts7i4NFUXWKsp2XmCmKAKDpg2DUFpMByUcXOyEc2dIlC9pAdKoRmw-M-Ep8J8tPTJeLKXoQHhmu_p0JTyDeSkb5lw2xhPdrOfbOdMVzYzNDByNE8FR3wqOJV8TQGlCMZSRwWQW6EtRZCTgEWnXjZS-IHiNEKh003y2CGD4P9aE_sfiu93Kb0SV8A726pjhtLDmonbin9ZZ7tlpgILdr98YK3GdLKNDZE8TrYwY0bqyVamVHDyTQUn3wgFp1jmaXYTHnQHb28ufnhMtWpdg6Bp-PXFTxZcvtuylEusK0JBjz17T9LW1Mbbm7b-WhB6s6FHyc3jlpjDL7UrPqmq368dyYRnJWCcAAA",
+          "compressedByteLength": 485,
+          "urlCharacters": 680,
+          "projectRevision": 5,
+          "receiptId": "62fabd02-9dc8-4419-ac77-ce5de26977f9"
+        }
+      }
+    },
+    {
+      "name": "a reused request id for another preparation conflicts",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.publish",
+        "requestId": "62fabd02-9dc8-4419-ac77-ce5de26977f9",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "preparationId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "ceremonyId": "1znK3hUQa_u6eiHAxFd56g",
+          "proof": {
+            "profile": "webauthn-es256-v1",
+            "purpose": "publication-head",
+            "commitmentHash": "U4uNnYny1cVYFxtZhoF48j9r-Np1Hphfw9PxPbNyLPU",
+            "keyId": "7udT3gbMT2jR5ptqDjDVqXd-_JSEm37RHV5fzNpLLC8",
+            "nonce": "P1d3QGJEntW23LNrkrKijlHvhvWkL0fMwOjO1ALnk0w",
+            "credentialId": "s64WJoAtmyj2RK_gfofIwg",
+            "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiSGp1Nm1QUW1rVEpYcEJRbVZfa3dFcTk5S01PV3pRT0xROFV5dGt1bUdaMCIsIm9yaWdpbiI6Imh0dHBzOi8vc3R1ZGlvLm1hbmlmZXN0LnBhZ2UiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+            "authenticatorData": "puq5XXppj08wXx23lHTjsVbcwxN_7Hb1eR4wVpg5yTgFAAAAAQ",
+            "signature": "MEQCIBS-PdMYPKYWov0NDRlzxA5_k6uRwHKZBuJgzbwqsuljAiAgOeeRlhs_gs35I0izmGRTjd0kRrd7ZLp7O3q75XjpBQ"
+          },
+          "written": true
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.publish",
+        "requestId": "62fabd02-9dc8-4419-ac77-ce5de26977f9",
+        "ok": false,
+        "error": {
+          "code": "REQUEST_CONFLICT",
+          "message": "this requestId already published another preparation",
+          "retryable": false,
+          "fieldPath": null,
+          "diagnosticCode": "request-reused",
+          "resolution": "new-request-id",
+          "limitDetails": null
+        }
+      }
+    }
+  ]
+}

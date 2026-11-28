@@ -1,0 +1,61 @@
+---
+/* The north-star writing page, full window: corners, the column and the pill, with sample writing. */
+import Icon from './Icon.astro';
+import ModeMenu from './ModeMenu.astro';
+import { SAMPLE } from './sample';
+---
+
+<div class="mp-corner-start">
+  <button class="mp-corner-button" type="button" aria-label="Shelf" data-tip="Shelf"><Icon name="menu" /></button>
+</div>
+
+<div class="mp-corner-end">
+  <ModeMenu id="page-mode" />
+  <button class="mp-corner-control mp-corner-primary" type="button">Publish</button>
+</div>
+
+<main class="mp-page">
+  <h1 class="mp-page-title">{SAMPLE.title}</h1>
+  <p class="mp-page-byline"><time datetime={SAMPLE.isoDate}>{SAMPLE.date}</time><span aria-hidden="true">·</span><span>{SAMPLE.publication}</span></p>
+  <div class="mp-prose" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text" data-writing>
+    <p>
+      We walked to the river and back. The water was high after the rain, and someone had left a red chair on the bank,
+      facing the far side. Nobody we asked knew whose it was, and nobody wanted to be the one to move it.
+    </p>
+    <p>
+      On the way home we counted eleven herons and one dog that would not come out of the water. Its owner stood on the
+      path with the lead in one hand and a sandwich in the other.
+    </p>
+    <h2>What we took</h2>
+    <p>A flask of tea, the small camera, and the map we never opened.</p>
+    <ul>
+      <li>Leave before nine, when the path is empty.</li>
+      <li>Turn back at the second bridge.</li>
+    </ul>
+    <blockquote><p>The chair was still there the next morning.</p></blockquote>
+    <p>Next time we will bring a second chair.</p>
+  </div>
+</main>
+
+<div class="mp-pill-dock">
+  <div class="mp-pill" role="toolbar" aria-label="Formatting">
+    <button class="mp-tool" type="button" aria-label="Text style" data-tip="Text style" data-menu="page-style" data-side="above" data-align="center"><Icon name="text-style" /></button>
+    <span class="mp-pill-divider" aria-hidden="true"></span>
+    <button class="mp-tool" type="button" aria-label="Bold" aria-pressed="false" data-tip="Bold" data-toggle><Icon name="bold" /></button>
+    <button class="mp-tool" type="button" aria-label="Italic" aria-pressed="false" data-tip="Italic" data-toggle><Icon name="italic" /></button>
+    <button class="mp-tool" type="button" aria-label="Link" data-tip="Link"><Icon name="link" /></button>
+    <button class="mp-tool" type="button" aria-label="Image" data-tip="Image"><Icon name="image" /></button>
+    <button class="mp-tool" type="button" aria-label="More" data-tip="More"><Icon name="more" /></button>
+  </div>
+</div>
+
+<div class="mp-menu" id="page-style" popover role="menu" aria-label="Text style">
+  <button class="mp-menu-item" type="button" role="menuitemradio" aria-checked="true"><Icon name="check" />Paragraph</button>
+  <button class="mp-menu-item" type="button" role="menuitemradio" aria-checked="false"><Icon name="check" />Heading</button>
+  <button class="mp-menu-item" type="button" role="menuitemradio" aria-checked="false"><Icon name="check" />Quote</button>
+  <hr class="mp-menu-separator" />
+  <button class="mp-menu-item" type="button" role="menuitem"><Icon name="bullet-list" />Bulleted list</button>
+  <button class="mp-menu-item" type="button" role="menuitem"><Icon name="numbered-list" />Numbered list</button>
+  <button class="mp-menu-item" type="button" role="menuitem"><Icon name="code" />Code</button>
+  <button class="mp-menu-item" type="button" role="menuitem"><Icon name="rule" />Rule</button>
+</div>

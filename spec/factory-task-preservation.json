@@ -1,0 +1,576 @@
+{
+  "kind": "factory-task-and-contract-preservation",
+  "status": "passed",
+  "baselineSpecificationVersion": "1.1.0",
+  "currentSpecificationVersion": "1.1.1",
+  "baselineArchiveSha256": "ab9c380d0635fd83d21c6a65892054f8e9588dbc10417b1f7ea9a9490522a90a",
+  "taskCount": 64,
+  "taskIdsPreserved": true,
+  "dependenciesPreserved": true,
+  "planningStateAndEvidencePreserved": true,
+  "allPriorTaskTestsRetained": true,
+  "baselineTasksSha256": "f90b4a375951ab2697745999f21f4f240b5f9ff0c3857f00766cb48f5c841b77",
+  "currentTasksSha256": "6cef989c1b822a81d7227af2d1b06036e717bd0fcd65a0235403a1f7da78274f",
+  "acceptedChanges": "Single Astro/Worker deployment acceptance; apps/web artifact paths; existing provider-policy interaction semantics; additional focused deployment checks.",
+  "changedTasks": [
+    {
+      "task": "MP-T003",
+      "changes": {
+        "acceptance": {
+          "removed": [
+            "Create separately buildable studio, reader, public pages, and reusable core packages."
+          ],
+          "added": [
+            "Create one Astro application in apps/web with separately bundled Studio, reader, public pages, and reusable core packages; produce one Cloudflare Worker with bundled Static Assets per environment.",
+            "Pin @astrojs/cloudflare and configure session: false plus imageService: passthrough explicitly; retain both production hostnames on the same Worker and distinct reader/Studio origins."
+          ]
+        },
+        "tests": {
+          "removed": [],
+          "added": [
+            "Inspect generated Worker and asset outputs for a single deployment per environment and explicit session/image configuration"
+          ]
+        },
+        "artifact_paths": {
+          "removed": [
+            "apps/"
+          ],
+          "added": [
+            "apps/web/"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T018",
+      "changes": {
+        "artifact_paths": {
+          "removed": [
+            "apps/studio/src/editor/",
+            "apps/studio/test/editor/"
+          ],
+          "added": [
+            "apps/web/src/studio/editor/",
+            "apps/web/test/studio/editor/"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T020",
+      "changes": {
+        "artifact_paths": {
+          "removed": [
+            "apps/studio/src/preview/"
+          ],
+          "added": [
+            "apps/web/src/studio/preview/"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T021",
+      "changes": {
+        "artifact_paths": {
+          "removed": [
+            "apps/studio/src/media/"
+          ],
+          "added": [
+            "apps/web/src/studio/media/"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T025",
+      "changes": {
+        "artifact_paths": {
+          "removed": [
+            "apps/studio/src/backup/"
+          ],
+          "added": [
+            "apps/web/src/studio/backup/"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T027",
+      "changes": {
+        "artifact_paths": {
+          "removed": [
+            "apps/reader/src/",
+            "apps/reader/test/"
+          ],
+          "added": [
+            "apps/web/src/reader/",
+            "apps/web/test/reader/"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T028",
+      "changes": {
+        "artifact_paths": {
+          "removed": [
+            "apps/reader/src/library/",
+            "apps/reader/src/navigation/"
+          ],
+          "added": [
+            "apps/web/src/reader/library/",
+            "apps/web/src/reader/navigation/"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T029",
+      "changes": {
+        "artifact_paths": {
+          "removed": [
+            "apps/studio/src/workspace/"
+          ],
+          "added": [
+            "apps/web/src/studio/workspace/"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T030",
+      "changes": {
+        "artifact_paths": {
+          "removed": [
+            "apps/studio/src/styles/",
+            "apps/reader/src/styles/"
+          ],
+          "added": [
+            "apps/web/src/studio/styles/",
+            "apps/web/src/reader/styles/"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T031",
+      "changes": {
+        "artifact_paths": {
+          "removed": [
+            "apps/studio/src/offline/",
+            "apps/reader/src/offline/"
+          ],
+          "added": [
+            "apps/web/src/studio/offline/",
+            "apps/web/src/reader/offline/"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T032",
+      "changes": {
+        "artifact_paths": {
+          "removed": [
+            "apps/studio/src/recovery/",
+            "apps/reader/src/recovery/"
+          ],
+          "added": [
+            "apps/web/src/studio/recovery/",
+            "apps/web/src/reader/recovery/"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T033",
+      "changes": {
+        "artifact_paths": {
+          "removed": [
+            "apps/studio/test/accessibility/",
+            "apps/reader/test/accessibility/"
+          ],
+          "added": [
+            "apps/web/test/studio/accessibility/",
+            "apps/web/test/reader/accessibility/"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T034",
+      "changes": {
+        "acceptance": {
+          "removed": [],
+          "added": [
+            "Place public page routes, Markdown representations, and permitted HTTP handlers in the shared apps/web Astro project; leave publication bodies and private draft state in the client."
+          ]
+        },
+        "artifact_paths": {
+          "removed": [
+            "apps/site/src/pages/",
+            "apps/site/src/layouts/"
+          ],
+          "added": [
+            "apps/web/src/pages/",
+            "apps/web/src/layouts/"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T035",
+      "changes": {
+        "acceptance": {
+          "removed": [],
+          "added": [
+            "Serve manifest.page and studio.manifest.page from one Astro/Cloudflare Worker version, selecting the correct surface at shared paths such as / and rejecting unsupported hosts or wrong-surface routes.",
+            "Run hostname, representation, and surface-header checks before relevant static-asset responses, including direct HTML paths and adapter asset fallback; apply assets.run_worker_first where required.",
+            "Keep the 49 core SDK operations local; Astro API endpoints implement only specified stateless HTTP behavior. An adopted RSS renderer uses this same Worker and retains its explicit optional consent and processing boundary.",
+            "Set session: false and imageService: passthrough, inspect generated bindings, and confirm the required deployment has no D1, R2, KV, session, or Images binding."
+          ]
+        },
+        "tests": {
+          "removed": [],
+          "added": [
+            "Host \u00d7 route \u00d7 method matrix for both production-equivalent hosts, unsupported hosts, and wrong-surface routes",
+            "Direct HTML, static fallback, and warm-cache probes preserve host-specific shells, security headers, MIME types, and Vary: Accept",
+            "Generated configuration and resource inventory confirms one Worker with Static Assets and no unintended session/image or content-storage bindings"
+          ]
+        },
+        "artifact_paths": {
+          "removed": [
+            "apps/edge/"
+          ],
+          "added": [
+            "apps/web/src/server/",
+            "apps/web/src/middleware.ts",
+            "apps/web/astro.config.mjs",
+            "apps/web/wrangler.jsonc"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T036",
+      "changes": {
+        "acceptance": {
+          "removed": [],
+          "added": [
+            "Describe the local SDK and browser bridge separately from Astro HTTP endpoints; docs must not imply hosted publishing, signing, draft persistence, or hash-based content lookup."
+          ]
+        },
+        "artifact_paths": {
+          "removed": [
+            "apps/site/src/content/docs/",
+            "apps/site/public/llms.txt"
+          ],
+          "added": [
+            "apps/web/src/content/docs/",
+            "apps/web/public/llms.txt"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T037",
+      "changes": {
+        "acceptance": {
+          "removed": [
+            "Require explicit user interaction for passkey authorization and preserve the studio/reader capability boundary."
+          ],
+          "added": [
+            "Enforce the trusted provider and approval policy for passkey authorization, including qualified unattended and approval-required modes, while preserving browser-activation requirements and the Studio/reader capability boundary.",
+            "Keep bridge operations local to the authorized client/runtime; HTTP endpoints and incoming URLs cannot invoke signing, publish a draft, or grant author-store access."
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T041",
+      "changes": {
+        "acceptance": {
+          "removed": [],
+          "added": [
+            "Probe hostname confusion, direct/prerendered HTML access, static asset fallback, and cross-host or cross-representation cache reuse against the shared Worker; verify that local SDK mutations are absent from its public HTTP surface."
+          ]
+        },
+        "tests": {
+          "removed": [],
+          "added": [
+            "Shared-Worker host, static-asset bypass, and cache-partition attack cases"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T048",
+      "changes": {
+        "acceptance": {
+          "removed": [],
+          "added": [
+            "Probe the single-Worker host/route/method matrix, direct/static document paths, and warm HTML/Markdown cache variants on authorized synthetic staging hosts before closing MP-Q019."
+          ]
+        },
+        "tests": {
+          "removed": [],
+          "added": [
+            "Shared-Worker origin selection and static/negotiated representation probes"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T049",
+      "changes": {
+        "acceptance": {
+          "removed": [],
+          "added": [
+            "Record the single-Worker deployment manifest, both intended production hostnames, generated configuration, and expected Static Assets-only resource bindings for the release candidate."
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T050",
+      "changes": {
+        "acceptance": {
+          "removed": [],
+          "added": [
+            "Deploy the same Astro Worker version and bundled assets behind manifest.page and studio.manifest.page, with staging isolated as its own deployment and credential/origin profile.",
+            "Verify hostname selection, static-bypass protection, method/status behavior, HTML/Markdown MIME and Vary headers, and warmed cache separation on the actual deployment.",
+            "Inspect deployed resources to confirm no D1, R2, KV, session, or Images binding was provisioned; verify host-specific AASA metadata without redirects when the native association capability is enabled.",
+            "Exercise coordinated Worker/assets rollback while retaining supported assets and compatible local data; confirm ordinary publishing sends no publication payload to an Astro endpoint."
+          ]
+        },
+        "tests": {
+          "removed": [],
+          "added": [
+            "Production host \u00d7 route \u00d7 method and static-asset bypass matrix",
+            "Generated/deployed binding inventory and exact code/assets version comparison",
+            "Host-specific native association response check when enabled"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T056",
+      "changes": {
+        "artifact_paths": {
+          "removed": [
+            "apps/reader/src/print/",
+            "apps/studio/src/print/"
+          ],
+          "added": [
+            "apps/web/src/reader/print/",
+            "apps/web/src/studio/print/"
+          ]
+        }
+      }
+    },
+    {
+      "task": "MP-T060",
+      "changes": {
+        "artifact_paths": {
+          "removed": [
+            "apps/studio/src/plotter-export/"
+          ],
+          "added": [
+            "apps/web/src/studio/plotter-export/"
+          ]
+        }
+      }
+    }
+  ],
+  "byteIdenticalContractAndFixtureFiles": [
+    {
+      "path": "PROTOCOL.md",
+      "sha256": "10c3a7f5dac6e42bef354946b9ea6566947fe2b4e877c3fa3145a3af339740ee"
+    },
+    {
+      "path": "conformance/fixtures/authenticatorData.bin",
+      "sha256": "3bbd5c601347a7c5c1a855336bdfec9a6096b06006c034b6675fa0ddb3942d25"
+    },
+    {
+      "path": "conformance/fixtures/authority-discontinuity.bundle.json",
+      "sha256": "3be6956a5f0ea089035047f876f3879b4797e1efafaa5fab18ec04194b203526"
+    },
+    {
+      "path": "conformance/fixtures/challenge.bin",
+      "sha256": "aebeebc8007c780070ddc08b4dbea866443c8d9c2978626d08556960dab3b2ec"
+    },
+    {
+      "path": "conformance/fixtures/clientDataJSON.bin",
+      "sha256": "5407823929ee99fe12cbc5adee6f58e9ae5a952c6e5f4b3a90050b4366cdd867"
+    },
+    {
+      "path": "conformance/fixtures/document.canonical.json",
+      "sha256": "d8f3090a407b8cc1185e4e6f105c3541ea123e785c44b4270e6e6e719c6dd5e2"
+    },
+    {
+      "path": "conformance/fixtures/edition.canonical.json",
+      "sha256": "588f5bc363532463b1f203477526903e11402db33ea7eb6ac6fdd341040d12c3"
+    },
+    {
+      "path": "conformance/fixtures/manifest.canonical.json",
+      "sha256": "cbbcab0be5ce57a4832ed3f97f7dad4a3b4db9c1eff74b1177c5113b73915682"
+    },
+    {
+      "path": "conformance/fixtures/missing-user-verification.bundle.json",
+      "sha256": "2059958b2a0f35fabf87ee61ab72b2e3b53618567e00e1a5879966372576f470"
+    },
+    {
+      "path": "conformance/fixtures/publication.canonical.json",
+      "sha256": "c742f610ac1b8b7a1f7a2422036167a2cb66756ac61722f53019294e372805b3"
+    },
+    {
+      "path": "conformance/fixtures/publisher.canonical.json",
+      "sha256": "6bdafbede2eb501f0e8914b057bbfa33201f6acc8a3e29611ea3169fadf90ead"
+    },
+    {
+      "path": "conformance/fixtures/sequence-null-predecessor.bundle.json",
+      "sha256": "154570e602b67b2a93ecc239793129a139ae2d906dec748aad34fc52fc666373"
+    },
+    {
+      "path": "conformance/fixtures/signature.bin",
+      "sha256": "6e405bac7a87f9bb3fe1e73cae8abf3fea044c1d6d805b64fd277546d9e44e92"
+    },
+    {
+      "path": "conformance/fixtures/signature.p1363.bin",
+      "sha256": "38e64341768523472e0be95d1efcff40ed1fa76dda29adb9a3b80a7240e4f6fb"
+    },
+    {
+      "path": "conformance/fixtures/signed-unsafe-html.bundle.json",
+      "sha256": "8ce2ec6c8d0425d97b04c9a101753f58ad8c74f40f75e203bf440f0abf46cf78"
+    },
+    {
+      "path": "conformance/fixtures/snapshot.canonical.json",
+      "sha256": "417278d26cf5af7405b39c39a46b0535f184159351b2c8077f2bbdbc0954b49b"
+    },
+    {
+      "path": "conformance/fixtures/source.canonical.json",
+      "sha256": "1f5ebf33de2635548c47e58900d84540f716898d654ef552e52db50a729397dc"
+    },
+    {
+      "path": "conformance/fixtures/sparse.bundle.json",
+      "sha256": "5d803386efbffd8578097e4b31ba51b3b63f34f07ee4e346ac334b92b4b56dcd"
+    },
+    {
+      "path": "conformance/fixtures/tampered-merkle-proof.bundle.json",
+      "sha256": "9bc49fd260809451b9b5774bdffd52ee790c1bd178b64b7abdffde6656ce8f7a"
+    },
+    {
+      "path": "conformance/fixtures/tampered-record.bundle.json",
+      "sha256": "c5b89760b2060b83c1b6e9e614ef94735ed08bc9805f9549d1572e28073948ca"
+    },
+    {
+      "path": "conformance/fixtures/tampered-signature.bundle.json",
+      "sha256": "d35af9c81019e9e0ec4d9502a172e0a17830914f04815c467a639a23b8b1f48e"
+    },
+    {
+      "path": "conformance/fixtures/valid.bundle.json",
+      "sha256": "67aaee56d441c6f4588b49d8b27d11f2b02ff6e93292ba321ec73118784fa333"
+    },
+    {
+      "path": "conformance/fixtures/valid.manifest",
+      "sha256": "0588bfb8e03aea14dc87a7628c5486da34b7c17a7de7cfa317b3f67e69b4a743"
+    },
+    {
+      "path": "conformance/fixtures/valid.url.txt",
+      "sha256": "17af4a653093098236f52a80e555f441d830d6e15af188980ea73dbdeead58f4"
+    },
+    {
+      "path": "conformance/fixtures/wrong-origin.bundle.json",
+      "sha256": "43d4ff9c65a5870848628050c5b78b6ff874fa9fdefb62a7509db0099bd4b62d"
+    },
+    {
+      "path": "conformance/fixtures/wrong-rp.bundle.json",
+      "sha256": "b2dba93053815babaf4a741832e2f4b7e8dca6a89a4c59f6a79f222bcd7b9226"
+    },
+    {
+      "path": "conformance/protocol.schema.json",
+      "sha256": "50576c8495becef8f58e8d1014007940f46889cd30e67d6fc1f2bc8f6b27fe0b"
+    },
+    {
+      "path": "conformance/reference.py",
+      "sha256": "18560a4521e620d171f65b813f237bf744a794c1cb927a5a892756ceaca46337"
+    },
+    {
+      "path": "conformance/requirements.txt",
+      "sha256": "b6906d232a72bee40de84c9f7af2d7a6376fbaeb1ffc84abbff9735dadcc984e"
+    },
+    {
+      "path": "conformance/vectors.json",
+      "sha256": "3acd7bc8f0d43085774b0ace10695680416c0423490f6877d897dc3d83841788"
+    },
+    {
+      "path": "factory/checkpoint.schema.json",
+      "sha256": "4f31b6e618ecf9cba825d77feb0256b6b85447f6c84ab685ac087517c78d31b1"
+    },
+    {
+      "path": "factory/evidence.schema.json",
+      "sha256": "30142ecd9f7086f7fa623644c573e1d47cf2a1ea389b50097382cb2129f7e149"
+    },
+    {
+      "path": "factory/task.schema.json",
+      "sha256": "f4a21ff90141634955704695216a01a58252166ce67dae046c0878986baf355d"
+    },
+    {
+      "path": "fixtures/draft-share.json",
+      "sha256": "10a978629cb8a44c3df7b859e2a57eb606b1928f1bd7d9cd1c6579b2e9ffa311"
+    },
+    {
+      "path": "fixtures/draft-share.manifest-draft",
+      "sha256": "0e7a5d48533df17e2e531770dcadee60ce87b0a73bb661c806af8975163c0ffc"
+    },
+    {
+      "path": "fixtures/draft-share.url.txt",
+      "sha256": "3089f2b6da016c0de2b2989560e16d729d5ebea11b29a8a97af1601c0d02dd73"
+    },
+    {
+      "path": "operations.json",
+      "sha256": "ac16abba04bbf7ef6ccc97afd09bae0175d86f7430a3b181837ac08252520183"
+    },
+    {
+      "path": "policy.json",
+      "sha256": "08ea4301cdce52cfdc9fe70dbc9ad8841429f723bb8c39f906438747e4d8ed81"
+    },
+    {
+      "path": "print-export.operations.json",
+      "sha256": "41b45910852f04d6d457815580cba06387d537649a26ade9f71750ffa1657476"
+    },
+    {
+      "path": "schemas/api.schema.json",
+      "sha256": "1b3cb04fa212c61beace0d4a1105b3d373ae724a263dd9b2a97d3a20a42181df"
+    },
+    {
+      "path": "schemas/draft.schema.json",
+      "sha256": "0a44f71cdd670edd06063323651412ac7209652d4ae5976c1a6509f7ddd8eef6"
+    },
+    {
+      "path": "schemas/local-data.schema.json",
+      "sha256": "aaa826c73570824dc35da914c548c7b77e145ef511fc0f9b0f3fbce37ea03aba"
+    },
+    {
+      "path": "schemas/print-export.schema.json",
+      "sha256": "3a36584b047f44cf5fcbc077024a46f901c3a6b167eeada38b3b289200d15e5f"
+    },
+    {
+      "path": "schemas/print.schema.json",
+      "sha256": "f6f69173277005a4f0ff923e8c7c20810d561aac7096bf5f75d462e08060def3"
+    },
+    {
+      "path": "schemas/protocol.schema.json",
+      "sha256": "50576c8495becef8f58e8d1014007940f46889cd30e67d6fc1f2bc8f6b27fe0b"
+    }
+  ],
+  "historicalOriginalTaskTestPreservation": {
+    "kind": "original-task-tests-preservation",
+    "task_count": 50,
+    "preserved": true,
+    "before_sha256": "8a36daebc118203b4a2b19aaef4d07d3fe44d9beca577bc141d76b036804127d",
+    "after_sha256": "8a36daebc118203b4a2b19aaef4d07d3fe44d9beca577bc141d76b036804127d"
+  },
+  "applicationQAExecuted": false
+}

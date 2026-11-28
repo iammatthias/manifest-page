@@ -1,0 +1,52 @@
+{
+  "operation": "value.overwrite",
+  "format": 2,
+  "cases": [
+    {
+      "name": "the person chooses to replace what the passkey holds: the copy is stale",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "value.overwrite",
+        "requestId": "556d46c8-51d3-43eb-91d0-c34eff6d6d25",
+        "params": {
+          "projectId": "10f889d3-8e08-4a7a-80cd-a7397cca3060"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "value.overwrite",
+        "requestId": "556d46c8-51d3-43eb-91d0-c34eff6d6d25",
+        "ok": true,
+        "data": {
+          "passkey": "stale",
+          "projectRevision": 9
+        }
+      }
+    },
+    {
+      "name": "a copy that is not ahead is left as it is",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "value.overwrite",
+        "requestId": "913d68f4-1cc3-4152-bab1-71d97af59fd3",
+        "params": {
+          "projectId": "10f889d3-8e08-4a7a-80cd-a7397cca3060"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "value.overwrite",
+        "requestId": "913d68f4-1cc3-4152-bab1-71d97af59fd3",
+        "ok": true,
+        "data": {
+          "passkey": "stale",
+          "projectRevision": 9
+        }
+      }
+    }
+  ]
+}

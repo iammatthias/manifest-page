@@ -1,0 +1,20 @@
+{
+  "kind": "specification-consistency",
+  "status": "passed",
+  "checks": 5503,
+  "failure_count": 0,
+  "failures": [],
+  "requirements": 259,
+  "tasks": 64,
+  "qa_cases": 39,
+  "core_tasks": 60,
+  "optional_tasks": 4,
+  "core_qa_cases": 35,
+  "optional_qa_cases": 4,
+  "schemas": 10,
+  "operations": 49,
+  "optional_operations": 4,
+  "applicationQAExecuted": false,
+  "realPasskeyCeremonyValidated": false,
+  "releaseApproved": false
+}

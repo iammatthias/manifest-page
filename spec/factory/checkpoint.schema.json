@@ -1,0 +1,904 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://manifest.page/schemas/factory/v1/checkpoint.schema.json",
+  "title": "Manifest resumable agent checkpoint",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^MP-C[0-9]{6}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^MP-T[0-9]{3}$"
+    },
+    "agent_run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "role": {
+      "enum": [
+        "fable",
+        "opus",
+        "sonnet",
+        "haiku",
+        "codex"
+      ]
+    },
+    "actual_model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "state": {
+      "enum": [
+        "planned",
+        "ready",
+        "running",
+        "review",
+        "changes_requested",
+        "verified",
+        "done",
+        "blocked",
+        "cancelled"
+      ]
+    },
+    "source_commit": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "build_ref": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kind": {
+              "enum": [
+                "production",
+                "preview",
+                "test",
+                "source-snapshot"
+              ]
+            },
+            "source_commit": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "expires_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "source_commit",
+            "sha256",
+            "created_at",
+            "expires_at"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "contract_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "version",
+        "sha256"
+      ]
+    },
+    "worktree": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "owned_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    },
+    "input_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "media_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "source",
+              "build",
+              "fixture",
+              "log",
+              "trace",
+              "screenshot",
+              "report",
+              "schema",
+              "patch",
+              "manifest",
+              "other"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "size_bytes",
+          "media_type",
+          "kind"
+        ]
+      },
+      "minItems": 0
+    },
+    "changed_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "media_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "source",
+              "build",
+              "fixture",
+              "log",
+              "trace",
+              "screenshot",
+              "report",
+              "schema",
+              "patch",
+              "manifest",
+              "other"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "size_bytes",
+          "media_type",
+          "kind"
+        ]
+      },
+      "minItems": 0
+    },
+    "patch_artifact": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "media_type": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kind": {
+              "enum": [
+                "source",
+                "build",
+                "fixture",
+                "log",
+                "trace",
+                "screenshot",
+                "report",
+                "schema",
+                "patch",
+                "manifest",
+                "other"
+              ]
+            }
+          },
+          "required": [
+            "path",
+            "sha256",
+            "size_bytes",
+            "media_type",
+            "kind"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "completed_actions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^MP-E[0-9]{6}$"
+      },
+      "minItems": 0
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "failed",
+              "blocked",
+              "not_run"
+            ]
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^MP-E[0-9]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "status",
+          "evidence_id"
+        ]
+      },
+      "minItems": 0
+    },
+    "open_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "informational"
+            ]
+          },
+          "status": {
+            "enum": [
+              "open",
+              "fixed",
+              "accepted",
+              "dismissed"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reproduction_artifact": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "size_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "media_type": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "kind": {
+                    "enum": [
+                      "source",
+                      "build",
+                      "fixture",
+                      "log",
+                      "trace",
+                      "screenshot",
+                      "report",
+                      "schema",
+                      "patch",
+                      "manifest",
+                      "other"
+                    ]
+                  }
+                },
+                "required": [
+                  "path",
+                  "sha256",
+                  "size_bytes",
+                  "media_type",
+                  "kind"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fix_commit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolution_evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^MP-E[0-9]{6}$"
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "id",
+          "severity",
+          "status",
+          "summary",
+          "reproduction_artifact",
+          "resolution",
+          "fix_commit",
+          "resolution_evidence_ids"
+        ]
+      },
+      "minItems": 0
+    },
+    "next_action": {
+      "type": "string",
+      "minLength": 1
+    },
+    "remaining_dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^MP-T[0-9]{3}$"
+      },
+      "minItems": 0
+    },
+    "blocker": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "category": {
+              "enum": [
+                "dependency",
+                "decision",
+                "access",
+                "environment",
+                "authorization",
+                "review",
+                "external-service"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unblock_condition": {
+              "type": "string",
+              "minLength": 1
+            },
+            "prior_state": {
+              "enum": [
+                "planned",
+                "ready",
+                "running",
+                "review",
+                "changes_requested",
+                "verified",
+                "done",
+                "blocked",
+                "cancelled"
+              ]
+            },
+            "owner_role": {
+              "enum": [
+                "fable",
+                "opus",
+                "sonnet",
+                "haiku",
+                "codex"
+              ]
+            }
+          },
+          "required": [
+            "category",
+            "reason",
+            "unblock_condition",
+            "prior_state",
+            "owner_role"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "recovery_instructions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "lease": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "agent_run_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "worktree": {
+              "type": "string",
+              "minLength": 1
+            },
+            "base_commit": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"
+            },
+            "owned_paths": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "acquired_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "heartbeat_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "agent_run_id",
+            "worktree",
+            "base_commit",
+            "owned_paths",
+            "acquired_at",
+            "heartbeat_at",
+            "expires_at"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "handoff_to_role": {
+      "anyOf": [
+        {
+          "enum": [
+            "fable",
+            "opus",
+            "sonnet",
+            "haiku",
+            "codex"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "authorization_scope": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reference": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "enum": [
+                "user_instruction",
+                "approved_task",
+                "repository_policy"
+              ]
+            },
+            "allowed_actions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "target_origins": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uri"
+              },
+              "minItems": 0
+            },
+            "valid_until": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "reference",
+            "source",
+            "allowed_actions",
+            "target_origins",
+            "valid_until"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "task_id",
+    "agent_run_id",
+    "role",
+    "actual_model",
+    "created_at",
+    "state",
+    "source_commit",
+    "build_ref",
+    "contract_ref",
+    "worktree",
+    "owned_paths",
+    "input_artifacts",
+    "changed_artifacts",
+    "patch_artifact",
+    "completed_actions",
+    "evidence_ids",
+    "tests",
+    "open_findings",
+    "next_action",
+    "remaining_dependencies",
+    "blocker",
+    "recovery_instructions",
+    "lease",
+    "handoff_to_role",
+    "authorization_scope"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "running",
+              "review",
+              "changes_requested",
+              "verified",
+              "done"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_commit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"
+          },
+          "worktree": {
+            "type": "string",
+            "minLength": 1
+          },
+          "owned_paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "running"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "lease": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "agent_run_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "worktree": {
+                "type": "string",
+                "minLength": 1
+              },
+              "base_commit": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"
+              },
+              "owned_paths": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "acquired_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "heartbeat_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "id",
+              "agent_run_id",
+              "worktree",
+              "base_commit",
+              "owned_paths",
+              "acquired_at",
+              "heartbeat_at",
+              "expires_at"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "blocked"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "blocker": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "enum": [
+                  "dependency",
+                  "decision",
+                  "access",
+                  "environment",
+                  "authorization",
+                  "review",
+                  "external-service"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "unblock_condition": {
+                "type": "string",
+                "minLength": 1
+              },
+              "prior_state": {
+                "enum": [
+                  "planned",
+                  "ready",
+                  "running",
+                  "review",
+                  "changes_requested",
+                  "verified",
+                  "done",
+                  "blocked",
+                  "cancelled"
+                ]
+              },
+              "owner_role": {
+                "enum": [
+                  "fable",
+                  "opus",
+                  "sonnet",
+                  "haiku",
+                  "codex"
+                ]
+              }
+            },
+            "required": [
+              "category",
+              "reason",
+              "unblock_condition",
+              "prior_state",
+              "owner_role"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "description": "Checkpoint observations must reference recorded execution evidence. Changed artifacts and patches carry verified SHA-256 digests. Planned checkpoints may retain null source/build references."
+}
+

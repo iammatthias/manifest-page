@@ -1,0 +1,407 @@
+/*
+ * The reader's page layer: how its views are laid out. Every part comes from @manifest/brand (kit.css
+ * for controls and the site's look, publication.css for a publication's page); this file only places
+ * them and never sets a palette, typeface or kit style of its own. Values come from the --mp-* tokens.
+ */
+
+.mr-file {
+  display: none;
+}
+
+.mr-main:focus {
+  outline: none;
+}
+
+/* ---------- status: one small notice at the bottom of the window ---------- */
+
+.mr-status {
+  position: fixed;
+  z-index: calc(var(--mp-layer-float) + 1);
+  bottom: calc(var(--mp-safe-bottom) + var(--mp-inset));
+  left: 50%;
+  width: max-content;
+  max-width: min(32rem, calc(100vw - 2 * var(--mp-gutter)));
+  padding: var(--mp-space-2) var(--mp-space-4);
+  color: var(--mp-ink);
+  transform: translateX(-50%);
+}
+
+/* Spoken, not shown: the same text is already on the page, or the notice has been read. */
+.mr-status:empty,
+.mr-status[data-quiet] {
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- checking: one line, nothing from the edition ---------- */
+
+.mr-checking {
+  display: grid;
+  min-height: 70dvh;
+  place-items: center;
+  padding: var(--mp-gutter);
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-small);
+}
+
+.mr-checking p {
+  margin: 0;
+}
+
+.mr-checking p:focus {
+  outline: none;
+}
+
+/* ---------- the site's own look: open, failures, missing editions ---------- */
+
+/* Under the site's header the column starts at the header's left edge (shell.css); with no shell it is centred. */
+.mr-site {
+  width: 100%;
+  max-width: var(--mp-shell-width, calc(var(--mp-measure) + 2 * var(--mp-gutter)));
+  margin-inline: auto;
+  padding: var(--mp-space-6) var(--mp-shell-column-end, max(var(--mp-gutter), var(--mp-safe-right))) var(--mp-space-8) max(var(--mp-gutter), var(--mp-safe-left));
+}
+
+.mr-site > p {
+  margin: 0;
+}
+
+.mr-site > * + *,
+.mr-site > * + p {
+  margin-top: var(--mp-space-3);
+}
+
+.mr-site-title {
+  margin: 0 0 var(--mp-space-2);
+  font-family: var(--mp-font-display);
+  font-size: var(--mp-text-heading);
+  font-weight: 400;
+  line-height: var(--mp-leading-tight);
+  text-wrap: balance;
+}
+
+.mr-site-title:focus {
+  outline: none;
+}
+
+.mr-action {
+  margin: 0 0 var(--mp-space-3);
+  color: var(--mp-ink-muted);
+}
+
+.mr-eyebrow {
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-small);
+}
+
+.mr-verified-line {
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-small);
+}
+
+/* /read with nothing to open: one button, set where the content would start. */
+.mr-empty {
+  padding-top: var(--mp-space-8);
+}
+
+.mr-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mp-space-2);
+}
+
+.mr-row:empty {
+  display: none;
+}
+
+.mr-site .mp-disclosure {
+  margin-top: var(--mp-space-4);
+}
+
+.mr-signature {
+  font-size: var(--mp-text-small);
+}
+
+/* Identifiers: long, monospaced, and allowed to break anywhere. */
+.mr-id,
+.mr-code code {
+  font-family: var(--mp-font-mono);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.mr-code {
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-small);
+}
+
+.mr-ids {
+  display: grid;
+  grid-template-columns: minmax(8rem, auto) 1fr;
+  align-items: center;
+  gap: 0 var(--mp-space-3);
+  margin: 0;
+  font-size: var(--mp-text-small);
+}
+
+.mr-ids dt {
+  color: var(--mp-ink-muted);
+}
+
+.mr-ids dd {
+  min-width: 0;
+  margin: 0;
+}
+
+@media (max-width: 479px) {
+  .mr-ids {
+    grid-template-columns: 1fr;
+  }
+
+  .mr-ids dd {
+    margin-bottom: var(--mp-space-2);
+  }
+}
+
+/* ---------- Signature details: the fingerprint to compare first, identifiers behind a disclosure ---------- */
+
+.mr-details-head {
+  display: flex;
+  align-items: center;
+  gap: var(--mp-space-3);
+  margin: 0 0 var(--mp-space-4);
+  padding-inline-end: var(--mp-target);
+}
+
+.mr-details-head .mp-dialog-title {
+  display: flex;
+  align-items: center;
+  gap: var(--mp-space-2);
+  margin: 0;
+}
+
+.mr-details-head .mr-mark {
+  flex: none;
+}
+
+.mr-details-label {
+  margin: 0;
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-small);
+}
+
+.mr-fingerprint-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--mp-space-3);
+  margin: var(--mp-space-1) 0 var(--mp-space-4);
+}
+
+.mr-fingerprint-full {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: start;
+  gap: 0 1ch;
+  font-family: var(--mp-font-mono);
+  font-size: var(--mp-text-heading);
+  line-height: 1.5;
+}
+
+.mr-details-signed {
+  margin: 0 0 var(--mp-space-2);
+}
+
+.mr-details-meaning {
+  margin: 0 0 var(--mp-space-4);
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-small);
+}
+
+.mr-details-meaning a {
+  color: var(--mp-ink);
+  text-underline-offset: 0.2em;
+}
+
+.mr-details-head .mp-dialog-title:focus {
+  outline: none;
+}
+
+.mr-facts {
+  margin-top: var(--mp-space-4);
+}
+
+.mr-facts-title {
+  margin: 0 0 var(--mp-space-1);
+  font-size: var(--mp-text-small);
+  font-weight: 650;
+}
+
+.mr-technical .mr-ids {
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+}
+
+.mr-technical .mr-ids > * {
+  display: flex;
+  align-items: center;
+  min-height: var(--mp-target);
+}
+
+@media (max-width: 479px) {
+  .mr-technical .mr-ids {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mr-technical .mr-ids > dt {
+    min-height: 0;
+    margin-top: var(--mp-space-2);
+  }
+
+  .mr-technical .mr-ids > dd {
+    margin-bottom: 0;
+  }
+}
+
+.mr-ids .mr-id {
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: nowrap;
+}
+
+.mr-id-line {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mp-space-2);
+}
+
+.mr-copy-all {
+  margin-top: var(--mp-space-4);
+}
+
+.mr-details-status {
+  min-height: 1.5em;
+  margin: var(--mp-space-2) 0 0;
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-small);
+}
+
+/* ---------- a publication's page ---------- */
+
+/* No header stands over the sheet: it fills the window from the top, under the status bar on a phone. */
+.mr-sheet {
+  min-height: 100dvh;
+}
+
+@media screen {
+  .mr-sheet {
+    padding-top: var(--mp-safe-top);
+  }
+
+  /* Cover's block runs to the top edge: it reaches under the status bar, and its contents start below it. */
+  .mr-sheet[data-layout='cover'] {
+    padding-top: 0;
+  }
+
+  .mr-sheet[data-layout='cover'] .mp-pub-head {
+    padding-top: calc(var(--s5) + var(--mp-safe-top));
+  }
+}
+
+.mr-sheet > dialog {
+  font-size: var(--mp-text-body);
+}
+
+/* The page's last line clears the browser's bottom bar and the phone's home indicator. */
+@media screen {
+  .mr-sheet > .mp-pub-footer {
+    padding-bottom: calc(var(--mp-space-8) + var(--mp-safe-bottom));
+  }
+}
+
+/*
+ * The reader's controls: one menu button, the brand's top right corner (.mp-corner-end), fixed over the
+ * publication's page. afloat.ts marks it data-away while the reader scrolls down. It still shows with
+ * keyboard focus inside or its menu open, and stays in the tab order while away.
+ */
+.mr-actions {
+  font-family: var(--mp-font-body);
+  font-size: var(--mp-text-body);
+  line-height: var(--mp-leading);
+}
+
+.mr-actions[data-away]:not(:has(:focus-visible), :has([aria-expanded='true'])) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/*
+ * At the top of the page the first row keeps clear of the menu. --mr-corner is how far the menu reaches
+ * into the text column: nothing on a wide window, where the column stands well inside it.
+ */
+.mr-sheet .mp-pub-page {
+  --mr-corner: max(0px, var(--mp-safe-right) + var(--mp-inset) + var(--mp-target) + var(--mp-space-2) - var(--L));
+}
+
+.mr-sheet:is([data-layout='column'], [data-layout='margin'], [data-layout='cover'], [data-layout='card']) .mp-pub-masthead {
+  padding-inline-end: var(--mr-corner);
+}
+
+/*
+ * A centred masthead stays on the page's centre. Its name stands under its mark, below the menu's row, and
+ * keeps the whole column. With no mark the name is on the menu's row and gives way on both sides.
+ */
+.mr-sheet:is([data-layout='folio'], [data-layout='chapbook']) .mp-pub-masthead:not(:has(.mp-mark)) {
+  padding-inline: var(--mr-corner);
+}
+
+/* Folio's mark is 1.5 lines high: at a small text size the name steps down until it is under the menu. */
+.mr-sheet[data-layout='folio'] .mp-pub-page .mp-pub-masthead:has(.mp-mark) {
+  gap: max(var(--s2), min(var(--mr-corner) * 999, var(--mp-inset) + var(--mp-target) - clamp(var(--s5), 7cqw, var(--s8)) - var(--f) * 1.5));
+}
+
+/* Broadsheet's nameplate sits under its mark: where the menu reaches the column, it starts under the menu too. */
+.mr-sheet[data-layout='broadsheet'] .mp-pub-page .mp-pub-masthead {
+  gap: max(var(--s1), min(var(--mr-corner) * 999, var(--mp-space-3)));
+}
+
+/* Letter opens with its date flush right: where the menu reaches the column, the date starts under it. */
+@media screen {
+  .mr-sheet[data-layout='letter'] .mp-pub-head {
+    padding-top: min(var(--mr-corner) * 999, max(0px, var(--mp-inset) + var(--mp-target) + var(--mp-space-2) - clamp(var(--s5), 7cqw, var(--s8))));
+  }
+}
+
+.mr-link-field {
+  margin-top: var(--mp-space-2);
+  font-family: var(--mp-font-mono);
+  word-break: break-all;
+}
+
+/* ---------- print: the edition only ---------- */
+
+@media print {
+  .mr-actions,
+  .mr-status {
+    display: none;
+  }
+
+  .mr-sheet {
+    min-height: 0;
+  }
+}
+
+/* The closing line wraps between its parts, never inside "Signature valid". */
+.mr-verdict > span {
+  white-space: nowrap;
+}

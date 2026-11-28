@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Feel study</title>
+<style>
+@font-face {
+  font-family: 'Fraunces Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(data:font/woff2;base64,__FRAUNCES__) format('woff2-variations');
+}
+</style>
+<style>
+/* ===== The product's brand CSS, unchanged: packages/brand/src kit.css (tokens, chrome, buttons, depth, forms), shell.css, studio.css ===== */
+__BRAND_CSS__
+</style>
+<style>
+/* ===== The study page ===== */
+body.study {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--mp-sunken);
+  color: var(--mp-ink);
+  overflow-x: hidden;
+}
+
+.wrap {
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding-block: max(16px, env(safe-area-inset-top)) 8px;
+}
+
+.do {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.part {
+  margin: 24px 0 12px;
+  font: 400 var(--mp-text-heading) / 1.2 var(--mp-font-display);
+}
+
+.name {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 16px;
+  font: 500 var(--mp-text-small) / 1.3 var(--mp-font-body);
+  color: var(--mp-ink-muted);
+}
+
+.key {
+  font: 600 1.75rem / 1 var(--mp-font-display);
+  color: var(--mp-ink);
+}
+
+/* ---------- part one: one card per state model ---------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  padding: 20px;
+  border-radius: var(--mp-radius-dialog);
+  background: var(--mp-ground);
+}
+
+.live {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.frozen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.frozen .mp-button {
+  padding-inline: 0.875rem;
+}
+
+.frozen figure {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.frozen figcaption {
+  font-size: var(--mp-text-caption);
+  color: var(--mp-ink-muted);
+}
+
+/* Frozen copies: one state each, whatever the pointer does. Now's values are depth.css's. */
+.frozen [data-show='rest'] { --mp-depth: 1; }
+.frozen [data-show='hover'] { --mp-depth: 1.4; }
+.frozen [data-show='pressed'] { --mp-depth: -1; }
+
+/* A: two states, exact mirror. Hover changes nothing, no grain. */
+[data-v='A'] :is(.mp-button, .mp-input) { background-image: none; }
+@media (hover: hover) {
+  [data-v='A'] .mp-button:hover { --mp-depth: 1; }
+}
+[data-v='A'] .frozen [data-show='hover'] { --mp-depth: 1; }
+
+/* B: hover eases toward flat, press carries on down. One direction of travel, no grain. */
+[data-v='B'] :is(.mp-button, .mp-input) { background-image: none; }
+@media (hover: hover) {
+  [data-v='B'] .mp-button:hover { --mp-depth: 0.4; }
+}
+[data-v='B'] .frozen [data-show='hover'] { --mp-depth: 0.4; }
+
+/* C: the mirror of A, but the press lands at once and the release rises slowly, so a short tap shows. */
+[data-v='C'] :is(.mp-button, .mp-input) { background-image: none; }
+@media (hover: hover) {
+  [data-v='C'] .mp-button:hover { --mp-depth: 1; }
+}
+[data-v='C'] .frozen [data-show='hover'] { --mp-depth: 1; }
+[data-v='C'] .mp-button { transition-duration: calc(var(--mp-quick) * 2.5); }
+
+/* Every variant restates the press after its hover, so a mouse held down on a hovered button still sinks. */
+[data-v] .live .mp-button:is(:active, [data-pressed]) { --mp-depth: -1; }
+[data-v='C'] .live .mp-button:is(:active, [data-pressed]) { transition-duration: calc(var(--mp-quick) / 3); }
+
+/* ---------- part two: one column per direction, three screens each ---------- */
+
+.dirs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 375px), 1fr));
+  gap: 32px 16px;
+  padding-bottom: max(32px, env(safe-area-inset-bottom));
+}
+
+.dir {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.dir > .name {
+  margin: 0;
+}
+
+/* A screen: a phone-sized window of the product. Fixed parts inside it stay inside it. */
+.screen.mp-app {
+  position: relative;
+  contain: layout paint;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 430px;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--mp-radius-dialog);
+  container-type: inline-size;
+}
+
+/* Direction 1's raised nav takes the wordmark's room on a narrow phone: the mark stays. */
+@container (max-width: 340px) {
+  [data-look='d1'] .mp-shell-header .mp-wordmark { display: none; }
+}
+
+.screen .s-main {
+  flex: 1 0 auto;
+  padding: var(--mp-space-6) var(--mp-gutter) var(--mp-space-7);
+}
+
+.s-home { height: 540px; }
+.s-gate { height: 460px; }
+.s-editor { height: 460px; }
+
+/* The home page's hero, as base.css and prose.css draw it. */
+.s-h1 {
+  margin: 0 0 1.25rem;
+  font: 400 clamp(1.75rem, 5vw, 2.25rem) / 1.15 var(--mp-font-display);
+  text-wrap: balance;
+}
+
+.s-lead {
+  margin: 0 0 1.25rem;
+  color: var(--mp-ink-muted);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.s-actions { margin: 0; }
+
+.s-write {
+  flex: 1 0 auto;
+  padding: calc(var(--mp-inset) + var(--mp-control) + var(--mp-space-6)) var(--mp-gutter) 0;
+}
+
+/* A smaller pill for a link that acts, in direction 1. */
+.screen .mp-button.s-compact {
+  padding-inline: 0.75rem;
+  font-size: var(--mp-text-small);
+}
+
+.mp-shell-links .mp-button.s-compact {
+  font-size: var(--mp-text-caption);
+  color: var(--mp-ink-muted);
+}
+
+/* Flat controls: no depth until pressed. */
+.screen .s-flat { --mp-depth: 0; }
+@media (hover: hover) {
+  .screen .s-flat:hover { --mp-depth: 0; text-decoration: underline; text-underline-offset: 0.2em; }
+}
+.screen .s-flat:is(:active, [data-pressed]) { --mp-depth: -1; }
+
+/* Direction 1: whatever acts stands up, and a divider is a carved groove, not a line. */
+[data-look='d1'] .mp-shell-header:not([data-bare]) {
+  position: relative;
+  z-index: 1;
+  border-bottom: 0;
+  /* The header stands over the page: a soft shadow under it, no line. */
+  box-shadow: 0 var(--mp-reach) calc(3 * var(--mp-reach)) calc(-1 * var(--mp-reach)) var(--mp-shade-edge);
+}
+[data-look='d1'] .mp-shell-footer {
+  border-top: 0;
+  /* The footer lies under the page: a soft shadow inside its top, no line. */
+  box-shadow: inset 0 var(--mp-reach) calc(3 * var(--mp-reach)) calc(-1 * var(--mp-reach)) var(--mp-shade-edge);
+}
+[data-look='d1'] .mp-shell-links { gap: var(--mp-space-2); }
+[data-look='d1'] .mp-shell-nav { gap: 6px; }
+[data-look='d1'] .mp-shell-nav .s-compact { padding-inline: 0.625rem; }
+[data-look='d1'] .mp-tool { --mp-depth: 0.7; }
+@media (hover: hover) {
+  [data-look='d1'] .mp-tool:hover { --mp-depth: 1; }
+}
+[data-look='d1'] .mp-tool:is(:active, [data-pressed]) { --mp-depth: -1; }
+[data-look='d1'] .mp-pill { padding-inline: 4px; }
+[data-look='d1'] .mp-pill-divider {
+  width: 0;
+  margin-inline: 4px;
+}
+
+/* Direction 2: one raised button per screen; everything else is words; no lines. */
+[data-look='d2'] .mp-shell-header,
+[data-look='d2'] .mp-shell-footer {
+  border: 0;
+}
+[data-look='d2'] .mp-shell-links a { text-decoration: none; }
+@media (hover: hover) {
+  [data-look='d2'] .mp-shell-links a:hover { text-decoration: underline; }
+}
+[data-look='d2'] .mp-pill {
+  box-shadow: none;
+  background: var(--mp-ground);
+}
+[data-look='d2'] .mp-pill-divider {
+  width: 0;
+  margin-inline: 6px;
+}
+
+/* Direction 3: the header is one raised bar, the footer one carved bar; what they hold is flat. */
+.s-raised {
+  box-shadow:
+    -1px -1px 1px var(--mp-lit-edge),
+    calc(-1 * var(--mp-reach)) calc(-1 * var(--mp-reach)) calc(2 * var(--mp-reach)) var(--mp-lit),
+    1px 1px 1px var(--mp-shade-edge),
+    var(--mp-reach) var(--mp-reach) calc(2 * var(--mp-reach)) var(--mp-shade);
+}
+
+[data-look='d3'] .mp-shell-header:not([data-bare]) {
+  height: auto;
+  padding: var(--mp-space-3) var(--mp-space-3) 0;
+  border-bottom: 0;
+}
+[data-look='d3'] .mp-shell-header > .mp-shell-inner {
+  height: 56px;
+  padding-inline: 10px 18px;
+  border-radius: var(--mp-radius-button);
+  background: var(--mp-ground);
+  box-shadow:
+    -1px -1px 1px var(--mp-lit-edge),
+    calc(-1 * var(--mp-reach)) calc(-1 * var(--mp-reach)) calc(2 * var(--mp-reach)) var(--mp-lit),
+    1px 1px 1px var(--mp-shade-edge),
+    var(--mp-reach) var(--mp-reach) calc(2 * var(--mp-reach)) var(--mp-shade);
+}
+[data-look='d3'] .mp-shell-header[data-bare] {
+  padding: var(--mp-space-3) var(--mp-space-3) 0;
+}
+[data-look='d3'] .mp-shell-header[data-bare] > .mp-shell-inner {
+  height: 52px;
+  padding-inline: 4px;
+  pointer-events: auto;
+  box-shadow:
+    -1px -1px 1px var(--mp-float-lit-edge),
+    calc(-1 * var(--mp-reach)) calc(-1 * var(--mp-reach)) calc(2 * var(--mp-reach)) var(--mp-float-lit),
+    1px 1px 1px var(--mp-float-shade-edge),
+    var(--mp-reach) var(--mp-reach) calc(2 * var(--mp-reach)) var(--mp-shade);
+}
+[data-look='d3'] .s-write { padding-top: calc(var(--mp-space-3) + 52px + var(--mp-space-6)); }
+[data-look='d3'] .mp-shell-footer {
+  padding: 0 var(--mp-space-3) var(--mp-space-3);
+  border-top: 0;
+}
+[data-look='d3'] .mp-shell-footer > .mp-shell-inner,
+.s-well {
+  border-radius: var(--mp-radius-button);
+  box-shadow:
+    inset 1px 1px 1px var(--mp-shade-edge),
+    inset var(--mp-reach) var(--mp-reach) calc(2 * var(--mp-reach)) var(--mp-shade),
+    inset -1px -1px 1px var(--mp-lit-edge),
+    inset calc(-1 * var(--mp-reach)) calc(-1 * var(--mp-reach)) calc(2 * var(--mp-reach)) var(--mp-lit);
+}
+[data-look='d3'] .mp-shell-footer > .mp-shell-inner {
+  padding-block: var(--mp-space-3);
+}
+[data-look='d3'] .mp-shell-links {
+  justify-content: center;
+}
+[data-look='d3'] .mp-shell-links a { text-decoration: none; }
+.s-well {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 4px;
+}
+.s-well .mp-input {
+  flex: 1 1 auto;
+  --mp-depth: 0;
+  border-radius: var(--mp-radius-button);
+  background: transparent;
+}
+.s-well .mp-input:focus { --mp-depth: 0; }
+.s-well .mp-input:focus-visible { outline: none; }
+</style>
+</head>
+<body class="mp-app study">
+<div class="wrap">
+  <div class="top">
+    <p class="do">Press each button. Pick a letter and a number.</p>
+    <div class="mp-segmented" role="radiogroup" aria-label="Scheme">
+      <label><input type="radio" name="scheme" value="device" checked>Device</label>
+      <label><input type="radio" name="scheme" value="light">Light</label>
+      <label><input type="radio" name="scheme" value="dark">Dark</label>
+    </div>
+  </div>
+
+  <h2 class="part">Buttons</h2>
+  <div class="cards">
+__STATES__
+  </div>
+
+  <h2 class="part">Screens</h2>
+  <div class="dirs">
+__SCREENS__
+  </div>
+</div>
+<script>__SCRIPT__</script>
+</body>
+</html>

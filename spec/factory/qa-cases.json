@@ -1,0 +1,4569 @@
+{
+  "schema_version": "1.0.0",
+  "id": "manifest-v1-qa-plan",
+  "status": "planned",
+  "case_count": 39,
+  "contract_version": "manifest-v1-draft",
+  "cases": [
+    {
+      "id": "MP-Q001",
+      "title": "Identity creation",
+      "test_level": "integration",
+      "test_levels": [
+        "contract",
+        "integration",
+        "physical"
+      ],
+      "gates": [
+        "G1",
+        "G4"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-ARC-005",
+        "MP-LOC-001",
+        "MP-LOC-002",
+        "MP-LOC-007",
+        "MP-PRO-001",
+        "MP-PRO-002",
+        "MP-PRO-005",
+        "MP-PRO-030",
+        "MP-PRO-031",
+        "MP-PRO-032",
+        "MP-PUB-001",
+        "MP-PUB-002",
+        "MP-PUB-003",
+        "MP-PUB-005",
+        "MP-QA-001",
+        "MP-QA-004",
+        "MP-SEC-006",
+        "MP-SEC-007"
+      ],
+      "task_ids": [
+        "MP-T001",
+        "MP-T003",
+        "MP-T005",
+        "MP-T006",
+        "MP-T008",
+        "MP-T009",
+        "MP-T010",
+        "MP-T013",
+        "MP-T015",
+        "MP-T025",
+        "MP-T027",
+        "MP-T029",
+        "MP-T030",
+        "MP-T032",
+        "MP-T035",
+        "MP-T040",
+        "MP-T041",
+        "MP-T043",
+        "MP-T044",
+        "MP-T047"
+      ],
+      "preconditions": [
+        "A clean studio profile with a supported test passkey provider",
+        "Accepted publisher identity and credential-authorization fixtures"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Create a publisher using the actual registration UI and the signer adapter.",
+          "expected": "The credential public key and proof-of-possession material are recorded using the protocol encoding."
+        },
+        {
+          "step": 2,
+          "action": "Recompute the publisher fingerprint independently from the stored canonical founding public key.",
+          "expected": "The independently calculated full fingerprint equals the SDK and displayed identity."
+        },
+        {
+          "step": 3,
+          "action": "Create two publications and publish successive editions.",
+          "expected": "Each publication has a stable distinct ID and every edition remains bound to its intended publisher/publication."
+        },
+        {
+          "step": 4,
+          "action": "Add a supported authorized credential, export the author project, and restore it in a separate profile.",
+          "expected": "The founding publisher and publication IDs remain unchanged; an authorized credential can publish after project restoration."
+        },
+        {
+          "step": 5,
+          "action": "Attempt to import the same publisher ID with an unrelated key.",
+          "expected": "Verification rejects the identity mismatch without merging trusted records."
+        }
+      ],
+      "expected_outcomes": [
+        "Stable identity survives supported credential additions.",
+        "Private signing keys remain managed by the passkey provider.",
+        "A short displayed fingerprint never replaces full identity comparison."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "canonical key and hash comparison",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "synthetic credential lifecycle trace",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "physical-device passkey procedure",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": true,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q002",
+      "title": "Canonical records",
+      "test_level": "contract",
+      "test_levels": [
+        "unit",
+        "property",
+        "contract"
+      ],
+      "gates": [
+        "G1",
+        "G5"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-API-001",
+        "MP-API-002",
+        "MP-API-003",
+        "MP-API-016",
+        "MP-API-018",
+        "MP-ARC-002",
+        "MP-ARC-003",
+        "MP-PRO-005",
+        "MP-PRO-010",
+        "MP-PRO-011",
+        "MP-PRO-012",
+        "MP-PRO-013",
+        "MP-PRO-014",
+        "MP-PRO-020",
+        "MP-PRO-070",
+        "MP-QA-001",
+        "MP-SEC-001",
+        "MP-SEC-005"
+      ],
+      "task_ids": [
+        "MP-T002",
+        "MP-T003",
+        "MP-T004",
+        "MP-T005",
+        "MP-T006",
+        "MP-T007",
+        "MP-T008",
+        "MP-T009",
+        "MP-T011",
+        "MP-T012",
+        "MP-T015",
+        "MP-T016",
+        "MP-T024",
+        "MP-T026",
+        "MP-T030",
+        "MP-T032",
+        "MP-T036",
+        "MP-T037",
+        "MP-T040",
+        "MP-T047"
+      ],
+      "preconditions": [
+        "Accepted canonicalization and schema versions",
+        "Independently generated canonical-byte fixture corpus"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Encode equivalent records with different source property order.",
+          "expected": "Canonical UTF-8 bytes and hashes are identical."
+        },
+        {
+          "step": 2,
+          "action": "Exercise Unicode, empty arrays/strings, integer boundaries, and record type/domain labels.",
+          "expected": "Outputs match independently defined expected bytes and full hashes."
+        },
+        {
+          "step": 3,
+          "action": "Submit duplicate object keys, unsupported numeric values, invalid UTF-8, and malformed Base64url.",
+          "expected": "Inputs fail at the specified validation boundary with stable errors."
+        },
+        {
+          "step": 4,
+          "action": "Run the same valid and invalid fixtures through the independent reference implementation.",
+          "expected": "Results agree on acceptance, canonical bytes, and identity."
+        }
+      ],
+      "expected_outcomes": [
+        "Canonical bytes reproduce across implementations.",
+        "Ambiguous records cannot reach hashing or signing.",
+        "Errors identify the protocol/schema cause without leaking document content."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "fixture input/output digest manifest",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "conformance test log",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "independent comparator results",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q003",
+      "title": "Hash and Merkle conformance",
+      "test_level": "contract",
+      "test_levels": [
+        "unit",
+        "property",
+        "adversarial"
+      ],
+      "gates": [
+        "G1",
+        "G3",
+        "G5"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-API-014",
+        "MP-ARC-003",
+        "MP-CAT-001",
+        "MP-PRO-004",
+        "MP-PRO-040",
+        "MP-PRO-041",
+        "MP-PRO-070",
+        "MP-QA-001",
+        "MP-QA-003",
+        "MP-SEC-001",
+        "MP-SEC-005"
+      ],
+      "task_ids": [
+        "MP-T002",
+        "MP-T004",
+        "MP-T005",
+        "MP-T006",
+        "MP-T007",
+        "MP-T009",
+        "MP-T011",
+        "MP-T012",
+        "MP-T022",
+        "MP-T023",
+        "MP-T024",
+        "MP-T026",
+        "MP-T028",
+        "MP-T040",
+        "MP-T041",
+        "MP-T042",
+        "MP-T047"
+      ],
+      "preconditions": [
+        "Accepted tree ordering and proof rules",
+        "Fixtures covering empty, singleton, odd-sized, balanced, and boundary trees"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Construct each fixture tree and verify its root against the reference result.",
+          "expected": "Every valid root, leaf index, and proof matches the accepted algorithm."
+        },
+        {
+          "step": 2,
+          "action": "Alter one leaf, sibling hash, position, tree size, type label, or root at a time.",
+          "expected": "Every mutation fails proof verification."
+        },
+        {
+          "step": 3,
+          "action": "Supply proofs from a different signed snapshot and repeated/conflicting record entries.",
+          "expected": "The verifier rejects snapshot substitution and ambiguity."
+        },
+        {
+          "step": 4,
+          "action": "Exercise the maximum represented leaf count and the first out-of-range count.",
+          "expected": "The supported boundary passes and 65,537 leaves are rejected."
+        }
+      ],
+      "expected_outcomes": [
+        "Membership is bound to the exact signed snapshot.",
+        "An included proof cannot authorize a different identity or leaf position.",
+        "Unneeded historical bodies are not inferred from hashes."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "reference roots and proof vectors",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "mutation test report",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "resource-boundary trace",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q004",
+      "title": "Signature binding",
+      "test_level": "adversarial",
+      "test_levels": [
+        "contract",
+        "integration",
+        "adversarial",
+        "physical"
+      ],
+      "gates": [
+        "G1",
+        "G3",
+        "G4"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-API-016",
+        "MP-ARC-003",
+        "MP-ARC-005",
+        "MP-DRF-007",
+        "MP-OPS-001",
+        "MP-PRO-001",
+        "MP-PRO-002",
+        "MP-PRO-030",
+        "MP-PRO-031",
+        "MP-PRO-032",
+        "MP-PRO-070",
+        "MP-PRO-084",
+        "MP-PUB-001",
+        "MP-PUB-002",
+        "MP-PUB-005",
+        "MP-QA-001",
+        "MP-QA-003",
+        "MP-QA-004",
+        "MP-RDR-002",
+        "MP-RDR-003",
+        "MP-SEC-001",
+        "MP-SEC-005",
+        "MP-SEC-006"
+      ],
+      "task_ids": [
+        "MP-T001",
+        "MP-T002",
+        "MP-T003",
+        "MP-T004",
+        "MP-T005",
+        "MP-T006",
+        "MP-T007",
+        "MP-T008",
+        "MP-T009",
+        "MP-T010",
+        "MP-T011",
+        "MP-T012",
+        "MP-T013",
+        "MP-T015",
+        "MP-T022",
+        "MP-T023",
+        "MP-T024",
+        "MP-T027",
+        "MP-T029",
+        "MP-T034",
+        "MP-T035",
+        "MP-T039",
+        "MP-T040",
+        "MP-T041",
+        "MP-T042",
+        "MP-T043",
+        "MP-T044",
+        "MP-T047",
+        "MP-T050"
+      ],
+      "preconditions": [
+        "Valid browser-produced ES256 assertions",
+        "Accepted RP/origin/challenge and authenticator flag rules"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Verify an authentic assertion and reopen the same immutable signed edition.",
+          "expected": "Both presentations verify as the same signed artifact."
+        },
+        {
+          "step": 2,
+          "action": "Independently alter challenge commitment, origin, RP ID hash, authenticator flags, client-data bytes, signature, and public key.",
+          "expected": "Each altered assertion fails with the expected verification category."
+        },
+        {
+          "step": 3,
+          "action": "Exercise malformed DER, unsupported algorithms, and invalid point/key encodings.",
+          "expected": "The verifier rejects them without crashing or falling back to weaker checks."
+        },
+        {
+          "step": 4,
+          "action": "Verify passkey ceremonies on the required physical device/provider matrix.",
+          "expected": "The recorded production API behavior produces valid assertions and respects required user verification."
+        },
+        {
+          "step": 5,
+          "action": "Attach an authentic assertion to a different prepared root.",
+          "expected": "The signature/commitment binding rejects the substitution."
+        }
+      ],
+      "expected_outcomes": [
+        "Publisher authorization is tied to exact signed client data and the prepared root.",
+        "Required user presence/verification flags are enforced.",
+        "Repeated reading of an authentic immutable artifact remains valid."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "positive and negative assertion vectors",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "virtual authenticator trace",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "physical-device lifecycle evidence",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": true,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q005",
+      "title": "Draft persistence",
+      "test_level": "integration",
+      "test_levels": [
+        "integration",
+        "e2e",
+        "fault-injection"
+      ],
+      "gates": [
+        "G1",
+        "G2"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-API-022",
+        "MP-API-027",
+        "MP-ARC-008",
+        "MP-ARC-009",
+        "MP-DAT-002",
+        "MP-DAT-006",
+        "MP-DAT-007",
+        "MP-DRF-001",
+        "MP-DRF-006",
+        "MP-EDT-001",
+        "MP-EDT-012",
+        "MP-LOC-001",
+        "MP-LOC-002",
+        "MP-LOC-008",
+        "MP-OPS-002",
+        "MP-OPS-003",
+        "MP-QA-002"
+      ],
+      "task_ids": [
+        "MP-T004",
+        "MP-T013",
+        "MP-T014",
+        "MP-T015",
+        "MP-T016",
+        "MP-T023",
+        "MP-T024",
+        "MP-T025",
+        "MP-T028",
+        "MP-T029",
+        "MP-T031",
+        "MP-T032",
+        "MP-T039",
+        "MP-T042",
+        "MP-T044",
+        "MP-T049"
+      ],
+      "preconditions": [
+        "Versioned IndexedDB adapter",
+        "A draft containing a distinct synthetic sentinel"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Edit a draft and advance the 300 ms idle debounce.",
+          "expected": "The app starts the save and acknowledges it within the normal one-second acknowledgement budget."
+        },
+        {
+          "step": 2,
+          "action": "Reload after acknowledgement.",
+          "expected": "The highest acknowledged revision, Markdown, and metadata are restored."
+        },
+        {
+          "step": 3,
+          "action": "Inject quota, unavailable-storage, and transaction-abort failures.",
+          "expected": "The app reports the failure and preserves recoverable in-memory content without claiming a successful save."
+        },
+        {
+          "step": 4,
+          "action": "Terminate the page before and after a transaction completes.",
+          "expected": "Recovery retains the last acknowledged consistent revision and makes any unsaved state distinction clear."
+        }
+      ],
+      "expected_outcomes": [
+        "Acknowledged saves are durable within the browser storage policy.",
+        "A failed save remains visible and recoverable.",
+        "Draft bytes remain on the studio origin."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "transaction fault logs",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "before/after project digests",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "autosave timing trace",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q006",
+      "title": "Markdown editing",
+      "test_level": "e2e",
+      "test_levels": [
+        "contract",
+        "e2e",
+        "physical"
+      ],
+      "gates": [
+        "G2",
+        "G4"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-A11Y-001",
+        "MP-A11Y-002",
+        "MP-A11Y-003",
+        "MP-A11Y-004",
+        "MP-A11Y-005",
+        "MP-A11Y-006",
+        "MP-AGT-002",
+        "MP-AGT-007",
+        "MP-API-032",
+        "MP-ARC-001",
+        "MP-ARC-004",
+        "MP-ARC-013",
+        "MP-ARC-014",
+        "MP-CNT-001",
+        "MP-CNT-002",
+        "MP-CNT-008",
+        "MP-EDT-002",
+        "MP-EDT-003",
+        "MP-EDT-004",
+        "MP-EDT-005",
+        "MP-EDT-006",
+        "MP-QA-002",
+        "MP-QA-004"
+      ],
+      "task_ids": [
+        "MP-T003",
+        "MP-T016",
+        "MP-T017",
+        "MP-T018",
+        "MP-T019",
+        "MP-T020",
+        "MP-T021",
+        "MP-T022",
+        "MP-T027",
+        "MP-T029",
+        "MP-T030",
+        "MP-T033",
+        "MP-T037",
+        "MP-T039",
+        "MP-T043",
+        "MP-T044",
+        "MP-T045",
+        "MP-T049"
+      ],
+      "preconditions": [
+        "Supported Markdown dialect fixtures",
+        "Rich and source editor modes"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Load each supported Markdown fixture, switch rich/source modes, and save/reopen.",
+          "expected": "Document meaning and supported formatting are preserved under the declared normalization rules."
+        },
+        {
+          "step": 2,
+          "action": "Exercise formatting commands, paste, selection replacement, undo, and redo.",
+          "expected": "Content and selection behavior remain coherent and undo restores the intended editing steps."
+        },
+        {
+          "step": 3,
+          "action": "Paste styled HTML, unsafe links, and unsupported constructs.",
+          "expected": "Conversion follows the supported dialect and presents any necessary lossy-conversion guidance."
+        },
+        {
+          "step": 4,
+          "action": "Use real mobile composition, autocorrect, dictation, and selection handles.",
+          "expected": "Text is neither lost nor duplicated and the editor remains usable as the viewport changes."
+        }
+      ],
+      "expected_outcomes": [
+        "Rich/source parity holds for every supported construct.",
+        "Unsupported formatting does not silently corrupt the source.",
+        "Editing preserves a recoverable draft through input and mode changes."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "semantic round-trip fixtures",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "editor interaction traces",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "real-device input recording and findings",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": true,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q007",
+      "title": "Preparation",
+      "test_level": "integration",
+      "test_levels": [
+        "integration",
+        "adversarial"
+      ],
+      "gates": [
+        "G2",
+        "G3"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-AGT-005",
+        "MP-AGT-007",
+        "MP-API-008",
+        "MP-API-009",
+        "MP-API-010",
+        "MP-API-011",
+        "MP-API-012",
+        "MP-API-013",
+        "MP-API-020",
+        "MP-API-023",
+        "MP-API-024",
+        "MP-API-028",
+        "MP-API-029",
+        "MP-API-030",
+        "MP-ARC-004",
+        "MP-ARC-016",
+        "MP-ARC-017",
+        "MP-CAT-001",
+        "MP-CAT-004",
+        "MP-CNT-006",
+        "MP-CNT-007",
+        "MP-CNT-008",
+        "MP-DRF-007",
+        "MP-EDT-007",
+        "MP-EDT-010",
+        "MP-LOC-001",
+        "MP-LOC-002",
+        "MP-LOC-003",
+        "MP-PRO-004",
+        "MP-PRO-060",
+        "MP-PUB-003",
+        "MP-PUB-004",
+        "MP-PUB-007",
+        "MP-QA-002"
+      ],
+      "task_ids": [
+        "MP-T004",
+        "MP-T007",
+        "MP-T008",
+        "MP-T011",
+        "MP-T013",
+        "MP-T014",
+        "MP-T015",
+        "MP-T016",
+        "MP-T019",
+        "MP-T020",
+        "MP-T021",
+        "MP-T022",
+        "MP-T023",
+        "MP-T024",
+        "MP-T026",
+        "MP-T027",
+        "MP-T029",
+        "MP-T030",
+        "MP-T033",
+        "MP-T037",
+        "MP-T039",
+        "MP-T040",
+        "MP-T041",
+        "MP-T042",
+        "MP-T043",
+        "MP-T044",
+        "MP-T047",
+        "MP-T049"
+      ],
+      "preconditions": [
+        "A saved draft, controlled theme, selected catalog entries, and local revision"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Prepare an edition and record its exported record bytes, root, preview, and size estimate.",
+          "expected": "Preparation represents an immutable export and the preview describes those records."
+        },
+        {
+          "step": 2,
+          "action": "Change draft text, branding, catalog selection, or the expected parent revision.",
+          "expected": "The previous preparation becomes stale and publishing requests a new preparation."
+        },
+        {
+          "step": 3,
+          "action": "Attempt to modify the prepared object or substitute a different commitment at the signer boundary.",
+          "expected": "The implementation rejects mutation or verifies against the original frozen commitment."
+        },
+        {
+          "step": 4,
+          "action": "Compare final signed bundle length with preparation estimates and hard-limit enforcement.",
+          "expected": "Any estimate is labeled; the exact final URL is checked before a successful share result."
+        }
+      ],
+      "expected_outcomes": [
+        "Previewed and authorized content cannot diverge.",
+        "Preparation binds all publication-affecting inputs.",
+        "A prepared but unsigned edition is not shown as published."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "prepared record digest manifest",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "mutation and stale-revision tests",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "preview and final-size comparison",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q008",
+      "title": "Publish cancellation",
+      "test_level": "integration",
+      "test_levels": [
+        "integration",
+        "e2e",
+        "physical"
+      ],
+      "gates": [
+        "G2",
+        "G3",
+        "G4"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-AGT-005",
+        "MP-AGT-007",
+        "MP-API-010",
+        "MP-API-011",
+        "MP-API-012",
+        "MP-API-013",
+        "MP-API-020",
+        "MP-API-023",
+        "MP-API-024",
+        "MP-API-028",
+        "MP-API-030",
+        "MP-DRF-007",
+        "MP-LOC-003",
+        "MP-PRO-060",
+        "MP-PUB-008",
+        "MP-QA-002"
+      ],
+      "task_ids": [
+        "MP-T008",
+        "MP-T011",
+        "MP-T014",
+        "MP-T021",
+        "MP-T022",
+        "MP-T023",
+        "MP-T026",
+        "MP-T027",
+        "MP-T029",
+        "MP-T032",
+        "MP-T037",
+        "MP-T039",
+        "MP-T040",
+        "MP-T041",
+        "MP-T042",
+        "MP-T043",
+        "MP-T044",
+        "MP-T047",
+        "MP-T049"
+      ],
+      "preconditions": [
+        "A valid saved preparation",
+        "Virtual and physical authenticator access"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Cancel the passkey prompt.",
+          "expected": "The operation returns the documented cancellation result and retains the draft."
+        },
+        {
+          "step": 2,
+          "action": "Inject timeout, capability failure, and authenticator rejection.",
+          "expected": "The interface exposes recovery guidance and leaves publication history unchanged."
+        },
+        {
+          "step": 3,
+          "action": "Inspect local storage and exported catalog after each failed ceremony.",
+          "expected": "No new published edition or current-edition advancement was committed."
+        },
+        {
+          "step": 4,
+          "action": "Resume through a fresh authorized attempt.",
+          "expected": "The successful attempt produces one consistent edition and verified share result."
+        }
+      ],
+      "expected_outcomes": [
+        "Failed authorization causes no published-state mutation.",
+        "Cancelled preparation remains recoverable according to the documented lifecycle.",
+        "Repeated completion signals do not duplicate committed editions."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "before/after storage digests",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "cancellation/error traces",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "physical prompt cancellation evidence",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": true,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q009",
+      "title": "Concurrent publishing",
+      "test_level": "integration",
+      "test_levels": [
+        "integration",
+        "fault-injection",
+        "adversarial"
+      ],
+      "gates": [
+        "G1",
+        "G3"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-API-008",
+        "MP-API-009",
+        "MP-API-010",
+        "MP-API-011",
+        "MP-API-012",
+        "MP-API-013",
+        "MP-API-020",
+        "MP-API-026",
+        "MP-API-028",
+        "MP-API-029",
+        "MP-API-032",
+        "MP-ARC-010",
+        "MP-DAT-002",
+        "MP-DRF-006",
+        "MP-EDT-010",
+        "MP-LOC-003",
+        "MP-PRO-020",
+        "MP-PRO-060",
+        "MP-PUB-009",
+        "MP-QA-002",
+        "MP-QA-003"
+      ],
+      "task_ids": [
+        "MP-T004",
+        "MP-T006",
+        "MP-T008",
+        "MP-T010",
+        "MP-T011",
+        "MP-T013",
+        "MP-T014",
+        "MP-T015",
+        "MP-T016",
+        "MP-T021",
+        "MP-T022",
+        "MP-T023",
+        "MP-T024",
+        "MP-T026",
+        "MP-T029",
+        "MP-T032",
+        "MP-T037",
+        "MP-T039",
+        "MP-T040",
+        "MP-T041",
+        "MP-T042",
+        "MP-T043",
+        "MP-T044",
+        "MP-T047",
+        "MP-T049"
+      ],
+      "preconditions": [
+        "Two studio tabs opened on the same acknowledged project revision"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Save conflicting draft edits from both tabs.",
+          "expected": "The first valid revision succeeds and the stale update produces a recoverable conflict."
+        },
+        {
+          "step": 2,
+          "action": "Prepare from the same publication head in both tabs and authorize both attempts.",
+          "expected": "The local commit check preserves a consistent chosen head and reports the stale attempt."
+        },
+        {
+          "step": 3,
+          "action": "Change the local project during an active passkey prompt.",
+          "expected": "The post-authorization commit detects any invalidated revision before advancing history."
+        },
+        {
+          "step": 4,
+          "action": "Abort the transaction at each durable-write boundary.",
+          "expected": "The project recovers to a consistent acknowledged state."
+        }
+      ],
+      "expected_outcomes": [
+        "Local revision checks prevent silent lost updates.",
+        "Conflicts preserve user content for explicit resolution.",
+        "The UI makes no globally latest or globally unique history claim."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "two-tab deterministic schedule",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "transaction fault logs",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "state digest comparison",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q010",
+      "title": "Reader verification",
+      "test_level": "e2e",
+      "test_levels": [
+        "contract",
+        "e2e"
+      ],
+      "gates": [
+        "G2",
+        "G6"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-A11Y-007",
+        "MP-A11Y-008",
+        "MP-AGT-007",
+        "MP-API-015",
+        "MP-API-018",
+        "MP-API-025",
+        "MP-API-031",
+        "MP-ARC-001",
+        "MP-ARC-004",
+        "MP-ARC-016",
+        "MP-ARC-017",
+        "MP-CNT-006",
+        "MP-CNT-007",
+        "MP-EDT-007",
+        "MP-PRO-005",
+        "MP-PRO-006",
+        "MP-PRO-050",
+        "MP-PRO-070",
+        "MP-PRO-084",
+        "MP-PUB-004",
+        "MP-QA-002",
+        "MP-RDR-001",
+        "MP-RDR-002",
+        "MP-RDR-003",
+        "MP-RDR-004",
+        "MP-RDR-005",
+        "MP-RDR-006",
+        "MP-RDR-008",
+        "MP-RDR-010",
+        "MP-SEC-006"
+      ],
+      "task_ids": [
+        "MP-T003",
+        "MP-T004",
+        "MP-T006",
+        "MP-T008",
+        "MP-T009",
+        "MP-T011",
+        "MP-T012",
+        "MP-T015",
+        "MP-T018",
+        "MP-T019",
+        "MP-T020",
+        "MP-T022",
+        "MP-T024",
+        "MP-T026",
+        "MP-T027",
+        "MP-T028",
+        "MP-T029",
+        "MP-T030",
+        "MP-T032",
+        "MP-T033",
+        "MP-T034",
+        "MP-T036",
+        "MP-T039",
+        "MP-T040",
+        "MP-T042",
+        "MP-T043",
+        "MP-T044",
+        "MP-T045",
+        "MP-T047",
+        "MP-T049",
+        "MP-T050"
+      ],
+      "preconditions": [
+        "An exported complete synthetic edition URL",
+        "A clean reader profile with no author project"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Open the full URL in a fresh browser.",
+          "expected": "The reader decodes required records and verifies their hashes, proof, identity, and authorization."
+        },
+        {
+          "step": 2,
+          "action": "Inspect the article and verification result.",
+          "expected": "Semantic content and the exact verified publisher/publication/edition are exposed accurately."
+        },
+        {
+          "step": 3,
+          "action": "Open a tampered, truncated, unsupported-version, and incomplete bundle.",
+          "expected": "The reader shows the documented error or missing-content state without claiming verification."
+        },
+        {
+          "step": 4,
+          "action": "Repeat decoding through bundle.inspect on the same input.",
+          "expected": "Browser and SDK results identify the same records and verification outcomes."
+        }
+      ],
+      "expected_outcomes": [
+        "A valid shared edition is self-contained for its required verification branch.",
+        "Corrupt input never receives verified authorship.",
+        "Rendering uses the stored immutable content."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "fresh-browser journey trace",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "SDK/browser parity output",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "signed bundle fixture digests",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q011",
+      "title": "Catalog navigation",
+      "test_level": "e2e",
+      "test_levels": [
+        "contract",
+        "e2e"
+      ],
+      "gates": [
+        "G2"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-AGT-007",
+        "MP-API-007",
+        "MP-API-014",
+        "MP-API-020",
+        "MP-API-023",
+        "MP-API-024",
+        "MP-API-027",
+        "MP-API-029",
+        "MP-API-031",
+        "MP-CAT-001",
+        "MP-CAT-002",
+        "MP-CAT-003",
+        "MP-CAT-004",
+        "MP-CAT-005",
+        "MP-CAT-006",
+        "MP-CAT-007",
+        "MP-PRO-004",
+        "MP-PRO-006",
+        "MP-PRO-020",
+        "MP-QA-002",
+        "MP-RDR-006",
+        "MP-RDR-008",
+        "MP-RDR-010"
+      ],
+      "task_ids": [
+        "MP-T004",
+        "MP-T006",
+        "MP-T007",
+        "MP-T013",
+        "MP-T015",
+        "MP-T016",
+        "MP-T022",
+        "MP-T023",
+        "MP-T024",
+        "MP-T026",
+        "MP-T027",
+        "MP-T028",
+        "MP-T029",
+        "MP-T032",
+        "MP-T039",
+        "MP-T040",
+        "MP-T042",
+        "MP-T043",
+        "MP-T044",
+        "MP-T047",
+        "MP-T049"
+      ],
+      "preconditions": [
+        "Signed manifests with multiple publications and editions",
+        "Complete and intentionally partial content bundles"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "List publications and editions using SDK cursors and reader navigation.",
+          "expected": "Order and membership match the selected signed manifest snapshot."
+        },
+        {
+          "step": 2,
+          "action": "Use previous/next, page controls, and browser back/forward.",
+          "expected": "Selection changes preserve publication identity and require no new signature."
+        },
+        {
+          "step": 3,
+          "action": "Reuse a cursor against a different snapshot.",
+          "expected": "The operation rejects the snapshot mismatch."
+        },
+        {
+          "step": 4,
+          "action": "Select a listed edition whose body is unavailable, then import its valid bundle.",
+          "expected": "The reader explains the missing content and can open it after verified local import."
+        },
+        {
+          "step": 5,
+          "action": "Import an older snapshot or an authorized fork.",
+          "expected": "The local collection preserves provenance and presents the actual known histories."
+        }
+      ],
+      "expected_outcomes": [
+        "Pagination is snapshot-bound.",
+        "Listed hashes do not imply retrievable content.",
+        "Merging locally received editions preserves original verification."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "manifest and cursor fixture results",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "navigation traces",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "partial-content recovery log",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q012",
+      "title": "Project recovery",
+      "test_level": "integration",
+      "test_levels": [
+        "integration",
+        "e2e",
+        "physical"
+      ],
+      "gates": [
+        "G2",
+        "G4"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-AGT-007",
+        "MP-API-005",
+        "MP-API-021",
+        "MP-API-022",
+        "MP-API-026",
+        "MP-ARC-008",
+        "MP-ARC-011",
+        "MP-ARC-012",
+        "MP-DAT-001",
+        "MP-DAT-003",
+        "MP-DAT-004",
+        "MP-DAT-005",
+        "MP-DAT-006",
+        "MP-DAT-007",
+        "MP-DRF-006",
+        "MP-LOC-004",
+        "MP-LOC-005",
+        "MP-LOC-006",
+        "MP-LOC-007",
+        "MP-LOC-008",
+        "MP-OPS-002",
+        "MP-OPS-003",
+        "MP-PRO-030",
+        "MP-PRO-031",
+        "MP-PRO-032",
+        "MP-PUB-005",
+        "MP-PUB-006",
+        "MP-QA-002",
+        "MP-QA-004",
+        "MP-RDR-006",
+        "MP-RDR-010",
+        "MP-SEC-007"
+      ],
+      "task_ids": [
+        "MP-T003",
+        "MP-T008",
+        "MP-T009",
+        "MP-T010",
+        "MP-T013",
+        "MP-T014",
+        "MP-T015",
+        "MP-T016",
+        "MP-T024",
+        "MP-T025",
+        "MP-T027",
+        "MP-T028",
+        "MP-T029",
+        "MP-T031",
+        "MP-T032",
+        "MP-T039",
+        "MP-T040",
+        "MP-T041",
+        "MP-T042",
+        "MP-T043",
+        "MP-T044",
+        "MP-T049"
+      ],
+      "preconditions": [
+        "An author project with drafts, published editions, and public credential metadata",
+        "A separate reader collection"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Export the author project and restore it in a clean studio profile.",
+          "expected": "Supported drafts, records, and settings are reconstructed without private passkey material."
+        },
+        {
+          "step": 2,
+          "action": "Use an authorized available passkey after restoring the project.",
+          "expected": "The publisher can create a new edition under the existing identity."
+        },
+        {
+          "step": 3,
+          "action": "Import invalid, newer unsupported, conflicting, and interrupted project packages.",
+          "expected": "Validation or transaction recovery preserves existing usable data and explains the outcome."
+        },
+        {
+          "step": 4,
+          "action": "Export/import the reader collection through its distinct controls and schema.",
+          "expected": "The reader package contains its selected verified collection and no author drafts."
+        },
+        {
+          "step": 5,
+          "action": "Compare export inventories with source stores.",
+          "expected": "Required items are present and private keys are absent."
+        }
+      ],
+      "expected_outcomes": [
+        "Project recovery requires the saved project data and suitable passkey access.",
+        "Author and reader export types remain distinct.",
+        "Invalid restore attempts cannot partially corrupt a working project."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "export inventory and hashes",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "clean-profile restore trace",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "failure-injection results",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": true,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q013",
+      "title": "Media",
+      "test_level": "adversarial",
+      "test_levels": [
+        "unit",
+        "integration",
+        "adversarial",
+        "physical"
+      ],
+      "gates": [
+        "G2",
+        "G4"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-API-032",
+        "MP-ARC-015",
+        "MP-CNT-005",
+        "MP-DRF-003",
+        "MP-DRF-004",
+        "MP-DRF-008",
+        "MP-EDT-008",
+        "MP-EDT-009",
+        "MP-PRO-081",
+        "MP-SEC-009"
+      ],
+      "task_ids": [
+        "MP-T004",
+        "MP-T011",
+        "MP-T012",
+        "MP-T016",
+        "MP-T019",
+        "MP-T021",
+        "MP-T024",
+        "MP-T027",
+        "MP-T029",
+        "MP-T037",
+        "MP-T039",
+        "MP-T041",
+        "MP-T044"
+      ],
+      "preconditions": [
+        "Accepted raster format fixtures and malicious/oversized inputs"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Import supported raster images with orientation and metadata variations.",
+          "expected": "Images are correctly oriented and re-encoded locally."
+        },
+        {
+          "step": 2,
+          "action": "Test 20 MiB input-byte and 20 megapixel boundaries and reject larger inputs.",
+          "expected": "Limits are enforced before uncontrolled expensive processing."
+        },
+        {
+          "step": 3,
+          "action": "Optimize output and inspect encoded dimensions, bytes, and metadata.",
+          "expected": "Each output is at most 16 KiB and 1,024 pixels on the longest edge, with unwanted source metadata removed."
+        },
+        {
+          "step": 4,
+          "action": "Add three images, then attempt a fourth and an assembled URL over budget.",
+          "expected": "The edition and full-URL limits remain enforced."
+        },
+        {
+          "step": 5,
+          "action": "Import SVG, disguised MIME data, malformed raster files, and unsupported animation.",
+          "expected": "The app rejects unsupported or unsafe input and preserves the draft."
+        },
+        {
+          "step": 6,
+          "action": "Exercise image import on supported physical mobile browsers.",
+          "expected": "Results meet the same output contract and show useful failure states."
+        }
+      ],
+      "expected_outcomes": [
+        "All image transformations are local.",
+        "Alt text and useful loading/error states remain available.",
+        "Per-image limits and total sharing limits are enforced independently."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "input/output file digest and dimension manifest",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "metadata inspection",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "decoder attack results",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "real-device import evidence",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": true,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q014",
+      "title": "Rendering boundary",
+      "test_level": "adversarial",
+      "test_levels": [
+        "unit",
+        "adversarial",
+        "e2e"
+      ],
+      "gates": [
+        "G3"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-API-015",
+        "MP-ARC-013",
+        "MP-ARC-014",
+        "MP-ARC-015",
+        "MP-CNT-001",
+        "MP-CNT-002",
+        "MP-CNT-003",
+        "MP-CNT-004",
+        "MP-CNT-005",
+        "MP-DRF-005",
+        "MP-OPS-004",
+        "MP-PRO-003",
+        "MP-PRO-080",
+        "MP-PRO-081",
+        "MP-QA-003",
+        "MP-QA-009",
+        "MP-RDR-002",
+        "MP-RDR-003",
+        "MP-RDR-007",
+        "MP-SEC-002",
+        "MP-SEC-003",
+        "MP-SEC-004",
+        "MP-SEC-009",
+        "MP-SEC-010"
+      ],
+      "task_ids": [
+        "MP-T001",
+        "MP-T003",
+        "MP-T009",
+        "MP-T011",
+        "MP-T012",
+        "MP-T017",
+        "MP-T018",
+        "MP-T019",
+        "MP-T020",
+        "MP-T021",
+        "MP-T024",
+        "MP-T027",
+        "MP-T032",
+        "MP-T034",
+        "MP-T035",
+        "MP-T040",
+        "MP-T041",
+        "MP-T042",
+        "MP-T044",
+        "MP-T047",
+        "MP-T049",
+        "MP-T050"
+      ],
+      "preconditions": [
+        "Signed malicious-content corpus",
+        "Instrumented reader and studio profiles"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Render signed records containing scripts, raw HTML, SVG, event handlers, embeds, forms, and unsafe attributes.",
+          "expected": "Only the controlled publication subset is rendered or the record is rejected."
+        },
+        {
+          "step": 2,
+          "action": "Exercise malicious URL schemes, CSS-like theme values, and fetch-capable constructs.",
+          "expected": "No unauthorized execution or automatic external request occurs."
+        },
+        {
+          "step": 3,
+          "action": "Attempt to access studio storage or invoke its privileged bridge from reader content.",
+          "expected": "Origin and capability boundaries prevent access."
+        },
+        {
+          "step": 4,
+          "action": "Inspect DOM insertion, CSP effects, links, and malformed-image failures.",
+          "expected": "Failures are contained and the reader remains operable."
+        },
+        {
+          "step": 5,
+          "action": "Run the same corpus after updating rendering dependencies.",
+          "expected": "The regression suite continues to enforce the declared policy."
+        }
+      ],
+      "expected_outcomes": [
+        "Valid authorship does not bypass content restrictions.",
+        "Author-provided code cannot execute in v1.",
+        "The reader cannot acquire studio publishing capabilities."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "minimized attack corpus",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "DOM/network execution traces",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "independent Codex findings and retests",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q015",
+      "title": "Resource limits",
+      "test_level": "adversarial",
+      "test_levels": [
+        "unit",
+        "property",
+        "adversarial",
+        "performance"
+      ],
+      "gates": [
+        "G1",
+        "G3"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-API-001",
+        "MP-API-002",
+        "MP-API-003",
+        "MP-API-010",
+        "MP-API-011",
+        "MP-API-012",
+        "MP-API-013",
+        "MP-API-015",
+        "MP-API-023",
+        "MP-API-024",
+        "MP-API-025",
+        "MP-API-028",
+        "MP-API-031",
+        "MP-CNT-005",
+        "MP-DRF-003",
+        "MP-DRF-004",
+        "MP-EDT-008",
+        "MP-EDT-009",
+        "MP-EDT-011",
+        "MP-LOC-004",
+        "MP-LOC-005",
+        "MP-LOC-006",
+        "MP-PRO-010",
+        "MP-PRO-011",
+        "MP-PRO-012",
+        "MP-PRO-013",
+        "MP-PRO-014",
+        "MP-PRO-050",
+        "MP-PRO-070",
+        "MP-PUB-010",
+        "MP-QA-003",
+        "MP-QA-006",
+        "MP-RDR-001",
+        "MP-SEC-001",
+        "MP-SEC-005",
+        "MP-SEC-009"
+      ],
+      "task_ids": [
+        "MP-T002",
+        "MP-T004",
+        "MP-T005",
+        "MP-T006",
+        "MP-T007",
+        "MP-T008",
+        "MP-T009",
+        "MP-T011",
+        "MP-T012",
+        "MP-T015",
+        "MP-T016",
+        "MP-T021",
+        "MP-T022",
+        "MP-T023",
+        "MP-T024",
+        "MP-T025",
+        "MP-T026",
+        "MP-T027",
+        "MP-T028",
+        "MP-T032",
+        "MP-T037",
+        "MP-T040",
+        "MP-T041",
+        "MP-T042",
+        "MP-T043",
+        "MP-T044",
+        "MP-T046",
+        "MP-T047"
+      ],
+      "preconditions": [
+        "Boundary-size URLs, expansion bombs, and structural abuse fixtures"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Open URLs around 8,192 and 32,768 total characters.",
+          "expected": "The warning and hard rejection occur at the declared boundaries."
+        },
+        {
+          "step": 2,
+          "action": "Decode streams around 1 MiB expanded bytes and oversized or corrupt streams.",
+          "expected": "Processing terminates at the cap or returns the documented error."
+        },
+        {
+          "step": 3,
+          "action": "Supply 512/513 included records and 65,536/65,537 represented leaves.",
+          "expected": "The accepted maxima pass when otherwise valid; excess values fail."
+        },
+        {
+          "step": 4,
+          "action": "Exercise excessive depth, repeated keys, duplicate records, oversized proof lists, and unknown codecs.",
+          "expected": "Bounded parsing rejects ambiguity and unsupported structure."
+        },
+        {
+          "step": 5,
+          "action": "Measure rejection and cancellation under the recorded resource profile.",
+          "expected": "The interface remains responsive and resource use stays within the agreed benchmark envelope."
+        }
+      ],
+      "expected_outcomes": [
+        "Limits are enforced before disproportionate allocation or rendering.",
+        "Every out-of-budget input produces a recoverable structured failure.",
+        "Repeated attempts do not grow retained memory without bound."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "boundary fixture report",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "CPU/memory traces",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "minimized fuzz reproductions",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q016",
+      "title": "Network boundary",
+      "test_level": "adversarial",
+      "test_levels": [
+        "integration",
+        "adversarial",
+        "e2e"
+      ],
+      "gates": [
+        "G3",
+        "G6"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-AGT-004",
+        "MP-API-004",
+        "MP-API-006",
+        "MP-API-017",
+        "MP-API-019",
+        "MP-ARC-005",
+        "MP-ARC-007",
+        "MP-ARC-015",
+        "MP-CNT-003",
+        "MP-CNT-004",
+        "MP-DAT-001",
+        "MP-DAT-009",
+        "MP-DRF-002",
+        "MP-OPS-004",
+        "MP-OPS-006",
+        "MP-PRO-001",
+        "MP-PRO-002",
+        "MP-PRO-006",
+        "MP-PRO-082",
+        "MP-PRO-083",
+        "MP-QA-003",
+        "MP-QA-009",
+        "MP-RDR-007",
+        "MP-SEC-002",
+        "MP-SEC-003",
+        "MP-SEC-004",
+        "MP-SEC-008"
+      ],
+      "task_ids": [
+        "MP-T001",
+        "MP-T003",
+        "MP-T004",
+        "MP-T008",
+        "MP-T011",
+        "MP-T013",
+        "MP-T016",
+        "MP-T019",
+        "MP-T021",
+        "MP-T024",
+        "MP-T025",
+        "MP-T026",
+        "MP-T027",
+        "MP-T028",
+        "MP-T029",
+        "MP-T031",
+        "MP-T032",
+        "MP-T034",
+        "MP-T035",
+        "MP-T036",
+        "MP-T037",
+        "MP-T040",
+        "MP-T041",
+        "MP-T042",
+        "MP-T044",
+        "MP-T047",
+        "MP-T048",
+        "MP-T049",
+        "MP-T050"
+      ],
+      "preconditions": [
+        "Synthetic drafts and payloads containing unique private-data sentinels",
+        "Browser-level request, storage-cache, and diagnostic capture"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Author, preview, prepare, authorize, read, and import content while capturing app-initiated requests.",
+          "expected": "Requests match the documented static asset and public-route allowlist."
+        },
+        {
+          "step": 2,
+          "action": "Search URLs, request bodies, headers, beacons, referrers, console logs, and exported diagnostics for sentinel bytes.",
+          "expected": "Publication payloads and private draft data are absent."
+        },
+        {
+          "step": 3,
+          "action": "Inspect service-worker cache keys and public validation inputs.",
+          "expected": "Private fragments and author data do not enter cache-request keys or external scan submissions."
+        },
+        {
+          "step": 4,
+          "action": "Activate an external link deliberately and inspect its referrer behavior.",
+          "expected": "The explicit navigation follows the documented link policy without sending the edition fragment."
+        },
+        {
+          "step": 5,
+          "action": "Repeat through the agent bridge and error paths.",
+          "expected": "Programmatic use obeys the same network boundary."
+        },
+        {
+          "step": 6,
+          "action": "Inspect the shared Worker HTTP route inventory and exercise normal publishing through the local SDK; probe any declared publishing, signing, draft, or hash-lookup endpoint names in the tested implementation.",
+          "expected": "Core SDK mutations stay in the authorized client/runtime and have no public HTTP operation route. Ordinary publishing produces no payload-bearing server request. Any adopted RSS conversion remains separately opt-in and covered by its own processing/logging contract."
+        }
+      ],
+      "expected_outcomes": [
+        "Content processing remains local.",
+        "The complete fragment is treated as input data only within the client.",
+        "Public tooling receives only authorized public URLs and synthetic disclosures.",
+        "Hosted Astro endpoints never silently turn local SDK publishing/signing/draft operations into server requests."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "redacted request archive",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "sentinel search results",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "cache and diagnostic inventory",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Codex privacy review",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q017",
+      "title": "Offline behavior",
+      "test_level": "e2e",
+      "test_levels": [
+        "integration",
+        "e2e",
+        "fault-injection"
+      ],
+      "gates": [
+        "G2"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-ARC-007",
+        "MP-DAT-008",
+        "MP-EDT-001",
+        "MP-EDT-012",
+        "MP-LOC-009",
+        "MP-OPS-001",
+        "MP-OPS-002",
+        "MP-OPS-003",
+        "MP-OPS-005",
+        "MP-PRO-082",
+        "MP-PRO-083"
+      ],
+      "task_ids": [
+        "MP-T001",
+        "MP-T003",
+        "MP-T013",
+        "MP-T016",
+        "MP-T024",
+        "MP-T029",
+        "MP-T031",
+        "MP-T032",
+        "MP-T035",
+        "MP-T041",
+        "MP-T042",
+        "MP-T043",
+        "MP-T044",
+        "MP-T047",
+        "MP-T049",
+        "MP-T050"
+      ],
+      "preconditions": [
+        "Installed/cached application assets for the supported offline mode",
+        "An available local project or complete edition URL"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Load supported assets, then disconnect the network.",
+          "expected": "Documented read/edit/verify operations continue using local content."
+        },
+        {
+          "step": 2,
+          "action": "Attempt an operation requiring an unavailable capability or application asset.",
+          "expected": "The interface explains the limitation and preserves recoverable work."
+        },
+        {
+          "step": 3,
+          "action": "Reconnect and apply an application update.",
+          "expected": "The transition preserves compatible local records and open drafts."
+        },
+        {
+          "step": 4,
+          "action": "Exercise a stale cache, incomplete update, and unavailable passkey provider.",
+          "expected": "Recovery follows the documented capability and update behavior."
+        }
+      ],
+      "expected_outcomes": [
+        "Offline claims match tested capabilities.",
+        "Cache failures do not fabricate successful saves or publication.",
+        "An update retains supported prior-edition verification."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "offline/online journey traces",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "cache-version inventory",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "update failure tests",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q018",
+      "title": "Accessibility",
+      "test_level": "manual",
+      "test_levels": [
+        "e2e",
+        "manual",
+        "physical"
+      ],
+      "gates": [
+        "G4"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-A11Y-001",
+        "MP-A11Y-002",
+        "MP-A11Y-003",
+        "MP-A11Y-004",
+        "MP-A11Y-005",
+        "MP-A11Y-006",
+        "MP-A11Y-007",
+        "MP-A11Y-008",
+        "MP-A11Y-009",
+        "MP-AGT-002",
+        "MP-ARC-016",
+        "MP-ARC-017",
+        "MP-CNT-001",
+        "MP-CNT-002",
+        "MP-CNT-006",
+        "MP-CNT-007",
+        "MP-CNT-008",
+        "MP-EDT-002",
+        "MP-EDT-003",
+        "MP-EDT-004",
+        "MP-EDT-005",
+        "MP-EDT-006",
+        "MP-PUB-004",
+        "MP-QA-005",
+        "MP-RDR-004",
+        "MP-RDR-005"
+      ],
+      "task_ids": [
+        "MP-T017",
+        "MP-T018",
+        "MP-T019",
+        "MP-T020",
+        "MP-T022",
+        "MP-T027",
+        "MP-T029",
+        "MP-T030",
+        "MP-T033",
+        "MP-T037",
+        "MP-T039",
+        "MP-T044",
+        "MP-T045",
+        "MP-T048"
+      ],
+      "preconditions": [
+        "Complete integrated studio and reader",
+        "Supported screen-reader/device matrix"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Complete author and reader journeys using keyboard only.",
+          "expected": "Focus order, visibility, shortcuts, and dialogs support every required action."
+        },
+        {
+          "step": 2,
+          "action": "Exercise the interface with VoiceOver, TalkBack, and NVDA in their supported configurations.",
+          "expected": "Names, roles, editor state, verification results, and errors are understandable."
+        },
+        {
+          "step": 3,
+          "action": "Check zoom, reflow, contrast, touch targets, reduced motion, and image alternatives.",
+          "expected": "The application and supported publication output meet the WCAG 2.2 AA target."
+        },
+        {
+          "step": 4,
+          "action": "Run automated accessibility checks and reproduce reported findings manually.",
+          "expected": "Findings are classified and blocking failures are fixed."
+        },
+        {
+          "step": 5,
+          "action": "Repeat source editing, prepare/publish handoff, and missing-content recovery with assistive technology.",
+          "expected": "The complete workflow remains operable."
+        }
+      ],
+      "expected_outcomes": [
+        "Accessibility evidence covers authoring and reading.",
+        "Automated success alone does not close manual checks.",
+        "Blocking access failures are resolved on the candidate build."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "automated report",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "manual criterion checklist",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "device/version evidence",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "finding reproduction and retest",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": true,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q019",
+      "title": "Public HTML and agent-readiness validation",
+      "test_level": "public-validation",
+      "test_levels": [
+        "contract",
+        "e2e",
+        "public-validation"
+      ],
+      "gates": [
+        "G5",
+        "G6"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-A11Y-009",
+        "MP-AGT-001",
+        "MP-AGT-003",
+        "MP-AGT-004",
+        "MP-AGT-006",
+        "MP-ARC-006",
+        "MP-OPS-001",
+        "MP-OPS-005",
+        "MP-OPS-006",
+        "MP-PRO-084",
+        "MP-QA-007",
+        "MP-SEC-010"
+      ],
+      "task_ids": [
+        "MP-T001",
+        "MP-T003",
+        "MP-T004",
+        "MP-T011",
+        "MP-T018",
+        "MP-T027",
+        "MP-T029",
+        "MP-T032",
+        "MP-T033",
+        "MP-T034",
+        "MP-T035",
+        "MP-T036",
+        "MP-T037",
+        "MP-T040",
+        "MP-T041",
+        "MP-T043",
+        "MP-T044",
+        "MP-T045",
+        "MP-T048",
+        "MP-T049",
+        "MP-T050"
+      ],
+      "preconditions": [
+        "An authorized public candidate URL without private fragments",
+        "A recorded deployment build and baseline report target",
+        "One candidate Astro Worker version with both authorized reader/Studio hostnames and bundled Static Assets",
+        "Generated deployment configuration, deployed resource/binding inventory, and a declared host/route/method policy"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Fetch product, documentation, help, reader-shell, and Studio-shell routes on their intended hostnames with JavaScript disabled.",
+          "expected": "Meaningful initial HTML, actual metadata, correct statuses, and usable navigation are present."
+        },
+        {
+          "step": 2,
+          "action": "Request canonical pages and missing routes with HTML and Markdown Accept headers, repeating after warming each host and representation cache.",
+          "expected": "Representations have correct content types, helpful bodies, and Vary: Accept behavior; caches do not substitute another hostname or representation."
+        },
+        {
+          "action": "Exercise the declared host × route × method matrix, including both / shells, unsupported hosts, wrong-surface routes, unknown paths, and disallowed methods.",
+          "expected": "The same Worker selects the intended reader/Studio surface, rejects unsupported host/surface combinations, returns real 404/405 responses as specified, and preserves the Studio origin and RP boundary.",
+          "step": 3
+        },
+        {
+          "action": "Request direct HTML paths, prerendered assets, and static/adapter fallback paths that could bypass request-time routing.",
+          "expected": "Hostname, representation, and surface-specific header checks run before every relevant asset response; shared static files do not expose a wrong-host authoring shell.",
+          "step": 4
+        },
+        {
+          "action": "Inspect the generated configuration and actual deployed bindings/resources for the tested build.",
+          "expected": "One Worker deployment per environment serves both intended production hostnames and Static Assets. The explicit session: false and imageService: passthrough settings are present, and the inspected deployment contains no D1, R2, KV, session, or Images binding.",
+          "step": 5
+        },
+        {
+          "action": "When native domain association is enabled, request each AASA response from its intended hostname.",
+          "expected": "The response has the expected application identifier and service declarations without redirects; the disabled capability is recorded as not applicable for this check.",
+          "step": 6
+        },
+        {
+          "step": 7,
+          "action": "Capture the initial Is Agentic baseline report before the remediation cycle.",
+          "expected": "Archive raw results, report URL, timestamp, target, candidate build, and per-check evidence."
+        },
+        {
+          "step": 8,
+          "action": "Run local fixes and obtain a candidate report through the authorized public validation path.",
+          "expected": "The new raw report is archived with its exact build and methodology/catalog information when supplied."
+        },
+        {
+          "step": 9,
+          "action": "Compare baseline and candidate by check ID, applicability, and evidence.",
+          "expected": "Resolved, regressed, new, unchanged, and incomparable checks are explicitly recorded."
+        },
+        {
+          "step": 10,
+          "action": "Review each claimed exemption independently.",
+          "expected": "Absent surfaces, fragment boundaries, false positives, and outages carry specific evidence, reviewer, expiry, and restoration conditions."
+        },
+        {
+          "step": 11,
+          "action": "Verify applicable essential checks and unresolved regressions.",
+          "expected": "Release acceptance is based on the actual results and reviewed exceptions; a missing report is recorded as blocked."
+        }
+      ],
+      "expected_outcomes": [
+        "Exactly one app site-type declaration is present.",
+        "Public report evidence remains immutable and attributable.",
+        "Exemptions do not erase actual failed statuses or replace browser/SDK fragment tests.",
+        "No private publication URL is submitted externally.",
+        "Both intended domains use one Worker build while retaining distinct browser origins and local stores.",
+        "Hostname and representation checks survive static-asset dispatch and warmed cache requests.",
+        "Required deployment resources exclude D1, R2, KV, session, and Images bindings."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "initial HTML and header probes",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "raw baseline report",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "raw candidate report",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "per-check delta",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "reviewed applicability exception records",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "host-route-method and static-bypass probe matrix",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "generated and deployed binding inventory",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "host-specific native association result when enabled",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q020",
+      "title": "Agent parity",
+      "test_level": "e2e",
+      "test_levels": [
+        "contract",
+        "e2e",
+        "public-validation"
+      ],
+      "gates": [
+        "G2",
+        "G5"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-A11Y-009",
+        "MP-AGT-002",
+        "MP-AGT-003",
+        "MP-AGT-004",
+        "MP-AGT-005",
+        "MP-AGT-006",
+        "MP-AGT-007",
+        "MP-API-001",
+        "MP-API-002",
+        "MP-API-003",
+        "MP-API-004",
+        "MP-API-006",
+        "MP-API-017",
+        "MP-API-018",
+        "MP-API-019",
+        "MP-API-020",
+        "MP-API-025",
+        "MP-API-027",
+        "MP-API-028",
+        "MP-API-029",
+        "MP-API-030",
+        "MP-ARC-002",
+        "MP-DRF-008",
+        "MP-QA-002",
+        "MP-QA-007"
+      ],
+      "task_ids": [
+        "MP-T002",
+        "MP-T003",
+        "MP-T004",
+        "MP-T011",
+        "MP-T015",
+        "MP-T016",
+        "MP-T018",
+        "MP-T021",
+        "MP-T022",
+        "MP-T023",
+        "MP-T024",
+        "MP-T026",
+        "MP-T027",
+        "MP-T028",
+        "MP-T029",
+        "MP-T032",
+        "MP-T033",
+        "MP-T035",
+        "MP-T036",
+        "MP-T037",
+        "MP-T039",
+        "MP-T043",
+        "MP-T044",
+        "MP-T045",
+        "MP-T047",
+        "MP-T048",
+        "MP-T049"
+      ],
+      "preconditions": [
+        "Documented local SDK and browser bridge",
+        "The same synthetic project used through both UI and programmatic paths"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Read documentation and discover operations and schemas using ordinary public navigation.",
+          "expected": "The described operations match the implemented local contract."
+        },
+        {
+          "step": 2,
+          "action": "Create/edit a draft, inspect the catalog, and prepare an edition through the bridge and through controls.",
+          "expected": "Both paths produce equivalent records and validation outcomes."
+        },
+        {
+          "step": 3,
+          "action": "Request publishing through each required owner/approval profile, omitting the interaction required by that profile or runtime where applicable.",
+          "expected": "A qualified unattended profile follows its verified provider policy; an approval-required or activation-dependent path returns the normative interaction outcome and exposes the authorized handoff. Callers cannot self-declare a weaker policy."
+        },
+        {
+          "step": 4,
+          "action": "Complete the required provider ceremony or approval interaction and inspect the full resulting URL locally.",
+          "expected": "The signed result verifies and content remains within the client boundary."
+        },
+        {
+          "step": 5,
+          "action": "Test malformed inputs, missing records, stale preparations, and unavailable capabilities.",
+          "expected": "Machine errors and visible recovery guidance agree."
+        },
+        {
+          "step": 6,
+          "action": "Compare public agent-readiness findings with this local journey.",
+          "expected": "Any fragment-related public limitation is documented and independently covered here."
+        }
+      ],
+      "expected_outcomes": [
+        "Agent tools use the same validation and publishing contract as human controls.",
+        "Passkey requirements remain enforced.",
+        "A good public score is not treated as proof of this local workflow."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "SDK/UI result comparison",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "browser agent journey trace",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "error schema output",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "public finding cross-reference",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q021",
+      "title": "Migration",
+      "test_level": "integration",
+      "test_levels": [
+        "contract",
+        "integration",
+        "fault-injection"
+      ],
+      "gates": [
+        "G5"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-API-005",
+        "MP-API-016",
+        "MP-API-021",
+        "MP-API-022",
+        "MP-API-026",
+        "MP-ARC-003",
+        "MP-ARC-008",
+        "MP-ARC-010",
+        "MP-ARC-011",
+        "MP-ARC-012",
+        "MP-CAT-005",
+        "MP-CAT-006",
+        "MP-DAT-002",
+        "MP-DAT-003",
+        "MP-DAT-004",
+        "MP-DAT-005",
+        "MP-DAT-006",
+        "MP-DAT-007",
+        "MP-LOC-004",
+        "MP-LOC-005",
+        "MP-LOC-006",
+        "MP-LOC-008",
+        "MP-LOC-009",
+        "MP-OPS-002",
+        "MP-OPS-003",
+        "MP-QA-003",
+        "MP-QA-009",
+        "MP-RDR-008"
+      ],
+      "task_ids": [
+        "MP-T004",
+        "MP-T005",
+        "MP-T010",
+        "MP-T013",
+        "MP-T014",
+        "MP-T016",
+        "MP-T023",
+        "MP-T024",
+        "MP-T025",
+        "MP-T028",
+        "MP-T031",
+        "MP-T032",
+        "MP-T040",
+        "MP-T041",
+        "MP-T042",
+        "MP-T043",
+        "MP-T047",
+        "MP-T049"
+      ],
+      "preconditions": [
+        "Previous supported bundle/project fixtures",
+        "The candidate storage and reader versions"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Open all previous supported immutable edition fixtures.",
+          "expected": "Their stored content, identities, and signatures still verify."
+        },
+        {
+          "step": 2,
+          "action": "Migrate each supported project schema to the candidate version.",
+          "expected": "Records and acknowledged draft revisions remain intact."
+        },
+        {
+          "step": 3,
+          "action": "Interrupt migration and inject quota/transaction failure.",
+          "expected": "The last consistent version remains recoverable."
+        },
+        {
+          "step": 4,
+          "action": "Restore a prior compatible application build using the release recovery procedure.",
+          "expected": "The documented compatibility behavior holds without silent data loss."
+        },
+        {
+          "step": 5,
+          "action": "Compare independent fixture results after migration.",
+          "expected": "Cross-language/independent verification expectations remain unchanged for existing editions."
+        }
+      ],
+      "expected_outcomes": [
+        "Storage changes are atomic or explicitly recoverable.",
+        "Published verification uses stored immutable bytes.",
+        "Unsupported versions receive explicit recovery guidance."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "migration fixture inventory",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "interruption logs",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "before/after digests",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "compatibility matrix",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q022",
+      "title": "Image and URL sharing",
+      "test_level": "physical",
+      "test_levels": [
+        "integration",
+        "e2e",
+        "physical"
+      ],
+      "gates": [
+        "G4"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-A11Y-005",
+        "MP-A11Y-006",
+        "MP-API-005",
+        "MP-API-014",
+        "MP-API-021",
+        "MP-API-023",
+        "MP-API-024",
+        "MP-API-031",
+        "MP-ARC-007",
+        "MP-ARC-011",
+        "MP-ARC-012",
+        "MP-CAT-004",
+        "MP-DAT-001",
+        "MP-DAT-003",
+        "MP-DAT-004",
+        "MP-DAT-005",
+        "MP-DAT-009",
+        "MP-DRF-002",
+        "MP-EDT-011",
+        "MP-LOC-004",
+        "MP-LOC-005",
+        "MP-LOC-006",
+        "MP-PRO-004",
+        "MP-PRO-050",
+        "MP-PUB-010",
+        "MP-QA-002",
+        "MP-QA-004",
+        "MP-RDR-009",
+        "MP-SEC-008"
+      ],
+      "task_ids": [
+        "MP-T003",
+        "MP-T007",
+        "MP-T011",
+        "MP-T012",
+        "MP-T013",
+        "MP-T016",
+        "MP-T022",
+        "MP-T023",
+        "MP-T024",
+        "MP-T025",
+        "MP-T026",
+        "MP-T027",
+        "MP-T028",
+        "MP-T029",
+        "MP-T030",
+        "MP-T031",
+        "MP-T033",
+        "MP-T034",
+        "MP-T035",
+        "MP-T039",
+        "MP-T041",
+        "MP-T042",
+        "MP-T043",
+        "MP-T044",
+        "MP-T045",
+        "MP-T046",
+        "MP-T049"
+      ],
+      "preconditions": [
+        "Signed fixture bundles spanning the warning and hard-limit tiers",
+        "Supported copy/paste, file, and actual share-target configurations"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Copy and reopen each supported-size full URL in a separate browser/profile.",
+          "expected": "The decoded bundle hash and signed content are preserved."
+        },
+        {
+          "step": 2,
+          "action": "Send synthetic links through each selected actual sharing target and reopen them.",
+          "expected": "Any truncation or rewriting is detected and documented by target and size tier."
+        },
+        {
+          "step": 3,
+          "action": "Export selected published editions and inspect every packaged record.",
+          "expected": "Drafts, private project metadata, and unrelated publications are excluded."
+        },
+        {
+          "step": 4,
+          "action": "Export/import the reader library and author project through their separate controls.",
+          "expected": "Each export has the correct schema, contents, and recovery behavior."
+        },
+        {
+          "step": 5,
+          "action": "Attempt export over the hard URL cap and use the documented file alternative.",
+          "expected": "The app rejects oversized URL sharing while preserving a usable explicit export path."
+        }
+      ],
+      "expected_outcomes": [
+        "Supported sharing tiers are based on end-to-end evidence.",
+        "A browser-only long-URL success does not establish share-target compatibility.",
+        "Export scope is precise and visible."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "round-trip bundle digest comparison",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "physical share-target matrix",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "record inclusion/exclusion manifest",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": true,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q023",
+      "title": "Performance",
+      "test_level": "performance",
+      "test_levels": [
+        "performance",
+        "physical"
+      ],
+      "gates": [
+        "G4"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-ARC-009",
+        "MP-OPS-004",
+        "MP-QA-006"
+      ],
+      "task_ids": [
+        "MP-T003",
+        "MP-T012",
+        "MP-T016",
+        "MP-T029",
+        "MP-T040",
+        "MP-T041",
+        "MP-T042",
+        "MP-T046",
+        "MP-T047",
+        "MP-T049"
+      ],
+      "preconditions": [
+        "Pinned benchmark corpus and candidate build",
+        "Recorded reference desktop and midrange phone profiles"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Measure compressed reader/editor assets and critical styles.",
+          "expected": "Artifact sizes meet the selected release budgets."
+        },
+        {
+          "step": 2,
+          "action": "Run five warmups and thirty measured iterations of typical and maximum bundle handling.",
+          "expected": "Median and p95 results are recorded with raw samples and tool versions."
+        },
+        {
+          "step": 3,
+          "action": "Measure editor input, catalog navigation, and autosave acknowledgement.",
+          "expected": "Response budgets hold under the specified fixture and storage conditions."
+        },
+        {
+          "step": 4,
+          "action": "Measure public-route loading with the declared network/CPU profile.",
+          "expected": "LCP and CLS meet the recorded lab targets."
+        },
+        {
+          "step": 5,
+          "action": "Profile any regression and rerun after the targeted fix.",
+          "expected": "Evidence identifies the cause and compares the exact candidate build."
+        }
+      ],
+      "expected_outcomes": [
+        "Performance results are reproducible and tied to build/fixture hashes.",
+        "Proposed budgets are verified rather than reported as achieved by default.",
+        "Resource-limit rejection remains responsive."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "raw timing samples",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "asset size manifest",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "performance traces",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "reference-device metadata",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": true,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "id": "MP-Q024",
+      "title": "Factory integrity",
+      "test_level": "process",
+      "test_levels": [
+        "unit",
+        "contract",
+        "process"
+      ],
+      "gates": [
+        "G5"
+      ],
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-FAC-001",
+        "MP-FAC-002",
+        "MP-FAC-003",
+        "MP-FAC-004",
+        "MP-FAC-005",
+        "MP-FAC-006",
+        "MP-FAC-007",
+        "MP-FAC-008",
+        "MP-FAC-009",
+        "MP-FAC-010",
+        "MP-OPS-004",
+        "MP-OPS-005",
+        "MP-QA-008",
+        "MP-QA-009"
+      ],
+      "task_ids": [
+        "MP-T001",
+        "MP-T003",
+        "MP-T038",
+        "MP-T040",
+        "MP-T041",
+        "MP-T042",
+        "MP-T043",
+        "MP-T044",
+        "MP-T047",
+        "MP-T049",
+        "MP-T050"
+      ],
+      "preconditions": [
+        "Task, evidence, checkpoint schemas and factory policy",
+        "Planned backlog with original MP-T identifiers"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Validate every machine record and task dependency graph.",
+          "expected": "Schemas, IDs, references, and acyclic dependencies pass; unknown root properties fail."
+        },
+        {
+          "step": 2,
+          "action": "Attempt illegal transitions, stale-revision claims, overlapping writes, and expired leases.",
+          "expected": "The scheduler rejects them and preserves a resumable checkpoint."
+        },
+        {
+          "step": 3,
+          "action": "Present self-review, an ineligible reviewer, or a review of another commit/build.",
+          "expected": "Verification cannot advance until an independent eligible review is attached."
+        },
+        {
+          "step": 4,
+          "action": "Present missing artifacts, altered artifact hashes, failed/not-run results, or an expired build as completion evidence.",
+          "expected": "Evidence remains historically accurate and is rejected or marked stale for the current candidate."
+        },
+        {
+          "step": 5,
+          "action": "Change a contract, candidate build, fixture digest, or supported platform window.",
+          "expected": "Affected verified/done tasks return to review and release gates block pending fresh evidence."
+        },
+        {
+          "step": 6,
+          "action": "Compare baseline/candidate public reports with a fabricated score, blanket exemption, or private-fragment target.",
+          "expected": "The factory rejects unsupported claims and unauthorized disclosure."
+        },
+        {
+          "step": 7,
+          "action": "Attempt to place an optional export task/case/gate in a core dependency or completion path, cross-link the two optional gates, and close an early fixture task whose later UI journey is still pending.",
+          "expected": "The factory rejects backward optional dependencies and sibling-gate coupling; a task with passed local checks may finish while its broader acceptance contributions remain not_run until their assigned gate."
+        },
+        {
+          "step": 8,
+          "action": "Present only an approval-based provider result, an experimental unattended claim, ordinary signing-key evidence, or virtual/fabricated UP/UV as proof of both required real-agent profiles.",
+          "expected": "G4/G5 retain the unresolved actual-provider blocker and preserve synthetic evidence classification; both real profiles remain required."
+        }
+      ],
+      "expected_outcomes": [
+        "Task progress follows evidence and authorization.",
+        "Original failed results remain available after retries.",
+        "Model labels and completion prose cannot manufacture verification."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "schema positive/negative validation",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "state-machine mutation results",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "evidence-integrity and expiry tests",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "task DAG report",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic publication data and test credentials; redact real private fragments and credentials."
+    },
+    {
+      "test_level": "integration",
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-API-033",
+        "MP-DRF-001",
+        "MP-DRF-002",
+        "MP-DRF-003",
+        "MP-DRF-004",
+        "MP-DRF-005",
+        "MP-DRF-006",
+        "MP-DRF-007",
+        "MP-DRF-008"
+      ],
+      "evidence": [],
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic drafts, publications and local test credentials; redact real fragments and private draft content.",
+      "id": "MP-Q025",
+      "title": "Unsigned draft sharing round trip",
+      "test_levels": [
+        "contract",
+        "integration",
+        "e2e",
+        "physical"
+      ],
+      "gates": [
+        "G2",
+        "G4",
+        "G5"
+      ],
+      "task_ids": [
+        "MP-T004",
+        "MP-T011",
+        "MP-T012",
+        "MP-T013",
+        "MP-T015",
+        "MP-T016",
+        "MP-T019",
+        "MP-T021",
+        "MP-T022",
+        "MP-T023",
+        "MP-T024",
+        "MP-T027",
+        "MP-T029",
+        "MP-T037",
+        "MP-T039",
+        "MP-T041",
+        "MP-T042",
+        "MP-T044"
+      ],
+      "preconditions": [
+        "A studio draft with supported Markdown, publication settings and local optimized assets",
+        "A clean recipient reader and studio profile",
+        "A supported physical sharing destination for real-device coverage"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Edit and autosave a local draft without selecting Share draft.",
+          "expected": "IndexedDB receives the acknowledged draft revision; the address bar is unchanged and no share payload is generated or transmitted."
+        },
+        {
+          "step": 2,
+          "action": "Explicitly review and export the selected draft to a /draft#d= URL and .manifest-draft file.",
+          "expected": "The distinct unsigned envelope has kind:draft and draft:true, contains only selected source/settings/assets and provides no publisher identity or authorization claim; exact URL/file limits apply."
+        },
+        {
+          "step": 3,
+          "action": "Open the complete URL and the file in a clean reader profile.",
+          "expected": "A visibly labeled unsigned draft preview renders supported content through the inert content policy; merely opening it creates no verified library item or author draft."
+        },
+        {
+          "step": 4,
+          "action": "Follow the explicit studio/import#d action and inspect its import preview.",
+          "expected": "The complete payload is handled as fragment data; import previews source/assets/conflicts and makes no storage mutation before apply."
+        },
+        {
+          "step": 5,
+          "action": "Apply import to the selected local workspace using its observed revision, then repeat with a changed revision.",
+          "expected": "The first apply creates a fresh local draft ID without overwriting existing drafts; a stale destination revision fails with an actionable conflict and preserves all work."
+        },
+        {
+          "step": 6,
+          "action": "Read the restored source and optimized assets, then explicitly prepare and publish with an authorized local passkey.",
+          "expected": "Draft content matches the reviewed import; subsequent publication uses the normal frozen preparation and user-verified signed protocol, producing a separate signed artifact."
+        },
+        {
+          "step": 7,
+          "action": "Share and reopen the draft URL/file through supported desktop and mobile copy/share paths; include warning-size, maximum-size and truncated inputs.",
+          "expected": "Supported full links round-trip exactly; warning and hard-limit behavior is visible, truncation fails safely, and the user can select file export when appropriate."
+        }
+      ],
+      "expected_outcomes": [
+        "Drafts stay local unless explicitly exported.",
+        "Unsigned sharing remains visibly distinct from signed publication.",
+        "Draft imports require an explicit preview/apply decision and preserve existing work."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "draft codec and source/asset round-trip comparison",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "browser explicit-export and import transaction trace",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "physical-device draft sharing capture",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "physical_device_required": true
+    },
+    {
+      "test_level": "integration",
+      "priority": "P0",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-API-033",
+        "MP-DRF-002",
+        "MP-DRF-003",
+        "MP-DRF-004",
+        "MP-DRF-005",
+        "MP-DRF-006",
+        "MP-DRF-007",
+        "MP-DRF-008"
+      ],
+      "evidence": [],
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic drafts, publications and local test credentials; redact real fragments and private draft content.",
+      "id": "MP-Q026",
+      "title": "Draft and published-content trust boundary",
+      "test_levels": [
+        "contract",
+        "integration",
+        "adversarial",
+        "e2e"
+      ],
+      "gates": [
+        "G2",
+        "G3",
+        "G5"
+      ],
+      "task_ids": [
+        "MP-T004",
+        "MP-T011",
+        "MP-T012",
+        "MP-T015",
+        "MP-T016",
+        "MP-T019",
+        "MP-T021",
+        "MP-T022",
+        "MP-T023",
+        "MP-T024",
+        "MP-T027",
+        "MP-T029",
+        "MP-T037",
+        "MP-T039",
+        "MP-T041",
+        "MP-T042",
+        "MP-T044"
+      ],
+      "preconditions": [
+        "One valid unsigned draft share and one valid signed publication fixture",
+        "Hostile Markdown/media fixtures and network request recording",
+        "Independent inspection of local reader/studio stores"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Supply a DraftShare to the signed bundle decoder, toggle kind or draft, add forged publisher/signature fields, and use duplicate or unknown transport parameters.",
+          "expected": "Strict framing/schema rejection prevents draft promotion; no field causes a verified publisher or signed-edition indicator."
+        },
+        {
+          "step": 2,
+          "action": "Supply a signed bundle to the draft decoder, then reuse a draft URL at /read#p= and a published URL at /draft#d=.",
+          "expected": "The declared transport and envelope type must agree; crossing types yields a bounded explicit error without rendering or collection admission."
+        },
+        {
+          "step": 3,
+          "action": "Open a correctly framed draft containing raw HTML, unsafe links, remote images, active documents or unsupported Markdown constructs.",
+          "expected": "The reader never executes or fetches author content; unsupported source is shown only as escaped text/diagnostics, and preparation/publication remains blocked until corrected."
+        },
+        {
+          "step": 4,
+          "action": "Apply the draft size/decompression/raster/resource limits to tiny compressed bombs, excessive records/assets, oversized files and malformed image data.",
+          "expected": "Processing stops within the declared budgets with stable errors; trusted storage remains unchanged and object URLs/resources are released."
+        },
+        {
+          "step": 5,
+          "action": "Open draft previews and navigate to explicit studio import while observing network, caches, address-bar autosave behavior and database changes.",
+          "expected": "Fragments/source/assets are absent from network traffic and static caches; preview has no automatic author import, save-as-verified or passkey prompt; local autosave does not regenerate or rewrite share URLs."
+        },
+        {
+          "step": 6,
+          "action": "Present a draft with a title or text impersonating verification controls, followed by an explicit import and a later real publication.",
+          "expected": "Application-owned Unsigned draft controls remain authoritative; only the separately verified signed result gains the precise protocol verification state, and historical draft copies remain unsigned."
+        }
+      ],
+      "expected_outcomes": [
+        "Unsigned source carries no identity, authorship or authorization assurance.",
+        "Every render/import path applies untrusted-input and content limits.",
+        "No type confusion, metadata spoofing or side effect upgrades a draft into verified published content."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "negative codec and type-confusion fixture results",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "inert preview and safe source diagnostic browser traces",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "network and storage mutation assertions",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "independent adversarial review against the exact build",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "physical_device_required": false
+    },
+    {
+      "id": "MP-Q027",
+      "title": "Bounded typography and complete source coverage",
+      "test_level": "contract",
+      "test_levels": [
+        "contract",
+        "unit",
+        "property",
+        "integration",
+        "adversarial"
+      ],
+      "gates": [
+        "G2",
+        "G3"
+      ],
+      "priority": "P0",
+      "release_scope": "core",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-PRT-001",
+        "MP-PRT-002",
+        "MP-PRT-007",
+        "MP-PRT-008",
+        "MP-PRT-009",
+        "MP-PRT-010",
+        "MP-PRT-022",
+        "MP-PRT-023",
+        "MP-PRT-027"
+      ],
+      "task_ids": [
+        "MP-T051",
+        "MP-T052",
+        "MP-T053",
+        "MP-T054",
+        "MP-T055",
+        "MP-T056",
+        "MP-T057"
+      ],
+      "preconditions": [
+        "Accepted PRINT.md contracts, pinned font/shaping versions and independent content/geometry corpus",
+        "A candidate print engine and synthetic verified editions covering all supported source constructs"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Compose fixtures containing headings, paragraphs, lists, quotations, code, tables, links, images and captions in each applicable format.",
+          "expected": "Every supported source range has exactly the declared ordered representation; any defined expansion remains traceable and no content disappears."
+        },
+        {
+          "step": 2,
+          "action": "Compare source coverage and reading order with an independent source walk, including covers, colophons, breaks and padded blank pages.",
+          "expected": "Coverage, exclusions and synthetic matter are explicit and edition/source digests remain unchanged."
+        },
+        {
+          "step": 3,
+          "action": "Exercise combining marks, emoji, CJK, bidi text, unsupported scripts, long tokens and mixed font availability.",
+          "expected": "Supported scripts shape and break correctly; unsupported cases produce the specified recoverable result without misleading fit claims."
+        },
+        {
+          "step": 4,
+          "action": "Submit exact-fit, one-line-over, maximum-size and highly compressible long-text fixtures while enforcing minimum type sizes and page caps.",
+          "expected": "The search evaluates at most 64 candidates and either retains all content at mini body text of at least 9 pt or booklet/reading body text of at least 10 pt, or returns explicit overset/fallback diagnostics; compressed bytes never substitute for page capacity."
+        },
+        {
+          "step": 5,
+          "action": "Interrupt layout and induce a repeated-fit or exhausted-budget condition.",
+          "expected": "Cancellation/resource errors complete within the declared limits and leave source and prior usable plans intact."
+        }
+      ],
+      "expected_outcomes": [
+        "Every printed reading plan accounts for all accepted source content.",
+        "Fit is bounded by measured physical composition and readability rules."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "Independent source coverage and range comparison",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Font/shaping/script fixture manifest",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Boundary, cancellation and overset traces",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic editions, local raster fixtures and test recipes; exclude real private fragments, credentials and user publication content from logs and evidence."
+    },
+    {
+      "id": "MP-Q028",
+      "title": "A4/A3 exact geometry and page imposition",
+      "test_level": "contract",
+      "test_levels": [
+        "contract",
+        "unit",
+        "property",
+        "integration"
+      ],
+      "gates": [
+        "G2"
+      ],
+      "priority": "P0",
+      "release_scope": "core",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-PRT-002",
+        "MP-PRT-003",
+        "MP-PRT-004",
+        "MP-PRT-005",
+        "MP-PRT-006",
+        "MP-PRT-015",
+        "MP-PRT-016",
+        "MP-PRT-018",
+        "MP-PRT-027"
+      ],
+      "task_ids": [
+        "MP-T051",
+        "MP-T052",
+        "MP-T053",
+        "MP-T054",
+        "MP-T055",
+        "MP-T056",
+        "MP-T057"
+      ],
+      "preconditions": [
+        "Independent millimeter/integer-unit dimensions and expected page maps",
+        "Numbered synthetic logical pages with an asymmetric orientation marker"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Generate A4 and A3 reading, mini-eight and booklet plans and compare physical sheet/panel dimensions against independent calculations.",
+          "expected": "Sheet sizes, grid divisions, quarter creases, safe bounds and guide coordinates match PRINT.md's exact-unit rules without cumulative rounding drift."
+        },
+        {
+          "step": 2,
+          "action": "Inspect every mini-eight physical cell and reconstruct the logical reading sequence from its page identity and transform.",
+          "expected": "Top row is 7,6,5,4 rotated 180 degrees; bottom row is 8,1,2,3 upright, with the slit confined to the central two panels."
+        },
+        {
+          "step": 3,
+          "action": "Generate all supported booklet page counts from four through thirty-two, including content counts requiring blank padding.",
+          "expected": "All logical pages and only declared blanks appear once; outside/inside and nested-sheet order match independent expected maps and short-edge duplex instructions."
+        },
+        {
+          "step": 4,
+          "action": "Exercise one-to-sixty-four-page reading plans and first-out-of-range counts.",
+          "expected": "Valid counts preserve reading order; unsupported counts fail with explicit actionable diagnostics."
+        },
+        {
+          "step": 5,
+          "action": "Compare reading preview, imposed preview and numbered/calibration proof from a frozen plan, then change paper or recipe settings.",
+          "expected": "All original views agree; changed settings create or require a new plan and stale proofs cannot be presented as the new configuration."
+        }
+      ],
+      "expected_outcomes": [
+        "Imposition is a verified transform of logical pages.",
+        "Numbered proof geometry equals the content-print geometry."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "Independent A4/A3 geometry and page-map fixtures",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "All booklet count/padding results",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Preview/proof plan-binding comparison",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic editions, local raster fixtures and test recipes; exclude real private fragments, credentials and user publication content from logs and evidence."
+    },
+    {
+      "id": "MP-Q029",
+      "title": "Print styles, crop quality and physical readability",
+      "test_level": "integration",
+      "test_levels": [
+        "integration",
+        "e2e",
+        "manual"
+      ],
+      "gates": [
+        "G2",
+        "G4"
+      ],
+      "priority": "P0",
+      "release_scope": "core",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-PRT-008",
+        "MP-PRT-009",
+        "MP-PRT-011",
+        "MP-PRT-012",
+        "MP-PRT-013",
+        "MP-PRT-014",
+        "MP-PRT-015",
+        "MP-PRT-027"
+      ],
+      "task_ids": [
+        "MP-T051",
+        "MP-T052",
+        "MP-T053",
+        "MP-T054",
+        "MP-T056",
+        "MP-T057"
+      ],
+      "preconditions": [
+        "Literary, Dispatch and Gallery styles using the accepted pinned font assets",
+        "Text-density, heading, cover, caption and extreme-aspect image fixtures"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Apply each style to the same edition at A4 and A3 across supported formats.",
+          "expected": "Style tokens and cover/branding rules change presentation while full content, source identity and minimum readability remain intact."
+        },
+        {
+          "step": 2,
+          "action": "Review line breaks, headings, widows/orphans, table/code fallback and safe-area enforcement at physical scale.",
+          "expected": "The plan meets PRINT.md's typography and bounds rules; unresolved violations remain visible and prevent a false ready state."
+        },
+        {
+          "step": 3,
+          "action": "Move image focal points to all corners/edges, change fit mode and zoom, and include tiny, transparent and extreme-aspect images.",
+          "expected": "Crop remains bounded and subject positioning is predictable; text/captions stay outside the image crop transform."
+        },
+        {
+          "step": 4,
+          "action": "Independently calculate retained crop pixels and effective PPI at the rendered physical frame dimensions.",
+          "expected": "Displayed density and quality diagnostics match the independent calculation, including upscale and maximum-zoom cases."
+        },
+        {
+          "step": 5,
+          "action": "Choose a lower-density correction or readable layout fallback and repeat with monochrome output.",
+          "expected": "User choices are explicit, content is preserved, and text/diagram meaning does not depend solely on color."
+        }
+      ],
+      "expected_outcomes": [
+        "The three styles satisfy the same content and readability contract.",
+        "Crop previews and print quality diagnostics describe the actual retained pixels."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "Pinned-style visual and physical-scale review",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Independent crop/PPI calculations",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Fallback and monochrome acceptance records",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic editions, local raster fixtures and test recipes; exclude real private fragments, credentials and user publication content from logs and evidence."
+    },
+    {
+      "id": "MP-Q030",
+      "title": "Print API, accessible previews and local recipe journeys",
+      "test_level": "integration",
+      "test_levels": [
+        "integration",
+        "contract",
+        "e2e",
+        "manual"
+      ],
+      "gates": [
+        "G2",
+        "G4"
+      ],
+      "priority": "P0",
+      "release_scope": "core",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-PRT-016",
+        "MP-PRT-017",
+        "MP-PRT-018",
+        "MP-PRT-019",
+        "MP-PRT-020",
+        "MP-PRT-021",
+        "MP-PRT-022",
+        "MP-PRT-023",
+        "MP-PRT-025",
+        "MP-PRT-026"
+      ],
+      "task_ids": [
+        "MP-T051",
+        "MP-T052",
+        "MP-T054",
+        "MP-T055",
+        "MP-T056",
+        "MP-T057"
+      ],
+      "preconditions": [
+        "Integrated reader/studio print UI and documented four-operation API/agent bridge",
+        "Verified edition, portable local recipe and supported browser capability fixtures"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "With no publication selected, request an A4 and an A3 content-free numbered/calibration proof.",
+          "expected": "print.proof creates a synthetic job using the normal geometry/imposition path, including orientation labels, safe/fold/cut marks and a 100 mm ruler."
+        },
+        {
+          "step": 2,
+          "action": "Prepare the same selected edition/settings through the UI and print.prepare, then retrieve reading and imposed views through print.preview.",
+          "expected": "Both paths use the same source/recipe/layout bindings and produce equivalent diagnostics and page coverage."
+        },
+        {
+          "step": 3,
+          "action": "Generate the numbered/calibration artifact using print.proof and change paper/style/crop settings afterward.",
+          "expected": "Proof is linked to its exact prepared configuration; stale views cannot be silently reused."
+        },
+        {
+          "step": 4,
+          "action": "Export and explicitly import a local unsigned recipe in a fresh profile with matching and mismatching edition sources.",
+          "expected": "Compatible .manifest-print settings restore explicitly without publication/content mutation or hidden project/collection storage; mismatched, unsafe and unsupported recipes receive typed recovery results."
+        },
+        {
+          "step": 5,
+          "action": "Complete paper, format, style, crop and diagnostic controls using keyboard and assistive technology, then use the equivalent documented agent operations.",
+          "expected": "Names, focus, descriptions and progress/errors remain accessible; agent operations expose the same supported capabilities and constraints."
+        },
+        {
+          "step": 6,
+          "action": "Invoke print.open with valid activation, without valid activation, and on an unsupported platform; cancel or close the print dialog.",
+          "expected": "Capability/activation outcomes are accurate; dialog events never become a claim that paper or a downloadable file was successfully produced."
+        },
+        {
+          "step": 7,
+          "action": "Repeat after required assets are cached with the network unavailable, and cancel a pending preparation.",
+          "expected": "Cached supported work remains local; missing assets and cancellation yield recoverable statuses with preserved work."
+        }
+      ],
+      "expected_outcomes": [
+        "UI, SDK and agent preparation behaviors agree.",
+        "Browser print completion remains unknown to the application.",
+        "Recipes stay local unsigned presentation data."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "UI/API parity and source-binding trace",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Accessible keyboard/screen-reader procedure",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Activation/cancel/offline browser evidence",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic editions, local raster fixtures and test recipes; exclude real private fragments, credentials and user publication content from logs and evidence."
+    },
+    {
+      "id": "MP-Q031",
+      "title": "Print security, resource budgets and recovery",
+      "test_level": "adversarial",
+      "test_levels": [
+        "adversarial",
+        "fault-injection",
+        "performance",
+        "integration"
+      ],
+      "gates": [
+        "G3",
+        "G4"
+      ],
+      "priority": "P0",
+      "release_scope": "core",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-PRT-001",
+        "MP-PRT-007",
+        "MP-PRT-010",
+        "MP-PRT-019",
+        "MP-PRT-020",
+        "MP-PRT-022",
+        "MP-PRT-023",
+        "MP-PRT-024",
+        "MP-PRT-025",
+        "MP-PRT-026",
+        "MP-PRT-027"
+      ],
+      "task_ids": [
+        "MP-T051",
+        "MP-T052",
+        "MP-T053",
+        "MP-T054",
+        "MP-T055",
+        "MP-T056",
+        "MP-T057"
+      ],
+      "preconditions": [
+        "Independent adversarial reviewer and bounded malformed print/source corpus",
+        "Resource counters and network/storage observers on the designated desktop and mobile profiles"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Inject unsafe source, CSS-like settings, external-resource URLs, malformed recipes, invalid geometry and unrelated edition/session identifiers.",
+          "expected": "The validated app-owned rendering boundary rejects or safely handles each input without script execution, privileged navigation or source substitution."
+        },
+        {
+          "step": 2,
+          "action": "Exercise exact and first-excess bounds for 64 KiB recipes, 32 MiB plans, 300,000 shaped glyphs, 256 image occurrences, 64 candidates, four preview items and 32 MiB preview raster buffers; also test pathological layouts and repeated concurrent/cancelled jobs.",
+          "expected": "Declared byte, count, decoded-resource, concurrency and memory limits are enforced before uncontrolled work; the 15-second composition deadline and cancellation acknowledgment within 500 ms hold under the documented measurement procedure."
+        },
+        {
+          "step": 3,
+          "action": "Evict a source/session, change a source/settings digest, corrupt stored settings and simulate missing fonts, low memory and unavailable print capability.",
+          "expected": "Typed errors identify the recovery action, preserve the immutable edition and prior local work, and prevent stale or partial success."
+        },
+        {
+          "step": 4,
+          "action": "Capture request URLs, fetches, telemetry, console output, print metadata, links and guide marks during preparation, preview, proof and opening.",
+          "expected": "Edition content/private fragments stay local; generated paper metadata contains only approved public labels and bounded identifiers."
+        },
+        {
+          "step": 5,
+          "action": "Measure lazy-load, cached offline behavior, supported maximum jobs and cancellation on the designated browser/device matrix.",
+          "expected": "Core print behavior meets PRINT.md/policy budgets; extension code and unavailable export capabilities do not enter the required path."
+        }
+      ],
+      "expected_outcomes": [
+        "Untrusted local content cannot expand print privileges or resource limits.",
+        "Failed/cancelled work remains recoverable without content loss or network disclosure."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "Independent minimized attack corpus and findings",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Network/storage privacy trace",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Mobile/desktop memory/time/cancellation records",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic editions, local raster fixtures and test recipes; exclude real private fragments, credentials and user publication content from logs and evidence."
+    },
+    {
+      "id": "MP-Q032",
+      "title": "Physical A4/A3 calibration and folding release proofs",
+      "test_level": "physical",
+      "test_levels": [
+        "physical",
+        "manual"
+      ],
+      "gates": [
+        "G4"
+      ],
+      "priority": "P0",
+      "release_scope": "core",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-PRT-002",
+        "MP-PRT-003",
+        "MP-PRT-004",
+        "MP-PRT-005",
+        "MP-PRT-006",
+        "MP-PRT-011",
+        "MP-PRT-012",
+        "MP-PRT-013",
+        "MP-PRT-014",
+        "MP-PRT-015",
+        "MP-PRT-017",
+        "MP-PRT-018",
+        "MP-PRT-021",
+        "MP-PRT-028"
+      ],
+      "task_ids": [
+        "MP-T051",
+        "MP-T053",
+        "MP-T054",
+        "MP-T055",
+        "MP-T056",
+        "MP-T057"
+      ],
+      "preconditions": [
+        "Exact candidate build, supported browser/OS/driver/printer records and actual A4/A3 paper",
+        "Numbered calibration proofs and representative typography/image editions for each supported format",
+        "A reviewed physical profile declares measurable calibration/registration tolerances before the task becomes ready."
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Open and print the calibration/numbered proofs at actual size with the documented paper, orientation, browser header/footer and duplex settings.",
+          "expected": "The recorded settings match the plan and measured dimensions stay within PRINT.md's declared physical tolerance; scale or margin mismatches are visible."
+        },
+        {
+          "step": 2,
+          "action": "Cut and fold the A4 and A3 mini-eight proofs following the generated instructions.",
+          "expected": "Covers, page sequence and orientation are correct, with the slit limited to the indicated central segment and meaningful content inside safe bounds."
+        },
+        {
+          "step": 3,
+          "action": "Print and assemble supported duplex booklet boundary/nested-sheet specimens, including padding, using the declared short-edge setting.",
+          "expected": "Page order, sheet nesting, covers and blank placement match the logical edition with correct front/back registration."
+        },
+        {
+          "step": 4,
+          "action": "Inspect representative style, minimum-type, image-crop and multilingual specimens at their finished physical sizes.",
+          "expected": "Readability, glyph shaping, image-density choices and fold/safe bounds meet the accepted criteria; any device limitation is explicitly recorded."
+        },
+        {
+          "step": 5,
+          "action": "Attach measured/photographed specimens, exact source/recipe/proof digests and environment records; repeat after a relevant candidate change.",
+          "expected": "Evidence is reproducible and current; missing A3/printer/browser or physical results remain blocked rather than inferred from previews."
+        }
+      ],
+      "expected_outcomes": [
+        "Supported paper/fold combinations have actual physical evidence.",
+        "Release readiness is bounded by the recorded printer/browser configuration."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "Measured A4/A3 calibration records",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Photographed folded page-order and duplex specimens",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Exact-build physical readability and environment manifest",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": true,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked.",
+      "data_policy": "Use synthetic editions, local raster fixtures and test recipes; exclude real private fragments, credentials and user publication content from logs and evidence."
+    },
+    {
+      "id": "MP-Q033",
+      "title": "Optional vector printer export and physical output",
+      "test_level": "integration",
+      "test_levels": [
+        "integration",
+        "contract",
+        "adversarial",
+        "physical",
+        "manual"
+      ],
+      "gates": [
+        "GX1"
+      ],
+      "priority": "P1",
+      "release_scope": "print-export-extension",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-PEX-001",
+        "MP-PEX-002",
+        "MP-PEX-003",
+        "MP-PEX-010",
+        "MP-PEX-011",
+        "MP-PEX-012",
+        "MP-PEX-013",
+        "MP-PEX-014"
+      ],
+      "task_ids": [
+        "MP-T058",
+        "MP-T059",
+        "MP-T060",
+        "MP-T061"
+      ],
+      "preconditions": [
+        "Explicitly selected printer-export capability and accepted printer/PDF profile",
+        "Independent PDF parser/renderer plus actual supported A4/A3 printer path",
+        "A reviewed physical profile declares measurable calibration/registration tolerances before the task becomes ready."
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Export a frozen print plan locally, including text, permitted raster images, guides and multilingual supported glyphs.",
+          "expected": "PDF page dimensions and ordering match the plan; text/vector content remains appropriately preserved and fonts meet the declared embedding/license policy."
+        },
+        {
+          "step": 2,
+          "action": "Inspect page boxes, text extraction, fonts, glyph coverage, annotations/actions, metadata and source coverage using independent tooling.",
+          "expected": "Export contains complete intended content, safe metadata and no active/external behaviors or undeclared dependencies."
+        },
+        {
+          "step": 3,
+          "action": "Apply printer profiles and induce clipping, unsupported-font, overset, quality and export-limit failures.",
+          "expected": "Preflight and typed recovery results prevent misleading or partial exports; cancellation preserves prior usable artifacts."
+        },
+        {
+          "step": 4,
+          "action": "Print the exported calibration and representative A4/A3 specimens through the declared physical printer path.",
+          "expected": "Measured geometry, text, folds, crop quality and safe bounds meet the selected profile's acceptance criteria with exact artifact evidence."
+        },
+        {
+          "step": 5,
+          "action": "Disable or leave the printer-export capability unavailable while exercising the core browser-print journey.",
+          "expected": "Core print and G5/G6 remain independent; GX1 alone records incomplete or blocked printer-export evidence."
+        }
+      ],
+      "expected_outcomes": [
+        "Optional printer export preserves the frozen plan and has independent file/physical evidence.",
+        "GX1 status cannot block core completion or GX2."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "Independent PDF structure/text/font inspection",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Physical printer profile/calibration specimens",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Optional-scope isolation results",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": true,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked for its optional extension gate only.",
+      "data_policy": "Use synthetic editions, local raster fixtures and test recipes; exclude real private fragments, credentials and user publication content from logs and evidence."
+    },
+    {
+      "id": "MP-Q034",
+      "title": "Optional multicolor pen palette and dither planning",
+      "test_level": "contract",
+      "test_levels": [
+        "contract",
+        "unit",
+        "property",
+        "performance"
+      ],
+      "gates": [
+        "GX2"
+      ],
+      "priority": "P1",
+      "release_scope": "print-export-extension",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-PEX-001",
+        "MP-PEX-004",
+        "MP-PEX-005",
+        "MP-PEX-006",
+        "MP-PEX-007",
+        "MP-PEX-011",
+        "MP-PEX-014"
+      ],
+      "task_ids": [
+        "MP-T058",
+        "MP-T059",
+        "MP-T060",
+        "MP-T061"
+      ],
+      "preconditions": [
+        "Versioned algorithm, seed policy, explicit physical pen palette and paper/background profile",
+        "Independent small-image and physical-mark fixtures, including transparency and extreme aspect ratios"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Quantize/dither known color and grayscale fixtures with the chosen actual pen palette and fixed algorithm/settings/seed.",
+          "expected": "All marks use declared pens; repeated plans meet the documented determinism rules and expected small-fixture outputs."
+        },
+        {
+          "step": 2,
+          "action": "Vary crop, frame size, nib width, palette availability, density and paper/background assumptions.",
+          "expected": "Physical mark geometry and color decisions follow the declared profile; missing pens or invalid settings produce explicit diagnostics."
+        },
+        {
+          "step": 3,
+          "action": "Compare retained source pixels, per-pen previews and mark/path statistics with independent counts and bounds.",
+          "expected": "Preview and statistics describe the exact planned marks, including stroke/nib extents and registration coordinates."
+        },
+        {
+          "step": 4,
+          "action": "Exercise all-white/all-black/transparency/gradient images, duplicate colors, maximum density, concurrent jobs and cancellation.",
+          "expected": "Planning remains bounded and cancellable, empty layers are handled explicitly, and no raster input causes uncontrolled mark/path growth."
+        }
+      ],
+      "expected_outcomes": [
+        "Dither planning is reproducible within its declared algorithm profile.",
+        "A real pen palette and physical dimensions govern generated marks."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "Palette/seed fixture comparisons",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Independent mark/bounds/statistics checks",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Density and cancellation resource traces",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked for its optional extension gate only.",
+      "data_policy": "Use synthetic editions, local raster fixtures and test recipes; exclude real private fragments, credentials and user publication content from logs and evidence."
+    },
+    {
+      "id": "MP-Q035",
+      "title": "Optional layered SVG and safe plotter geometry",
+      "test_level": "integration",
+      "test_levels": [
+        "integration",
+        "contract",
+        "adversarial",
+        "performance"
+      ],
+      "gates": [
+        "GX2"
+      ],
+      "priority": "P1",
+      "release_scope": "print-export-extension",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-PEX-001",
+        "MP-PEX-005",
+        "MP-PEX-006",
+        "MP-PEX-007",
+        "MP-PEX-008",
+        "MP-PEX-009",
+        "MP-PEX-010",
+        "MP-PEX-011",
+        "MP-PEX-012",
+        "MP-PEX-014"
+      ],
+      "task_ids": [
+        "MP-T058",
+        "MP-T059",
+        "MP-T060",
+        "MP-T061"
+      ],
+      "preconditions": [
+        "Accepted plotter plan and explicit layer/pen/path ordering contract",
+        "Independent safe SVG parser, path/bounds inspector and outline-font fixtures"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Export the frozen pen plan and independently parse physical dimensions, layers, transforms, paths and pen ordering.",
+          "expected": "Every intended mark belongs to the correct pen layer and shares the plan's registration coordinates and units."
+        },
+        {
+          "step": 2,
+          "action": "Compare exported path/mark counts, stroke envelopes, ordering and supported text outlines against preview/statistics and source coverage.",
+          "expected": "Export matches the planned geometry, safe physical bounds and legible glyph outlines without unexpected scale changes or duplicate content."
+        },
+        {
+          "step": 3,
+          "action": "Attack recipe/imported fields and generated SVG with script, external references, foreignObject, unsafe URLs, pathological paths and oversized attributes.",
+          "expected": "The exporter emits only its approved inert SVG subset and rejects unsafe/unbounded input without outputting a successful partial artifact."
+        },
+        {
+          "step": 4,
+          "action": "Cancel and exhaust export budgets, then verify the download is an explicit local file operation.",
+          "expected": "Resources are released, old work remains intact and no machine connection, motion or command is initiated automatically."
+        }
+      ],
+      "expected_outcomes": [
+        "Layered SVG matches the physical pen plan and remains inert.",
+        "Export does not operate plotting hardware."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "Independent SVG/layer/path inspection",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Minimized unsafe-export corpus",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Export cancellation and no-device-I/O trace",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked for its optional extension gate only.",
+      "data_policy": "Use synthetic editions, local raster fixtures and test recipes; exclude real private fragments, credentials and user publication content from logs and evidence."
+    },
+    {
+      "id": "MP-Q036",
+      "title": "Optional physical pen-plotter registration and legibility",
+      "test_level": "physical",
+      "test_levels": [
+        "physical",
+        "manual",
+        "integration",
+        "review"
+      ],
+      "gates": [
+        "GX2"
+      ],
+      "priority": "P1",
+      "release_scope": "print-export-extension",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-PEX-001",
+        "MP-PEX-006",
+        "MP-PEX-009",
+        "MP-PEX-012",
+        "MP-PEX-013",
+        "MP-PEX-014"
+      ],
+      "task_ids": [
+        "MP-T058",
+        "MP-T059",
+        "MP-T060",
+        "MP-T061"
+      ],
+      "preconditions": [
+        "Explicit selected plotter profile, actual device, measured pens/nibs, paper and approved inert export",
+        "User-controlled plotting workflow with exact build/recipe/export digests",
+        "A reviewed physical profile declares measurable calibration/registration tolerances before the task becomes ready."
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Inspect the output file and machine compatibility, then perform a user-controlled calibration plot using the selected physical profile.",
+          "expected": "Units, origin, limits and stroke envelopes match the intended paper and device before the full specimen is plotted."
+        },
+        {
+          "step": 2,
+          "action": "Plot the multicolor registration, gradient, image crop and text-outline specimens with the specified pen changes/order.",
+          "expected": "Per-pen layers align within the declared tolerance, colors/density remain distinguishable, and text/marks retain the accepted physical legibility."
+        },
+        {
+          "step": 3,
+          "action": "Measure extents, registration, actual pen/path behavior and output counts/time against the plan's statistics.",
+          "expected": "Observed deviations are recorded with the physical profile; unsupported performance or registration claims are corrected before approval."
+        },
+        {
+          "step": 4,
+          "action": "Record exact export, device/controller, paper, pens, calibration, measured specimens and independent review findings.",
+          "expected": "GX2 evidence is reproducible and current; unresolved geometry/safety defects block this optional capability."
+        },
+        {
+          "step": 5,
+          "action": "Leave plotter hardware unavailable or disable the capability and exercise core printing plus the separate printer-export gate.",
+          "expected": "Unavailable physical plotting remains blocked for GX2 only, with no backward dependency on G5/G6 or GX1."
+        }
+      ],
+      "expected_outcomes": [
+        "Physical multicolor plotting is verified for the recorded profile.",
+        "Optional capability evidence remains separate from core and printer export."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "Measured physical plotter calibration and registration",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Plotted text/image/pen-layer specimens",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Exact-device independent extension signoff",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": true,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. A blocked environment remains blocked for its optional extension gate only.",
+      "data_policy": "Use synthetic editions, local raster fixtures and test recipes; exclude real private fragments, credentials and user publication content from logs and evidence."
+    },
+    {
+      "id": "MP-Q037",
+      "title": "Actor ownership, provider capabilities and passkey custody",
+      "test_level": "contract",
+      "test_levels": [
+        "contract",
+        "integration",
+        "adversarial"
+      ],
+      "gates": [
+        "G2",
+        "G3"
+      ],
+      "priority": "P0",
+      "release_scope": "core",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-ACT-001",
+        "MP-ACT-002",
+        "MP-ACT-005",
+        "MP-ACT-007",
+        "MP-ACT-009",
+        "MP-ACT-010"
+      ],
+      "task_ids": [
+        "MP-T062",
+        "MP-T063",
+        "MP-T064"
+      ],
+      "preconditions": [
+        "Accepted HUMAN-AGENTS.md actor, approval-policy and provider capability contracts",
+        "Clearly distinguished fixture/virtual environments and real provider capability observations"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Create or inspect human-owned and agent-owned publisher/project records while varying approval policy independently.",
+          "expected": "Owner identity and approval mode remain separate concepts with identical publisher/publication identity and authorization rules."
+        },
+        {
+          "step": 2,
+          "action": "Discover provider/runtime registration, assertion, approval and unattended capabilities, including unavailable and experimental providers.",
+          "expected": "Descriptions reflect actual supported behavior; unavailable or unverified profiles cannot be advertised as working."
+        },
+        {
+          "step": 3,
+          "action": "Exercise agent-owned founding credential registration through the provider adapter and independently verify the public identity/registration evidence.",
+          "expected": "A supported real path uses a genuine provider-managed passkey and the expected RP/origin/key encoding; fixture registration remains labeled fixture evidence."
+        },
+        {
+          "step": 4,
+          "action": "Inspect project backups, audit receipts, failure logs, agent context and restart checkpoints.",
+          "expected": "Private key material and provider secrets are absent; receipts identify the claimed assurance/context without revealing secrets or inventing provider guarantees."
+        },
+        {
+          "step": 5,
+          "action": "Substitute unrelated credentials, unsafe tool instructions, origin/RP values, false UP/UV claims and ordinary raw signing keys.",
+          "expected": "Protocol verification and least-authority boundaries reject the substitution; a model role or capability declaration grants no signing authority."
+        },
+        {
+          "step": 6,
+          "action": "Simulate custody loss, missing provider access, runtime restart and stale capabilities.",
+          "expected": "Recovery and capability failures are explicit and preserve project data; no automatic fallback manufactures an accepted passkey assertion."
+        }
+      ],
+      "expected_outcomes": [
+        "Agents and humans have equivalent ownership primitives.",
+        "Capabilities and assurance follow observed provider behavior and valid proof.",
+        "Private keys stay within passkey custody."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "Actor/approval/capability contract matrix",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Provider registration and independent identity verification",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Custody/recovery/redaction attack report",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. An unavailable real provider or required approval profile remains blocked; test authenticators cannot substitute.",
+      "data_policy": "Use synthetic publications and designated test credentials; preserve public verification evidence while excluding private keys, live private fragments, provider tokens and approval secrets from logs and reports."
+    },
+    {
+      "id": "MP-Q038",
+      "title": "Actual unattended and approval-required agent publishing",
+      "test_level": "physical",
+      "test_levels": [
+        "physical",
+        "integration",
+        "e2e",
+        "adversarial"
+      ],
+      "gates": [
+        "G2",
+        "G3",
+        "G4",
+        "G5"
+      ],
+      "priority": "P0",
+      "release_scope": "core",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-ACT-002",
+        "MP-ACT-003",
+        "MP-ACT-004",
+        "MP-ACT-005",
+        "MP-ACT-006",
+        "MP-ACT-007",
+        "MP-ACT-010",
+        "MP-ACT-014"
+      ],
+      "task_ids": [
+        "MP-T062",
+        "MP-T063",
+        "MP-T064"
+      ],
+      "preconditions": [
+        "Named actual passkey provider/runtime candidates for both required profiles, with recorded authorization and accepted custody constraints",
+        "A fresh empty project and no Manifest credential for each profile, synthetic source content, and an independent WebAuthn assertion verifier",
+        "Both profile checks remain unexecuted until the corresponding real provider is available; no production-valid unattended provider is assumed by this specification"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "From an empty project with no Manifest credential, register the agent-owned founding passkey and publisher through the real provider, create a publication, author/revise an edition, and complete unattended prepare/sign/publish under recorded standing authorization.",
+          "expected": "The runtime completes the supported ceremony without per-transaction human approval, and genuine assertion bytes satisfy all unchanged origin/RP/challenge/UP/UV checks."
+        },
+        {
+          "step": 2,
+          "action": "Start a separate empty project for the approval-required profile, register its founding passkey/publisher through the configured approval path, author an edition, approve its exact prepared commitment and publish through the same transaction API.",
+          "expected": "Only the approved current commitment can be signed/committed; the user can review the concrete edition and cancel before publication."
+        },
+        {
+          "step": 3,
+          "action": "Present an approval for another commit, changed edition, stale preparation, expired request or already-consumed action; cancel approval or provider interaction.",
+          "expected": "Each mismatch is rejected at its binding boundary; cancellation creates no publication and preserves the draft."
+        },
+        {
+          "step": 4,
+          "action": "Retry requests and induce revision conflicts, partial failure, process termination and runtime restart before/after signing and commit.",
+          "expected": "Idempotence and revision guards preserve one intended immutable result, recover deterministically, and never reuse an approval for another commit."
+        },
+        {
+          "step": 5,
+          "action": "Open the first exported artifact in a fresh reader, restart the agent runtime, publish a second edition, verify its lineage, and exercise supported credential addition, retirement and recovery.",
+          "expected": "Both profiles preserve verified publisher/publication identity and edition history across the actual runtime/provider lifecycle; lost credential access is explicitly recoverable or blocked without creating a replacement identity."
+        },
+        {
+          "step": 6,
+          "action": "Repeat wrong-origin/RP, wrong-credential, invalid-signature, changed-commitment, stale-authority and lost-access cases for the actual profile integration.",
+          "expected": "Each fails at the expected protocol/custody/transaction boundary without relaxing required presence or verification semantics."
+        },
+        {
+          "step": 7,
+          "action": "Inspect and verify assertions and receipts independently, then compare real-provider traces with CDP/test-authenticator and ordinary-key fixtures.",
+          "expected": "Only actual supported provider observations count toward the real-profile gate; synthetic UP/UV, test authenticators and raw ordinary keys never establish required capability."
+        },
+        {
+          "step": 8,
+          "action": "Repeat both required profiles on the recorded supported environment and attach provider/version/configuration, exact candidate, public assertion verification and lifecycle evidence.",
+          "expected": "Both profiles have current real evidence before release. An unavailable, experimental-only or failing provider remains an explicit blocking item."
+        }
+      ],
+      "expected_outcomes": [
+        "Both required actor publishing profiles work with actual provider custody.",
+        "Approval is bound to the exact commit when the selected mode requires it.",
+        "Cryptographic and transactional semantics stay invariant across actor/runtime profiles."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "Actual unattended provider/runtime journey",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Actual approval-required provider/runtime journey",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Independent assertion and wrong-commit/restart verification",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Provider capability and unresolved-blocker record",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": true,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. An unavailable real provider or required approval profile remains blocked; test authenticators cannot substitute.",
+      "data_policy": "Use synthetic publications and designated test credentials; preserve public verification evidence while excluding private keys, live private fragments, provider tokens and approval secrets from logs and reports."
+    },
+    {
+      "id": "MP-Q039",
+      "title": "Complete actor parity, RSS opt-in and agent-readiness validation",
+      "test_level": "integration",
+      "test_levels": [
+        "integration",
+        "e2e",
+        "adversarial",
+        "public-validation",
+        "review"
+      ],
+      "gates": [
+        "G2",
+        "G3",
+        "G5"
+      ],
+      "priority": "P0",
+      "release_scope": "core",
+      "execution_status": "not_run",
+      "requirement_ids": [
+        "MP-ACT-001",
+        "MP-ACT-006",
+        "MP-ACT-008",
+        "MP-ACT-009",
+        "MP-ACT-011",
+        "MP-ACT-012",
+        "MP-ACT-013",
+        "MP-ACT-014",
+        "MP-RSS-001",
+        "MP-RSS-002",
+        "MP-RSS-003",
+        "MP-RSS-004"
+      ],
+      "task_ids": [
+        "MP-T062",
+        "MP-T063",
+        "MP-T064"
+      ],
+      "preconditions": [
+        "Both required real-provider profiles and the integrated actor-neutral SDK/UI/CLI contracts",
+        "Signed per-publication RSS policy fixtures and authorized public validation target"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Perform equivalent identity/publication creation, draft/edit/asset handling, preparation/publishing, catalog/read, backup/recovery and print workflows through the supported human and agent surfaces.",
+          "expected": "Each actor can complete the documented workflow through the same authority/resource contracts, with numeric equivalents for visual controls and explicit host capability limits."
+        },
+        {
+          "step": 2,
+          "action": "Vary ownership and approval mode independently; supply malicious content/tool instructions and attempt to cross another project's authority boundary.",
+          "expected": "Approval policy does not redefine ownership, and untrusted content cannot alter permissions, approvals, provider custody or target publication."
+        },
+        {
+          "step": 3,
+          "action": "Create publications with no RSS selection, explicitly enable RSS for one publication, and inspect untouched sibling publications and exported signed metadata.",
+          "expected": "RSS defaults off, opt-in is attributable to the correct publication and signed commitment, and enabling RSS does not publish content or enable unrelated discovery/sharing capabilities."
+        },
+        {
+          "step": 4,
+          "action": "Restore/import historical publication records with absent RSS fields, explicitly false and true policies, and attempt stale-revision or unauthorized policy changes.",
+          "expected": "Absent policy means disabled without changing historical signed bytes; imports retain explicit signed intent, stale/unauthorized changes fail, and pending local settings remain distinct from the effective signed catalog policy."
+        },
+        {
+          "step": 5,
+          "action": "Disable RSS in a later signed state, inspect historical signed snapshots, and request unavailable feed-generation/hosting capabilities.",
+          "expected": "Current selected-policy behavior is accurate; historical copies remain historical, and capability absence produces an explicit result without inventing a mutable resolver or feed service."
+        },
+        {
+          "step": 6,
+          "action": "Exercise any installed export capability through equivalent documented agent and human operations while leaving unselected export/feed capabilities absent.",
+          "expected": "Implemented capabilities expose equivalent behavior; optional capability absence never blocks required actor or core print acceptance."
+        },
+        {
+          "step": 7,
+          "action": "Run authorized current is-agentic/public validation and private synthetic-data publishing journeys; compare baseline/candidate per-check findings with exact build and methodology metadata.",
+          "expected": "Applicable public checks and both authenticated real-provider journeys have separate evidence; a crawl score alone cannot close publishing parity or justify disclosing private fragments."
+        }
+      ],
+      "expected_outcomes": [
+        "Agents are full publishing actors with documented capability limits.",
+        "RSS remains deliberate and publication-scoped.",
+        "Public readiness and private authorized workflow acceptance are both evidenced."
+      ],
+      "planned_evidence": [
+        {
+          "kind": "Actor/approval/surface workflow comparison",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Signed RSS default/enable/disable/isolation fixtures",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Exact-build public validation deltas",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        },
+        {
+          "kind": "Private synthetic-data real-provider journey evidence",
+          "status": "planned",
+          "required": true,
+          "record_schema": "evidence.schema.json"
+        }
+      ],
+      "evidence": [],
+      "physical_device_required": false,
+      "failure_handling": "Retain the first failure and minimized reproduction, attach an accountable repair task, and rerun against the exact fix build. An unavailable real provider or required approval profile remains blocked; test authenticators cannot substitute.",
+      "data_policy": "Use synthetic publications and designated test credentials; preserve public verification evidence while excluding private keys, live private fragments, provider tokens and approval secrets from logs and reports."
+    }
+  ],
+  "sources": [
+    {
+      "id": "QA-S1",
+      "url": "https://playwright.dev/docs/test-projects"
+    },
+    {
+      "id": "QA-S2",
+      "url": "https://chromedevtools.github.io/devtools-protocol/tot/WebAuthn/"
+    },
+    {
+      "id": "QA-S3",
+      "url": "https://www.w3.org/TR/WCAG22/"
+    },
+    {
+      "id": "QA-S4",
+      "url": "https://is-agentic.com/docs"
+    },
+    {
+      "id": "QA-S5",
+      "url": "https://is-agentic.com/methodology"
+    }
+  ],
+  "implementation_note": "These are acceptance plans, not execution evidence. Populate requirement mappings from the canonical PRD; actual evidence records must satisfy evidence.schema.json."
+}

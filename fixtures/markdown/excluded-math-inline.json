@@ -1,0 +1,22 @@
+{
+  "description": "Inline double-dollar math",
+  "constructs": [
+    "math"
+  ],
+  "markdown": "Energy $$E = mc^2$$ here.\n",
+  "assets": [],
+  "diagnostics": [
+    {
+      "code": "unsupported-syntax",
+      "construct": "math",
+      "start": [
+        1,
+        8
+      ],
+      "end": [
+        1,
+        20
+      ]
+    }
+  ]
+}

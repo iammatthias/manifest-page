@@ -1,0 +1,9 @@
+{
+  "description": "A blank line between items makes the list loose",
+  "constructs": [
+    "loose-list"
+  ],
+  "markdown": "- a\n\n- b\n",
+  "assets": [],
+  "html": "<ul><li><p>a</p></li><li><p>b</p></li></ul>"
+}

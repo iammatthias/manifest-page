@@ -1,0 +1,9 @@
+{
+  "description": "A fence holding exactly one blank line keeps that line as code",
+  "constructs": [
+    "fenced-code"
+  ],
+  "markdown": "```\n\n```\n",
+  "assets": [],
+  "html": "<pre><code>\n</code></pre>"
+}

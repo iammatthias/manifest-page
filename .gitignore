@@ -1,0 +1,17 @@
+node_modules
+dist
+.astro
+.wrangler
+.dev.vars
+.DS_Store
+.audit
+worker-configuration.d.ts
+
+# Test runs write their output here. Only the three files the docs and the trail cite stay tracked.
+tests/e2e/out/*
+!tests/e2e/out/accounts-rows.json
+!tests/e2e/out/prompt-table.md
+!tests/e2e/out/look/
+tests/e2e/out/look/*
+!tests/e2e/out/look/strings.json
+factory/experiments/*/shots/

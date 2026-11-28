@@ -1,0 +1,9 @@
+{
+  "description": "An ordered list keeps its start number",
+  "constructs": [
+    "ordered-list"
+  ],
+  "markdown": "7. seven\n8. eight\n",
+  "assets": [],
+  "html": "<ol start=\"7\"><li>seven</li><li>eight</li></ol>"
+}

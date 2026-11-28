@@ -1,0 +1,20 @@
+export * from './capabilities';
+export {
+  credentialPolicy,
+  foundSoftwarePublisher,
+  ceremonySigner,
+  SoftwareCredential,
+  softwareSigner,
+  vaultReference,
+  type ApprovalAnswer,
+  type ApprovalSubject,
+  type CeremonyRequest,
+  type CredentialOptions,
+  type Approver,
+  type FoundedSoftwarePublisher,
+  type FoundingOutcome,
+  type KeyVault,
+  type SigningApproval,
+  type SoftwareSigner,
+  type SoftwarePolicy,
+} from './software';

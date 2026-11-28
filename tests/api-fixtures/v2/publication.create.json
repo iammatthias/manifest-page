@@ -1,0 +1,98 @@
+{
+  "operation": "publication.create",
+  "format": 2,
+  "cases": [
+    {
+      "name": "creates a publication, local until its first publish",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.create",
+        "requestId": "528a338e-e1f0-4153-a4c6-0cf1d5fbc861",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "expectedRevision": 1,
+          "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+          "title": "Night Shift",
+          "description": "",
+          "branding": null
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.create",
+        "requestId": "528a338e-e1f0-4153-a4c6-0cf1d5fbc861",
+        "ok": true,
+        "data": {
+          "publication": {
+            "publicationId": "ShsTtyK-QJa3l12fop1ZOhZ9NJp7ykIqBc0NqxhX1F0",
+            "seed": "MuXaTPOd3iT486lMspWPGKXzNZcF9DdO6iqgJpNUwnM",
+            "title": "Night Shift",
+            "description": "",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "folio",
+              "accent": "#97DBEA",
+              "publisherMark": true
+            },
+            "rssEnabled": false,
+            "settingsRevision": 0,
+            "frozenPublicationHash": null,
+            "head": null
+          },
+          "projectRevision": 2
+        }
+      }
+    },
+    {
+      "name": "creates a publication whose entries expire after a week",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.create",
+        "requestId": "6e1ff689-0fe0-43ec-8da3-6d3e4afc9703",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "expectedRevision": 11,
+          "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+          "title": "Fades",
+          "description": "",
+          "branding": null,
+          "expiry": 604800
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.create",
+        "requestId": "6e1ff689-0fe0-43ec-8da3-6d3e4afc9703",
+        "ok": true,
+        "data": {
+          "publication": {
+            "publicationId": "QhHm_UOl6rCRmz-Y-meDUIqGvjwOAFlFR1okQVEMlh8",
+            "seed": "6owDqYmjvagKFuvA_UI9uWDuRfH-yARWuhpiBD0prpg",
+            "title": "Fades",
+            "description": "",
+            "branding": {
+              "version": 1,
+              "palette": "paper",
+              "typeface": "serif",
+              "layout": "folio",
+              "accent": "#DDFF35",
+              "publisherMark": true
+            },
+            "rssEnabled": false,
+            "expiry": 604800,
+            "settingsRevision": 0,
+            "frozenPublicationHash": null,
+            "head": null
+          },
+          "projectRevision": 12
+        }
+      }
+    }
+  ]
+}

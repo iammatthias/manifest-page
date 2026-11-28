@@ -1,0 +1,71 @@
+---
+/*
+ * Studio's one document, at / and /write: the writing page. Built from @manifest/brand alone, without
+ * the site shell, like the kit page. The script opens the draft and mounts the page in [data-studio].
+ * Nothing of Studio is in the markup: the gate is the first thing drawn (rule 10).
+ */
+import '@fontsource-variable/fraunces/opsz.css';
+import '@manifest/brand/kit.css';
+import '../../../../packages/brand/src/studio.css';
+import '@manifest/brand/publication.css';
+import '@manifest/brand/shell.css';
+import { SHELL } from '@manifest/brand';
+import Head from '../components/Head.astro';
+import Mark from '../components/Mark.astro';
+import { FOOTER_LINKS } from '../site-links';
+import RegisterServiceWorker from '../sw/Register.astro';
+import { originFor, rpIdFor } from '../surfaces';
+
+const { profile, url } = Astro.locals;
+const buildNote = profile.environment === 'production' ? '' : 'Test build';
+const readerOrigin = originFor('reader', url, profile);
+---
+
+<!doctype html>
+<html lang="en" data-surface="studio">
+  <head>
+    <Head
+      title="Studio · manifest.page"
+      description="Write in this browser and publish each issue as a signed link. No sign-up."
+      kind="app"
+      canonicalPath="/"
+      viewportExtra=", interactive-widget=resizes-visual"
+    />
+  </head>
+  <body class="mp-app">
+    <div
+      data-studio
+      class={SHELL.page}
+      data-origin={originFor('studio', url, profile)}
+      data-rp-id={rpIdFor(url, profile)}
+      data-reader-origin={originFor('reader', url, profile)}
+      data-build-note={buildNote}
+    >
+      <!-- What shows before the script draws the real page, and with no script: the shared header and footer around one line. -->
+      <header class={SHELL.header}>
+        <div class={SHELL.inner}>
+          <div class={SHELL.start}>
+            <a class="mp-lockup" href={readerOrigin + '/'} aria-label="manifest.page">
+              <Mark size={24} />
+              <span class="mp-wordmark">manifest<span class="mp-wordmark-tld">.page</span><span class="mp-surface">Studio</span></span>
+            </a>
+          </div>
+          <div class={SHELL.end}>
+            <nav class={SHELL.nav} aria-label="Primary"><a href={readerOrigin + '/docs'}>Docs</a></nav>
+          </div>
+        </div>
+      </header>
+      <main class="mp-page" aria-busy="true"></main>
+      <noscript><main class="mp-page"><p>Studio needs JavaScript.</p></main></noscript>
+      <footer class={SHELL.footer}>
+        <div class={SHELL.inner}>
+          <nav class={SHELL.links} aria-label="Site">
+            {FOOTER_LINKS.map((link) => <a href={readerOrigin + link.path}>{link.label}</a>)}
+          </nav>
+        </div>
+      </footer>
+    </div>
+    <RegisterServiceWorker />
+    <script src="./write.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "description": "CRLF, CR and LF line endings all become LF",
+  "constructs": [
+    "mixed-line-endings"
+  ],
+  "markdown": "Line one\r\nline two\rline three\n\n```\r\ncode\r\nmore\r```\r\n",
+  "assets": [],
+  "html": "<p>Line one\nline two\nline three</p><pre><code>code\nmore\n</code></pre>"
+}

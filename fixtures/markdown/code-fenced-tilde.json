@@ -1,0 +1,9 @@
+{
+  "description": "A tilde fence without a language",
+  "constructs": [
+    "fenced-code"
+  ],
+  "markdown": "~~~\nplain\n~~~\n",
+  "assets": [],
+  "html": "<pre><code>plain\n</code></pre>"
+}

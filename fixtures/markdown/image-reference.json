@@ -1,0 +1,12 @@
+{
+  "description": "A reference image resolves its definition",
+  "constructs": [
+    "image",
+    "link-reference"
+  ],
+  "markdown": "![ref][img]\n\n[img]: asset:FVpwpzqsgKFeoeG2Jr5IvxRLX-OCIV9o7B7e1AQk6yU\n",
+  "assets": [
+    "FVpwpzqsgKFeoeG2Jr5IvxRLX-OCIV9o7B7e1AQk6yU"
+  ],
+  "html": "<p><img data-asset=\"FVpwpzqsgKFeoeG2Jr5IvxRLX-OCIV9o7B7e1AQk6yU\" alt=\"ref\"></p>"
+}

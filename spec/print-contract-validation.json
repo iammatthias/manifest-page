@@ -1,0 +1,1126 @@
+{
+  "kind": "print-contract-and-geometry",
+  "status": "passed",
+  "checks": 158,
+  "passed": 158,
+  "failed": 0,
+  "recipeDigest": "94ziJ3ypUpa0TZv2s0OhS1jpOIItexNiA04HMfaHMwM",
+  "fixtureLayoutDigest": "j0QAoR-LDtvmdms5mFXJ8aNF2yTkh43FeahS0sFhyrU",
+  "artifacts": [
+    {
+      "path": "schemas/print.schema.json",
+      "sha256": "f6f69173277005a4f0ff923e8c7c20810d561aac7096bf5f75d462e08060def3",
+      "bytes": 38689
+    },
+    {
+      "path": "schemas/print-export.schema.json",
+      "sha256": "3a36584b047f44cf5fcbc077024a46f901c3a6b167eeada38b3b289200d15e5f",
+      "bytes": 31707
+    },
+    {
+      "path": "operations.json",
+      "sha256": "ac16abba04bbf7ef6ccc97afd09bae0175d86f7430a3b181837ac08252520183",
+      "bytes": 22409
+    },
+    {
+      "path": "print-export.operations.json",
+      "sha256": "41b45910852f04d6d457815580cba06387d537649a26ade9f71750ffa1657476",
+      "bytes": 2576
+    },
+    {
+      "path": "policy.json",
+      "sha256": "08ea4301cdce52cfdc9fe70dbc9ad8841429f723bb8c39f906438747e4d8ed81",
+      "bytes": 5046
+    },
+    {
+      "path": "scripts/check_print_contracts.py",
+      "sha256": "0fcef0f2ceb39410dd231f04ef4608b55182055b0bd7a881c44c21ecc9463ddb",
+      "bytes": 41280
+    }
+  ],
+  "results": [
+    {
+      "id": "PC-001",
+      "name": "print schema satisfies JSON Schema 2020-12",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-002",
+      "name": "print-export schema satisfies JSON Schema 2020-12",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-003",
+      "name": "A4 mini8 recipe accepts explicit pinned inputs",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-004",
+      "name": "A4 booklet recipe accepts explicit pinned inputs",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-005",
+      "name": "A4 reading recipe accepts explicit pinned inputs",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-006",
+      "name": "A3 mini8 recipe accepts explicit pinned inputs",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-007",
+      "name": "A3 booklet recipe accepts explicit pinned inputs",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-008",
+      "name": "A3 reading recipe accepts explicit pinned inputs",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-009",
+      "name": "Recipe rejects unknown publisher/signature claims",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('signature' was unexpected)"
+    },
+    {
+      "id": "PC-010",
+      "name": "Recipe rejects arbitrary stylesheet",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('css' was unexpected)"
+    },
+    {
+      "id": "PC-011",
+      "name": "Recipe rejects font URLs",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('fontUrl' was unexpected)"
+    },
+    {
+      "id": "PC-012",
+      "name": "Recipe rejects unknown format",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'poster' is not one of ['mini8', 'booklet', 'reading']"
+    },
+    {
+      "id": "PC-013",
+      "name": "Recipe rejects unsupported paper",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'Letter' is not one of ['A4', 'A3']"
+    },
+    {
+      "id": "PC-014",
+      "name": "Recipe rejects floating point geometry",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "Floating point is outside this protocol subset"
+    },
+    {
+      "id": "PC-015",
+      "name": "Recipe rejects boolean font size",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "True is not of type 'integer'"
+    },
+    {
+      "id": "PC-016",
+      "name": "Mini8 body rejects less than 9 pt",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "8999 is less than the minimum of 9000"
+    },
+    {
+      "id": "PC-017",
+      "name": "Booklet body rejects less than 10 pt",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "9999 is less than the minimum of 10000"
+    },
+    {
+      "id": "PC-018",
+      "name": "Reading body rejects less than 10 pt",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "9999 is less than the minimum of 10000"
+    },
+    {
+      "id": "PC-019",
+      "name": "Line height below 1.2 is rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "1199999 is less than the minimum of 1200000"
+    },
+    {
+      "id": "PC-020",
+      "name": "Recipe rejects a different Edition binding",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Recipe is bound to different edition/document bytes"
+    },
+    {
+      "id": "PC-021",
+      "name": "Recipe rejects a different Document binding",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Recipe is bound to different edition/document bytes"
+    },
+    {
+      "id": "PC-022",
+      "name": "Four-times crop zoom is accepted",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-023",
+      "name": "Crop zoom above four-times is rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "4000001 is greater than the maximum of 4000000"
+    },
+    {
+      "id": "PC-024",
+      "name": "Focal coordinate beyond the source is rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "1000001 is greater than the maximum of 1000000"
+    },
+    {
+      "id": "PC-025",
+      "name": "Duplicate image occurrence controls are rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Duplicate image occurrence"
+    },
+    {
+      "id": "PC-026",
+      "name": "Duplicate warning acknowledgments are rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'] has non-unique elements"
+    },
+    {
+      "id": "PC-027",
+      "name": "Warning acknowledgment must be a full canonical hash",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'low-ppi:0' does not match '^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$'"
+    },
+    {
+      "id": "PC-028",
+      "name": "Recipe source hashes refer to the existing signed fixture",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-029",
+      "name": "Recipe digest uses canonical bytes and its exact domain",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-030",
+      "name": "Changing a crop changes the recipe commitment",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-031",
+      "name": "Recipe file round trip preserves canonical content",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-032",
+      "name": "Proof settings exclude publication identity",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('editionHash' was unexpected)"
+    },
+    {
+      "id": "PC-033",
+      "name": "Mini8 proof has exactly eight logical pages",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "8 was expected"
+    },
+    {
+      "id": "PC-034",
+      "name": "Booklet proof requires a multiple of four pages",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "6 is not a multiple of 4"
+    },
+    {
+      "id": "PC-035",
+      "name": "Booklet rejects more than 32 pages",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "36 is greater than the maximum of 32"
+    },
+    {
+      "id": "PC-036",
+      "name": "Reading rejects more than 64 pages",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "65 is greater than the maximum of 64"
+    },
+    {
+      "id": "PC-037",
+      "name": "A4 mini8 imposition is a complete bijection",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-038",
+      "name": "A4 4-page booklet has bounded unique placements",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-039",
+      "name": "A4 8-page booklet has bounded unique placements",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-040",
+      "name": "A4 12-page booklet has bounded unique placements",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-041",
+      "name": "A4 16-page booklet has bounded unique placements",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-042",
+      "name": "A4 20-page booklet has bounded unique placements",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-043",
+      "name": "A4 24-page booklet has bounded unique placements",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-044",
+      "name": "A4 28-page booklet has bounded unique placements",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-045",
+      "name": "A4 32-page booklet has bounded unique placements",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-046",
+      "name": "A4 64-page reading layout stays within portrait paper",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-047",
+      "name": "A3 mini8 imposition is a complete bijection",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-048",
+      "name": "A3 4-page booklet has bounded unique placements",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-049",
+      "name": "A3 8-page booklet has bounded unique placements",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-050",
+      "name": "A3 12-page booklet has bounded unique placements",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-051",
+      "name": "A3 16-page booklet has bounded unique placements",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-052",
+      "name": "A3 20-page booklet has bounded unique placements",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-053",
+      "name": "A3 24-page booklet has bounded unique placements",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-054",
+      "name": "A3 28-page booklet has bounded unique placements",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-055",
+      "name": "A3 32-page booklet has bounded unique placements",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-056",
+      "name": "A3 64-page reading layout stays within portrait paper",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-057",
+      "name": "A4 mini panels are exactly 74.25 by 105 mm",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-058",
+      "name": "A3 mini panels are exactly 105 by 148.5 mm",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-059",
+      "name": "A3 booklet logical pages are exactly A4 portrait",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-060",
+      "name": "A4 mini slit runs exactly from 74.25 to 222.75 mm",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-061",
+      "name": "A3 mini slit runs exactly from 105 to 315 mm",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-062",
+      "name": "Mini vertical folds divide physical paper into four panels",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-063",
+      "name": "Physical-unit point conversion stays exact until rendering",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-064",
+      "name": "Mini8 normative order and rotations are exact",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-065",
+      "name": "Eight-page booklet front/back nesting matches independent expected vector",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-066",
+      "name": "Hardware inset intersects panel margin before rotation",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-067",
+      "name": "Full image crop is accepted",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-068",
+      "name": "Crop with right edge outside source is rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Crop exceeds source raster"
+    },
+    {
+      "id": "PC-069",
+      "name": "Crop with bottom edge outside source is rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Crop exceeds source raster"
+    },
+    {
+      "id": "PC-070",
+      "name": "Zero-area crop is rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "0 is less than the minimum of 1"
+    },
+    {
+      "id": "PC-071",
+      "name": "Image resolution uses source pixels and physical print size",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-072",
+      "name": "Half-width crop halves resolution at unchanged print size",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-073",
+      "name": "200 PPI is normal and values below 200 warn",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-074",
+      "name": "150 PPI warns and values below 150 require severe handling",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-075",
+      "name": "Contain preserves source aspect in a separate painted rectangle",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-076",
+      "name": "Contain rejects distortion from filling a square slot",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Painted image distorts the retained source aspect ratio"
+    },
+    {
+      "id": "PC-077",
+      "name": "Unzoomed contain rejects a cropped source",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Unzoomed contain retains the full source"
+    },
+    {
+      "id": "PC-078",
+      "name": "Cover fills the slot with a correctly matched retained source crop",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-079",
+      "name": "Cover rejects letterboxed geometry",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Cover must fill the image slot"
+    },
+    {
+      "id": "PC-080",
+      "name": "Raster PPI uses painted dimensions rather than unused slot space",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-081",
+      "name": "One-micrometre painted-dimension rounding is accepted",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-082",
+      "name": "Material image aspect error is rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Painted image distorts the retained source aspect ratio"
+    },
+    {
+      "id": "PC-083",
+      "name": "Quarter-turn image retains correct painted aspect and resolution",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-084",
+      "name": "Returned warning hash can be placed in the portable recipe",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-085",
+      "name": "Warning identifier survives acknowledgment-only recipe changes",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-086",
+      "name": "Full recipe digest still records the acknowledgment",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-087",
+      "name": "Changed printed dimensions invalidate warning acknowledgment",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-088",
+      "name": "Changed crop settings invalidate warning acknowledgment",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-089",
+      "name": "Changed source edition invalidates warning acknowledgment",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-090",
+      "name": "Warning context cannot contain acknowledgment-dependent layout digest",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('layoutDigest' was unexpected)"
+    },
+    {
+      "id": "PC-091",
+      "name": "Acknowledgment-required diagnostic exposes a stable warning ID",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-092",
+      "name": "Acknowledgment-required diagnostic rejects null warning ID",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "None is not of type 'string'"
+    },
+    {
+      "id": "PC-093",
+      "name": "Typed frozen fixture plan resolves all schema references",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-094",
+      "name": "Plan rejects job UUIDs in deterministic data",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('printJobId' was unexpected)"
+    },
+    {
+      "id": "PC-095",
+      "name": "Plan rejects runtime timing in deterministic data",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('elapsedMs' was unexpected)"
+    },
+    {
+      "id": "PC-096",
+      "name": "Plan rejects opaque markup commands",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "{'kind': 'html', 'html': '<script>1</script>'} is not valid under any of the given schemas"
+    },
+    {
+      "id": "PC-097",
+      "name": "Plan rejects unpinned font use",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Unresolved pinned font"
+    },
+    {
+      "id": "PC-098",
+      "name": "Glyph runs reject unresolved faces within a shared font file",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Unresolved pinned font"
+    },
+    {
+      "id": "PC-099",
+      "name": "Glyph run requires an explicit font face index",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'faceIndex' is a required property"
+    },
+    {
+      "id": "PC-100",
+      "name": "Two faces of the same font file remain separately selectable",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-101",
+      "name": "Plan rejects incomplete declared source coverage",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Source coverage is incomplete"
+    },
+    {
+      "id": "PC-102",
+      "name": "Plan rejects wrong logical page geometry",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Logical page geometry differs from paper/format"
+    },
+    {
+      "id": "PC-103",
+      "name": "Layout digest is repeatable over exact typed plan",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-104",
+      "name": "Font-bundle version changes layout commitment",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-105",
+      "name": "Typesetter version changes layout commitment",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-106",
+      "name": "Print prepare envelope resolves cross-schema recipe and source",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-107",
+      "name": "Print prepare rejects a draft source field",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('draftId' was unexpected)"
+    },
+    {
+      "id": "PC-108",
+      "name": "Print preview accepts a four-item window",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-109",
+      "name": "Print preview rejects more than four items",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "5 is greater than the maximum of 4"
+    },
+    {
+      "id": "PC-110",
+      "name": "Native print result admits unknown dialog outcome",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-111",
+      "name": "Native print result cannot claim a printed sheet",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'unknown' was expected"
+    },
+    {
+      "id": "PC-112",
+      "name": "Native print result cannot claim dialogOpened",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'dialogRequested' is a required property"
+    },
+    {
+      "id": "PC-113",
+      "name": "Physical reading output rejects mini8 jobs",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "READING_FORMAT_REQUIRED"
+    },
+    {
+      "id": "PC-114",
+      "name": "Imposed physical output accepts mini8 jobs",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-115",
+      "name": "Physical reading output rejects booklet jobs",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ProtocolError",
+      "detail": "READING_FORMAT_REQUIRED"
+    },
+    {
+      "id": "PC-116",
+      "name": "Imposed physical output accepts booklet jobs",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-117",
+      "name": "Physical reading output accepts a separately composed reading job",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-118",
+      "name": "Reading-order preview remains available for folded jobs",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-119",
+      "name": "Physical reading-format failure has the exact structured diagnostic",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-120",
+      "name": "Multicolor plotter accepts explicit two-pen palette and order",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-121",
+      "name": "Ordered dithering is an explicit alternative",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-122",
+      "name": "Hatch marks are an explicit alternative",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-123",
+      "name": "Plotter rejects more than eight pens",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "9 is greater than the maximum of 8"
+    },
+    {
+      "id": "PC-124",
+      "name": "Plotter rejects duplicate pen identifiers",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Pen identifiers and explicit order must agree uniquely"
+    },
+    {
+      "id": "PC-125",
+      "name": "Plotter rejects missing pen-order entries",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Pen identifiers and explicit order must agree uniquely"
+    },
+    {
+      "id": "PC-126",
+      "name": "Plotter rejects duplicate pen-order entries",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "[1, 1, 2] has non-unique elements"
+    },
+    {
+      "id": "PC-127",
+      "name": "Plotter rejects pen colors outside canonical RGB syntax",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'red' does not match '^#[0-9A-F]{6}$'"
+    },
+    {
+      "id": "PC-128",
+      "name": "Plotter rejects cells narrower than a selected physical pen",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Cell pitch is smaller than a selected physical pen"
+    },
+    {
+      "id": "PC-129",
+      "name": "Plotter accepts cells exactly as wide as the widest pen",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-130",
+      "name": "Plotter rejects mark lengths below 100 micrometres",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "99 is less than the minimum of 100"
+    },
+    {
+      "id": "PC-131",
+      "name": "Plotter rejects maximum coverage above one",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "1000001 is greater than the maximum of 1000000"
+    },
+    {
+      "id": "PC-132",
+      "name": "Plotter simplification tolerance must be smaller than selected pens",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Simplification tolerance must be smaller than every selected pen"
+    },
+    {
+      "id": "PC-133",
+      "name": "Single-line treatment requires a pinned font",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "None is not of type 'string'"
+    },
+    {
+      "id": "PC-134",
+      "name": "Single-line treatment accepts a pinned font",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-135",
+      "name": "Image conversion settings are explicit and bounded",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-136",
+      "name": "Image brightness above the bound is rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "2000001 is greater than the maximum of 2000000"
+    },
+    {
+      "id": "PC-137",
+      "name": "Zero-speed duration models are rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "0 is less than the minimum of 1"
+    },
+    {
+      "id": "PC-138",
+      "name": "Stipple is a nonzero 100-micrometre stroke",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-139",
+      "name": "Zero-length stipple is rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValueError",
+      "detail": "Stipple must be a physical nonzero microstroke"
+    },
+    {
+      "id": "PC-140",
+      "name": "Point-marker stipple contract is rejected",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'from' is a required property"
+    },
+    {
+      "id": "PC-141",
+      "name": "Plotter rejects arbitrary image imports",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('imageUrl' was unexpected)"
+    },
+    {
+      "id": "PC-142",
+      "name": "Plotter rejects device command strings",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('hpgl' was unexpected)"
+    },
+    {
+      "id": "PC-143",
+      "name": "Plotter request is a separate extension envelope",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-144",
+      "name": "Plotter view is committed inside its portable recipe",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-145",
+      "name": "Plotter rejects a competing view outside the committed recipe",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "Additional properties are not allowed ('view' was unexpected)"
+    },
+    {
+      "id": "PC-146",
+      "name": "Plotter recipe requires its physical view",
+      "status": "passed",
+      "outcome": "rejected",
+      "exception": "ValidationError",
+      "detail": "'view' is a required property"
+    },
+    {
+      "id": "PC-147",
+      "name": "PdfFile decoded byte cap matches export policy",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-148",
+      "name": "PdfFile encoded byte cap matches Base64url arithmetic",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-149",
+      "name": "SvgFile decoded byte cap matches export policy",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-150",
+      "name": "SvgFile encoded byte cap matches Base64url arithmetic",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-151",
+      "name": "Exactly four print core operations exist",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-152",
+      "name": "Optional PDF/plotter operations are absent from core catalog",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-153",
+      "name": "Optional export catalog is explicitly disabled by default",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-154",
+      "name": "All optional operations have explicit capability gates",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-155",
+      "name": "Native print is gesture gated on browser surfaces",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-156",
+      "name": "Print operations require neither passkeys nor persistent mutation",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-157",
+      "name": "Print schema is not included in public protocol records",
+      "status": "passed",
+      "outcome": "accepted"
+    },
+    {
+      "id": "PC-158",
+      "name": "Print schema is not silently added to current backup formats",
+      "status": "passed",
+      "outcome": "accepted"
+    }
+  ],
+  "applicationQAExecuted": false,
+  "fontShapingValidated": false,
+  "browserPrintingValidated": false,
+  "physicalPrintingValidated": false,
+  "pdfExportImplemented": false,
+  "plotterExportImplemented": false,
+  "scope": "Schemas, selected semantic constraints, canonical local digests and independent integer A4/A3 imposition/crop/PPI math only. Source text in the synthetic plan is not a typesetting result. No browser, physical printer, font shaper, asset decoder, PDF/SVG exporter, dither engine or application implementation is exercised."
+}

@@ -1,0 +1,95 @@
+{
+  "operation": "publication.list",
+  "format": 2,
+  "cases": [
+    {
+      "name": "lists publications with their logs",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "publication.list",
+        "requestId": "319f7241-51a6-471c-bcef-a41070156c44",
+        "params": {
+          "projectId": "ea190909-e50e-4bd4-b533-2f7027fc8d56",
+          "cursor": null,
+          "limit": 10
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "publication.list",
+        "requestId": "319f7241-51a6-471c-bcef-a41070156c44",
+        "ok": true,
+        "data": {
+          "items": [
+            {
+              "publicationId": "ShsTtyK-QJa3l12fop1ZOhZ9NJp7ykIqBc0NqxhX1F0",
+              "title": "Night Shift",
+              "publication": {
+                "publicationId": "ShsTtyK-QJa3l12fop1ZOhZ9NJp7ykIqBc0NqxhX1F0",
+                "seed": "MuXaTPOd3iT486lMspWPGKXzNZcF9DdO6iqgJpNUwnM",
+                "title": "Night Shift",
+                "description": "",
+                "branding": {
+                  "version": 1,
+                  "palette": "paper",
+                  "typeface": "serif",
+                  "layout": "folio",
+                  "accent": "#97DBEA",
+                  "publisherMark": true
+                },
+                "rssEnabled": false,
+                "settingsRevision": 0,
+                "frozenPublicationHash": null,
+                "head": null
+              },
+              "log": null
+            },
+            {
+              "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+              "title": "Field Notes",
+              "publication": {
+                "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+                "seed": "iUYZxsIwU_8qkY_hF79EddRecA2bOoiYIuF8kbZz-js",
+                "title": "Field Notes",
+                "description": "A zine about walking.",
+                "branding": {
+                  "version": 1,
+                  "palette": "night",
+                  "typeface": "mono",
+                  "layout": "folio",
+                  "accent": "#6102A7",
+                  "publisherMark": true
+                },
+                "rssEnabled": false,
+                "settingsRevision": 0,
+                "frozenPublicationHash": "k1q8INacXoBnSP71z1BpHWaNasdY13TaJHyYbut1o0c",
+                "head": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU"
+              },
+              "log": {
+                "headHash": "UEJ01NHtMVJROZ7wKn7msL7nTS2r9mV8n_3Ztlgp97g",
+                "revision": 1,
+                "size": 1,
+                "signed": true,
+                "provenSize": 1,
+                "standing": "proven",
+                "coveredSize": 1,
+                "needsSignature": false,
+                "settingsWait": false,
+                "origin": "published",
+                "heldFrom": 0,
+                "newestEditionId": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU",
+                "expired": [],
+                "deleted": [],
+                "unsigned": null
+              }
+            }
+          ],
+          "projectRevision": 7,
+          "nextCursor": null
+        }
+      }
+    }
+  ]
+}

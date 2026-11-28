@@ -1,0 +1,111 @@
+{
+  "operation": "draft.create",
+  "cases": [
+    {
+      "name": "creates a draft",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.create",
+        "requestId": "0a8f8ecc-37ee-4e30-b94e-67556b6912d1",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "publicationId": "cpgrvRMc4B2-BEX0VDegFLvGjqMWeXW_GvXDGB2RNdg",
+          "expectedRevision": 2,
+          "title": "Issue one",
+          "markdown": "# Issue one\n\nWe walked to the river.\n"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.create",
+        "requestId": "0a8f8ecc-37ee-4e30-b94e-67556b6912d1",
+        "ok": true,
+        "data": {
+          "draft": {
+            "id": "925d026c-62e3-4c94-8aa8-d1e290be0089",
+            "publicationId": "cpgrvRMc4B2-BEX0VDegFLvGjqMWeXW_GvXDGB2RNdg",
+            "title": "Issue one",
+            "markdown": "# Issue one\n\nWe walked to the river.\n",
+            "assetHashes": [],
+            "revision": 0,
+            "createdAt": "2026-11-21T10:00:04.000Z",
+            "updatedAt": "2026-11-21T10:00:04.000Z"
+          },
+          "projectRevision": 3,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "name": "creates a draft with no publication",
+      "expect": "conforming",
+      "deviation": "nullable-draft-publication",
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.create",
+        "requestId": "826b6092-5e26-409f-8444-7bb83febaa7a",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "publicationId": null,
+          "expectedRevision": 5,
+          "title": "",
+          "markdown": "Written before any publication.\n"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.create",
+        "requestId": "826b6092-5e26-409f-8444-7bb83febaa7a",
+        "ok": true,
+        "data": {
+          "draft": {
+            "id": "aa373b36-ee90-4b4b-a41f-9215f23fac7c",
+            "publicationId": null,
+            "title": "",
+            "markdown": "Written before any publication.\n",
+            "assetHashes": [],
+            "revision": 0,
+            "createdAt": "2026-11-21T10:00:11.000Z",
+            "updatedAt": "2026-11-21T10:00:11.000Z"
+          },
+          "projectRevision": 6,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "name": "an unknown publication fails",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "draft.create",
+        "requestId": "ac03757a-f5df-4b13-bcad-f3c09ca9afae",
+        "params": {
+          "projectId": "39177de8-b7ed-4e25-b502-e8b251fa19b0",
+          "publicationId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "expectedRevision": 6,
+          "title": "",
+          "markdown": ""
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "draft.create",
+        "requestId": "ac03757a-f5df-4b13-bcad-f3c09ca9afae",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "no such publication",
+          "retryable": false,
+          "fieldPath": "/params/publicationId",
+          "diagnosticCode": "publication-not-found",
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    }
+  ]
+}

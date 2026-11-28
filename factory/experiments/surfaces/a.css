@@ -1,0 +1,237 @@
+/*
+ * Direction A, "Crisp edges". A part that stands is a fill one step lighter than the ground, held by a
+ * 1px edge drawn as a gradient: lit at the top, darker at the bottom. Only chrome that floats adds a
+ * shadow, and only one. What a bar holds has no edge in any state; it changes its fill.
+ */
+&,
+& [data-theme] {
+  --sa-raised: light-dark(#fdfcfa, #26231f);
+  --sa-raised-hover: light-dark(#ffffff, #2d2a25);
+  --sa-pressed: light-dark(#ece8e1, #1d1b18);
+  --sa-top: light-dark(rgb(42 37 32 / 0.1), rgb(255 255 255 / 0.2));
+  --sa-bottom: light-dark(rgb(42 37 32 / 0.3), rgb(255 255 255 / 0.06));
+  --sa-top-hover: light-dark(rgb(42 37 32 / 0.16), rgb(255 255 255 / 0.28));
+  --sa-bottom-hover: light-dark(rgb(42 37 32 / 0.42), rgb(255 255 255 / 0.1));
+  --sa-ink-top: light-dark(rgb(42 37 32 / 0.7), rgb(245 243 240 / 0.95));
+  --sa-ink-bottom: light-dark(rgb(42 37 32 / 1), rgb(245 243 240 / 0.6));
+  --sa-tint: light-dark(rgb(42 37 32 / 0.06), rgb(255 255 255 / 0.07));
+  --sa-tint-strong: light-dark(rgb(42 37 32 / 0.11), rgb(255 255 255 / 0.13));
+  --sa-tint-press: light-dark(rgb(42 37 32 / 0.16), rgb(255 255 255 / 0.19));
+  --sa-field: light-dark(#fdfcfa, #12100e);
+  --sa-field-edge: light-dark(#8a8378, #847d72);
+  --sa-float: light-dark(rgb(42 37 32 / 0.26), rgb(0 0 0 / 0.72));
+}
+
+/* ---------- what stands: a button, a corner control on its own, a choice, every bar, every sheet ---------- */
+
+:where(.mp-button:not(.mp-button-text, .mp-inline-form > *), .mp-choice, .mp-shell-header .mp-shell-start, .mp-shell-header .mp-shell-end, .mp-shell-footer > .mp-shell-inner, .mp-segmented, .mp-pill, .mp-dialog, .mp-menu, .mp-popover, .mp-note, .mp-corner-note, .mp-pill-note, .mp-pub-notes, .mp-shell-notice),
+:where(.mp-corner-button, .mp-corner-control):where(:not(:is(.mp-shell-start, .mp-shell-end) *))::before {
+  --sa-f: var(--sa-raised);
+  --sa-t: var(--sa-top);
+  --sa-b: var(--sa-bottom);
+  border-color: transparent;
+  background:
+    linear-gradient(var(--sa-f), var(--sa-f)) padding-box,
+    linear-gradient(in oklab to bottom, var(--sa-t), var(--sa-b)) border-box;
+}
+
+/* Preview's takeover is the window, not a sheet. */
+.mp-dialog[data-size='full'] {
+  background: var(--mp-ground);
+}
+
+/* One soft shadow, only on chrome that floats over what it does not know. */
+:where(.mp-shell-header[data-bare] .mp-shell-start, .mp-shell-header[data-bare] .mp-shell-end, .mp-pill, .mp-dialog:not([data-size='full']), .mp-menu, .mp-popover, .mp-note, .mp-corner-note, .mp-pill-note, .mp-pub-notes, .mp-shell-notice),
+:where(.mp-corner-button, .mp-corner-control):where(:not(:is(.mp-shell-start, .mp-shell-end) *))::before {
+  box-shadow: 0 10px 28px -10px var(--sa-float);
+}
+
+.mp-paper {
+  box-shadow: 0 10px 28px -10px var(--sa-float);
+}
+
+@media (hover: hover) {
+  :where(.mp-button:not(.mp-button-text, .mp-inline-form > *), .mp-choice):hover:not(:disabled, [aria-disabled='true']),
+  :where(.mp-corner-button, .mp-corner-control):where(:not(:is(.mp-shell-start, .mp-shell-end) *)):hover:not(:disabled, [aria-disabled='true'])::before {
+    --sa-f: var(--sa-raised-hover);
+    --sa-t: var(--sa-top-hover);
+    --sa-b: var(--sa-bottom-hover);
+  }
+}
+
+/* Pressed or open: the fill drops below the ground and the edge's light moves to the bottom. */
+:where(.mp-button:not(.mp-button-text, .mp-inline-form > *), .mp-choice):is(:active, [data-pressed], [aria-expanded='true']),
+:where(.mp-corner-button, .mp-corner-control):where(:not(:is(.mp-shell-start, .mp-shell-end) *)):is(:active, [data-pressed], [aria-expanded='true'])::before {
+  --sa-f: var(--sa-pressed);
+  --sa-t: var(--sa-bottom-hover);
+  --sa-b: var(--sa-top);
+}
+
+/* The primary on its own: the same fill, its edge in ink, its label heavier. */
+.mp-button-primary,
+.mp-corner-primary:where(:not(:is(.mp-shell-start, .mp-shell-end) *))::before {
+  --sa-t: var(--sa-ink-top);
+  --sa-b: var(--sa-ink-bottom);
+}
+
+@media (hover: hover) {
+  .mp-button-primary:hover:not(:disabled, [aria-disabled='true']),
+  .mp-corner-primary:where(:not(:is(.mp-shell-start, .mp-shell-end) *)):hover::before {
+    --sa-t: var(--sa-ink-top);
+    --sa-b: var(--sa-ink-bottom);
+  }
+}
+
+.mp-button-primary:is(:active, [data-pressed]),
+.mp-corner-primary:where(:not(:is(.mp-shell-start, .mp-shell-end) *)):is(:active, [data-pressed])::before {
+  --sa-t: var(--sa-ink-bottom);
+  --sa-b: var(--sa-ink-top);
+}
+
+/* Chosen: a 2px ink edge and the check icon. */
+.mp-choice:is(:has(> input:checked), [aria-pressed='true']) {
+  --sa-t: var(--mp-ink);
+  --sa-b: var(--mp-ink);
+  box-shadow: inset 0 0 0 1px var(--mp-ink);
+}
+
+/* ---------- what a bar holds: no edge, ever. State is the fill. ---------- */
+
+:where(.mp-shell-start, .mp-shell-end) :where(.mp-corner-button, .mp-corner-control)::before,
+:where(.mp-segmented > label, .mp-inline-form > .mp-button:not(.mp-button-text)),
+:where(.mp-tool, .mp-icon-button, .mp-pill-button)::before {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  :is(.mp-shell-start, .mp-shell-end) :is(.mp-corner-button, .mp-corner-control):hover:not(:disabled, [aria-disabled='true'])::before,
+  .mp-segmented > label:hover:not(:has(> input:checked)),
+  .mp-inline-form > .mp-button:not(.mp-button-text):hover,
+  :is(.mp-tool, .mp-icon-button, .mp-pill-button):hover:not(:disabled, [aria-disabled='true'])::before {
+    background: var(--sa-tint);
+  }
+}
+
+:is(.mp-shell-start, .mp-shell-end) :is(.mp-corner-button, .mp-corner-control):is(:active, [data-pressed], [aria-expanded='true'])::before,
+.mp-segmented > label:active,
+.mp-inline-form > .mp-button:not(.mp-button-text):is(:active, [data-pressed]),
+:is(.mp-tool, .mp-icon-button, .mp-pill-button):is(:active, [data-pressed], [aria-expanded='true'])::before {
+  background: var(--sa-tint-strong);
+}
+
+/* The primary in a bar keeps a tint at rest, so Publish is found by more than its weight. */
+:is(.mp-shell-start, .mp-shell-end) .mp-corner-primary::before,
+.mp-inline-form > .mp-button-primary {
+  background: var(--sa-tint);
+}
+
+@media (hover: hover) {
+  :is(.mp-shell-start, .mp-shell-end) .mp-corner-primary:hover:not(:disabled, [aria-disabled='true'])::before,
+  .mp-inline-form > .mp-button-primary:hover {
+    background: var(--sa-tint-strong);
+  }
+}
+
+:is(.mp-shell-start, .mp-shell-end) .mp-corner-primary:is(:active, [data-pressed]):not(:disabled, [aria-disabled='true'])::before,
+.mp-inline-form > .mp-button-primary:is(:active, [data-pressed]):not(:disabled, [aria-disabled='true']) {
+  background: var(--sa-tint-press);
+}
+
+/* On or chosen in a bar: ink, which reads at 3:1 and more without the edge. */
+.mp-segmented > label:has(> input:checked),
+:is(.mp-tool, .mp-pill-button)[aria-pressed='true']:not(:disabled, [aria-disabled='true']) {
+  color: var(--mp-ground);
+}
+
+.mp-segmented > label:has(> input:checked),
+:is(.mp-tool, .mp-pill-button)[aria-pressed='true']:not(:disabled, [aria-disabled='true'])::before {
+  background: var(--mp-ink);
+}
+
+/* ---------- field: a well with a solid 3:1 edge; focus darkens the edge to ink, with no ring ---------- */
+
+.mp-input,
+.mp-inline-form {
+  border: 1px solid var(--sa-field-edge);
+  background-color: var(--sa-field);
+}
+
+.mp-inline-form > .mp-input,
+.mp-inline-form > .mp-input:focus {
+  border-color: transparent;
+  background-color: transparent;
+}
+
+@media (hover: hover) {
+  .mp-input:hover:not(:disabled, :focus),
+  .mp-inline-form:hover:not(:focus-within) {
+    border-color: var(--mp-ink-muted);
+  }
+}
+
+.mp-input:focus,
+.mp-inline-form:has(> .mp-input:focus) {
+  border-color: var(--mp-ink);
+}
+
+.mp-input[aria-invalid='true'],
+.mp-inline-form:has(> .mp-input[aria-invalid='true']) {
+  border-color: var(--mp-danger);
+}
+
+/* A switch: a slot with the field's edge, a knob in the edge's colour; on, ink with a ground knob. */
+.mp-switch > input {
+  border: 1px solid var(--sa-field-edge);
+  background: var(--sa-field);
+}
+
+.mp-switch > input::before {
+  top: 2px;
+  left: 2px;
+  background: var(--sa-field-edge);
+}
+
+.mp-switch > input:checked {
+  border-color: var(--mp-ink);
+  background: var(--mp-ink);
+}
+
+.mp-switch > input:checked::before {
+  background: var(--mp-ground);
+}
+
+/* ---------- disabled: no fill, a dashed edge, muted words ---------- */
+
+:is(.mp-button:not(.mp-button-text, .mp-inline-form > *), .mp-choice):is(:disabled, [aria-disabled='true']),
+.mp-input:disabled {
+  border: 1px dashed var(--mp-edge);
+  background: transparent;
+  box-shadow: none;
+}
+
+:is(.mp-corner-button, .mp-corner-control):is(:disabled, [aria-disabled='true'])::before,
+:is(.mp-tool, .mp-icon-button, .mp-pill-button):is(:disabled, [aria-disabled='true'])::before {
+  border: 1px dashed var(--mp-edge);
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ---------- forced colors: the gradients and shadows go, so the transparent borders become real ---------- */
+
+@media (forced-colors: active) {
+  :is(.mp-button:not(.mp-button-text, .mp-inline-form > *), .mp-choice, .mp-input, .mp-inline-form, .mp-segmented, .mp-pill, .mp-shell-header .mp-shell-start, .mp-shell-header .mp-shell-end, .mp-shell-footer > .mp-shell-inner, .mp-dialog, .mp-menu, .mp-popover, .mp-note, .mp-corner-note, .mp-shell-notice),
+  :is(.mp-corner-button, .mp-corner-control):not(:is(.mp-shell-start, .mp-shell-end) *)::before {
+    border-color: CanvasText;
+  }
+
+  .mp-inline-form > .mp-input {
+    border-color: Canvas;
+  }
+
+  .mp-segmented > label:has(> input:checked) {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+}

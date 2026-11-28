@@ -1,0 +1,1296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://manifest.page/schemas/v1/print-export.schema.json",
+  "title": "Manifest optional local PDF and multicolor plotter export contracts v1",
+  "$defs": {
+    "Error": {
+      "$ref": "https://manifest.page/schemas/v1/api.schema.json#/$defs/Error"
+    },
+    "PdfFile": {
+      "type": "object",
+      "properties": {
+        "filename": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "mediaType": {
+          "const": "application/pdf"
+        },
+        "bytes": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]*$",
+          "maxLength": 27962027,
+          "description": "Unpadded canonical Base64url; decoded byte bound is enforced separately."
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20971520
+        },
+        "digest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "https://manifest.page/schemas/v1/print.schema.json#/$defs/SourceBinding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recipeDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "layoutDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "fontBundleDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "engineVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "view": {
+          "enum": [
+            "reading",
+            "imposed"
+          ]
+        },
+        "pageCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        }
+      },
+      "required": [
+        "filename",
+        "mediaType",
+        "bytes",
+        "byteLength",
+        "digest",
+        "source",
+        "recipeDigest",
+        "layoutDigest",
+        "fontBundleDigest",
+        "engineVersion",
+        "view",
+        "pageCount"
+      ],
+      "additionalProperties": false
+    },
+    "Pen": {
+      "type": "object",
+      "properties": {
+        "penId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-F]{6}$"
+        },
+        "widthUm": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 1500
+        }
+      },
+      "required": [
+        "penId",
+        "label",
+        "color",
+        "widthUm"
+      ],
+      "additionalProperties": false
+    },
+    "ImageDitherSettings": {
+      "type": "object",
+      "properties": {
+        "occurrenceId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "brightnessMillionths": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000000
+        },
+        "contrastMillionths": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000000
+        },
+        "invert": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "occurrenceId",
+        "enabled",
+        "brightnessMillionths",
+        "contrastMillionths",
+        "invert"
+      ],
+      "additionalProperties": false
+    },
+    "TextTreatment": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "outlines",
+            "singleLine"
+          ]
+        },
+        "fontDigest": {
+          "anyOf": [
+            {
+              "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fill": {
+          "enum": [
+            "none",
+            "hatch"
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "fontDigest",
+        "fill"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "singleLine"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fontDigest": {
+                "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+              },
+              "fill": {
+                "const": "none"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "fontDigest": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SpeedModel": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "drawUmPerSecond": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "travelUmPerSecond": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "liftMilliseconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60000
+        },
+        "penChangeMilliseconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        }
+      },
+      "required": [
+        "id",
+        "drawUmPerSecond",
+        "travelUmPerSecond",
+        "liftMilliseconds",
+        "penChangeMilliseconds"
+      ],
+      "additionalProperties": false
+    },
+    "PlotterRecipe": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "plotter-recipe"
+        },
+        "layoutDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "view": {
+          "enum": [
+            "reading",
+            "imposed"
+          ]
+        },
+        "pens": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Pen"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "penOrder": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "paperColor": {
+          "type": "string",
+          "pattern": "^#[0-9A-F]{6}$"
+        },
+        "algorithm": {
+          "enum": [
+            "ordered",
+            "floyd-steinberg-serpentine"
+          ]
+        },
+        "mark": {
+          "enum": [
+            "hatch",
+            "stipple"
+          ]
+        },
+        "cellPitchUm": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 420000
+        },
+        "minimumMarkLengthUm": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 420000
+        },
+        "maximumCoverageMillionths": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "imageSettings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ImageDitherSettings"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "textTreatment": {
+          "$ref": "#/$defs/TextTreatment"
+        },
+        "registrationMarks": {
+          "type": "boolean"
+        },
+        "simplifyToleranceUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1499
+        },
+        "pathOrder": {
+          "enum": [
+            "source",
+            "nearest"
+          ]
+        },
+        "allowReversal": {
+          "type": "boolean"
+        },
+        "speedModel": {
+          "$ref": "#/$defs/SpeedModel"
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "layoutDigest",
+        "view",
+        "pens",
+        "penOrder",
+        "paperColor",
+        "algorithm",
+        "mark",
+        "cellPitchUm",
+        "minimumMarkLengthUm",
+        "maximumCoverageMillionths",
+        "imageSettings",
+        "textTreatment",
+        "registrationMarks",
+        "simplifyToleranceUm",
+        "pathOrder",
+        "allowReversal",
+        "speedModel"
+      ],
+      "additionalProperties": false
+    },
+    "PlotterMetrics": {
+      "type": "object",
+      "properties": {
+        "pages": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "pens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "marks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "segments": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500000
+        },
+        "sampleCells": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "originalTravelUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "travelUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "drawUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "penLifts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "colorChanges": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "estimatedDurationMilliseconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "durationIsEstimate": {
+          "const": true
+        },
+        "estimatedSvgBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20971520
+        }
+      },
+      "required": [
+        "pages",
+        "pens",
+        "marks",
+        "segments",
+        "sampleCells",
+        "originalTravelUm",
+        "travelUm",
+        "drawUm",
+        "penLifts",
+        "colorChanges",
+        "estimatedDurationMilliseconds",
+        "durationIsEstimate",
+        "estimatedSvgBytes"
+      ],
+      "additionalProperties": false
+    },
+    "PlotterPreparation": {
+      "type": "object",
+      "properties": {
+        "plotterJobId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "printJobId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "layoutDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "view": {
+          "enum": [
+            "reading",
+            "imposed"
+          ]
+        },
+        "recipeDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "plotDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "algorithmVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "recipe": {
+          "$ref": "#/$defs/PlotterRecipe"
+        },
+        "state": {
+          "enum": [
+            "ready",
+            "blocked"
+          ]
+        },
+        "metrics": {
+          "$ref": "#/$defs/PlotterMetrics"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "https://manifest.page/schemas/v1/print.schema.json#/$defs/Diagnostic"
+          },
+          "minItems": 0,
+          "maxItems": 1024
+        }
+      },
+      "required": [
+        "plotterJobId",
+        "printJobId",
+        "layoutDigest",
+        "view",
+        "recipeDigest",
+        "plotDigest",
+        "algorithmVersion",
+        "recipe",
+        "state",
+        "metrics",
+        "diagnostics"
+      ],
+      "additionalProperties": false
+    },
+    "Polyline": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "polyline"
+        },
+        "markId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99999
+        },
+        "penId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "https://manifest.page/schemas/v1/print.schema.json#/$defs/Point"
+          },
+          "minItems": 2,
+          "maxItems": 500001
+        }
+      },
+      "required": [
+        "kind",
+        "markId",
+        "penId",
+        "points"
+      ],
+      "additionalProperties": false
+    },
+    "Stipple": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "stipple"
+        },
+        "markId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99999
+        },
+        "penId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "from": {
+          "$ref": "https://manifest.page/schemas/v1/print.schema.json#/$defs/Point"
+        },
+        "to": {
+          "$ref": "https://manifest.page/schemas/v1/print.schema.json#/$defs/Point"
+        }
+      },
+      "required": [
+        "kind",
+        "markId",
+        "penId",
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "PlotMark": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Polyline"
+        },
+        {
+          "$ref": "#/$defs/Stipple"
+        }
+      ]
+    },
+    "PlotterPage": {
+      "type": "object",
+      "properties": {
+        "pageNumber": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "widthUm": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 420000
+        },
+        "heightUm": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 420000
+        },
+        "marks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PlotMark"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        }
+      },
+      "required": [
+        "pageNumber",
+        "widthUm",
+        "heightUm",
+        "marks"
+      ],
+      "additionalProperties": false
+    },
+    "PlotterPreview": {
+      "type": "object",
+      "properties": {
+        "plotterJobId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "plotDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "view": {
+          "enum": [
+            "reading",
+            "imposed"
+          ]
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        },
+        "totalPages": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "pens": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Pen"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "penOrder": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "paperColor": {
+          "type": "string",
+          "pattern": "^#[0-9A-F]{6}$"
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PlotterPage"
+          },
+          "minItems": 0,
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "plotterJobId",
+        "plotDigest",
+        "view",
+        "offset",
+        "totalPages",
+        "pens",
+        "penOrder",
+        "paperColor",
+        "pages"
+      ],
+      "additionalProperties": false
+    },
+    "SvgFile": {
+      "type": "object",
+      "properties": {
+        "filename": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "mediaType": {
+          "const": "image/svg+xml"
+        },
+        "bytes": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]*$",
+          "maxLength": 27962027,
+          "description": "Unpadded canonical Base64url; decoded byte bound is enforced separately."
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20971520
+        },
+        "digest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "pageNumber": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "penId": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "filename",
+        "mediaType",
+        "bytes",
+        "byteLength",
+        "digest",
+        "pageNumber",
+        "penId"
+      ],
+      "additionalProperties": false
+    },
+    "SvgExport": {
+      "type": "object",
+      "properties": {
+        "plotterJobId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "plotDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "https://manifest.page/schemas/v1/print.schema.json#/$defs/SourceBinding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "layoutDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "view": {
+          "enum": [
+            "reading",
+            "imposed"
+          ]
+        },
+        "recipe": {
+          "$ref": "#/$defs/PlotterRecipe"
+        },
+        "mode": {
+          "enum": [
+            "combined",
+            "perColor"
+          ]
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SvgFile"
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "totalByteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20971520
+        }
+      },
+      "required": [
+        "plotterJobId",
+        "plotDigest",
+        "source",
+        "layoutDigest",
+        "view",
+        "recipe",
+        "mode",
+        "files",
+        "totalByteLength"
+      ],
+      "additionalProperties": false
+    },
+    "print_exportPdf_Params": {
+      "type": "object",
+      "properties": {
+        "printJobId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "view": {
+          "enum": [
+            "reading",
+            "imposed"
+          ]
+        }
+      },
+      "required": [
+        "printJobId",
+        "view"
+      ],
+      "additionalProperties": false,
+      "$comment": "Every physical PDF page is the selected A4/A3 sheet. view:reading requires a reading-format job; mini8/booklet returns INVALID_ARGUMENT with diagnosticCode READING_FORMAT_REQUIRED. A caller must prepare and preview a reading-format job before a reading-order physical export."
+    },
+    "print_exportPdf_Data": {
+      "$ref": "#/$defs/PdfFile"
+    },
+    "print_exportPdf_Request": {
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "const": 1
+        },
+        "operation": {
+          "const": "print.exportPdf"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "params": {
+          "$ref": "#/$defs/print_exportPdf_Params"
+        }
+      },
+      "required": [
+        "apiVersion",
+        "operation",
+        "requestId",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "print_exportPdf_Response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "apiVersion": {
+              "const": 1
+            },
+            "operation": {
+              "const": "print.exportPdf"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "ok": {
+              "const": true
+            },
+            "data": {
+              "$ref": "#/$defs/print_exportPdf_Data"
+            }
+          },
+          "required": [
+            "apiVersion",
+            "operation",
+            "requestId",
+            "ok",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "apiVersion": {
+              "const": 1
+            },
+            "operation": {
+              "const": "print.exportPdf"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "$ref": "#/$defs/Error"
+            }
+          },
+          "required": [
+            "apiVersion",
+            "operation",
+            "requestId",
+            "ok",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "plotter_prepare_Params": {
+      "type": "object",
+      "properties": {
+        "printJobId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "recipe": {
+          "$ref": "#/$defs/PlotterRecipe"
+        }
+      },
+      "required": [
+        "printJobId",
+        "recipe"
+      ],
+      "additionalProperties": false,
+      "$comment": "recipe.view is committed by recipeDigest and the plot plan. Physical view:reading requires a reading-format print job; folded jobs return INVALID_ARGUMENT with diagnosticCode READING_FORMAT_REQUIRED. recipe.layoutDigest must match the selected immutable print job."
+    },
+    "plotter_prepare_Data": {
+      "$ref": "#/$defs/PlotterPreparation"
+    },
+    "plotter_prepare_Request": {
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "const": 1
+        },
+        "operation": {
+          "const": "plotter.prepare"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "params": {
+          "$ref": "#/$defs/plotter_prepare_Params"
+        }
+      },
+      "required": [
+        "apiVersion",
+        "operation",
+        "requestId",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "plotter_prepare_Response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "apiVersion": {
+              "const": 1
+            },
+            "operation": {
+              "const": "plotter.prepare"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "ok": {
+              "const": true
+            },
+            "data": {
+              "$ref": "#/$defs/plotter_prepare_Data"
+            }
+          },
+          "required": [
+            "apiVersion",
+            "operation",
+            "requestId",
+            "ok",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "apiVersion": {
+              "const": 1
+            },
+            "operation": {
+              "const": "plotter.prepare"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "$ref": "#/$defs/Error"
+            }
+          },
+          "required": [
+            "apiVersion",
+            "operation",
+            "requestId",
+            "ok",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "plotter_preview_Params": {
+      "type": "object",
+      "properties": {
+        "plotterJobId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "penIds": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "plotterJobId",
+        "penIds",
+        "offset",
+        "limit"
+      ],
+      "additionalProperties": false
+    },
+    "plotter_preview_Data": {
+      "$ref": "#/$defs/PlotterPreview"
+    },
+    "plotter_preview_Request": {
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "const": 1
+        },
+        "operation": {
+          "const": "plotter.preview"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "params": {
+          "$ref": "#/$defs/plotter_preview_Params"
+        }
+      },
+      "required": [
+        "apiVersion",
+        "operation",
+        "requestId",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "plotter_preview_Response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "apiVersion": {
+              "const": 1
+            },
+            "operation": {
+              "const": "plotter.preview"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "ok": {
+              "const": true
+            },
+            "data": {
+              "$ref": "#/$defs/plotter_preview_Data"
+            }
+          },
+          "required": [
+            "apiVersion",
+            "operation",
+            "requestId",
+            "ok",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "apiVersion": {
+              "const": 1
+            },
+            "operation": {
+              "const": "plotter.preview"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "$ref": "#/$defs/Error"
+            }
+          },
+          "required": [
+            "apiVersion",
+            "operation",
+            "requestId",
+            "ok",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "plotter_exportSvg_Params": {
+      "type": "object",
+      "properties": {
+        "plotterJobId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "mode": {
+          "enum": [
+            "combined",
+            "perColor"
+          ]
+        }
+      },
+      "required": [
+        "plotterJobId",
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "plotter_exportSvg_Data": {
+      "$ref": "#/$defs/SvgExport"
+    },
+    "plotter_exportSvg_Request": {
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "const": 1
+        },
+        "operation": {
+          "const": "plotter.exportSvg"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "params": {
+          "$ref": "#/$defs/plotter_exportSvg_Params"
+        }
+      },
+      "required": [
+        "apiVersion",
+        "operation",
+        "requestId",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "plotter_exportSvg_Response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "apiVersion": {
+              "const": 1
+            },
+            "operation": {
+              "const": "plotter.exportSvg"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "ok": {
+              "const": true
+            },
+            "data": {
+              "$ref": "#/$defs/plotter_exportSvg_Data"
+            }
+          },
+          "required": [
+            "apiVersion",
+            "operation",
+            "requestId",
+            "ok",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "apiVersion": {
+              "const": 1
+            },
+            "operation": {
+              "const": "plotter.exportSvg"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "$ref": "#/$defs/Error"
+            }
+          },
+          "required": [
+            "apiVersion",
+            "operation",
+            "requestId",
+            "ok",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/print_exportPdf_Request"
+    },
+    {
+      "$ref": "#/$defs/plotter_prepare_Request"
+    },
+    {
+      "$ref": "#/$defs/plotter_preview_Request"
+    },
+    {
+      "$ref": "#/$defs/plotter_exportSvg_Request"
+    }
+  ],
+  "$comment": "Stretch scope, disabled unless the exact operation is advertised by system.describe.capabilities.operations. PRINT-EXPORT-EXTENSION.md defines extension acceptance. Aggregate byte, mark, segment and sampling bounds; pen uniqueness/order, pen-width spacing, deterministic quantization, dithering and path order require semantic validation. Exports are files only; device commands and control are outside scope."
+}

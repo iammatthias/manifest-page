@@ -1,0 +1,11 @@
+{
+  "description": "A local asset image, alone and inside a link",
+  "constructs": [
+    "image"
+  ],
+  "markdown": "![A cat](asset:InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0)\n\n[![linked](asset:InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0)](https://example.com)\n",
+  "assets": [
+    "InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0"
+  ],
+  "html": "<p><img data-asset=\"InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0\" alt=\"A cat\"></p><p><a href=\"https://example.com\"><img data-asset=\"InvwB0OwLHVsMiU9QTvPJqLZVRDwhV99zUI9c_m4di0\" alt=\"linked\"></a></p>"
+}

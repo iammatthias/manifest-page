@@ -1,0 +1,1682 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://manifest.page/schemas/v1/print.schema.json",
+  "title": "Manifest local print recipes and frozen plans v1",
+  "$defs": {
+    "Source": {
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "snapshotHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "editionHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        }
+      },
+      "required": [
+        "sessionId",
+        "snapshotHash",
+        "editionHash"
+      ],
+      "additionalProperties": false
+    },
+    "SourceBinding": {
+      "type": "object",
+      "properties": {
+        "snapshotHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "editionHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "documentHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        }
+      },
+      "required": [
+        "snapshotHash",
+        "editionHash",
+        "documentHash"
+      ],
+      "additionalProperties": false
+    },
+    "Rect": {
+      "type": "object",
+      "properties": {
+        "xUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 420000
+        },
+        "yUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 420000
+        },
+        "widthUm": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 420000
+        },
+        "heightUm": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 420000
+        }
+      },
+      "required": [
+        "xUm",
+        "yUm",
+        "widthUm",
+        "heightUm"
+      ],
+      "additionalProperties": false
+    },
+    "Point": {
+      "type": "object",
+      "properties": {
+        "xUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 420000
+        },
+        "yUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 420000
+        }
+      },
+      "required": [
+        "xUm",
+        "yUm"
+      ],
+      "additionalProperties": false
+    },
+    "CropRect": {
+      "type": "object",
+      "properties": {
+        "xMillionths": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "yMillionths": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "widthMillionths": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "heightMillionths": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        }
+      },
+      "required": [
+        "xMillionths",
+        "yMillionths",
+        "widthMillionths",
+        "heightMillionths"
+      ],
+      "additionalProperties": false
+    },
+    "ImagePlacement": {
+      "type": "object",
+      "properties": {
+        "occurrenceId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "assetHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "fit": {
+          "enum": [
+            "contain",
+            "cover"
+          ]
+        },
+        "focalXMillionths": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "focalYMillionths": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "zoomMillionths": {
+          "type": "integer",
+          "minimum": 1000000,
+          "maximum": 4000000
+        }
+      },
+      "required": [
+        "occurrenceId",
+        "assetHash",
+        "fit",
+        "focalXMillionths",
+        "focalYMillionths",
+        "zoomMillionths"
+      ],
+      "additionalProperties": false
+    },
+    "PrintRecipe": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "print-recipe"
+        },
+        "editionHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "documentHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "paper": {
+          "enum": [
+            "A4",
+            "A3"
+          ]
+        },
+        "format": {
+          "enum": [
+            "mini8",
+            "booklet",
+            "reading"
+          ]
+        },
+        "style": {
+          "enum": [
+            "literary",
+            "dispatch",
+            "gallery"
+          ]
+        },
+        "bodyMilliPt": {
+          "type": "integer",
+          "minimum": 9000,
+          "maximum": 24000
+        },
+        "lineHeightMillionths": {
+          "type": "integer",
+          "minimum": 1200000,
+          "maximum": 2000000
+        },
+        "sheetInsetUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30000
+        },
+        "panelMarginUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30000
+        },
+        "showPageNumbers": {
+          "type": "boolean"
+        },
+        "showGuides": {
+          "type": "boolean"
+        },
+        "includeColophon": {
+          "type": "boolean"
+        },
+        "imagePlacements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ImagePlacement"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "acknowledgedWarnings": {
+          "type": "array",
+          "items": {
+            "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+          },
+          "minItems": 0,
+          "maxItems": 256,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "editionHash",
+        "documentHash",
+        "paper",
+        "format",
+        "style",
+        "bodyMilliPt",
+        "lineHeightMillionths",
+        "sheetInsetUm",
+        "panelMarginUm",
+        "showPageNumbers",
+        "showGuides",
+        "includeColophon",
+        "imagePlacements",
+        "acknowledgedWarnings"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "booklet",
+                  "reading"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "bodyMilliPt": {
+                "type": "integer",
+                "minimum": 10000,
+                "maximum": 24000
+              }
+            }
+          }
+        }
+      ]
+    },
+    "RecipeWarningProjection": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "print-recipe"
+        },
+        "editionHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "documentHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "paper": {
+          "enum": [
+            "A4",
+            "A3"
+          ]
+        },
+        "format": {
+          "enum": [
+            "mini8",
+            "booklet",
+            "reading"
+          ]
+        },
+        "style": {
+          "enum": [
+            "literary",
+            "dispatch",
+            "gallery"
+          ]
+        },
+        "bodyMilliPt": {
+          "type": "integer",
+          "minimum": 9000,
+          "maximum": 24000
+        },
+        "lineHeightMillionths": {
+          "type": "integer",
+          "minimum": 1200000,
+          "maximum": 2000000
+        },
+        "sheetInsetUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30000
+        },
+        "panelMarginUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30000
+        },
+        "showPageNumbers": {
+          "type": "boolean"
+        },
+        "showGuides": {
+          "type": "boolean"
+        },
+        "includeColophon": {
+          "type": "boolean"
+        },
+        "imagePlacements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ImagePlacement"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "editionHash",
+        "documentHash",
+        "paper",
+        "format",
+        "style",
+        "bodyMilliPt",
+        "lineHeightMillionths",
+        "sheetInsetUm",
+        "panelMarginUm",
+        "showPageNumbers",
+        "showGuides",
+        "includeColophon",
+        "imagePlacements"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "booklet",
+                  "reading"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "bodyMilliPt": {
+                "type": "integer",
+                "minimum": 10000,
+                "maximum": 24000
+              }
+            }
+          }
+        }
+      ]
+    },
+    "WarningContext": {
+      "type": "object",
+      "properties": {
+        "sourceHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "recipeProjection": {
+          "$ref": "#/$defs/RecipeWarningProjection"
+        },
+        "diagnosticCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "sourceOccurrence": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "affectedGeometry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fontBundleDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "engineVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "styleVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "required": [
+        "sourceHash",
+        "recipeProjection",
+        "diagnosticCode",
+        "sourceOccurrence",
+        "affectedGeometry",
+        "fontBundleDigest",
+        "engineVersion",
+        "styleVersion"
+      ],
+      "additionalProperties": false,
+      "$comment": "Hash canonical bytes with domain manifest:print-warning:1. sourceHash identifies the selected Edition. Exclude acknowledgment state, recipeDigest, layoutDigest, and all acknowledgment-dependent hashes. Include source, affected settings/geometry and resolved font/profile versions so relevant changes invalidate old acknowledgments."
+    },
+    "ProofSettings": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "print-proof-settings"
+        },
+        "paper": {
+          "enum": [
+            "A4",
+            "A3"
+          ]
+        },
+        "format": {
+          "enum": [
+            "mini8",
+            "booklet",
+            "reading"
+          ]
+        },
+        "logicalPages": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "sheetInsetUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30000
+        },
+        "panelMarginUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30000
+        },
+        "showGuides": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "paper",
+        "format",
+        "logicalPages",
+        "sheetInsetUm",
+        "panelMarginUm",
+        "showGuides"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "mini8"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "logicalPages": {
+                "const": 8
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "booklet"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "logicalPages": {
+                "type": "integer",
+                "minimum": 4,
+                "maximum": 32,
+                "multipleOf": 4
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SourceRange": {
+      "type": "object",
+      "properties": {
+        "nodeIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 19999
+        },
+        "startUtf16": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 262144
+        },
+        "endUtf16": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 262144
+        }
+      },
+      "required": [
+        "nodeIndex",
+        "startUtf16",
+        "endUtf16"
+      ],
+      "additionalProperties": false
+    },
+    "FontRef": {
+      "type": "object",
+      "properties": {
+        "fontId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "digest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "faceIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 31
+        }
+      },
+      "required": [
+        "fontId",
+        "digest",
+        "faceIndex"
+      ],
+      "additionalProperties": false
+    },
+    "Glyph": {
+      "type": "object",
+      "properties": {
+        "glyphId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "xUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 420000
+        },
+        "yUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 420000
+        },
+        "advanceUm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 420000
+        },
+        "clusterStartUtf16": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 262144
+        },
+        "clusterEndUtf16": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 262144
+        }
+      },
+      "required": [
+        "glyphId",
+        "xUm",
+        "yUm",
+        "advanceUm",
+        "clusterStartUtf16",
+        "clusterEndUtf16"
+      ],
+      "additionalProperties": false
+    },
+    "GlyphRun": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "glyphRun"
+        },
+        "purpose": {
+          "enum": [
+            "content",
+            "folio",
+            "colophon",
+            "proof"
+          ]
+        },
+        "sourceRange": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceRange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 262144
+        },
+        "fontDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "faceIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 31
+        },
+        "fontSizeMilliPt": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 144000
+        },
+        "direction": {
+          "enum": [
+            "ltr",
+            "rtl"
+          ]
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-F]{6}$"
+        },
+        "glyphs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Glyph"
+          },
+          "minItems": 1,
+          "maxItems": 300000
+        }
+      },
+      "required": [
+        "kind",
+        "purpose",
+        "sourceRange",
+        "text",
+        "fontDigest",
+        "faceIndex",
+        "fontSizeMilliPt",
+        "direction",
+        "color",
+        "glyphs"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "purpose": {
+                "const": "content"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sourceRange": {
+                "$ref": "#/$defs/SourceRange"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "sourceRange": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "RasterBox": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "raster"
+        },
+        "occurrenceId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "assetHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "slotBox": {
+          "$ref": "#/$defs/Rect"
+        },
+        "box": {
+          "$ref": "#/$defs/Rect"
+        },
+        "sourceCrop": {
+          "$ref": "#/$defs/CropRect"
+        },
+        "rotation": {
+          "enum": [
+            0,
+            90,
+            180,
+            270
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "occurrenceId",
+        "assetHash",
+        "slotBox",
+        "box",
+        "sourceCrop",
+        "rotation"
+      ],
+      "additionalProperties": false,
+      "$comment": "slotBox is the allocated slot; box is the actual painted image rectangle. The renderer maps sourceCrop into box without aspect distortion. Contain can letterbox within slotBox; a zoomed/clipped result records its actual retained crop. Cover fills slotBox. Retained pixel/painted-box aspect must agree within one micrometre of coordinate rounding per dimension. PPI uses box, never unused slot space."
+    },
+    "Rule": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "rule"
+        },
+        "purpose": {
+          "enum": [
+            "content",
+            "fold",
+            "cut",
+            "trim",
+            "calibration"
+          ]
+        },
+        "from": {
+          "$ref": "#/$defs/Point"
+        },
+        "to": {
+          "$ref": "#/$defs/Point"
+        },
+        "widthUm": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-F]{6}$"
+        }
+      },
+      "required": [
+        "kind",
+        "purpose",
+        "from",
+        "to",
+        "widthUm",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "DrawCommand": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/GlyphRun"
+        },
+        {
+          "$ref": "#/$defs/RasterBox"
+        },
+        {
+          "$ref": "#/$defs/Rule"
+        }
+      ]
+    },
+    "LogicalPage": {
+      "type": "object",
+      "properties": {
+        "pageNumber": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "widthUm": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 420000
+        },
+        "heightUm": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 420000
+        },
+        "contentBox": {
+          "$ref": "#/$defs/Rect"
+        },
+        "blank": {
+          "type": "boolean"
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DrawCommand"
+          },
+          "minItems": 0,
+          "maxItems": 300000
+        }
+      },
+      "required": [
+        "pageNumber",
+        "widthUm",
+        "heightUm",
+        "contentBox",
+        "blank",
+        "commands"
+      ],
+      "additionalProperties": false
+    },
+    "PanelPlacement": {
+      "type": "object",
+      "properties": {
+        "pageNumber": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "box": {
+          "$ref": "#/$defs/Rect"
+        },
+        "rotation": {
+          "enum": [
+            0,
+            90,
+            180,
+            270
+          ]
+        }
+      },
+      "required": [
+        "pageNumber",
+        "box",
+        "rotation"
+      ],
+      "additionalProperties": false
+    },
+    "SheetSide": {
+      "type": "object",
+      "properties": {
+        "sheetNumber": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "side": {
+          "enum": [
+            "front",
+            "back"
+          ]
+        },
+        "widthUm": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 420000
+        },
+        "heightUm": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 420000
+        },
+        "panels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PanelPlacement"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "guides": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Rule"
+          },
+          "minItems": 0,
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "sheetNumber",
+        "side",
+        "widthUm",
+        "heightUm",
+        "panels",
+        "guides"
+      ],
+      "additionalProperties": false
+    },
+    "SourceCoverage": {
+      "type": "object",
+      "properties": {
+        "textNodes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20000
+        },
+        "sourceUtf16Units": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 262144
+        },
+        "coveredUtf16Units": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 262144
+        },
+        "imageOccurrences": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "coveredImageOccurrences": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "sourceRanges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceRange"
+          },
+          "minItems": 0,
+          "maxItems": 300000
+        },
+        "imageOccurrenceIds": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "minItems": 0,
+          "maxItems": 256,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "textNodes",
+        "sourceUtf16Units",
+        "coveredUtf16Units",
+        "imageOccurrences",
+        "coveredImageOccurrences",
+        "sourceRanges",
+        "imageOccurrenceIds"
+      ],
+      "additionalProperties": false
+    },
+    "ImageMetric": {
+      "type": "object",
+      "properties": {
+        "occurrenceId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "assetHash": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "sourceWidthPx": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "sourceHeightPx": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "crop": {
+          "$ref": "#/$defs/CropRect"
+        },
+        "printedWidthUm": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 420000
+        },
+        "printedHeightUm": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 420000
+        },
+        "effectivePpiMilli": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "quality": {
+          "enum": [
+            "normal",
+            "warning",
+            "severe"
+          ]
+        },
+        "acknowledged": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "occurrenceId",
+        "assetHash",
+        "sourceWidthPx",
+        "sourceHeightPx",
+        "crop",
+        "printedWidthUm",
+        "printedHeightUm",
+        "effectivePpiMilli",
+        "quality",
+        "acknowledged"
+      ],
+      "additionalProperties": false
+    },
+    "Metrics": {
+      "type": "object",
+      "properties": {
+        "logicalPages": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "sheetSides": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "sheets": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "blankPages": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "glyphs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300000
+        },
+        "imageOccurrences": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "layoutCandidates": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "planBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 33554432
+        },
+        "previewRasterBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 33554432
+        },
+        "minimumBodyMilliPt": {
+          "type": "integer",
+          "minimum": 9000,
+          "maximum": 24000
+        },
+        "missingGlyphs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300000
+        },
+        "overflowItems": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300000
+        },
+        "imageMetrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ImageMetric"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "logicalPages",
+        "sheetSides",
+        "sheets",
+        "blankPages",
+        "glyphs",
+        "imageOccurrences",
+        "layoutCandidates",
+        "planBytes",
+        "previewRasterBytes",
+        "minimumBodyMilliPt",
+        "missingGlyphs",
+        "overflowItems",
+        "imageMetrics"
+      ],
+      "additionalProperties": false
+    },
+    "Diagnostic": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ]
+        },
+        "fieldPath": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "occurrenceId": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "warningId": {
+          "anyOf": [
+            {
+              "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requiresAcknowledgement": {
+          "type": "boolean"
+        },
+        "acknowledged": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "severity",
+        "fieldPath",
+        "occurrenceId",
+        "warningId",
+        "requiresAcknowledgement",
+        "acknowledged"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "requiresAcknowledgement": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "warningId": {
+                "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+              },
+              "severity": {
+                "const": "warning"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "acknowledged": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "warningId": {
+                "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "PrintPlan": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "print-plan"
+        },
+        "jobKind": {
+          "enum": [
+            "edition",
+            "proof"
+          ]
+        },
+        "documentHash": {
+          "anyOf": [
+            {
+              "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recipeDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "fontBundleDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "engineVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "styleVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "paper": {
+          "enum": [
+            "A4",
+            "A3"
+          ]
+        },
+        "format": {
+          "enum": [
+            "mini8",
+            "booklet",
+            "reading"
+          ]
+        },
+        "fonts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FontRef"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalPage"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "sheetSides": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SheetSide"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "coverage": {
+          "$ref": "#/$defs/SourceCoverage"
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "jobKind",
+        "documentHash",
+        "recipeDigest",
+        "fontBundleDigest",
+        "engineVersion",
+        "styleVersion",
+        "paper",
+        "format",
+        "fonts",
+        "pages",
+        "sheetSides",
+        "coverage"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "jobKind": {
+                "const": "edition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "documentHash": {
+                "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "documentHash": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Preparation": {
+      "type": "object",
+      "properties": {
+        "printJobId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "kind": {
+          "enum": [
+            "edition",
+            "proof"
+          ]
+        },
+        "state": {
+          "enum": [
+            "ready",
+            "blocked"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceBinding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recipe": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintRecipe"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proofSettings": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProofSettings"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recipeDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "layoutDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "fontBundleDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "engineVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "styleVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "metrics": {
+          "$ref": "#/$defs/Metrics"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          },
+          "minItems": 0,
+          "maxItems": 1024
+        }
+      },
+      "required": [
+        "printJobId",
+        "kind",
+        "state",
+        "source",
+        "recipe",
+        "proofSettings",
+        "recipeDigest",
+        "layoutDigest",
+        "fontBundleDigest",
+        "engineVersion",
+        "styleVersion",
+        "metrics",
+        "diagnostics"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "edition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "$ref": "#/$defs/SourceBinding"
+              },
+              "recipe": {
+                "$ref": "#/$defs/PrintRecipe"
+              },
+              "proofSettings": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "source": {
+                "type": "null"
+              },
+              "recipe": {
+                "type": "null"
+              },
+              "proofSettings": {
+                "$ref": "#/$defs/ProofSettings"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Preview": {
+      "type": "object",
+      "properties": {
+        "printJobId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "layoutDigest": {
+          "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Hash"
+        },
+        "view": {
+          "enum": [
+            "reading",
+            "imposed"
+          ]
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        },
+        "totalItems": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalPage"
+          },
+          "minItems": 0,
+          "maxItems": 32
+        },
+        "sheetSides": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SheetSide"
+          },
+          "minItems": 0,
+          "maxItems": 4
+        },
+        "fonts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FontRef"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "https://manifest.page/schemas/v1/protocol.schema.json#/$defs/Asset"
+          },
+          "minItems": 0,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "printJobId",
+        "layoutDigest",
+        "view",
+        "offset",
+        "totalItems",
+        "pages",
+        "sheetSides",
+        "fonts",
+        "assets"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "view": {
+                "const": "reading"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "pages": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/LogicalPage"
+                },
+                "minItems": 0,
+                "maxItems": 4
+              },
+              "sheetSides": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "sheetSides": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/SheetSide"
+                },
+                "minItems": 1,
+                "maxItems": 4
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$ref": "#/$defs/PrintRecipe",
+  "$comment": "Local derived data only. PRINT.md defines source binding, canonical digests, geometry, full content coverage, glyph shaping, aggregate limits, crop/PPI calculations and readiness. Paper and panel coordinates use integer micrometres; font sizes use milli-points; ratios use millionths. No publication signature or backup schema changes."
+}

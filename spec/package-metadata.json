@@ -1,0 +1,70 @@
+{
+  "name": "manifest.page full specification",
+  "version": "1.1.1",
+  "specificationDate": "2026-11-21",
+  "status": "implementation-baseline",
+  "requirements": 259,
+  "coreRequirements": 245,
+  "optionalRequirements": 14,
+  "operations": 49,
+  "optionalOperations": 4,
+  "plannedTasks": 64,
+  "coreTasks": 60,
+  "optionalTasks": 4,
+  "applicationQACases": 39,
+  "coreApplicationQACases": 35,
+  "optionalApplicationQACases": 4,
+  "applicationQAExecuted": false,
+  "productionDeployed": false,
+  "corePrinting": "A4/A3 mini8, booklet and reading; local measured layout and browser printing",
+  "printExports": "optional printer PDF and multicolor dithered pen-plotter SVG",
+  "agentProfiles": [
+    "agent-owned-unattended",
+    "approval-required"
+  ],
+  "unattendedProviderQualification": "unresolved; required release gate",
+  "rssStatus": "disabled by default per publication; explicit signed opt-in; generation optional",
+  "drafts": "local IndexedDB plus explicit unsigned draft URL/file",
+  "validationChecks": {
+    "specification": 5503,
+    "protocol": 121,
+    "schemaCodec": 40,
+    "print": 158,
+    "rss": 38,
+    "signer": 43,
+    "scopeMutationProbes": 5
+  },
+  "priorCanonicalFixtureFilesPreserved": 26,
+  "pstackModesExecuted": false,
+  "pstackAvailability": "Unavailable in exposed tools, enabled skills and plugin discovery",
+  "iosQuickstartVersion": "1.0.2",
+  "iosClientStatus": "future implementation prompt; no native application/device evidence claimed",
+  "deployment": {
+    "framework": "Astro",
+    "adapter": "@astrojs/cloudflare",
+    "workerDeploymentsPerEnvironment": 1,
+    "productionHostnames": [
+      "manifest.page",
+      "studio.manifest.page"
+    ],
+    "serverInterface": "Astro page/API routes for specified stateless HTTP behavior",
+    "coreOperationExecution": "local client or authorized agent runtime",
+    "staticAssets": "bundled with the Worker deployment",
+    "session": false,
+    "imageService": "passthrough",
+    "forbiddenServiceBindings": [
+      "D1",
+      "R2",
+      "KV",
+      "SESSION",
+      "IMAGES"
+    ],
+    "optionalRSS": "opt-in stateless Astro endpoint in the same Worker"
+  },
+  "currentContractAndFixtureFilesPreserved": 45,
+  "completeFactoryPackage": true,
+  "includedIOSPrompt": "IOS-QUICKSTART.md",
+  "packagedFiles": 86,
+  "prdSha256": "a9c4c7df3fe82011d4c0c3eae57069eae79268526e7226c4c7bc3d45aac83972",
+  "iosPromptSha256": "9a4e48c35e2dc6cb9b2d3c1c16a90bfbc21934f7c7c42cd11d48d58706c21450"
+}

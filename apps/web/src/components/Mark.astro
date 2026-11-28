@@ -1,0 +1,26 @@
+---
+import { ARCH_PATH, hillPath } from '@manifest/brand';
+
+interface Props {
+  seed?: number;
+  size?: number;
+  label?: string;
+}
+
+const { seed = 12847, size = 24, label } = Astro.props;
+---
+
+<svg
+  class="mp-mark"
+  width={size}
+  height={size}
+  viewBox="0 0 100 100"
+  fill="none"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  <path class="mp-mark-frame" d={ARCH_PATH} stroke-width="5"></path>
+  <path class="mp-mark-hills" d={hillPath(seed)}></path>
+  <circle class="mp-mark-sun" cx="50" cy="46" r="10"></circle>
+</svg>

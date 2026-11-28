@@ -1,0 +1,29 @@
+{
+  "name": "@manifest/cli",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "manifest": "./dist/manifest.mjs"
+  },
+  "exports": {
+    ".": "./src/cli.ts",
+    "./store": "./src/store.ts",
+    "./surface": "./src/surface.ts"
+  },
+  "scripts": {
+    "build": "bun build src/main.ts --target=node --format=esm --outfile=dist/manifest.mjs",
+    "test": "bun run build && bun test",
+    "check": "tsc --noEmit && tsc --noEmit -p test"
+  },
+  "dependencies": {
+    "@manifest/content": "workspace:*",
+    "@manifest/core": "workspace:*",
+    "@manifest/protocol": "workspace:*",
+    "@manifest/adapters-browser": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^6",
+    "fake-indexeddb": "6.2.6"
+  }
+}

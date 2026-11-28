@@ -1,0 +1,618 @@
+{
+  "apiVersion": 1,
+  "transport": "local-json-call",
+  "entrypoint": "window.manifest.call",
+  "operations": [
+    {
+      "name": "system.describe",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/system_describe_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/system_describe_Response",
+      "surfaces": [
+        "studio",
+        "reader",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "project.create",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/project_create_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/project_create_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "project.open",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/project_open_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/project_open_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "project.export",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/project_export_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/project_export_Response",
+      "surfaces": [
+        "studio",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "project.import",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/project_import_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/project_import_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "publisher.create",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/publisher_create_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/publisher_create_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": true,
+      "interactionRequirement": "signer-policy"
+    },
+    {
+      "name": "publisher.addCredential",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/publisher_addCredential_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/publisher_addCredential_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": true,
+      "interactionRequirement": "signer-policy"
+    },
+    {
+      "name": "publisher.retireCredential",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/publisher_retireCredential_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/publisher_retireCredential_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": true,
+      "interactionRequirement": "signer-policy"
+    },
+    {
+      "name": "publication.create",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/publication_create_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/publication_create_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "publication.update",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/publication_update_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/publication_update_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "draft.create",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draft_create_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draft_create_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "draft.read",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draft_read_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draft_read_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "draft.write",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draft_write_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draft_write_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "draft.delete",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draft_delete_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draft_delete_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "asset.optimize",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/asset_optimize_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/asset_optimize_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "asset.attach",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/asset_attach_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/asset_attach_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "asset.detach",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/asset_detach_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/asset_detach_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "edition.prepare",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/edition_prepare_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/edition_prepare_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "edition.publish",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/edition_publish_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/edition_publish_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": true,
+      "interactionRequirement": "signer-policy"
+    },
+    {
+      "name": "catalog.publish",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/catalog_publish_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/catalog_publish_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": true,
+      "interactionRequirement": "signer-policy"
+    },
+    {
+      "name": "edition.discardPreparation",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/edition_discardPreparation_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/edition_discardPreparation_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "bundle.inspect",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/bundle_inspect_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/bundle_inspect_Response",
+      "surfaces": [
+        "studio",
+        "reader",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "bundle.import",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/bundle_import_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/bundle_import_Response",
+      "surfaces": [
+        "reader"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "bundle.export",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/bundle_export_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/bundle_export_Response",
+      "surfaces": [
+        "studio",
+        "reader",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "catalog.list",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/catalog_list_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/catalog_list_Response",
+      "surfaces": [
+        "studio",
+        "reader",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "reader.select",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/reader_select_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/reader_select_Response",
+      "surfaces": [
+        "reader",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "library.remove",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/library_remove_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/library_remove_Response",
+      "surfaces": [
+        "reader"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "project.delete",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/project_delete_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/project_delete_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "draft.restore",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draft_restore_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draft_restore_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "library.export",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/library_export_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/library_export_Response",
+      "surfaces": [
+        "reader",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "library.import",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/library_import_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/library_import_Response",
+      "surfaces": [
+        "reader"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "reader.preferences",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/reader_preferences_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/reader_preferences_Response",
+      "surfaces": [
+        "reader"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "catalog.prepare",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/catalog_prepare_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/catalog_prepare_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "project.selectBranch",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/project_selectBranch_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/project_selectBranch_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "system.cancel",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/system_cancel_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/system_cancel_Response",
+      "surfaces": [
+        "studio",
+        "reader",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "project.list",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/project_list_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/project_list_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "publication.list",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/publication_list_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/publication_list_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "draft.list",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draft_list_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draft_list_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "library.list",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/library_list_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/library_list_Response",
+      "surfaces": [
+        "reader"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "publisher.read",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/publisher_read_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/publisher_read_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "preparation.read",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/preparation_read_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/preparation_read_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "asset.read",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/asset_read_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/asset_read_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "draftShare.encode",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draftShare_encode_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draftShare_encode_Response",
+      "surfaces": [
+        "studio",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "draftShare.inspect",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draftShare_inspect_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draftShare_inspect_Response",
+      "surfaces": [
+        "studio",
+        "reader",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "draftShare.import",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draftShare_import_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/draftShare_import_Response",
+      "surfaces": [
+        "studio"
+      ],
+      "persistentMutation": true,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "print.prepare",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/print_prepare_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/print_prepare_Response",
+      "surfaces": [
+        "studio",
+        "reader",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "print.preview",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/print_preview_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/print_preview_Response",
+      "surfaces": [
+        "studio",
+        "reader",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "print.proof",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/print_proof_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/print_proof_Response",
+      "surfaces": [
+        "studio",
+        "reader",
+        "cli"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": false,
+      "requiresPasskey": false,
+      "interactionRequirement": "none"
+    },
+    {
+      "name": "print.open",
+      "requestSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/print_open_Request",
+      "responseSchema": "https://manifest.page/schemas/v1/api.schema.json#/$defs/print_open_Response",
+      "surfaces": [
+        "studio",
+        "reader"
+      ],
+      "persistentMutation": false,
+      "requiresUserGesture": true,
+      "requiresPasskey": false,
+      "interactionRequirement": "browser-activation"
+    }
+  ]
+}

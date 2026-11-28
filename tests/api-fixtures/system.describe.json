@@ -1,0 +1,147 @@
+{
+  "operation": "system.describe",
+  "cases": [
+    {
+      "name": "Studio describes its operations and its passkey adapter",
+      "expect": "conforming",
+      "deviation": "source-image-pixels",
+      "request": {
+        "apiVersion": 1,
+        "operation": "system.describe",
+        "requestId": "160acee3-f08e-432a-9e07-643b23e34de5",
+        "params": {}
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "system.describe",
+        "requestId": "160acee3-f08e-432a-9e07-643b23e34de5",
+        "ok": true,
+        "data": {
+          "apiVersion": 1,
+          "protocolVersions": [
+            1
+          ],
+          "policyVersion": "manifest-policy/1",
+          "limits": {
+            "shareUrlCharacters": 32768,
+            "shareUrlWarningCharacters": 8192,
+            "urlCompressedBytes": 24000,
+            "bundleDecodedBytes": 1048576,
+            "fileCompressedBytes": 2097152,
+            "gzipHeaderBytes": 1024,
+            "transportedRecords": 512,
+            "snapshotLeaves": 65536,
+            "proofSiblings": 16,
+            "authorityTransitions": 32,
+            "authorityCertificates": 33,
+            "activeCredentials": 8,
+            "authorityApprovals": 9,
+            "manifestPublications": 64,
+            "manifestEditions": 2048,
+            "documentUtf8Bytes": 262144,
+            "jsonDepth": 32,
+            "assetBytes": 16384,
+            "assetMaxEdge": 1024,
+            "editionAssets": 3,
+            "bundleAssetPixels": 12000000,
+            "clientDataBytes": 4096,
+            "authenticatorDataBytes": 37,
+            "signatureDerBytes": 72,
+            "credentialIdBytes": 1024,
+            "bundleProcessingMilliseconds": 10000,
+            "documentNodes": 20000,
+            "elementDepth": 32,
+            "sourceImageBytes": 20971520,
+            "sourceImagePixels": 50000000,
+            "backupDecodedBytes": 33554432,
+            "backupCompressedBytes": 41943040,
+            "backupRecords": 65536,
+            "backupSnapshots": 4096,
+            "backupDrafts": 4096,
+            "backupPublications": 1024,
+            "collectionItems": 4096,
+            "catalogPageDefault": 12,
+            "catalogPageMaximum": 50,
+            "autosaveQuietMilliseconds": 300,
+            "imageOptimizationAttempts": 12
+          },
+          "capabilities": {
+            "surface": "studio",
+            "persistentStorage": true,
+            "webAuthn": true,
+            "userVerification": "unknown",
+            "offlineAssetsReady": false,
+            "signer": {
+              "adapterId": "manifest-studio-webauthn",
+              "adapterVersion": "1",
+              "credentialProfile": "webauthn-es256-v1",
+              "credentialOwner": "unspecified",
+              "approvalMode": "approval-required",
+              "registrationAvailability": "interaction-required",
+              "assertionAvailability": "interaction-required",
+              "unattendedSupport": "unverified",
+              "evidenceStatus": "unverified",
+              "executionContext": "studio-browser"
+            },
+            "operations": [
+              "publisher.read",
+              "publication.create",
+              "publication.update",
+              "publication.list",
+              "draft.create",
+              "draft.read",
+              "draft.write",
+              "draft.delete",
+              "draft.list",
+              "edition.prepare",
+              "preparation.read",
+              "edition.discardPreparation",
+              "edition.publish",
+              "bundle.export",
+              "bundle.inspect",
+              "system.describe",
+              "project.list",
+              "project.open",
+              "project.export",
+              "project.import",
+              "project.delete",
+              "asset.attach",
+              "asset.detach",
+              "asset.read"
+            ]
+          },
+          "operationCatalog": "https://manifest.page/docs/operations.json",
+          "schemaBase": "https://manifest.page/schemas/v1/"
+        }
+      }
+    },
+    {
+      "name": "params take no members",
+      "expect": "invalid-request",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "system.describe",
+        "requestId": "7f3c1e2a-4b5d-4e6f-8a9b-0c1d2e3f4a5b",
+        "params": {
+          "verbose": true
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "system.describe",
+        "requestId": "7f3c1e2a-4b5d-4e6f-8a9b-0c1d2e3f4a5b",
+        "ok": false,
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "unknown member",
+          "retryable": false,
+          "fieldPath": "/params/verbose",
+          "diagnosticCode": null,
+          "resolution": "correct-field",
+          "limitDetails": null
+        }
+      }
+    }
+  ]
+}

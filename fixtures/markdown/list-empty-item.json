@@ -1,0 +1,9 @@
+{
+  "description": "An empty list item",
+  "constructs": [
+    "unordered-list"
+  ],
+  "markdown": "- a\n-\n- c\n",
+  "assets": [],
+  "html": "<ul><li>a</li><li></li><li>c</li></ul>"
+}

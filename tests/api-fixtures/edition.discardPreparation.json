@@ -1,0 +1,51 @@
+{
+  "operation": "edition.discardPreparation",
+  "cases": [
+    {
+      "name": "discards a preparation",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.discardPreparation",
+        "requestId": "c439f3ce-1eb9-4efd-a549-49c91777ed3d",
+        "params": {
+          "projectId": "71779057-2f5d-4368-a3cc-ccbfc11611a2",
+          "preparationId": "iJ77VWVgGbDLJEmBJlJ0r67I4LEUR5TfL89wHrqESNo"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.discardPreparation",
+        "requestId": "c439f3ce-1eb9-4efd-a549-49c91777ed3d",
+        "ok": true,
+        "data": {
+          "discarded": true
+        }
+      }
+    },
+    {
+      "name": "discarding again reports nothing discarded",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "edition.discardPreparation",
+        "requestId": "0df2ab1b-2897-4fed-8210-853adf9fe3a7",
+        "params": {
+          "projectId": "71779057-2f5d-4368-a3cc-ccbfc11611a2",
+          "preparationId": "iJ77VWVgGbDLJEmBJlJ0r67I4LEUR5TfL89wHrqESNo"
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "edition.discardPreparation",
+        "requestId": "0df2ab1b-2897-4fed-8210-853adf9fe3a7",
+        "ok": true,
+        "data": {
+          "discarded": false
+        }
+      }
+    }
+  ]
+}

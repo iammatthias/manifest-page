@@ -1,0 +1,243 @@
+{
+  "fixtureClass": "SOFTWARE KEY FIXTURE; PRIVATE SCALAR 1 IS PUBLIC; DETERMINISTIC RFC 6979 SIGNATURES; NOT A PASSKEY CEREMONY",
+  "description": "RFC 9162 section 2.1.4 consistency proofs between two heads of one publication. `expect` is the MP2-061 outcome: valid (extends or same), older, conflict (BRANCH_CONFLICT), or invalid (INVALID_PROOF).",
+  "vectors": [
+    {
+      "rule": "MP2-060",
+      "expect": "valid",
+      "oldSize": 0,
+      "newSize": 5,
+      "oldRoot": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+      "newRoot": "ElcuKR16rKrgQqld3HykJgMA4oCkilzGUfzyJLkHBaE",
+      "proof": []
+    },
+    {
+      "rule": "MP2-060",
+      "expect": "valid",
+      "oldSize": 5,
+      "newSize": 5,
+      "oldRoot": "ElcuKR16rKrgQqld3HykJgMA4oCkilzGUfzyJLkHBaE",
+      "newRoot": "ElcuKR16rKrgQqld3HykJgMA4oCkilzGUfzyJLkHBaE",
+      "proof": []
+    },
+    {
+      "rule": "MP2-060",
+      "expect": "valid",
+      "oldSize": 1,
+      "newSize": 2,
+      "oldRoot": "1b-bxbVRKaJOgAI04SSZhqGtROzZ-rWHZ6t4hVSKoh8",
+      "newRoot": "e54AFs7ByRODUf2z_7cox2ogQrtVjjSI3vuKWypvLZk",
+      "proof": [
+        "VEvNAvX2Lvixcq7kVQeQvoogzAO793pwEEaIOGu4rNM"
+      ]
+    },
+    {
+      "rule": "MP2-060",
+      "expect": "valid",
+      "oldSize": 3,
+      "newSize": 7,
+      "oldRoot": "bT0VCXx-orrN8QKys7CV4YMctaD4xNdiADC-WvtLan8",
+      "newRoot": "vjFpHg4GOU4odpYm00vqFejOX8PypD0vtfUOGR0eBqY",
+      "proof": [
+        "tCjqgnDPEIy78we_bEa4NgS8nOFwGM17YoEKxMq0ico",
+        "1Va2hbuQc3AKVtDbqRC5eF-j-O0rsjGOBel68sUrzr8",
+        "e54AFs7ByRODUf2z_7cox2ogQrtVjjSI3vuKWypvLZk",
+        "5aCL07S5xBxRAYkEYd_tuKhMONj_oidW41vXjNte3fI"
+      ]
+    },
+    {
+      "rule": "MP2-060",
+      "expect": "valid",
+      "oldSize": 4,
+      "newSize": 8,
+      "oldRoot": "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+      "newRoot": "XsVLMgsKirufA-41z8Iy4xQnBWRQcTJIx2udSE1heiM",
+      "proof": [
+        "K2FHyf9iFiCtmLwfS1pr92M_QRxRklw2FvNoJV28yUk"
+      ]
+    },
+    {
+      "rule": "MP2-060",
+      "expect": "valid",
+      "oldSize": 7,
+      "newSize": 9,
+      "oldRoot": "vjFpHg4GOU4odpYm00vqFejOX8PypD0vtfUOGR0eBqY",
+      "newRoot": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+      "proof": [
+        "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+        "mSTkam3Ly5aiPANzw6rOrzUxWHQxvWCq44o9LO6j-pg",
+        "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+        "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+        "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+      ]
+    },
+    {
+      "rule": "MP2-060",
+      "expect": "valid",
+      "oldSize": 8,
+      "newSize": 9,
+      "oldRoot": "XsVLMgsKirufA-41z8Iy4xQnBWRQcTJIx2udSE1heiM",
+      "newRoot": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+      "proof": [
+        "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+      ]
+    },
+    {
+      "rule": "MP2-060",
+      "expect": "valid",
+      "oldSize": 31,
+      "newSize": 33,
+      "oldRoot": "BPCY62TWOVhANoSvIpxZY_QmBQ0rbEDkGjJBaMG-0Hk",
+      "newRoot": "UObduOlDZ4Q4RJpztFAXuuIVBLbTp2hkrSrnh18FVn8",
+      "proof": [
+        "fzEmdKnucmBts-hWNzbIm8O357iRAeNC4qcyqtgJi5Y",
+        "W5x9mYSNQql1yF102oEiWRxBT3yy_xfolHbd6rfBnAs",
+        "m2M7V4PZHA5CgbGc1TUwelqu67A99NU6sqt6lTsyVaQ",
+        "EXHfpOb7ZOwv6P1ajgY_JZK3qPruNWL9_F24Wf8Kx-0",
+        "OYU7rcqQrKc9BbeftLAAdLhX5esgtXBwsHgzRBgsRCg",
+        "pxg9pvhCUNbx4q2HtxLaP4cy8tRfq1ayhVPeJ9gEXaY",
+        "SesXqr_YyyeEakgBT_rRtdgbf7aMf37ZLjeREY6NeWI"
+      ]
+    },
+    {
+      "rule": "MP2-060",
+      "expect": "valid",
+      "oldSize": 32,
+      "newSize": 300,
+      "oldRoot": "S6v7h0mJjnLcbQ8OdPDqv6Tx0XM6rE1tRyNuv3biEco",
+      "newRoot": "iVyJvD4bpoe_zSuHdd6K6IlqqXtN3teOm33rG_gjbxE",
+      "proof": [
+        "5ZynZH4uGvqk7zKiBbaqnQX9qx00LbiDS_fziK8KaK8",
+        "S2H3bFkbOPHLb2aW_v2BVVU-5s_ONvQkTt0EIJmQPdI",
+        "LOUT_ai7RyJoKfG6F7u9pjw8Ip_skv_mqvzAAqhdgbE",
+        "ewj6LCNvDRPjaWGT3vqIEkSScuMSVhrtaKD9xmddIXg"
+      ]
+    },
+    {
+      "rule": "MP2-060",
+      "expect": "valid",
+      "oldSize": 31,
+      "newSize": 300,
+      "oldRoot": "BPCY62TWOVhANoSvIpxZY_QmBQ0rbEDkGjJBaMG-0Hk",
+      "newRoot": "iVyJvD4bpoe_zSuHdd6K6IlqqXtN3teOm33rG_gjbxE",
+      "proof": [
+        "fzEmdKnucmBts-hWNzbIm8O357iRAeNC4qcyqtgJi5Y",
+        "W5x9mYSNQql1yF102oEiWRxBT3yy_xfolHbd6rfBnAs",
+        "m2M7V4PZHA5CgbGc1TUwelqu67A99NU6sqt6lTsyVaQ",
+        "EXHfpOb7ZOwv6P1ajgY_JZK3qPruNWL9_F24Wf8Kx-0",
+        "OYU7rcqQrKc9BbeftLAAdLhX5esgtXBwsHgzRBgsRCg",
+        "pxg9pvhCUNbx4q2HtxLaP4cy8tRfq1ayhVPeJ9gEXaY",
+        "5ZynZH4uGvqk7zKiBbaqnQX9qx00LbiDS_fziK8KaK8",
+        "S2H3bFkbOPHLb2aW_v2BVVU-5s_ONvQkTt0EIJmQPdI",
+        "LOUT_ai7RyJoKfG6F7u9pjw8Ip_skv_mqvzAAqhdgbE",
+        "ewj6LCNvDRPjaWGT3vqIEkSScuMSVhrtaKD9xmddIXg"
+      ]
+    },
+    {
+      "rule": "MP2-060",
+      "expect": "valid",
+      "oldSize": 299,
+      "newSize": 300,
+      "oldRoot": "cIBn_sJcpGvbS_UTNRzQwq52SulERY-V7XKl5MSJkNA",
+      "newRoot": "iVyJvD4bpoe_zSuHdd6K6IlqqXtN3teOm33rG_gjbxE",
+      "proof": [
+        "jS80aYAI_daZNq7VJWYDT13pwX4TAYrxj912cgbL1hY",
+        "jHg6MVT9-dN2llvYQx011AJEsY-4W0NNJx54qkEFwWY",
+        "kXpXewVSs0xaGKILXlrtl9J44ZNuwIDFy717ZLA_4KA",
+        "6kK6yutWEpnM5nm51jp2-r6bezjgttzBnskn-KaQSDE",
+        "9CKobNsFtrSC-8B-z2fl3dBa1RmTIMo0NY2YvcqVY24",
+        "6R80A58n8vqz2s7YPUHd-V7Udi7Xkb8ZrIDTwGipxIE"
+      ]
+    },
+    {
+      "rule": "MP2-060, MP2-061",
+      "expect": "older",
+      "why": "rollback: the candidate is smaller than the held head",
+      "oldSize": 9,
+      "newSize": 7,
+      "oldRoot": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+      "newRoot": "vjFpHg4GOU4odpYm00vqFejOX8PypD0vtfUOGR0eBqY",
+      "proof": [
+        "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+        "mSTkam3Ly5aiPANzw6rOrzUxWHQxvWCq44o9LO6j-pg",
+        "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+        "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+        "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+      ]
+    },
+    {
+      "rule": "MP2-060, MP2-061",
+      "expect": "conflict",
+      "why": "fork: the newer tree changed leaf 6 (the proof is valid for the newer tree, not the older root)",
+      "oldSize": 7,
+      "newSize": 9,
+      "oldRoot": "vjFpHg4GOU4odpYm00vqFejOX8PypD0vtfUOGR0eBqY",
+      "newRoot": "F9k_8IIqjN7-qQMX8HxwN8t_9K4CLCydvKBBDDktmhI",
+      "proof": [
+        "Zo4rhP78HOrq7aO51hoGfpJ_QEHHjZvu8trml3sM8VA",
+        "mSTkam3Ly5aiPANzw6rOrzUxWHQxvWCq44o9LO6j-pg",
+        "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+        "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+        "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+      ]
+    },
+    {
+      "rule": "MP2-060, MP2-061",
+      "expect": "conflict",
+      "why": "fork: same size, different root",
+      "oldSize": 9,
+      "newSize": 9,
+      "oldRoot": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+      "newRoot": "F9k_8IIqjN7-qQMX8HxwN8t_9K4CLCydvKBBDDktmhI",
+      "proof": []
+    },
+    {
+      "rule": "MP2-060, MP2-061",
+      "expect": "invalid",
+      "why": "gap: proof made for another old size",
+      "oldSize": 6,
+      "newSize": 9,
+      "oldRoot": "IyXrCWqcPf5_taMZ1QStlD-Rx498gYNsqvTmeCMb03Y",
+      "newRoot": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+      "proof": [
+        "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+        "mSTkam3Ly5aiPANzw6rOrzUxWHQxvWCq44o9LO6j-pg",
+        "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+        "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+        "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s"
+      ]
+    },
+    {
+      "rule": "MP2-060, MP2-061",
+      "expect": "invalid",
+      "why": "gap: proof with its last hash removed",
+      "oldSize": 7,
+      "newSize": 9,
+      "oldRoot": "vjFpHg4GOU4odpYm00vqFejOX8PypD0vtfUOGR0eBqY",
+      "newRoot": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+      "proof": [
+        "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+        "mSTkam3Ly5aiPANzw6rOrzUxWHQxvWCq44o9LO6j-pg",
+        "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+        "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE"
+      ]
+    },
+    {
+      "rule": "MP2-060, MP2-061",
+      "expect": "invalid",
+      "why": "extra hash appended",
+      "oldSize": 7,
+      "newSize": 9,
+      "oldRoot": "vjFpHg4GOU4odpYm00vqFejOX8PypD0vtfUOGR0eBqY",
+      "newRoot": "f7nGDGe-yKBFuTr9t77mr9zFTEmv4f3gWgafye3-Fws",
+      "proof": [
+        "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c",
+        "mSTkam3Ly5aiPANzw6rOrzUxWHQxvWCq44o9LO6j-pg",
+        "ZF9A0kfIVDY-zu9US1CZQnmwrjjvGVwvMsgL07d4LPg",
+        "HcEGtp3IGQGKZYAMck7RgWHgJ9nVWHyk4ORJstRqOtE",
+        "WzUL1nfH5RrSkLZzOzxSKKdwKnnYgnwhItVpCnj2p7s",
+        "rVRwbwzQjyPMMAXTMp5O63N-BjrFAMhh2R2gsQlPv4c"
+      ]
+    }
+  ]
+}

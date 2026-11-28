@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Passkey prompt test</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="/keys.css" />
+  </head>
+  <body>
+    <main class="sk">
+      <h1>Passkey prompt test</h1>
+      <p class="sk-intro" data-intro>Tests how many times a passkey asks you to confirm, and what one prompt can do. About five minutes on the first device, two on each other one. It only uses a test passkey it makes itself.</p>
+
+      <section class="pr-found" aria-labelledby="found-h">
+        <h2 id="found-h">Found so far</h2>
+        <ul class="pr-verdicts" data-verdicts role="status" aria-live="polite"></ul>
+      </section>
+
+      <h2 data-steps-title>Steps</h2>
+      <ol class="sk-steps" data-steps></ol>
+      <p class="sk-hint" data-note></p>
+      <p class="sk-hint" data-full hidden>This short list uses the passkey from your first device. To run every step in this browser with a passkey made here, <a href="/prompts">open the full test</a>.</p>
+
+      <div class="sk-report">
+        <button type="button" class="sk-btn" data-copy>Copy report</button>
+        <span class="sk-copied" data-copied role="status"></span>
+        <textarea class="sk-fallback" data-fallback rows="10" readonly hidden aria-label="Report text"></textarea>
+        <p class="sk-hint">Send the copied report back. It has what was found, each step&rsquo;s exact outcome, the browser details and the log.</p>
+      </div>
+
+      <section class="sk-danger">
+        <button type="button" class="sk-btn sk-btn-quiet" data-remove>Remove the test passkey</button>
+        <div class="sk-confirm" data-confirm hidden>
+          <p data-confirm-text></p>
+          <button type="button" class="sk-btn sk-btn-danger" data-remove-yes>Yes, remove it</button>
+          <button type="button" class="sk-btn sk-btn-quiet" data-remove-no>Keep it</button>
+        </div>
+        <p class="sk-hint" data-remove-note></p>
+      </section>
+
+      <details class="sk-details">
+        <summary>Browser details</summary>
+        <ul data-env></ul>
+      </details>
+      <details class="sk-details">
+        <summary>Log</summary>
+        <ol class="log" data-log reversed></ol>
+      </details>
+    </main>
+    <script src="/prompts.js"></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+[
+  { "id": "people", "label": "People, colour photo", "file": "people.jpg", "license": "Public domain", "artist": "Carol M. Highsmith", "source": "https://commons.wikimedia.org/wiki/File:Mimes_Mikki_Weber,_left,_and_Joseph_A._Temple_emote_in_the_mile-long_16th_Street_mainly_pedestrian_mall_in_downtown_Denver,_Colorado_LCCN2015633442.tif" },
+  { "id": "landscape", "label": "Landscape", "file": "landscape.jpg", "license": "Public domain", "artist": "Carol M. Highsmith", "source": "https://commons.wikimedia.org/wiki/File:Monument_Valley,_Arizona_LCCN2010630323.tif" },
+  { "id": "street", "label": "Street at night", "file": "street.jpg", "license": "Public domain", "artist": "Carol M. Highsmith", "source": "https://commons.wikimedia.org/wiki/File:Canal_Street_New_Orleans_Time_Exposure_Highsmith.jpg" },
+  { "id": "screenshot", "label": "Screenshot with text", "file": "screenshot.png", "license": "This repository", "artist": "manifest.page", "source": "packages/brand/screenshots/page-1280-light-chromium.png" },
+  { "id": "drawing", "label": "Line drawing", "file": "drawing.jpg", "license": "Public domain", "artist": "Albrecht Dürer, 1515", "source": "https://commons.wikimedia.org/wiki/File:The_Rhinoceros_(NGA_1964.8.697)_enhanced.png" },
+  { "id": "illustration", "label": "Flat illustration", "file": "illustration.png", "license": "Made for this experiment", "artist": "illustration.svg", "source": "samples/illustration.svg" }
+]

@@ -1,0 +1,91 @@
+{
+  "operation": "link.inspect",
+  "format": 2,
+  "cases": [
+    {
+      "name": "verifies a link",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "link.inspect",
+        "requestId": "316c44af-f866-4958-80b3-7f4fd7422bff",
+        "params": {
+          "input": {
+            "kind": "url",
+            "url": "https://manifest.page/read#v=2&p=BDvZId54spml4WQna-P3U9IMDIwL__bkvGDIhDv92_fvjCe7GI83l2DTz8p4rImhQgafvd8DNq8TU2vQna3xzWX9g7r2E4e-RyiIi_Y3_j70_NI80-UidRE-q-SmHir_8ycgvmbNjG-zb3mtLcSIzwLkMAeF3okIB1ZOfaUTf5Pt1rLFuU36rcTfM2Pek6m736rdVBOLT61k_mi07qpgYpT_Rs_TazjMzrtUZkyvfmTVnbRZLI15eUvoU9OTXbwwPy9vSAEZGqGQr3Ym4wartmjPp2Xl2arl_1bPX_El-tIrrZkmxoX3dWWcIhQW_Vsawa3XdWPJhI0bnW32nFbPTXaYa3hYf4LUhJ5ghYOrvjN9Z2RKAcVtQ-vJNq4KF5sMQ0SCzSwuLk3VBdaLSnaeICaoigSmbkNQKg4HZf2cbESDqQhUs-mB0ngGLAVlwtNxPloKZzzZzX6ynTNd2czQwMjRPBWcJFLB6edrCiitMJY6KoDcAG1DgqwCFqp62UghG6EwOWqPwrU5cQ3pHv--ng_IlE3rzToecb3klkrNjLzXpYvdv39nilDodJM8dsgg-L_WxP6H4vtdSq_EFfDOtuqYofSwZuK24l_W6UGpecBSL4XpZC9DAyyIOxy-p0OT_zdi7GH8lgkPIWr4DZSSCTs92y0zFVid-eUD63Kmk21siExxsoUZMymfbGVKBWfaVHCmjVBwimWeZjfhQXfw9ubih8dUq9Y1CJqGX1_8ZMHluy1LucS6IhT02LP3JG1Nbby9aeuvBaE3G3qU3DxuiTn8Urvik6r6_dqRTHgBAkxHAA"
+          }
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "link.inspect",
+        "requestId": "316c44af-f866-4958-80b3-7f4fd7422bff",
+        "ok": true,
+        "data": {
+          "valid": true,
+          "publisherId": "A95KhI7nrcAYqHd-pJ9ZwjSy17ViwQUjrYR6I_9Bad8",
+          "publicationId": "ov6lWAsuitikkLGxQzy8yydtY0CdMcMvkBqQjFMgwao",
+          "headHash": "ZKSACz-vza2ioJop4-RChPyXNfpVmwbPk5J1h3fXr8w",
+          "size": 1,
+          "sequence": 1,
+          "editionId": "dzxNrwxNniCCuHwBddk6KcKO9jCACiXGfAdK3yYdUCU",
+          "publicationTitle": "Renamed",
+          "editionTitle": "Issue one",
+          "expiresAt": null,
+          "stages": {
+            "structure": "passed",
+            "contentPolicy": "passed"
+          },
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "name": "a version 1 link is the older format",
+      "expect": "conforming",
+      "deviation": null,
+      "request": {
+        "apiVersion": 1,
+        "operation": "link.inspect",
+        "requestId": "53f16b31-b95e-4a3b-8b6e-b685b69f9841",
+        "params": {
+          "input": {
+            "kind": "url",
+            "url": "https://manifest.page/read#p=H4sIAAAAAAAAA6tWKkktLlGyUlAqS8wpTVWqBQBAwYZMEgAAAA"
+          }
+        }
+      },
+      "response": {
+        "apiVersion": 1,
+        "operation": "link.inspect",
+        "requestId": "53f16b31-b95e-4a3b-8b6e-b685b69f9841",
+        "ok": true,
+        "data": {
+          "valid": false,
+          "publisherId": null,
+          "publicationId": null,
+          "headHash": null,
+          "size": null,
+          "sequence": null,
+          "editionId": null,
+          "publicationTitle": null,
+          "editionTitle": null,
+          "expiresAt": null,
+          "stages": {
+            "structure": "failed",
+            "contentPolicy": "not_run"
+          },
+          "diagnostics": [
+            {
+              "code": "UNSUPPORTED_VERSION",
+              "message": "This link uses an older format. Ask the publisher for a new link.",
+              "fieldPath": null,
+              "severity": "error"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

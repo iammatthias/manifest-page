@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "protocolVersion": 1,
+  "policyVersion": "manifest-policy/1",
+  "origins": {
+    "reader": "https://manifest.page",
+    "studio": "https://studio.manifest.page",
+    "rpId": "studio.manifest.page"
+  },
+  "limits": {
+    "shareUrlCharacters": 32768,
+    "shareUrlWarningCharacters": 8192,
+    "urlCompressedBytes": 24000,
+    "bundleDecodedBytes": 1048576,
+    "fileCompressedBytes": 2097152,
+    "gzipHeaderBytes": 1024,
+    "transportedRecords": 512,
+    "snapshotLeaves": 65536,
+    "proofSiblings": 16,
+    "authorityTransitions": 32,
+    "authorityCertificates": 33,
+    "activeCredentials": 8,
+    "authorityApprovals": 9,
+    "manifestPublications": 64,
+    "manifestEditions": 2048,
+    "documentUtf8Bytes": 262144,
+    "jsonDepth": 32,
+    "documentNodes": 20000,
+    "elementDepth": 32,
+    "sourceImageBytes": 20971520,
+    "sourceImagePixels": 20000000,
+    "assetBytes": 16384,
+    "assetMaxEdge": 1024,
+    "editionAssets": 3,
+    "bundleAssetPixels": 12000000,
+    "clientDataBytes": 4096,
+    "authenticatorDataBytes": 37,
+    "signatureDerBytes": 72,
+    "credentialIdBytes": 1024,
+    "bundleProcessingMilliseconds": 10000,
+    "backupDecodedBytes": 33554432,
+    "backupCompressedBytes": 41943040,
+    "backupRecords": 65536,
+    "backupSnapshots": 4096,
+    "backupDrafts": 4096,
+    "backupPublications": 1024,
+    "collectionItems": 4096,
+    "catalogPageDefault": 12,
+    "catalogPageMaximum": 50,
+    "autosaveQuietMilliseconds": 300,
+    "imageOptimizationAttempts": 12
+  },
+  "html": {
+    "version": "manifest-html/1",
+    "tags": [
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "p",
+      "blockquote",
+      "ol",
+      "ul",
+      "li",
+      "pre",
+      "code",
+      "strong",
+      "em",
+      "a",
+      "hr",
+      "br",
+      "img"
+    ],
+    "attributes": {
+      "a": [
+        "href",
+        "title"
+      ],
+      "img": [
+        "data-asset",
+        "alt"
+      ],
+      "code": [
+        "data-language"
+      ],
+      "h1": [
+        "id"
+      ],
+      "h2": [
+        "id"
+      ],
+      "h3": [
+        "id"
+      ],
+      "h4": [
+        "id"
+      ],
+      "h5": [
+        "id"
+      ],
+      "h6": [
+        "id"
+      ],
+      "ol": [
+        "start"
+      ]
+    },
+    "linkSchemes": [
+      "https",
+      "http",
+      "mailto",
+      "manifest-edition"
+    ],
+    "authorScripts": false,
+    "authorStyles": false,
+    "rawHtmlInput": false,
+    "remoteMedia": false
+  },
+  "branding": {
+    "version": 1,
+    "palettes": {
+      "paper": {
+        "background": "#F4F0E6",
+        "foreground": "#1C1B18",
+        "muted": "#56534C",
+        "border": "#9D9789"
+      },
+      "night": {
+        "background": "#121615",
+        "foreground": "#ECEFE9",
+        "muted": "#B4BDB6",
+        "border": "#647268"
+      },
+      "newsprint": {
+        "background": "#FCFCF7",
+        "foreground": "#202020",
+        "muted": "#585858",
+        "border": "#999990"
+      }
+    },
+    "typefaces": [
+      "serif",
+      "sans",
+      "mono"
+    ],
+    "layouts": [
+      "column",
+      "folio"
+    ],
+    "textAccentMinimumContrast": "4.5:1"
+  },
+  "releaseBudgets": {
+    "readerJsGzipBytes": 102400,
+    "readerCssGzipBytes": 20480,
+    "studioJsGzipBytes": 358400,
+    "normalVerificationP95Milliseconds": 250,
+    "maximumVerificationP95Milliseconds": 1000,
+    "desktopInputP95Milliseconds": 100,
+    "mobileInputP95Milliseconds": 200,
+    "catalogP95Milliseconds": 100,
+    "autosaveAfterQuietMaximumMilliseconds": 1000,
+    "lcpMaximumMilliseconds": 2500,
+    "clsMaximum": "0.1",
+    "draftPreviewJsGzipBytes": 153600
+  },
+  "print": {
+    "profileVersion": "manifest-print/1",
+    "paperSizesUm": {
+      "A4": [
+        210000,
+        297000
+      ],
+      "A3": [
+        297000,
+        420000
+      ]
+    },
+    "formats": [
+      "mini8",
+      "booklet",
+      "reading"
+    ],
+    "styles": [
+      "literary",
+      "dispatch",
+      "gallery"
+    ],
+    "recipeBytes": 65536,
+    "planBytes": 33554432,
+    "logicalPages": 64,
+    "bookletPages": 32,
+    "previewPageLimit": 4,
+    "previewRasterBytes": 33554432,
+    "layoutCandidates": 64,
+    "glyphs": 300000,
+    "imageOccurrences": 256,
+    "layoutDeadlineMs": 15000,
+    "cancelAckMs": 500,
+    "defaultSheetInsetUm": 5000,
+    "defaultPanelMarginUm": {
+      "mini8": 4000,
+      "booklet": 8000,
+      "reading": 15000
+    },
+    "bodyFloorMilliPt": {
+      "mini8": 9000,
+      "booklet": 10000,
+      "reading": 10000
+    },
+    "imageWarningPpi": 200,
+    "imageSevereWarningPpi": 150,
+    "normalDesktopTargetMs": 2000,
+    "normalMobileTargetMs": 5000
+  },
+  "printExport": {
+    "scope": "stretch",
+    "pdfBytes": 20971520,
+    "svgTotalBytes": 20971520,
+    "svgFiles": 512,
+    "pens": 8,
+    "penWidthMinUm": 100,
+    "penWidthMaxUm": 1500,
+    "minimumMarkLengthUm": 100,
+    "plotMarks": 100000,
+    "plotSegments": 500000,
+    "plotSampleCells": 1000000,
+    "plotDeadlineMs": 30000,
+    "cancelAckMs": 500,
+    "directDeviceControl": false
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "description": "Nested unordered and ordered lists",
+  "constructs": [
+    "nested-list",
+    "unordered-list",
+    "ordered-list"
+  ],
+  "markdown": "- a\n  - b\n    - c\n- d\n\n1. x\n   1. y\n      - z\n",
+  "assets": [],
+  "html": "<ul><li>a<ul><li>b<ul><li>c</li></ul></li></ul></li><li>d</li></ul><ol><li>x<ol><li>y<ul><li>z</li></ul></li></ol></li></ol>"
+}

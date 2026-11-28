@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "protocolVersion": 2,
+  "policyVersion": "manifest-policy/2",
+  "description": "Limits and defaults of protocol version 2 (DESIGN.md section 10). `limits` holds what version 2 adds; `inheritedLimits` holds the version 1 limits from spec/policy.json that version 2 keeps unchanged; `pending` holds values chosen by the coordinator and awaiting the owner's word. `origins` repeat spec/policy.json's, unchanged. spec/policy.json still governs the manifest-html/1 content policy and every application limit (backups, collections, autosave, image optimization).",
+  "origins": {
+    "reader": "https://manifest.page",
+    "studio": "https://studio.manifest.page",
+    "rpId": "studio.manifest.page"
+  },
+  "contentPolicy": "spec/policy.json html (manifest-html/1), unchanged",
+  "limits": {
+    "headSize": 65536,
+    "pathHashes": 16,
+    "consistencyHashes": 32,
+    "linkRecordsMinimum": 0,
+    "linkRecordsMaximum": 9
+  },
+  "inheritedLimits": {
+    "shareUrlCharacters": 32768,
+    "shareUrlWarningCharacters": 8192,
+    "urlCompressedBytes": 24000,
+    "bundleDecodedBytes": 1048576,
+    "fileCompressedBytes": 2097152,
+    "gzipHeaderBytes": 1024,
+    "authorityTransitions": 32,
+    "authorityCertificates": 33,
+    "activeCredentials": 8,
+    "authorityApprovals": 9,
+    "documentUtf8Bytes": 262144,
+    "jsonDepth": 32,
+    "assetBytes": 16384,
+    "assetMaxEdge": 1024,
+    "editionAssets": 3,
+    "bundleAssetPixels": 12000000,
+    "clientDataBytes": 4096,
+    "authenticatorDataBytes": 37,
+    "signatureDerBytes": 72,
+    "credentialIdBytes": 1024,
+    "bundleProcessingMilliseconds": 10000
+  },
+  "notInherited": {
+    "transportedRecords": "version 1 bundles; a link carries at most linkRecordsMaximum records",
+    "snapshotLeaves": "replaced by headSize",
+    "proofSiblings": "replaced by pathHashes",
+    "manifestPublications": "no ManifestRecord in version 2",
+    "manifestEditions": "no ManifestRecord in version 2"
+  },
+  "pending": {
+    "status": "chosen by the coordinator, pending the owner (DESIGN.md Q7, Q9, Q10)",
+    "limits": {
+      "fileDecodedBytes": {
+        "value": 8388608,
+        "applies": ".manifest files only. Links keep bundleDecodedBytes (1 MiB); files keep fileCompressedBytes (2 MiB) compressed",
+        "implemented": true,
+        "note": "LIMITS2.fileDecodedBytes: packages/protocol/src/v2/codec.ts bounds a file's inflated frame and its canonical JSON at 8 MiB (DESIGN.md section 21.7)"
+      }
+    }
+  }
+}
