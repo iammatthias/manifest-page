@@ -1,0 +1,15 @@
+Checks: every header fits its window at 390 and 1280; no console error.
+
+Measured (1280, light, Studio header):
+now: bar edge to drawn arch 14.2 px; arch to first letter 17.6 px; “.page” to label 8 px (box); arch foot 2.7 px from the baseline; arch crown 17.2 px over it, cap height 14.1 px; room above the arch 15.8 px, below 16.3 px; lockup 223.1 px wide
+step: bar edge to drawn arch 10 px; arch to first letter 9.4 px; “.page” to label 8 px (box); arch foot 0 px from the baseline; arch crown 19.9 px over it, cap height 14.1 px; room above the arch 16.6 px, below 15.5 px; lockup 210.7 px wide
+weight: bar edge to drawn arch 10 px; arch to first letter 9.3 px; “.page” to label 8 px (box); arch foot 0 px from the baseline; arch crown 19.9 px over it, cap height 14.1 px; room above the arch 16.6 px, below 15.5 px; lockup 213.1 px wide
+light: bar edge to drawn arch 10 px; arch to first letter 9.5 px; “.page” to label 8 px (box); arch foot 0 px from the baseline; arch crown 19.9 px over it, cap height 14.1 px; room above the arch 16.6 px, below 15.5 px; lockup 204.5 px wide
+named: bar edge to drawn arch 10 px; arch to first letter 9.3 px; “.page” to label 8 px (box); arch foot 0 px from the baseline; arch crown 19.9 px over it, cap height 14.1 px; room above the arch 16.6 px, below 15.5 px; lockup 214 px wide
+serif: bar edge to drawn arch 10 px; arch to first letter 8.7 px; “.page” to label 8 px (box); arch foot 0 px from the baseline; arch crown 19.9 px over it, cap height 14 px; room above the arch 16.6 px, below 15.5 px; lockup 221.3 px wide
+serif-plain: bar edge to drawn arch 10 px; arch to first letter 8.8 px; “.page” to label 8 px (box); arch foot 0 px from the baseline; arch crown 19.9 px over it, cap height 14 px; room above the arch 16.6 px, below 15.5 px; lockup 222 px wide
+serif-dot: bar edge to drawn arch 10 px; arch to first letter 8.7 px; “.page” to label 8 px (box); arch foot 3 px from the baseline; arch crown 17 px over it, cap height 14 px; room above the arch 16.9 px, below 15.2 px; lockup 223 px wide
+serif-rule: bar edge to drawn arch 10 px; arch to first letter 8.8 px; “.page” to label 12 px (box); arch foot 3 px from the baseline; arch crown 17 px over it, cap height 14 px; room above the arch 16.9 px, below 15.2 px; lockup 233.3 px wide
+none: bar edge to drawn arch 10 px; arch to first letter 9.4 px; no label; arch foot 0 px from the baseline; arch crown 19.9 px over it, cap height 14.1 px; room above the arch 16.6 px, below 15.5 px; lockup 146.3 px wide
+room: bar edge to drawn arch 16 px; arch to first letter 9.4 px; “.page” to label 8 px (box); arch foot 0 px from the baseline; arch crown 19.9 px over it, cap height 14.1 px; room above the arch 16.6 px, below 15.5 px; lockup 208.4 px wide
+serif-named: bar edge to drawn arch 10 px; arch to first letter 8.7 px; “.page” to label 8 px (box); arch foot 0 px from the baseline; arch crown 19.9 px over it, cap height 14 px; room above the arch 16.6 px, below 15.5 px; lockup 221.9 px wide
