@@ -255,6 +255,7 @@ html[data-settling~='corners'] .mp-shell-header[data-bare] > .mp-shell-inner {
     display: none;
   }
 
+  .mp-shell-header[data-back] .mp-lockup,
   .mp-shell-header[data-back] .mp-lockup > .mp-mark {
     margin-inline: 0;
     translate: none;
@@ -266,6 +267,7 @@ html[data-settling~='corners'] .mp-shell-header[data-bare] > .mp-shell-inner {
     display: none;
   }
 
+  .mp-shell-header:has(.mp-shell-end > *) .mp-lockup,
   .mp-shell-header:has(.mp-shell-end > *) .mp-lockup > .mp-mark {
     margin-inline: 0;
     translate: none;
