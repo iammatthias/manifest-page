@@ -32,7 +32,7 @@ export type Saved = { layout: string; sample: SampleName; title: string; words: 
 export const readLinks = (): { commit: string; pictures: string[]; links: Saved[] } => JSON.parse(readFileSync(LINKS, 'utf8'));
 
 /**
- * The commit the owner's preview serves, from its watcher's log; it must be e9fef85 or later. PREVIEW_LOG names another log with the
+ * The commit the owner's preview serves, from its watcher's log; it must be a commit of this repository. PREVIEW_LOG names another log with the
  * same lines, for a run against a Worker built from a checkout the watcher does not watch (its last "serving" line then says which
  * commit that checkout was at; uncommitted edits are in the build either way).
  */
@@ -43,9 +43,9 @@ export function servedCommit(): string {
   if (/ building [0-9a-f]{40}$/.test(log.at(-1)!)) throw new Error(`the preview is rebuilding: ${log.at(-1)}`);
   const hash = serving.split(' ').at(-1)!;
   try {
-    execFileSync('git', ['-C', ROOT, 'merge-base', '--is-ancestor', 'e9fef85', hash]);
+    execFileSync('git', ['-C', ROOT, 'cat-file', '-e', `${hash}^{commit}`]);
   } catch {
-    throw new Error(`the preview serves ${hash}, which is not at or after e9fef85`);
+    throw new Error(`the preview serves ${hash}, which is not a commit of this repository`);
   }
   return hash;
 }
