@@ -8,13 +8,6 @@
     src: url(data:font/woff2;base64,__FRAUNCES__) format('woff2-variations');
   }
 
-  /* One number says where a part is: above 0 it stands out of the page, below 0 it is carved into it. */
-  @property --d {
-    syntax: '<number>';
-    inherits: false;
-    initial-value: 0;
-  }
-
   :root {
     color-scheme: light dark;
     --ground: light-dark(#f5f3f0, #1a1815);
@@ -25,18 +18,41 @@
     --danger: light-dark(#a8352a, #f29a8c);
     --success: light-dark(#3a6b4a, #8cc29d);
     --focus: light-dark(#9c740c, #d4a012);
-    /* The light and the shadow, each tight against the edge and soft further out. */
-    --lit: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.08));
-    --lit-edge: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.4));
-    --shade: light-dark(rgb(42 37 32 / 0.18), rgb(0 0 0 / 0.6));
-    --shade-edge: light-dark(rgb(42 37 32 / 0.65), rgb(0 0 0 / 0.9));
-    --reach: 3px;
+    /* Paper: a gradient from its top to its foot; under the pointer it brightens, pressed it turns over. */
+    --paper: light-dark(#fdfcfa, #2d2925);
+    --paper-foot: light-dark(#ebe6de, #24211d);
+    --paper-hover: light-dark(#ffffff, #33302b);
+    --paper-hover-foot: light-dark(#f3f0eb, #29261f);
+    --paper-pressed: light-dark(#e6e1d9, #1b1916);
+    --paper-pressed-foot: light-dark(#efebe5, #211e1b);
+    --ink-paper: light-dark(#47433e, #ffffff);
+    --ink-paper-foot: light-dark(#2a2520, #e4dfd8);
+    --ink-paper-hover: light-dark(#57534e, #e5e5e4);
+    --ink-paper-hover-foot: light-dark(#3b3631, #cdc8c2);
+    --highlight: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.1));
+    --ink-highlight: light-dark(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.7));
+    --contact: light-dark(rgb(42 37 32 / 0.2), rgb(0 0 0 / 0.5));
+    --paper-shadow: light-dark(rgb(42 37 32 / 0.26), rgb(0 0 0 / 0.65));
+    --paper-fall: light-dark(rgb(42 37 32 / 0.22), rgb(0 0 0 / 0.6));
+    --dent: light-dark(rgb(42 37 32 / 0.16), rgb(0 0 0 / 0.55));
+    --tint: light-dark(rgb(42 37 32 / 0.06), rgb(255 255 255 / 0.07));
+    --field: light-dark(#fffefd, #12100e);
+    --field-edge: light-dark(#8a8378, #847d72);
+    /* The one shadow recipe: standing, floating, pressed. */
+    --lift: inset 0 1px 0 var(--highlight), 0 0 0 0.5px var(--contact), 0 1px 3px var(--paper-shadow);
+    --lift-float: var(--lift), 0 14px 32px -14px var(--paper-fall);
+    --dent-shadow: inset 0 1px 2px var(--dent), 0 0 0 0.5px var(--contact);
+    --in-oklab: ;
     --pill: 100px;
     --box: 12px;
     --quick: 120ms;
     --ease: cubic-bezier(0.2, 0, 0, 1);
     --display: 'Fraunces Variable', Georgia, serif;
     --body: system-ui, -apple-system, sans-serif;
+  }
+
+  @supports (background: linear-gradient(in oklab, white, black)) {
+    :root { --in-oklab: in oklab; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -71,68 +87,69 @@
   h3:first-of-type { margin-top: 0; }
   p.note { color: var(--ink-muted); font-size: 0.9375rem; max-width: 40rem; margin-top: 0.75rem; }
 
-  /* ---------- the one shadow recipe: eight shadows, set by --d ---------- */
-  .raised, .carved, .button, .field, .bar, .bar .view {
-    --lift: max(0, var(--d));
-    --sink: max(0, calc(-1 * var(--d)));
-    --lift-edge: calc(min(2, var(--lift)) * 1px);
-    --sink-edge: calc(min(2, var(--sink)) * 1px);
-    --lift-soft: calc(var(--lift) * var(--reach));
-    --sink-soft: calc(var(--sink) * var(--reach));
-    background: var(--ground);
-    box-shadow:
-      inset var(--sink-edge) var(--sink-edge) var(--sink-edge) var(--shade-edge),
-      inset var(--sink-soft) var(--sink-soft) calc(2 * var(--sink-soft)) var(--shade),
-      inset calc(-1 * var(--sink-edge)) calc(-1 * var(--sink-edge)) var(--sink-edge) var(--lit-edge),
-      inset calc(-1 * var(--sink-soft)) calc(-1 * var(--sink-soft)) calc(2 * var(--sink-soft)) var(--lit),
-      calc(-1 * var(--lift-edge)) calc(-1 * var(--lift-edge)) var(--lift-edge) var(--lit-edge),
-      calc(-1 * var(--lift-soft)) calc(-1 * var(--lift-soft)) calc(2 * var(--lift-soft)) var(--lit),
-      var(--lift-edge) var(--lift-edge) var(--lift-edge) var(--shade-edge),
-      var(--lift-soft) var(--lift-soft) calc(2 * var(--lift-soft)) var(--shade);
-    transition: --d var(--quick) var(--ease);
+  /* ---------- paper: a gradient, a highlight along its top, one small shadow ---------- */
+  .raised, .floating, .pressed, .button, .bar {
+    --top: var(--paper);
+    --foot: var(--paper-foot);
+    --shadow: var(--lift);
+    background: linear-gradient(to bottom var(--in-oklab), var(--top), var(--foot));
+    box-shadow: var(--shadow);
+    transition: box-shadow var(--quick) var(--ease);
   }
-  .raised, .bar { --d: 1; }
-  .carved, .field { --d: -1; }
+  .floating { --shadow: var(--lift-float); }
+  .pressed { --top: var(--paper-pressed); --foot: var(--paper-pressed-foot); --shadow: var(--dent-shadow); }
 
   .button {
-    --d: 1;
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
     min-height: 44px; padding: 0.75rem 1rem;
     border: 1px solid transparent; border-radius: var(--pill);
     color: var(--ink); font: 500 0.9375rem / 1.2 var(--body);
     cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   }
-  .button.primary { font-weight: 650; }
-  @media (hover: hover) { .button:hover { --d: 0.4; } }
-  .button:is(:active, [data-pressed], [aria-pressed='true']) { --d: -1; }
+  .button.primary { --top: var(--ink-paper); --foot: var(--ink-paper-foot); --shadow: inset 0 1px 0 var(--ink-highlight), 0 0 0 0.5px var(--contact), 0 1px 3px var(--paper-shadow); color: var(--ground); font-weight: 650; }
+  @media (hover: hover) {
+    .button:hover { --top: var(--paper-hover); --foot: var(--paper-hover-foot); }
+    .button.primary:hover { --top: var(--ink-paper-hover); --foot: var(--ink-paper-hover-foot); }
+  }
+  .button:is(:active, [data-pressed], [aria-pressed='true']) { --top: var(--paper-pressed); --foot: var(--paper-pressed-foot); --shadow: var(--dent-shadow); }
+  .button.primary:is(:active, [data-pressed]) { --top: var(--ink-paper-foot); --foot: var(--ink-paper-foot); --shadow: inset 0 1px 2px rgb(0 0 0 / 0.35), 0 0 0 0.5px var(--contact); }
   .button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .button svg { width: 20px; height: 20px; }
 
+  /* A field is lighter paper set into the page with a solid edge, which turns ink with focus. No ring. */
+  .field, .field-bar {
+    border: 1px solid var(--field-edge);
+    background: var(--field);
+    box-shadow: inset 0 1px 2px var(--dent);
+  }
   .field {
     display: block; width: 100%; min-height: 44px; padding: 0 12px;
-    border: 1px solid transparent; border-radius: var(--box);
+    border-radius: var(--box);
     color: var(--ink); font: 400 1.0625rem / 1.4 var(--body); appearance: none;
   }
-  .field:focus { --d: -2; outline: none; }
+  .field:focus, .field-bar:has(.field:focus) { border-color: var(--ink); outline: none; }
   .bar { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--pill); }
-  /* Bars fit what they hold: the header's two at the column's ends, the footer's one round its links, a segmented view round its views. All raised, all 52 px. */
+  /* Bars fit what they hold: the header's two at the column's ends, the footer's one round its links, a segmented view round its views. All paper, all 52 px. */
   .bars-demo { display: grid; gap: 1.5rem; max-width: 46rem; padding: 1rem; border-radius: var(--box); background: var(--ground); }
   .bars-demo .header-row { display: flex; justify-content: space-between; gap: 0.75rem; }
-  .bars-demo .bar.raised { --d: 1; width: fit-content; padding: 4px 9px; height: 52px; gap: 8px; }
-  .bars-demo .bar.raised.centred { margin-inline: auto; }
+  .bars-demo .bar { width: fit-content; padding: 4px 9px; height: 52px; gap: 8px; }
+  .bars-demo .bar.centred { margin-inline: auto; }
   .bars-demo .bar .link { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 8px; font-size: 0.9375rem; }
   .bars-demo .bar .link + .link { margin-left: 8px; }
   .bars-demo .bar.segmented { padding: 0 3px; gap: 4px; }
-  .bar .view { --d: 0; --reach: 2px; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 16px; border-radius: var(--pill); font-size: 0.9375rem; font-weight: 500; color: var(--ink-muted); }
-  .bar .view.on { --d: -1; color: var(--ink); }
+  /* Inside a bar nothing is paper: clear at rest, a tint under the pointer, ink when chosen. */
+  .bar .view, .bar .item { border-radius: var(--pill); }
+  .bar .view { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 16px; font-size: 0.9375rem; font-weight: 500; color: var(--ink-muted); }
+  .bar .view.on, .bar .item.primary { background: var(--ink-paper-foot); color: var(--ground); }
+  @media (hover: hover) { .bar .view:not(.on):hover, .bar .item:not(.primary):hover { background: var(--tint); } }
   .bars-demo .bar svg.mark { width: 24px; height: 24px; }
-  .bars-demo .bar .item { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 8px; font-size: 0.9375rem; font-weight: 500; }
+  .bars-demo .bar .item { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 12px; font-size: 0.9375rem; font-weight: 500; }
   .bars-demo .bar .item.primary { font-weight: 650; }
   .bars-demo .bar .item svg { width: 20px; height: 20px; }
-  .bar.carved-bar { --d: -1; }
-  .bar.carved-bar:has(.field:focus) { --d: -2; }
-  .bar .field { --d: 0; flex: 1 1 auto; min-width: 0; background: transparent; border-radius: var(--pill); padding: 0 16px; }
-  .bar .field:focus { --d: 0; }
+  .field-bar { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--pill); }
+  .field-bar .field { flex: 1 1 auto; min-width: 0; border-color: transparent; background: transparent; box-shadow: none; border-radius: var(--pill); padding: 0 16px; }
+  .field-bar .button { background: none; box-shadow: none; }
+  .field-bar .button.primary { background: var(--ink-paper-foot); }
 
   .chip { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: var(--pill); background: var(--sunken); color: var(--ink-muted); font: 500 0.8125rem / 1 var(--body); }
   .panel .chip { background: var(--ground); }
@@ -270,7 +287,7 @@
         <span class="wordmark">manifest<span class="tld">.page</span></span>
       </div>
       <p>Brand guidelines for manifest.page: publish a zine as a single link. Write in your browser, sign with a passkey, share one link.</p>
-      <p class="note">Design language 3, “Grouped on tinted panels”, chosen by the owner on 25 November 2026 (“Solid, apply this with care”). Every screen of the product is drawn to it; <code>packages/brand/README.md</code> holds its rule table and <code>@manifest/brand</code> its values.</p>
+      <p class="note">Design language 4, “Paper”, chosen by the owner on 28 November 2026 (“yeah, i like B”). Every screen of the product is drawn to it; <code>packages/brand/README.md</code> holds its rule table and <code>@manifest/brand</code> its values.</p>
     </header>
 
     <!-- GENERATIVE IDENTITY -->
@@ -279,7 +296,7 @@
       <p>Every publisher and every publication gets its own landscape. The seed, taken from its id, shapes the rolling hills.</p>
 
       <div class="seed-control">
-        <div class="bar carved-bar">
+        <div class="field-bar">
           <input class="field" type="number" id="seed-input" value="12847" min="1" aria-label="Seed" inputmode="numeric">
           <button class="button primary" type="button" id="apply">Apply</button>
         </div>
@@ -377,7 +394,7 @@
     <!-- COLORS -->
     <section>
       <h2>Colors</h2>
-      <p>Warm palette inspired by golden hour on the prairie. Two grounds carry the product: the base for the page and everything on it, the sunken for a panel under a group.</p>
+      <p>Warm palette inspired by golden hour on the prairie. The base is the page, paper is every part that stands on it, ink is the one strong action, and the sunken ground is a panel under a group.</p>
 
       <h3>Accents</h3>
       <div class="color-grid">
@@ -389,7 +406,7 @@
 
       <h3>Ground</h3>
       <div class="color-grid">
-        <div class="color-swatch specimen dark-text" style="background:#f5f3f0"><span class="name">Base</span><span class="value">#f5f3f0</span><span class="value">the page, bars, sheets</span></div>
+        <div class="color-swatch specimen dark-text" style="background:#f5f3f0"><span class="name">Base</span><span class="value">#f5f3f0</span><span class="value">the page</span></div>
         <div class="color-swatch dark-text" style="background:#ebe7e0"><span class="name">Sunken</span><span class="value">#ebe7e0</span><span class="value">a group’s panel</span></div>
         <div class="color-swatch specimen light-text" style="background:#1a1815"><span class="name">Dark base</span><span class="value">#1a1815</span><span class="value">dark sunken #12100e</span></div>
       </div>
@@ -400,33 +417,35 @@
         <div class="color-swatch light-text" style="background:#5c564e"><span class="name">Muted</span><span class="value">#5c564e</span><span class="value">dark #b8b1a7 · dates, hints</span></div>
       </div>
 
-      <h3>Light and shade</h3>
+      <h3>Paper and ink</h3>
       <div class="color-grid">
-        <div class="color-swatch specimen dark-text" style="background:#ffffff"><span class="name">Light</span><span class="value">white; dark: 40% white</span></div>
-        <div class="color-swatch light-text" style="background:rgb(42 37 32 / 0.65)"><span class="name">Shade</span><span class="value">ink 65%; dark: black 90%</span></div>
+        <div class="color-swatch specimen dark-text" style="background:linear-gradient(#fdfcfa,#ebe6de)"><span class="name">Paper</span><span class="value">#fdfcfa to #ebe6de</span><span class="value">dark #2d2925 to #24211d</span></div>
+        <div class="color-swatch specimen dark-text" style="background:#fffefd"><span class="name">Field</span><span class="value">#fffefd, edge #8a8378</span><span class="value">dark #12100e, edge #847d72</span></div>
+        <div class="color-swatch light-text" style="background:linear-gradient(#47433e,#2a2520)"><span class="name">Ink</span><span class="value">#47433e to #2a2520</span><span class="value">dark #ffffff to #e4dfd8</span></div>
       </div>
-      <p class="note">There is no white surface: the light cannot show on it. Muted text reaches 5.88:1 on the sunken panel and 8.94:1 in the dark scheme, the focus ring 3.47:1 and 7.99:1. Danger and success always come with a word or an icon. In the dark scheme a sheet dims the page with black at half strength. A publication’s own ground, ink and accent are its content: the kit never frames them with a line or a card.</p>
+      <p class="note">Every label is at least 4.5:1 on every colour of the paper or ink behind it, in both schemes; a field’s edge is at least 3:1 on the page, a panel, a sheet and its own fill, and the focus ring at least 3:1 on all of them. Danger and success always come with a word or an icon. In the dark scheme a sheet dims the page with black at half strength. A publication’s own ground, ink and accent are its content: the kit never frames them with a line or a card.</p>
     </section>
 
     <!-- MATERIAL -->
     <section>
       <h2>Material</h2>
-      <p>Depth goes only where it means something: what you press stands up, what you type into is carved in, and the bars hold them. A group sits on a flat panel of the sunken ground. Nothing draws a line. One recipe draws all depth: eight shadows, light from the top left, set by one number.</p>
+      <p>A part that stands is a piece of paper: a gentle gradient from its top to its foot, a highlight along its top, one small shadow under it. What floats over the page adds a longer, softer fall. A press turns the paper over. The primary is ink. Inside a bar nothing is paper.</p>
 
       <div class="depth-grid">
-        <figure><div class="sample raised"></div><figcaption><b>+1 · raised</b>a control, a bar, a sheet, a menu</figcaption></figure>
-        <figure><div class="sample" style="background:var(--ground)"></div><figcaption><b>0 · level</b>text, rows, a publication</figcaption></figure>
+        <figure><div class="sample raised"></div><figcaption><b>Paper</b>a control, a bar, a choice</figcaption></figure>
+        <figure><div class="sample floating"></div><figcaption><b>Floating paper</b>a sheet, a menu, the writing page’s bars, the tool pill</figcaption></figure>
+        <figure><div class="sample pressed"></div><figcaption><b>Pressed</b>turned over, a dent, no highlight</figcaption></figure>
+        <figure><div class="sample field"></div><figcaption><b>Field</b>lighter paper set into the page, a solid edge</figcaption></figure>
         <figure><div class="sample" style="background:var(--sunken)"></div><figcaption><b>Panel</b>a group, flat</figcaption></figure>
-        <figure><div class="sample carved"></div><figcaption><b>−1 · carved</b>a field, a field’s bar, a control pressed or chosen</figcaption></figure>
-        <figure><div class="sample carved" style="--d:-2"></div><figcaption><b>−2 · deeper</b>a field while you type</figcaption></figure>
       </div>
 
-      <h3>Where depth goes</h3>
+      <h3>Where paper goes</h3>
       <div class="table"><table class="rules"><tbody>
-        <tr><th scope="row">Raised</th><td>Buttons and corner controls; a preset you can choose; every bar: the header’s two, the footer’s, a segmented view, the writing page’s two floating bars, the tool pill; a sheet, a menu, a popover, a note; the print page’s sheet of paper</td></tr>
-        <tr><th scope="row">Carved</th><td>A field; a field and its button, one bar, which is the field’s slot; a control while pressed, open or chosen</td></tr>
-        <tr><th scope="row">Flat</th><td>A panel under a group (the drafts, a list of issues, the passkeys, the presets); a chip; what a bar holds; an icon control at rest; a publication’s face</td></tr>
-        <tr><th scope="row">Never</th><td>A line or a border; white under a control; a card inside a card</td></tr>
+        <tr><th scope="row">Paper</th><td>Buttons and corner controls on their own; a preset you can choose; every bar: the header’s two, the footer’s, a segmented view, the writing page’s two floating bars, the tool pill; a sheet, a menu, a popover, a note</td></tr>
+        <tr><th scope="row">Ink</th><td>The one primary on a screen; a chosen view; a tool that is on</td></tr>
+        <tr><th scope="row">Field</th><td>A field; a field and its button, one bar with the field’s edge; a switch’s slot</td></tr>
+        <tr><th scope="row">Flat</th><td>What a bar holds: clear, a tint under the pointer and pressed; a panel under a group; a chip; a publication’s face</td></tr>
+        <tr><th scope="row">Never</th><td>Paper or a shadow inside a bar; a line in the chrome other than a field’s edge; a card inside a card</td></tr>
       </tbody></table></div>
     </section>
 
@@ -436,7 +455,7 @@
       <p>Two corners. The pill for what you press, for the bars and for a menu’s items. 12 px for every other box. A box set inside another takes the outer corner less the gap: a preset’s sample, 8 px inside its choice, has 4 px.</p>
       <div class="depth-grid">
         <figure><div class="sample raised" style="border-radius:var(--pill);height:44px"></div><figcaption><b>Pill</b>controls, bars, menu items, chips</figcaption></figure>
-        <figure><div class="sample carved"></div><figcaption><b>12 px</b>a field, a panel, a sheet’s top, a menu, a textarea, a preset, a publication</figcaption></figure>
+        <figure><div class="sample field"></div><figcaption><b>12 px</b>a field, a panel, a sheet’s top, a menu, a textarea, a preset, a publication</figcaption></figure>
       </div>
     </section>
 
@@ -450,19 +469,19 @@
           <div class="bar raised"><span class="link">Docs</span><span class="link">Studio</span></div>
         </div>
         <div class="header-row">
-          <div class="bar raised"><span class="item" data-icon="home"></span></div>
-          <div class="bar raised"><span class="item" data-icon="write">Writing</span><span class="item primary">Publish</span></div>
+          <div class="bar floating"><span class="item" data-icon="home"></span></div>
+          <div class="bar floating"><span class="item" data-icon="write">Writing</span><span class="item primary">Publish</span></div>
         </div>
         <div class="bar raised centred segmented"><span class="view on">Sheet</span><span class="view">Pages</span><span class="view">Plot</span></div>
         <div class="bar raised centred"><span class="link">Docs</span><span class="link">About</span><span class="link">Privacy</span><span class="link">Contact</span></div>
       </div>
-      <p class="note">The header is two raised bars at the two ends of the page’s column: the lockup, and the page’s links or controls. The writing page’s floating header is the same two, Home and then Writing with Publish, and they step back together while you type. The footer is one bar round its links, raised like the header’s and as tall, its links set as the header’s are. A segmented view, such as the print page’s Sheet, Pages and Plot, is one bar round its views, the chosen one pushed in. Every bar is raised; carved is for what you type into, so a field and its button share one carved bar as wide as the field; a sheet holds text and fields, so it is 30 rem at most and the window’s width on a phone. A bar is 52 px tall and stands half a gutter past the column, so the lockup’s arch starts where the text does.</p>
+      <p class="note">The header is two paper bars at the two ends of the page’s column: the lockup, and the page’s links or controls. The writing page’s floating header is the same two, Home and then Writing with Publish, and they step back together while you type. The footer is one paper bar round its links, as tall as the header’s. A segmented view, such as the print page’s Sheet, Pages and Plot, is one bar round its views, the chosen one ink. What a bar holds is flat in it, so a control in a bar never draws its own edge; Publish in a bar is flat ink. A field and its button share one bar with the field’s edge, as wide as the field; a sheet holds text and fields, so it is 30 rem at most and the window’s width on a phone. A bar is 52 px tall and stands half a gutter past the column, so the lockup’s arch starts where the text does.</p>
     </section>
 
     <!-- CONTROLS -->
     <section>
       <h2>Controls</h2>
-      <p>Raised at rest, settling toward flat under the pointer, pushed in when pressed. The shadow moves with the press. A primary differs only by a bolder label.</p>
+      <p>Paper at rest, brighter under the pointer, turned over when pressed. The primary is ink with a bolder label.</p>
       <div class="controls">
         <div class="row">
           <button class="button primary" type="button">Sign and publish</button>
@@ -475,17 +494,17 @@
         </div>
         <div>
           <label class="label" for="g-name2">Name your publication</label>
-          <div class="bar carved-bar"><input class="field" id="g-name2" placeholder="Field Notes" autocomplete="off"><button class="button primary" type="button">Continue</button></div>
+          <div class="field-bar"><input class="field" id="g-name2" placeholder="Field Notes" autocomplete="off"><button class="button primary" type="button">Continue</button></div>
         </div>
         <div class="row"><span class="chip">Just published</span></div>
       </div>
-      <p class="note">A field is a slot, not a pill, and has no ring: it sinks while you type, and its text is 17 px so a phone does not zoom. Keyboard focus on a control is one gold ring outside it that follows its corner. A disabled control is flat with a dashed edge and a label at the ordinary weight. Where the system forces its own colours, every bar, sheet, panel and chip draws a real border.</p>
+      <p class="note">A field is a box, not a pill, with a solid edge and no ring: the edge turns ink while you type, and its text is 17 px so a phone does not zoom. Keyboard focus on a control is one gold ring outside it that follows its corner. A disabled control has no paper, a dashed edge and a label at the ordinary weight. Where the system forces its own colours, every part draws a real border, and the primary’s is twice as thick.</p>
     </section>
 
     <!-- GROUPS -->
     <section>
       <h2>Groups</h2>
-      <p>A group sits on a flat panel of the sunken ground; its label sits above it. Inside, rows are set apart by space, and a control on the panel takes the panel’s colour.</p>
+      <p>A group sits on a flat panel of the sunken ground; its label sits above it. Inside, rows are set apart by space; paper on a panel is the same paper.</p>
       <div class="group">
         <span class="label">Drafts</span>
         <ul class="panel">
@@ -634,7 +653,7 @@ function hillPath(seed) {
     </section>
 
     <footer>
-      manifest.page Brand Guide · design language 3 · <span id="date"></span>
+      manifest.page Brand Guide · design language 4 · <span id="date"></span>
     </footer>
   </div>
 
