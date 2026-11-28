@@ -1,10 +1,11 @@
 // A press under a finger (packages/brand/src/press.ts), in headless Chromium with touch emulation
 // against the owner's preview (BASE_PORT, default 8787). No passkey is made.
 //
-//   1. Studio's gate: a touch on the primary sets data-pressed and its shadows are on their way in 40 ms later;
-//      the browser taking the touch away (touchcancel) clears it.
+//   1. Studio's gate: a touch on the primary sets data-pressed; 40 ms later its paper is on its way to pressed
+//      (language 4: the shadow loses its fall and shows a dent); held, it is pressed; the browser taking the
+//      touch away (touchcancel) clears it and the primary is back at rest.
 //   2. A touch that turns into a scroll clears it, and the page scrolls.
-//   3. The keyboard never sets data-pressed: Space held shows the press through :active.
+//   3. The keyboard never sets data-pressed: Space held shows the same press through :active.
 //   4. The listeners are passive on Studio and on /read, and a document carries no script and no listener.
 //   5. Every page either carries no script, and then keeps the browser's tap highlight on its buttons
 //      (the one press iOS Safari paints without a script), or runs the helper (data-press on the root,
@@ -24,8 +25,10 @@ import { READER, STUDIO, check, openGate, q } from './studio';
 const SHOTS = process.env['SHOTS'];
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const PRIMARY = q('[data-part="create"]');
-/** A pressed primary's soft inner shadow (packages/brand/src/depth.css): --mp-depth -1 times --mp-reach, 3px. */
-const PRESSED_CARVE = '3px 3px 6px 0px inset';
+/** Pressed paper (packages/brand/src/depth.css): a dent inside its top, and no fall under its foot (the 0 1px 3px shadow of rest). */
+const isPressed = (shadow: string) => /inset/.test(shadow) && !/0px 1px 3px/.test(shadow);
+const atRest = (shadow: string) => /0px 1px 3px/.test(shadow);
+let heldShadow = '';
 
 const tab = await launch(9396);
 
@@ -60,15 +63,16 @@ try {
     await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
     await Bun.sleep(300);
     const rest = await shadow(PRIMARY);
-    check(!(await pressed(PRIMARY)) && !rest.includes(PRESSED_CARVE), `${scheme}: the primary rests`);
+    check(!(await pressed(PRIMARY)) && atRest(rest), `${scheme}: the primary rests, its paper casting a shadow`);
     await shot(`press-rest-${scheme}`);
     await touch('touchStart', await centre(PRIMARY));
     check(await pressed(PRIMARY), `${scheme}: a touch sets data-pressed on the primary`);
     await Bun.sleep(40);
-    check((await shadow(PRIMARY)) !== rest, `${scheme}: 40 ms into the touch the shadows have moved`);
+    check((await shadow(PRIMARY)) !== rest, `${scheme}: 40 ms into the touch the shadow has moved`);
     await shot(`press-40ms-${scheme}`);
     await Bun.sleep(260);
-    check((await shadow(PRIMARY)).includes(PRESSED_CARVE), `${scheme}: held, the primary is pushed in`);
+    heldShadow = await shadow(PRIMARY);
+    check(isPressed(heldShadow), `${scheme}: held, the primary is pressed: a dent and no fall (${heldShadow})`);
     await shot(`press-held-${scheme}`);
     await touch('touchCancel');
     check(!(await pressed(PRIMARY)), `${scheme}: a touch the browser takes away clears the press`);
@@ -100,7 +104,7 @@ try {
   await tab.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...space });
   check((await tab.evaluate<boolean>(`${PRIMARY}.matches(':active')`)) && !(await pressed(PRIMARY)), 'Space held shows :active and sets no data-pressed');
   await Bun.sleep(300);
-  check((await shadow(PRIMARY)).includes(PRESSED_CARVE), 'Space held pushes the primary in');
+  check((await shadow(PRIMARY)) === heldShadow, 'Space held presses the primary exactly as a held touch does');
   // Focus moves away before the key lifts, so nothing is activated.
   await tab.evaluate(`${PRIMARY}.blur()`);
   await tab.send('Input.dispatchKeyEvent', { type: 'keyUp', ...space });
