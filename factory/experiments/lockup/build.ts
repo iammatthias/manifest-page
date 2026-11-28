@@ -119,7 +119,10 @@ try {
           const out = [];
           if (document.documentElement.scrollWidth > innerWidth) out.push('page wider than the window');
           if (s.right > e.left - 4) out.push(h.dataset.context + ': start bar meets the end bar');
-          if (l.scrollWidth > l.clientWidth + 1) out.push(h.dataset.context + ': lockup clipped');
+          // The start bar shrinks and the lockup does not, so a lockup too long spills past the bar's padding.
+          const pad = parseFloat(getComputedStyle(h.querySelector('.mp-shell-start')).paddingRight);
+          const over = l.getBoundingClientRect().right - (s.right - pad);
+          if (over > 0.5) out.push(h.dataset.context + ': lockup runs ' + Math.round(over) + ' px past its bar');
           return out;
         })`);
         for (const f of fit) problems.push(`${v.key} ${scheme} ${width}: ${f}`);

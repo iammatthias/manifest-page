@@ -56,7 +56,7 @@ const CAP = (family: string) => `
 .mp-lockup { align-items: baseline; }
 .mp-lockup > .mp-mark { font-family: ${family}; font-size: var(--mp-text-heading); translate: 0 calc(0.51 * var(--mp-mark) - 0.5cap); margin-block-start: calc(0.5cap - 0.51 * var(--mp-mark)); }`;
 
-/** On a phone the label stays (today it is hidden under 480 px). */
+/** On a phone the label stays (today it is hidden under 480 px). Only where it fits: build.ts checks. */
 const PHONE = `
 .mp-shell-header .mp-surface { display: inline; }`;
 
@@ -148,12 +148,11 @@ const RAW: Variant[] = [
     key: 'serif-plain',
     name: 'Fraunces 500, today’s colours',
     wordmark: 'Fraunces 500, tracked −0.01em; “.page” in muted ink.',
-    label: '“Studio” in Fraunces at the wordmark’s size, 400, muted.',
+    label: '“Studio” in Fraunces at the wordmark’s size, 400, muted; hidden under 480 px, as now (it does not fit beside the end bar).',
     spacing: 'One step; foot on the baseline.',
     css:
       STEP +
       FOOT +
-      PHONE +
       `
 .mp-wordmark { font-family: ${SERIF}; font-weight: 500; letter-spacing: -0.01em; }
 .mp-surface { font-family: ${SERIF}; font-size: inherit; font-weight: 400; text-transform: none; letter-spacing: -0.01em; }`,
@@ -162,12 +161,11 @@ const RAW: Variant[] = [
     key: 'serif-dot',
     name: 'Fraunces bold, a dot',
     wordmark: 'Fraunces 650, one ink, tracked −0.02em.',
-    label: 'A dot, then “Studio” in System UI at 15 px 500, muted.',
+    label: 'A dot, then “Studio” in System UI at 15 px 500, muted; hidden under 480 px, as now (it does not fit beside the end bar).',
     spacing: 'One step; the arch’s middle on half the cap height.',
     css:
       STEP +
       CAP(SERIF) +
-      PHONE +
       `
 .mp-wordmark { font-family: ${SERIF}; font-weight: 650; letter-spacing: -0.02em; }
 .mp-wordmark-tld { color: inherit; }
@@ -178,13 +176,12 @@ const RAW: Variant[] = [
     key: 'serif-rule',
     name: 'Fraunces 400, a rule',
     wordmark: 'Fraunces 400, one ink.',
-    label: 'A 1 px rule as tall as the capitals, in the edge colour, then STUDIO in 13 px caps, muted.',
+    label: 'A 1 px rule as tall as the capitals, in the edge colour, then STUDIO in 13 px caps, muted; hidden under 480 px, as now (it does not fit beside the end bar).',
     spacing: '12 px as seen either side of the rule; the arch’s middle on half the cap height.',
     breaks: 'A line in the chrome (the README allows only a field’s edge): it needs a new row.',
     css:
       STEP +
       CAP(SERIF) +
-      PHONE +
       `
 .mp-wordmark { font-family: ${SERIF}; font-weight: 400; letter-spacing: -0.01em; }
 .mp-wordmark-tld { color: inherit; }
@@ -207,13 +204,12 @@ const RAW: Variant[] = [
     key: 'room',
     name: 'Even room',
     wordmark: 'As now.',
-    label: '“Studio” at the wordmark’s size, 400, muted.',
+    label: '“Studio” at the wordmark’s size, 400, muted; hidden under 480 px, as now (it does not fit beside the end bar).',
     spacing: 'One step between the parts; 16 px (space-4) from the bar’s ends to the drawn arch and to the last letter, as much as above and below the arch.',
     breaks: 'The arch starts 6 px inside the column’s text, not on it.',
     css:
       STEP +
       FOOT +
-      PHONE +
       `
 .mp-shell-header .mp-shell-start { padding-inline: calc(var(--mp-space-4) - 1px); }
 .mp-surface { font-size: inherit; font-weight: 400; text-transform: none; letter-spacing: -0.02em; }`,
@@ -222,12 +218,11 @@ const RAW: Variant[] = [
     key: 'serif-named',
     name: 'Fraunces name, body surface',
     wordmark: 'Fraunces 650, “.page” in muted ink, tracked −0.01em.',
-    label: '“Studio” in System UI at the wordmark’s size, 400, muted.',
+    label: '“Studio” in System UI at the wordmark’s size, 400, muted; hidden under 480 px, as now (it does not fit beside the end bar).',
     spacing: 'One step; foot on the baseline.',
     css:
       STEP +
       FOOT +
-      PHONE +
       `
 .mp-wordmark { font-family: ${SERIF}; font-weight: 650; letter-spacing: -0.01em; }
 .mp-surface { font-family: ${BODY}; font-size: inherit; font-weight: 400; text-transform: none; letter-spacing: -0.02em; }`,
