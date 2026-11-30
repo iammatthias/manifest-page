@@ -22,7 +22,7 @@ import { holdUpdates } from './update';
 import { capacityOf, noteCreated, noteWholeRefusal } from './capacity';
 import { notePasskey } from './passkey-note';
 import { bytesDigest, closeReadExtensions, createExtensions, readExtensions, readValue, recordCreated, supportOf, writeOutcome } from './passkey-value';
-import { keyAtCreation, refusedWholeForItsWrite, sealsAtTheTap } from './platform';
+import { keyAtCreation, refusedWholeForItsWrite, sealsAtTheTap, sizeRefused } from './platform';
 import { sessions, type TapCheck } from './session';
 import { noteWrote, type Wrote } from './verdicts';
 import { NOT_SHOWN, shownFor } from './shown';
@@ -261,8 +261,10 @@ export async function sign<Input extends ArmedSign['input']>(prepared: ArmedSign
   } catch (error) {
     if (!(bytes && refusedWholeForItsWrite({ error, elapsedMs: performance.now() - from, focused, bytes: bytes.length, largestWritten: largestWritten(prepared.credentialId) }))) throw error;
     write = null;
+    const certain = sizeRefused(error, bytes.length);
+    if (certain) noteWholeRefusal(prepared.credentialId, bytes);
     asserted = await answer(started(() => navigator.credentials.get(prepared.options)));
-    noteWholeRefusal(prepared.credentialId, bytes);
+    if (!certain) noteWholeRefusal(prepared.credentialId, bytes);
   }
   if (asserted.id !== prepared.credentialId) throw new PasskeyError('rejected', 'credential-mismatch');
   const response = asserted.response as AuthenticatorAssertionResponse;
@@ -344,8 +346,8 @@ export async function writeOnly(prepared: ArmedWrite): Promise<Outcome> {
     asserted = await answer(started(() => navigator.credentials.get(withWrite(prepared.options, bytes))));
   } catch (error) {
     if (!refusedWholeForItsWrite({ error, elapsedMs: performance.now() - from, focused, bytes: bytes.length, largestWritten: largestWritten(prepared.credentialId) })) throw error;
-    // Nothing is signed or written by this call; its answer is what tells a refusal from a cancel.
-    await answer(started(() => navigator.credentials.get(prepared.options)));
+    // Nothing is signed or written by this call; its answer is what tells a refusal from a cancel, unless the error already said so.
+    if (!sizeRefused(error, bytes.length)) await answer(started(() => navigator.credentials.get(prepared.options)));
     noteWholeRefusal(prepared.credentialId, bytes);
     throw new PasskeyError('too-large', 'refused whole');
   }

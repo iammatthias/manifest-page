@@ -150,9 +150,19 @@ export const refusedByElapsedTime = (_error: unknown, elapsedMs: number): boolea
  * without the write, and learns the limit only once that call is answered. If a device shows
  * otherwise: a fast cancel of a first, large write is asked once more without its write (one more
  * prompt), or a refusal over a size already written is shown as a cancel.
+ *
+ * MEASURED in Helium (the owner's post, 2026-11-29) and on the virtual authenticator: a write over
+ * 2 KB fails with `NotSupportedError`, never a person's cancel (`NotAllowedError`), so that name on a
+ * write over 2 KB is a refusal of the size whatever the time, focus or sizes seen (`sizeRefused`).
  */
 export const refusedWholeForItsWrite = (at: { error: unknown; elapsedMs: number; focused: boolean; bytes: number; largestWritten: number }): boolean =>
-  refusedByElapsedTime(at.error, at.elapsedMs) && at.focused && at.bytes > Math.max(at.largestWritten, WHOLE_REFUSAL_FLOOR);
+  sizeRefused(at.error, at.bytes) || (refusedByElapsedTime(at.error, at.elapsedMs) && at.focused && at.bytes > Math.max(at.largestWritten, WHOLE_REFUSAL_FLOOR));
+
+/** Chromium's own refusal of a write over 2 KB: certain, so it is learned before any call is made again. */
+export const sizeRefused = (error: unknown, bytes: number): boolean => bytes > WHOLE_REFUSAL_FLOOR && errorName(error) === 'NotSupportedError';
+
+/** The browser's error name, also where passkey.ts has wrapped it in a cancel (its detail is the name). */
+const errorName = (error: unknown) => (error instanceof Error && error.name === 'Error' ? error.message : (error as { name?: unknown } | null)?.name);
 
 /** MEASURED on Chromium (DESIGN 27.6): its whole-request check refuses writes over 2 KB, so a write no larger is never refused whole for its size. */
 const WHOLE_REFUSAL_FLOOR = 2048;
