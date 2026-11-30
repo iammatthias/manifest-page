@@ -43,7 +43,7 @@ When a prompt would sign something this browser has not signed, Studio names it 
 
 ## When the passkey cannot store your publications
 
-Studio shows **This passkey cannot store publications. Keep a backup.** or **This browser cannot save to your passkey. Keep a backup.** Publishing still works. Move to another device with a backup.
+Studio shows **Your issues and drafts stay in this browser. Back up to move them.** or **This browser cannot save to your passkey. Keep a backup.** Publishing still works, as the same publisher on every device that has the passkey. Move your issues to another device with a backup. [Where your issues travel](/docs/passkeys#where-your-issues-travel) lists the browsers.
 
 ## Start from a link
 

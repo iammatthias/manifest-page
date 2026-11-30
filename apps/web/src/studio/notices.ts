@@ -19,7 +19,10 @@ export const NOTICE_TEXT = {
   signAgain: 'Sign again',
   save: 'Save',
   needs: 'Open its newest link',
-  unsupported: 'This passkey cannot store publications. Keep a backup.',
+  /** The passkey cannot carry issues to another device (`carryOf`, owner 2026-11-30): what stays here, and the way to move it. */
+  unsupported: 'Your issues and drafts stay in this browser. Back up to move them.',
+  /** The other half, said where a passkey is made or listed: publishing works on every device that has it. */
+  publishes: 'Any device with this passkey publishes as the same publisher.',
   /** MP2-193 rule 6: this browser read a larger value than it may write. */
   cannotSave: 'This browser cannot save to your passkey. Keep a backup.',
   fork: (from: number, to: number) => `No. ${from} is now No. ${to}`,

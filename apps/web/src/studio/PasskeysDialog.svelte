@@ -19,6 +19,8 @@
   import { studioStorage } from './local-keys';
   import { freeName, notePasskey, passkeyNote } from './passkey-note';
   import { canRenamePasskey } from './platform';
+  import { carryOf } from './passkey-value';
+  import { NOTICE_TEXT } from './notices';
 
   interface Props {
     service: AuthorService;
@@ -324,6 +326,7 @@
           {/each}
         </ul>
         {#if list.suggestion}<p class="mp-hint" data-part="passkey-suggestion">{list.suggestion}</p>{/if}
+        {#if active.some((key) => key.usedLast && carryOf(key.credentialId) === 'cannot')}<p class="mp-hint" data-part="carry-line">{NOTICE_TEXT.publishes} {NOTICE_TEXT.unsupported}</p>{/if}
       {/if}
       {#if list && (askName || canRename) && !prompt}
         <form class="mp-field" onsubmit={submitName} novalidate data-part={askName ? 'publisher-naming' : 'publisher-rename'}>

@@ -17,13 +17,25 @@ Keep the new passkey somewhere other than the first: another device, another pas
 5. Select **Approve**. The passkey you already have answers.
 6. Select **Save to new passkey**. Studio shows **Passkey added.**
 
-The new passkey takes your publisher's name. If this browser does not know it, Studio asks for **Publisher name** first. To change the name, select **Menu**, then **Rename** beside it. A browser that cannot rename a passkey does not show **Rename**. To change the name, select **Menu**, then **Rename** beside it. A browser that cannot rename a passkey does not show **Rename**. To change the name, select **Menu**, then **Rename** beside it. A browser that cannot rename a passkey does not show **Rename**. To change the name, select **Menu**, then **Rename** beside it. A browser that cannot rename a passkey does not show **Rename**. To change the name, select **Menu**, then **Rename** beside it. A browser that cannot rename a passkey does not show **Rename**.
+The new passkey takes your publisher's name. If this browser does not know it, Studio asks for **Publisher name** first. To change the name, select **Menu**, then **Rename** beside it. A browser that cannot rename a passkey does not show **Rename**.
 
 If you cancel a prompt, select **Try again**.
 
 If Studio shows **Passkey added. Save to store your publications on it.**, open **Passkeys** and select **Save to new passkey**. If that fails, the new passkey's provider cannot store your publications. Keep a [backup](/docs/devices#save-a-backup).
 
 You can have up to 8 passkeys.
+
+## Where your issues travel
+
+Every device that has your passkey publishes as the same publisher. Whether your publications and issues travel with the passkey depends on the browser and where the passkey is kept. Drafts never travel with a passkey.
+
+| Browser and passkey | What travels with the passkey |
+| --- | --- |
+| Safari, with the passkey in Apple Passwords on iPhone, iPad or Mac | Your publications and issues, up to 512 KB |
+| Chrome, Edge and other Chromium browsers on a computer or Android, with the passkey in the browser's own password manager | Your issues stay in the browser: it stores at most 2 KB on a passkey |
+| Other browsers, password managers and security keys | Varies |
+
+When the passkey cannot carry your issues, Studio says **Your issues and drafts stay in this browser. Back up to move them.** To move everything to another device, [save a backup](/docs/devices#save-a-backup) and restore it there. A backup works with every passkey.
 
 ## Remove a passkey
 

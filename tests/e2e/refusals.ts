@@ -203,7 +203,14 @@ try {
   assertTapped(calls5.slice(0, 1));
   await S.closePublish(small.tab);
   check(await small.tab.evaluate<boolean>(`!!${q('[data-part="account-dot"]')}`), 'the account button has its dot');
-  check((await textOf(small.tab, '[data-part="passkey-unsupported"]')) === 'This browser cannot save to your passkey. Keep a backup.', `the account menu says "${await textOf(small.tab, '[data-part="passkey-unsupported"]')}"`);
+  // Chromium's 2 KB refusal makes this passkey one that cannot carry issues (owner, 2026-11-30): the menu and Passkeys say what stays here.
+  check((await textOf(small.tab, '[data-part="passkey-unsupported"]')) === 'Your issues and drafts stay in this browser. Back up to move them.', `the account menu says "${await textOf(small.tab, '[data-part="passkey-unsupported"]')}"`);
+  await small.tab.press('Escape');
+  await pointerClick(small.tab, q('[data-part="passkeys"]'));
+  await small.tab.until(`${q(PASSKEYS)}?.open && !!${q(`${PASSKEYS} [data-part="passkey-list"]`)}`, 'Passkeys', 15_000);
+  const carryLine = await textOf(small.tab, `${PASSKEYS} [data-part="carry-line"]`);
+  check(carryLine === 'Any device with this passkey publishes as the same publisher. Your issues and drafts stay in this browser. Back up to move them.', `Passkeys says "${carryLine}"`);
+  await pointerClick(small.tab, q(`${PASSKEYS} .mp-dialog-close`));
 
   // 6. Rule 6: a browser that read a larger value than it may write signs without writing. The first browser writes a value over 2 KB.
   await S.newDraft(tab);
@@ -239,6 +246,12 @@ try {
   await chrome.tab.until(`${q('[data-part="passkey-unsupported"]')}`, 'the account menu line', 10_000);
   const line6 = await textOf(chrome.tab, '[data-part="passkey-unsupported"]');
   check(line6 === 'This browser cannot save to your passkey. Keep a backup.', `the account menu says "${line6}"`);
+  // The passkey holds the issues another browser wrote: Passkeys does not say they stay here.
+  await chrome.tab.press('Escape');
+  await pointerClick(chrome.tab, q('[data-part="passkeys"]'));
+  await chrome.tab.until(`${q(PASSKEYS)}?.open && !!${q(`${PASSKEYS} [data-part="passkey-list"]`)}`, 'Passkeys', 15_000);
+  check(!(await chrome.tab.evaluate<boolean>(`!!${q(`${PASSKEYS} [data-part="carry-line"]`)}`)), 'Passkeys has no carry line for a passkey that holds a larger value');
+  await pointerClick(chrome.tab, q(`${PASSKEYS} .mp-dialog-close`));
   // The menu is placed when it opens, so it is opened again at each width.
   await shoot(chrome.tab, 'account-cannot-save', { width: 390, height: 844, mobile: true }, async () => {
     await chrome.tab.press('Escape');

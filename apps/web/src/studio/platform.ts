@@ -104,6 +104,25 @@ export const keyThroughAnotherDeviceIsTheSame = (): boolean => false;
 export const ownAuthenticatorAnswered = (attachment: string | null | undefined, madeHereAsRoamingKey: boolean): 'platform' | 'cross-platform' =>
   attachment === 'platform' || madeHereAsRoamingKey ? 'platform' : 'cross-platform';
 
+declare global {
+  /** Chromium engines only (User-Agent Client Hints). */
+  interface Navigator {
+    readonly userAgentData?: unknown;
+  }
+}
+
+/**
+ * GUESS, before any passkey exists (owner, 2026-11-30): whether a passkey made here may carry issues
+ * to another device. Only Apple Passwords on iPhone, iPad and Mac is measured to carry a large value
+ * (results.md; the owner's post of 2026-11-29). Chromium caps every write at 2 KB on any system, and
+ * only Chromium-family engines expose `navigator.userAgentData`, so its presence or `Chrome/` in the
+ * user agent answers no; otherwise the user agent must name an Apple device (iPadOS reports
+ * `Macintosh`). It is a guess: a user agent can be changed, and the provider that holds the passkey
+ * (another password manager on a Mac) is not visible to the page. What the passkey then does decides
+ * (`carryOf` in passkey-value.ts).
+ */
+export const mayCarry = (userAgent: string, userAgentData: unknown): boolean => userAgentData === undefined && !userAgent.includes('Chrome/') && /iPhone|iPad|Macintosh/.test(userAgent);
+
 // ---- A second passkey call that follows a first ----
 
 export type Focus = { hasFocus(): boolean; whenFocused(timeoutMs: number): Promise<boolean> };

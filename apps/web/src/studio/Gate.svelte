@@ -13,7 +13,8 @@
   import { DEPARTURE_LINE, type Departure } from './delete-account';
   import type { GateState } from './gate';
   import { afterCreation } from './read';
-  import { prfSupported } from './platform';
+  import { mayCarry, prfSupported } from './platform';
+  import { NOTICE_TEXT } from './notices';
   import { NO_PRF_LINE } from './wrong-key';
   import { PASSKEY_CANCELLED, PasskeyError, armIdentity, armProof, armRead, ceremonyProblem, create, read, sign, type Assertion } from './passkey';
   import { freeName } from './passkey-note';
@@ -361,6 +362,7 @@
     </div>
   {/if}
   {#if !step && prf === 'no'}<p class="mp-hint" data-part="no-prf">{NO_PRF_LINE}</p>{/if}
+  {#if naming && !step && !mayCarry(navigator.userAgent, navigator.userAgentData)}<p class="mp-hint" data-part="carry-line">{NOTICE_TEXT.publishes} {NOTICE_TEXT.unsupported}</p>{/if}
   {#if waiting && !step && !naming}
     <p class="mp-notice" role="status" data-part="backup-waiting"><span>Sign in to restore this backup.</span><button type="button" class="mp-button mp-button-text" disabled={running !== null} onclick={() => wait(null)} data-part="backup-cancel">Cancel</button></p>
   {/if}

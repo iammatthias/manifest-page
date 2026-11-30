@@ -44,7 +44,7 @@
   import AdoptDialog from './AdoptDialog.svelte';
   import { ADOPT_WARNED, GATE_NOTE, PASSKEY_VALUE, PASSKEY_VALUE_SHOWN } from './local-keys';
   import { LINE_TEXT, NOTICE_TEXT, actionOf, homeLines } from './notices';
-  import { readCame, writeCame, type Came, type Republished } from './passkey-value';
+  import { carryOf, readCame, writeCame, type Came, type Republished } from './passkey-value';
   import { CHANGED, NOT_DELETED, NOT_SIGNED, PASSKEY_CANCELLED, PasskeyError, TOO_LARGE, armRead, read, refusedAfterPrompt, type ArmedCeremony, type ArmedRead, type Assertion, type Performed } from './passkey';
   import { current, isClaimed, onBridgeSettled, onChangedElsewhere, onReplaced, onSessionChanged } from './held';
   import Covers from './Covers.svelte';
@@ -96,6 +96,8 @@
   /** MP2-193 rule 6: this browser read a larger value from its passkey than it may write, a value of ours or not (MP2-202). */
   let readLarger = $state(false);
   /** This browser's writes to its passkey are held to about 2 KB (capacity.ts `browser`): entries past that are not on the passkey. */
+  /** The passkey this browser signs with cannot carry issues to another device (`carryOf`). */
+  let cannotCarry = $state(false);
   let limited = $state(false);
   let choice = $state<PasskeyChoice>();
   let problem = $state('');
@@ -189,7 +191,7 @@
    * button: the passkey cannot store the publications, or storage is nearly full. A browser that may
    * delete drafts is a plain line in the menu with "Back up", with no dot.
    */
-  const alerts = $derived<('unsupported' | StorageNote)[]>([...(identityCopy === 'unsupported' || (identityCopy === 'ahead' && readLarger) || limited ? (['unsupported'] as const) : []), ...storage.filter((note) => note.urgent)]);
+  const alerts = $derived<('unsupported' | StorageNote)[]>([...(identityCopy === 'unsupported' || (identityCopy === 'ahead' && readLarger) || limited || cannotCarry ? (['unsupported'] as const) : []), ...storage.filter((note) => note.urgent)]);
   const plainStorage = $derived(storage.filter((note) => !note.urgent));
 
   /** The project revision this page last listed, to tell another tab's change from this tab's own. */
@@ -229,6 +231,7 @@
       identityUnread = identity?.unread ?? null;
       // Rule 6 as it binds the person's choice: a value of ours larger than this browser may write, not bytes it could not read (29.9).
       readLarger = identityIds[0] !== undefined && cannotReplace(capacityOf(identityIds[0]));
+      cannotCarry = identityIds[0] !== undefined && carryOf(identityIds[0]) === 'cannot';
       limited = identityIds[0] !== undefined && writesLimited(capacityOf(identityIds[0]));
       // The shelf, its marks among it, is on screen before any prompt is prepared over what it marks.
       shelf = read;
@@ -744,7 +747,7 @@
         {/if}
         {#each alerts as alert (typeof alert === 'string' ? alert : alert.text)}
           {#if alert === 'unsupported'}
-            <button type="button" class="mp-menu-item" role="menuitem" data-tone="warning" onclick={backUp} data-part="passkey-unsupported">{@html iconMarkup('warning')}<span>{readLarger || limited || (identityIds[0] !== undefined && !mayWrite(identityIds[0])) ? NOTICE_TEXT.cannotSave : NOTICE_TEXT.unsupported}</span></button>
+            <button type="button" class="mp-menu-item" role="menuitem" data-tone="warning" onclick={backUp} data-part="passkey-unsupported">{@html iconMarkup('warning')}<span>{readLarger || (!cannotCarry && (limited || (identityIds[0] !== undefined && !mayWrite(identityIds[0])))) ? NOTICE_TEXT.cannotSave : NOTICE_TEXT.unsupported}</span></button>
           {:else}
             <button type="button" class="mp-menu-item" role="menuitem" data-tone="warning" onclick={backUp} data-part="storage-note">{@html iconMarkup('warning')}<span>{alert.text}</span><span class="mp-menu-action">Back up</span></button>
           {/if}

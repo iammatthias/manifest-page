@@ -12,7 +12,7 @@
 // compare-and-swap, so the last writer wins. The size a write is offered at is learned per passkey (capacity.ts).
 import { encodeBase64Url } from '@manifest/protocol';
 import { valueKeyPrfInput } from '@manifest/protocol/v2';
-import { afterWrite, CAP, capacityOf, FLOOR, saveCapacity } from './capacity';
+import { afterWrite, CAP, capacityOf, FLOOR, saveCapacity, WHOLE_REFUSAL, writesLimited } from './capacity';
 import { LARGE_BLOB_PREFIX, PASSKEY_VALUE, readKey, writeKey } from './local-keys';
 import type { Histories } from './gate';
 
@@ -28,6 +28,25 @@ export function supportOf(credentialId: string): BlobSupport {
 
 export function recordSupport(credentialId: string, support: Exclude<BlobSupport, 'unknown'>): void {
   writeKey(supportKey(credentialId), support);
+}
+
+/**
+ * Whether a passkey carries the publisher's issues to another device (owner, 2026-11-30): learned from
+ * what it did, never asked. `cannot`: no large blob at its creation, writes held to 2 KB (Chromium's
+ * own limit, or a security key) with no larger value read, or a refusal at or under the floor.
+ * `carries`: a value of ours read back whole at a useful size (the publisher, one publication and one issue's title measure 731 bytes).
+ */
+export type Carry = 'carries' | 'cannot' | 'unknown';
+const USEFUL = 768;
+
+export function carryOf(credentialId: string): Carry {
+  const c = capacityOf(credentialId);
+  const support = supportOf(credentialId);
+  if (support === 'unsupported' || (c.refused !== null && c.refused <= FLOOR)) return 'cannot';
+  // A value of ours larger than 2 KB was read from it: another browser stored the issues there, whatever this one may write (MP2-193 rule 6).
+  if (c.proven > WHOLE_REFUSAL) return 'carries';
+  if (writesLimited(c)) return 'cannot';
+  return support === 'supported' && c.proven >= USEFUL ? 'carries' : 'unknown';
 }
 
 // ---- The one PRF input (32.19 part 1), computed once, before any button that prompts is enabled ----
