@@ -17,7 +17,7 @@ Read `spec/AGENTS.md` first and follow it: it is the factory's instructions (aut
 
 - Check every UI change at 320, 390, 768 and 1280 wide at least, and look at the screenshots: a passing test is not a look.
 - Three engines are available here: Chromium over CDP (`tests/e2e/cdp.ts`), Playwright's macOS WebKit (`tests/e2e/webkit-*.ts`; `bunx playwright@1.56.1 install webkit` once), and Ladybird (`ladybird --headless=screenshot --temporary-profile --window-width 390 --window-height 844 --screenshot-delay 4 --screenshot-path out.png <url>`).
-- Desktop WebKit is not an iPhone. iOS Safari behaviour (passkeys, viewport, share sheet) stays unverified until the owner tests it on a device.
+- Desktop WebKit is not an iPhone. iOS Safari behaviour stays unverified until the owner tests it on a device.
 
 ## Where things are
 
