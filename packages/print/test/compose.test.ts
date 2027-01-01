@@ -84,6 +84,14 @@ describe('structure', () => {
     expect(contentRuns(c.plan).every((r) => r.page >= 2 && r.page <= 7)).toBe(true);
     expect(c.plan.pages.filter((p) => p.blank).map((p) => p.pageNumber)).toEqual([3, 4, 5, 6, 7]);
   });
+  test('an issue without a publication prints its own title once, with no publication name or number', async () => {
+    const source = { ...(await edition(`<p>${prose(30)}</p>`)), alone: true };
+    const c = await composeChecked(source, recipeFor(source, 'A4', 'mini8'));
+    const text = (n: number) => c.plan.pages[n - 1]!.commands.flatMap((x) => (x.kind === 'glyphRun' ? [x.text] : [])).join(' ').replace(/\s+/g, ' ');
+    expect(text(1).match(/Fixture Edition/g)).toHaveLength(1);
+    expect(text(8)).toContain('Fixture Edition');
+    expect(`${text(1)} ${text(8)}`).not.toMatch(/Fixture Journal|No\. \d/);
+  });
   test('booklet padding sits before the back cover and is marked blank', async () => {
     const source = await edition(`<p>${prose(250)}</p>`);
     const c = await composeChecked(source, recipeFor(source, 'A4', 'booklet'));

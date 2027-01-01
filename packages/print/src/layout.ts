@@ -17,7 +17,8 @@ import type { DrawCommand, Format, GlyphRun, LogicalPage, Paper, Rect, RunPurpos
 export type Candidate = { bodyMilliPt: number; spacing: 'normal' | 'compact' };
 
 export type Furniture = {
-  publicationTitle: string;
+  /** Null for an issue without a publication: its own title is the masthead. */
+  publicationTitle: string | null;
   editionTitle: string;
   colophon: string[] | null;
 };
@@ -113,10 +114,11 @@ const linesHeight = (lines: readonly Line[]) => lines.reduce((s, l) => s + l.hei
  * steps down by tenths, never below 8 pt, until both fit `maxHeightUm`.
  */
 function mastheadLines(ctx: LayoutContext, body: number, widthUm: number, maxHeightUm: number) {
-  const edition = furnitureLines(ctx, [ctx.furniture.editionTitle], 'heading', Math.max(8_000, Math.round((body * 1_250_000) / 1_000_000)), widthUm, 'folio');
+  const { publicationTitle, editionTitle } = ctx.furniture;
+  const edition = publicationTitle === null ? [] : furnitureLines(ctx, [editionTitle], 'heading', Math.max(8_000, Math.round((body * 1_250_000) / 1_000_000)), widthUm, 'folio');
   let size = Math.round((body * ctx.style.mastheadScale) / 1_000_000);
   for (;;) {
-    const title = furnitureLines(ctx, [ctx.furniture.publicationTitle], 'masthead', size, widthUm, 'folio');
+    const title = furnitureLines(ctx, [publicationTitle ?? editionTitle], 'masthead', size, widthUm, 'folio');
     if (linesHeight(title) + linesHeight(edition) <= maxHeightUm || size <= 8_000) return [...title, ...edition];
     size = Math.max(8_000, Math.floor((size * 9) / 10));
   }

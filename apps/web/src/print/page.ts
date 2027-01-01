@@ -140,7 +140,7 @@ export function startPrintPage(ctx: PageContext) {
   const head = h(
     'header',
     { class: 'pp-head' },
-    h('p', { class: 'pp-pub' }, markHolder, source.publication.title),
+    source.alone ? null : h('p', { class: 'pp-pub' }, markHolder, source.publication.title),
     h('h1', { class: 'pp-title' }, source.edition.title),
     h('p', { class: 'pp-verdict', 'data-part': 'verdict' }, icon('check'), h('span', {}, 'Signature valid'), h('span', { 'aria-hidden': 'true' }, '·'), h('span', { class: 'pp-fingerprint' }, shortFingerprint(source.edition.publisherId))),
     testChip,

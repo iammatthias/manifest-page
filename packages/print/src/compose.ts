@@ -48,6 +48,8 @@ export type EditionSource = {
   binding: SourceBinding;
   edition: EditionRecord;
   publication: PublicationRecord;
+  /** An issue without a publication (DESIGN 34.8): the paper names the issue alone, with no number. */
+  alone?: boolean;
   document: DocumentRecord;
   assets: readonly AssetRecord[];
 };
@@ -302,10 +304,10 @@ export async function composeEdition(source: EditionSource, recipeInput: unknown
     },
     placement: (id) => placements.get(id) ?? DEFAULT_PLACEMENT,
     furniture: {
-      publicationTitle: publication.title,
+      publicationTitle: source.alone ? null : publication.title,
       editionTitle: edition.title,
       // What a reader of the paper sees: the entry's number, the publisher's fingerprint and the entry's own short code.
-      colophon: [publication.title, `No. ${edition.sequence}`, `Fingerprint ${shortFingerprint(edition.publisherId)}`, `Issue ${shortFingerprint(binding.editionHash)}`, 'manifest.page'],
+      colophon: [...(source.alone ? [edition.title] : [publication.title, `No. ${edition.sequence}`]), `Fingerprint ${shortFingerprint(edition.publisherId)}`, `Issue ${shortFingerprint(binding.editionHash)}`, 'manifest.page'],
     },
     shaper,
     tick: ticker.tick,

@@ -1,6 +1,7 @@
 /** The bridge from the reader's check to print (MP-PRT-001): only editions whose every record passed. */
 import type { EditionSource } from '@manifest/print';
 import type { PublicationRecord } from '@manifest/protocol';
+import { standsAlone } from '@manifest/reader/standalone';
 import { heldEdition, type Opened } from '@manifest/reader/verify';
 
 /**
@@ -13,6 +14,7 @@ export function editionSources(opened: Opened): EditionSource[] {
     const held = heldEdition(opened, editionHash);
     if (!held) return [];
     const { edition, document, assets } = held;
-    return [{ binding: { snapshotHash: opened.stateHash, editionHash, documentHash: edition.documentHash }, edition, publication: held.publication as unknown as PublicationRecord, document, assets }];
+    const size = opened.publications.find((entry) => entry.publicationId === edition.publicationId)?.editions;
+    return [{ binding: { snapshotHash: opened.stateHash, editionHash, documentHash: edition.documentHash }, edition, publication: held.publication as unknown as PublicationRecord, alone: standsAlone(size, held.publication.title, edition.title), document, assets }];
   });
 }
