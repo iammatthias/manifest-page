@@ -32,7 +32,7 @@ export const MAX_BODY_BYTES = 1_500_000;
 export const MAX_CIPHERTEXT_BYTES = 1_100_000;
 export const WRAPPED_KEY_BYTES = 44;
 export const MAX_PROOF_BYTES = 4_096;
-/** One items page: at most this many rows, or this many ciphertext bytes, whichever comes first; always at least one row. */
+/** One items page: at most this many rows, or this many bytes of JSON, whichever comes first; always at least one row. */
 export const ITEMS_PAGE_ROWS = 50;
 export const ITEMS_PAGE_BYTES = 1_000_000;
 /** Quota per publisher: live issue rows and their ciphertext bytes (34.13). */
@@ -42,8 +42,12 @@ export const QUOTA_BYTES = 200_000_000;
 export const NONCE_SECONDS = 300;
 /** How long past its expiry a spent nonce is remembered (34.16 item 5). */
 export const SPENT_NONCE_SECONDS = 3_600;
-/** A nonce token's form: 24 bytes and a 32-byte HMAC. */
-const NONCE_TOKEN = /^[A-Za-z0-9_-]{32}\.[A-Za-z0-9_-]{43}$/;
+/** A nonce token's form: 24 bytes and a 32-byte HMAC, each as the Worker itself encodes it. */
+function isNonceToken(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const [payload = '', mac = '', extra] = value.split('.');
+  return extra === undefined && decodes(payload, 24) && decodes(mac, 32);
+}
 /** Keys one grant may enrol. An authority epoch holds few; this only bounds the request. */
 export const MAX_GRANT_KEYS = 16;
 
@@ -106,7 +110,7 @@ export function parseChallenge(text: string, environment: Environment): Challeng
   if (!exactly(value, ['purpose', 'v', 'environment', 'publisher', 'keyId', 'nonce', 'op'])) return null;
   const op = parseOp(value['op']);
   if (value['purpose'] !== 'short-write' || value['v'] !== 1 || value['environment'] !== environment || !op) return null;
-  if (!isDigest(value['publisher']) || !isDigest(value['keyId']) || typeof value['nonce'] !== 'string' || !NONCE_TOKEN.test(value['nonce'])) return null;
+  if (!isDigest(value['publisher']) || !isDigest(value['keyId']) || !isNonceToken(value['nonce'])) return null;
   return { purpose: 'short-write', v: 1, environment, publisher: value['publisher'], keyId: value['keyId'], nonce: value['nonce'], op };
 }
 

@@ -94,7 +94,7 @@ describe('slugs (34.1)', () => {
 
 describe('listing proofs: the reader checks the whole assertion and both digests (34.13, 34.14 item 1)', () => {
   const profile = { origin: 'https://studio.manifest.page', rpId: 'studio.manifest.page', environment: ENVIRONMENT };
-  const NONCE_TOKEN = `${'n'.repeat(32)}.${'m'.repeat(43)}`;
+  const NONCE_TOKEN = `${'n'.repeat(32)}.${'m'.repeat(42)}k`;
   const locator = anyId();
 
   async function listed(who: Signer, publisher: string, slug = randomSlug(), kind: 'list-issue' | 'put-issue' = 'list-issue') {
@@ -165,7 +165,9 @@ describe('listing proofs: the reader checks the whole assertion and both digests
     const { item, proof } = await listed(who, publisher);
     const genuine = JSON.parse(proof.challenge) as Record<string, unknown>;
     const { nonce: _, ...bare } = genuine;
-    for (const changed of [{ ...genuine, environment: 'staging' }, bare, { ...genuine, nonce: 'n' }, { ...genuine, note: 'x' }]) {
+    // The same bytes as NONCE_TOKEN, in an encoding no Worker writes: the last character has an unused bit set.
+    const loose = { ...genuine, nonce: `${NONCE_TOKEN.slice(0, -1)}l` };
+    for (const changed of [{ ...genuine, environment: 'staging' }, bare, loose, { ...genuine, nonce: 'n' }, { ...genuine, note: 'x' }]) {
       const challenge = challengeJson(changed as never);
       expect([changed, await verifyListing({ challenge, ...(await who.assert(challenge)) }, item, child(publisher, [who]), profile)]).toEqual([changed, false]);
     }
