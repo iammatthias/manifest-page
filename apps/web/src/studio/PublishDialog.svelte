@@ -255,8 +255,6 @@
     const { projectId } = author;
     try {
       const { draft: stored } = await author.call('draft.read', { projectId, draftId: draft.id });
-      if (mine !== ticket) return;
-      if (stored.publicationId !== opened.publication.publicationId) return chooseAgain(opened);
       const prepared = await prepareEdition(stored.revision, outputFormat);
       if (mine !== ticket) return;
       if (prepared.state === 'blocked') {

@@ -38,8 +38,8 @@ export function parseListingProof(value: unknown): ListingProof | null {
 /**
  * Whether a listing proof shows that the child's own publisher listed exactly these bytes under this
  * locator: the challenge is one this environment's Worker builds, and lists this slug, locator and
- * both digests; its publisher is the child link's; its key is active in the child's final epoch, the one its head proof's key is
- * active in (34.14 item 2); and that key signed it on the environment's Studio.
+ * both digests; its publisher is the child link's; its key is active in the child's final epoch, the
+ * one its head proof's key is active in (34.14 item 2); and that key signed it on the environment's Studio.
  */
 export async function verifyListing(
   proof: ListingProof,
