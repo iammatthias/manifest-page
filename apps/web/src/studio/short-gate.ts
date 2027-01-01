@@ -21,14 +21,19 @@ export function shortLinks(store: StudioStore, projectId: string): Promise<Short
   return known;
 }
 
+/** Whether the Worker's list names this publisher. Asking sends nothing about it. */
+export async function isInvited(publisher: string): Promise<boolean> {
+  const list = await fetch('/s/api/invited');
+  if (!list.ok) throw new Error('unavailable');
+  const { invited } = (await list.json()) as { invited: string[] };
+  return invited.includes(await invitedTag(publisher));
+}
+
 async function open(store: StudioStore, projectId: string): Promise<ShortUi | null> {
   const project = await store.project(projectId as LocalId).load();
   const publisher = project.kind === 'ok' ? project.value?.publisher?.publisherId : undefined;
   if (!publisher) throw new Error('no publisher');
-  const list = await fetch('/s/api/invited');
-  if (!list.ok) throw new Error('unavailable');
-  const { invited } = (await list.json()) as { invited: string[] };
-  if (!invited.includes(await invitedTag(publisher))) return null;
+  if (!(await isInvited(publisher))) return null;
   const response = await fetch('/s/api/nonce', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ publisher }) });
   if (response.status === 403) return null;
   if (!response.ok) throw new Error('unavailable');

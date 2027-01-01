@@ -2,8 +2,7 @@
   // Who may make short links (DESIGN 34.2, 34.6, 34.13). The grant list shows after `admin-read`.
   // A grant enrols the keys of an issue link this page verifies itself; revoke stops new writes;
   // "Remove their short links" tombstones everything the publisher shortened. Each is one passkey prompt.
-  import { untrack } from 'svelte';
-  import type { LocalId, StudioStore } from '@manifest/adapters-browser';
+  import type { StudioStore } from '@manifest/adapters-browser';
   import { iconMarkup, showId } from '@manifest/brand';
   import { inspectLink } from '@manifest/protocol/v2';
   import { ShortError, adminRead, grant, purge, revoke, warm } from '../../short/client';
@@ -12,12 +11,11 @@
   import { failureText } from '../short/words';
   import { whenText } from '../shelf';
 
-  let { store, projectId }: { store: StudioStore; projectId: string } = $props();
+  /** `admin`: this tab's publisher, which `SHORT_LINK_ADMINS` names. */
+  let { store, projectId, admin }: { store: StudioStore; projectId: string; admin: string } = $props();
 
   type Checked = { publisher: string; epoch: number; createdAt: string; keys: ShortKey[] };
   const page = shortPage();
-  /** This tab's account, which the Worker accepts only if `SHORT_LINK_ADMINS` names it. */
-  let admin = $state('');
   let grants = $state.raw<GrantRow[] | null>(null);
   let link = $state('');
   let checked = $state.raw<Checked | null>(null);
@@ -26,21 +24,7 @@
   let done = $state('');
 
   /** The next tap's nonce. A failure waits for that tap, which asks again and says what went wrong. */
-  const ready = async (publisher: string) => void (await shortDeps(store, projectId, page).then((deps) => warm(deps, publisher)).catch(() => {}));
-
-  $effect(() =>
-    untrack(
-      () =>
-        void store
-          .project(projectId as LocalId)
-          .load()
-          .then(async (project) => {
-            const publisher = (project.kind === 'ok' && project.value?.publisher?.publisherId) || '';
-            if (publisher) await ready(publisher);
-            admin = publisher;
-          }),
-    ),
-  );
+  const ready = () => shortDeps(store, projectId, page).then((deps) => warm(deps, admin)).catch(() => {});
 
   /** An identifier in a list of facts: the shared control, which the term beside it labels. */
   const id = (label: string, value: string) => (host: HTMLElement) => showId(host, { label, value });
@@ -60,7 +44,7 @@
       // The list is stale: show it again, with a new prompt.
       if (code === 'generation' || code === 'changed') grants = null;
     }
-    void ready(admin);
+    void ready();
     busy = false;
   }
 
@@ -69,13 +53,22 @@
       grants = await adminRead(await shortDeps(store, projectId, page), admin);
     });
 
+  /** The link in the field changed, or is checked again: what an earlier check finds is no longer about it. */
+  let checking = 0;
+  const forget = () => {
+    checking++;
+    checked = null;
+  };
+
   async function check(event: SubmitEvent) {
     event.preventDefault();
-    checked = null;
+    forget();
+    const mine = checking;
     problem = done = '';
     const url = link.trim();
     if (!url.startsWith(`${page.readerOrigin}/read#`)) return void (problem = "Paste an issue's full link.");
     const inspection = await inspectLink({ form: 'url', url }, { profile: page, readerOrigin: page.readerOrigin, now: Date.now() });
+    if (mine !== checking) return;
     if (inspection.status === 'expired') return void (problem = 'This link has expired.');
     if (inspection.status === 'rejected') return void (problem = 'This link does not verify.');
     const { publisher, authority } = inspection.verified;
@@ -118,12 +111,12 @@
   {#if done}<p class="mp-notice" data-tone="success" role="status">{@html iconMarkup('check')}<span>{done}</span></p>{/if}
 
   {#if !grants}
-    <p><button type="button" class="mp-button mp-button-primary" disabled={busy || !admin} onclick={show} data-part="admin-show">{@html iconMarkup('passkey')}Show grants</button></p>
+    <p><button type="button" class="mp-button mp-button-primary" disabled={busy} onclick={show} data-part="admin-show">{@html iconMarkup('passkey')}Show grants</button></p>
   {:else}
     <form class="mp-field" onsubmit={check} novalidate>
       <label class="mp-label" for="mp-admin-link">Issue link</label>
       <div class="mp-inline-form">
-        <input class="mp-input" id="mp-admin-link" type="url" autocomplete="off" spellcheck="false" bind:value={link} oninput={() => (checked = null)} data-part="admin-link" />
+        <input class="mp-input" id="mp-admin-link" type="url" autocomplete="off" spellcheck="false" bind:value={link} oninput={forget} data-part="admin-link" />
         <button type="submit" class="mp-button" disabled={busy || !link.trim()} data-part="admin-check">Check link</button>
       </div>
     </form>
