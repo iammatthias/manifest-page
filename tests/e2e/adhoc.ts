@@ -306,7 +306,7 @@ try {
     await shoot(two.tab, 'second-device');
     await pointerClick(two.tab, q(share));
     await two.tab.until(`${q(share)} && !${q(share)}.hasAttribute('data-sign') && ${homeReady}`, 'the head signed', 30_000);
-    check(true, 'Copy link signed it');
+    check(!(await two.tab.evaluate<boolean>(`!!${q(signs)}`)), 'once Copy link has signed, nothing is left to name');
   } else {
     await shoot(two.tab, 'second-device');
     console.log('     its head arrived proven: no prompt to name');

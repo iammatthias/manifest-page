@@ -34,6 +34,7 @@ describe('mayRequestImage', () => {
 
 const CDP_PORT = 9393;
 
+if (!process.env['CHROME_PATH']) console.warn('SKIPPED: image-host against Chromium (set CHROME_PATH)');
 describe.skipIf(!process.env['CHROME_PATH'])('imageHostScope in Chromium', () => {
   let tab: Tab;
 

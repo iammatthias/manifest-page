@@ -8,6 +8,7 @@ const CDP_PORT = 9391;
 const enabled = Boolean(process.env['CHROME_PATH']);
 const outcome = (result: ReturnType<typeof checkLink>) => (result.ok ? `ok ${result.target.kind}` : `refused ${result.reason}`);
 
+if (!enabled) console.warn('SKIPPED: checkLink against Chromium (set CHROME_PATH)');
 describe.skipIf(!enabled)('checkLink in Chromium', () => {
   let tab: Tab;
   const hrefs = [...FIXED.map(([href]) => href), ...generatedHrefs()];

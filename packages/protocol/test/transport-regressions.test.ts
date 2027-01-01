@@ -82,6 +82,7 @@ describe('the gzip reader agrees with zlib', () => {
 });
 
 const node = Bun.which('node');
+if (node === null) console.warn('SKIPPED: transport checks under Node (no `node` on PATH)');
 
 describe.skipIf(node === null)('under Node', () => {
   test('trailing data and a second member are rejected, and the corpus verifies', async () => {
