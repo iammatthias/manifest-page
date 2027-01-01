@@ -1,0 +1,16 @@
+---
+import ReaderPage from '../../reader/ReaderPage.astro';
+import { originFor, rpIdFor } from '../../surfaces';
+
+const { profile, url } = Astro.locals;
+// A short link's key is in its fragment, which never reaches the server: this page is the same for every slug.
+---
+
+<ReaderPage title="A short link on manifest.page" description="Your browser opens the short link and checks the publisher's signature.">
+  <div data-short data-reader data-reader-state="verifying" data-studio-origin={originFor('studio', url, profile)} data-rp-id={rpIdFor(url, profile)}></div>
+  <noscript>
+    <p class="mr-noscript">This page needs JavaScript.</p>
+  </noscript>
+</ReaderPage>
+
+<script src="../../reader/short.ts"></script>

@@ -110,3 +110,13 @@ export function openedLink(verified: VerifiedLink, pack: string | null): Opened 
     pack,
   };
 }
+
+/**
+ * The verified link behind a URL under this package's content policy, or null for anything short of
+ * `verified`. The /s/ list page runs it for each listed issue; nothing of a link reaches the page
+ * unless it returns one.
+ */
+export async function verifiedLinkOf(url: string, options: Pick<RunOptions, 'profile' | 'now' | 'signal'>): Promise<VerifiedLink | null> {
+  const inspection = await inspectLink(toTransport({ kind: 'url', url }), { profile: options.profile, now: options.now, contentPolicy: linkPolicy(new Map()), signal: options.signal });
+  return inspection.status === 'verified' ? inspection.verified : null;
+}
