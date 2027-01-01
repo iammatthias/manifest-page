@@ -11,6 +11,7 @@ import Verifier from '@manifest/reader/worker?worker';
 import { decryptIssue, listSecretsOf, unwrapKey } from '../short/crypto';
 import { parseListingProof, verifyListing } from '../short/proof';
 import { isFragmentKey, isSlug, type ListItem } from '../short/shape';
+import { Listing, type Entry } from './short-listing';
 
 showPress(document);
 
@@ -108,40 +109,6 @@ async function recheck(handle: ReaderHandle, source: ReaderSource) {
 }
 
 // ---- A list ----
-
-interface Entry {
-  slug: string;
-  href: string;
-  hash: string;
-  sequence: number;
-  title: string;
-  publicationTitle: string;
-  expiresAt: string | null;
-}
-
-/** State across pages (34.13): one entry per edition; two entries that claim one sequence with different hashes both go, wherever they were. */
-class Listing {
-  readonly entries = new Map<string, Entry>();
-  private readonly bySequence = new Map<number, string>();
-  private readonly conflicted = new Set<number>();
-
-  add(entry: Entry) {
-    if (this.conflicted.has(entry.sequence) || this.entries.has(entry.hash)) return;
-    const claimed = this.bySequence.get(entry.sequence);
-    if (claimed !== undefined && claimed !== entry.hash) {
-      this.conflicted.add(entry.sequence);
-      this.entries.delete(claimed);
-      return;
-    }
-    this.bySequence.set(entry.sequence, entry.hash);
-    this.entries.set(entry.hash, entry);
-  }
-
-  /** The entries still within their signed expiry and grace, by sequence. */
-  live(now = Date.now()): Entry[] {
-    return [...this.entries.values()].filter((entry) => entry.expiresAt === null || now <= Date.parse(entry.expiresAt) + EXPIRY_ALLOWANCE_SECONDS * 1000).sort((a, b) => a.sequence - b.sequence);
-  }
-}
 
 /** One listed issue: unwrapped with the list key, decrypted, verified, bound to this list by HKDF and by its own publisher's listing proof. */
 async function checkItem(item: ListItem, listKey: Uint8Array, signal: AbortSignal): Promise<Entry | null> {

@@ -1,0 +1,36 @@
+// The entries of a short-link list as the reader collects them across items pages (DESIGN 34.5, 34.13).
+import { EXPIRY_ALLOWANCE_SECONDS } from '@manifest/protocol/v2';
+
+export interface Entry {
+  slug: string;
+  href: string;
+  hash: string;
+  sequence: number;
+  title: string;
+  publicationTitle: string;
+  expiresAt: string | null;
+}
+
+/** State across pages (34.13): one entry per edition; two entries that claim one sequence with different hashes both go, wherever they were. */
+export class Listing {
+  readonly entries = new Map<string, Entry>();
+  private readonly bySequence = new Map<number, string>();
+  private readonly conflicted = new Set<number>();
+
+  add(entry: Entry) {
+    if (this.conflicted.has(entry.sequence) || this.entries.has(entry.hash)) return;
+    const claimed = this.bySequence.get(entry.sequence);
+    if (claimed !== undefined && claimed !== entry.hash) {
+      this.conflicted.add(entry.sequence);
+      this.entries.delete(claimed);
+      return;
+    }
+    this.bySequence.set(entry.sequence, entry.hash);
+    this.entries.set(entry.hash, entry);
+  }
+
+  /** The entries still within their signed expiry and grace, by sequence. */
+  live(now = Date.now()): Entry[] {
+    return [...this.entries.values()].filter((entry) => entry.expiresAt === null || now <= Date.parse(entry.expiresAt) + EXPIRY_ALLOWANCE_SECONDS * 1000).sort((a, b) => a.sequence - b.sequence);
+  }
+}
