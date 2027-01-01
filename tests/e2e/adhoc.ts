@@ -10,8 +10,10 @@ import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { launch, type Tab } from './cdp';
+import { syntheticLargeBlob, syntheticValues, putSyntheticValues } from './large-blob';
 import { openLink, publicationName, editionTitle } from './reader';
-import { byText, check, choosePublication, closePublish, newDraft, newPublication, openStudio, pointerClick, pressPublish, publish, publishTo, q, textOf, withPasskey, writeDraft } from './studio';
+import { syntheticPrf } from './synthetic-prf';
+import { byText, check, choosePublication, closePublish, enter, newDraft, newPublication, openGate, openStudio, pointerClick, pressPublish, publish, publishTo, q, textOf, withPasskey, writeDraft } from './studio';
 
 const SHOTS = process.env['SHOTS'] ?? join(tmpdir(), 'adhoc-shots');
 mkdirSync(SHOTS, { recursive: true });
@@ -46,6 +48,17 @@ async function browser(port: number) {
   await tab.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await withPasskey(tab);
   return tab;
+}
+
+/** A device whose passkey and its value can be carried to another (home.ts): SYNTHETIC large blob and PRF, test-only. */
+async function device(port: number) {
+  const tab = await launch(port);
+  tabs.push(tab);
+  await tab.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  const { authenticatorId } = await withPasskey(tab);
+  await syntheticPrf(tab);
+  await syntheticLargeBlob(tab);
+  return { tab, authenticatorId };
 }
 
 try {
@@ -110,6 +123,14 @@ try {
   listed = await groups(tab);
   check([...listed.zines].sort().join() === 'A Postcard,Shore Notes' && listed.alone.join() === 'A Postcard', `a publication may take the single issue's title (${JSON.stringify(listed)})`);
 
+  console.log('== Its settings are reachable while it holds its issue');
+  await pointerClick(tab, q('[data-part="publication"][data-alone] [data-part="edition-more"]'));
+  await pointerClick(tab, q('[data-part="publication"][data-alone] [data-part="settings"]'));
+  await tab.until(`${q(SETTINGS)}?.open`, 'its settings');
+  check((await tab.evaluate<string>(`${q(`${SETTINGS} [data-part="name"]`)}.value`)) === 'A Postcard', 'the row\'s menu opens its publication\'s settings');
+  await openStudio(tab, '/');
+  await tab.until(homeReady, 'home');
+
   console.log('== Deleting the issue closes nothing');
   await pointerClick(tab, q('[data-part="publication"][data-alone] [data-part="edition-more"]'));
   await pointerClick(tab, q('[data-part="publication"][data-alone] [data-part="edition-delete"]'));
@@ -146,6 +167,40 @@ try {
   await closePublish(other);
   await openLink(other, only);
   check((await editionTitle(other)) === 'Only this' && (await publicationName(other)) === '', '"No publication" publishes it on its own');
+
+  console.log('== On another device, which has no mark');
+  const one = await device(9897);
+  await openStudio(one.tab, '/', { publication: 'Harbour' });
+  await writeDraft(one.tab, { title: 'By hand', body: 'Carried by the passkey.' });
+  await pressPublish(one.tab);
+  await choosePublication(one.tab, 'No publication');
+  await one.tab.until(`${ready} && !${q(`${PUBLISH} .mp-pub-name`)}`, 'the review without a publication', 20_000);
+  await publish(one.tab);
+  await closePublish(one.tab);
+  const two = await device(9898);
+  const { credentials } = await one.tab.send('WebAuthn.getCredentials', { authenticatorId: one.authenticatorId });
+  for (const credential of credentials) await two.tab.send('WebAuthn.addCredential', { authenticatorId: two.authenticatorId, credential });
+  await openGate(two.tab, '/');
+  await putSyntheticValues(two.tab, await syntheticValues(one.tab));
+  await openGate(two.tab, '/');
+  await enter(two.tab, { signIn: true });
+  await two.tab.until(homeReady, 'home on the second device', 20_000);
+  listed = await groups(two.tab);
+  check(listed.alone.join() === 'By hand' && !listed.zines.includes('By hand'), `the signed records list it apart there (${JSON.stringify(listed)})`);
+  const share = '[data-part="publication"][data-alone] [data-part="copy-link"]';
+  await two.tab.until(`${q(share)} && !${q(share)}.disabled`, 'Copy link', 20_000);
+  if (await two.tab.evaluate<boolean>(`${q(share)}.hasAttribute('data-sign')`)) {
+    const signs = '[data-part="publication"][data-alone] [data-part="signs"]';
+    await two.tab.until(q(signs), 'the line naming what Copy link signs', 20_000);
+    check(await two.tab.evaluate<boolean>(`${q(signs)}.checkVisibility() && ${q(signs)}.textContent.includes('By hand')`), 'what the first tap signs is named on screen');
+    await shoot(two.tab, 'second-device');
+    await pointerClick(two.tab, q(share));
+    await two.tab.until(`${q(share)} && !${q(share)}.hasAttribute('data-sign') && ${homeReady}`, 'the head signed', 30_000);
+    check(true, 'Copy link signed it');
+  } else {
+    await shoot(two.tab, 'second-device');
+    console.log('     its head arrived proven: no prompt to name');
+  }
 
   for (const each of tabs) check(each.problems.length === 0, `no page error (${each.problems.join(' | ')})`);
   console.log(`PASS adhoc journey; screenshots in ${SHOTS}`);

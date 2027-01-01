@@ -842,8 +842,9 @@
       {@const republished = forks.get(publicationId) ?? []}
       <section class="mp-shelf-group" aria-labelledby={headingId} data-part="publication" data-alone={alone ? '' : undefined} data-size={log?.size ?? editions.length} data-signed={log ? String(log.signed) : undefined}>
         {#if alone && editions.length > 0}
-          <!-- Its one row says the title; the heading keeps the group named. -->
-          <h3 class="mp-visually-hidden" id={headingId}><span class="mp-pub-name">{title}</span></h3>
+          <!-- Its one row says the title and holds the settings; the heading keeps the group named. No
+               `mp-pub-name`: a prompt that signs it then names it on its own visible line (Covers). -->
+          <h3 class="mp-visually-hidden" id={headingId}>{title}</h3>
         {:else}
           <div class="mp-list-item">
             {#if alone}
@@ -888,6 +889,7 @@
                 signing={signingOf(item, edition)}
                 notSigned={markedRow(log, edition.number)}
                 {alone}
+                onSettings={alone && publication ? (opener) => onSettings(publication, settingsContext(item), opener) : undefined}
                 alsoDeletes={alsoDeletes(item, edition.number)}
                 onWarm={() => void linkFor(source, edition.editionId)}
                 onCopy={() => copy(source, edition.editionId)}

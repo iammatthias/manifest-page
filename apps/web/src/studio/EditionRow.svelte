@@ -30,6 +30,8 @@
     notSigned: boolean;
     /** An issue without a publication has no number to go by: its title names it. */
     alone?: boolean;
+    /** The settings of the publication an issue without one is in, which has no heading of its own to hold them. */
+    onSettings?: ((opener: HTMLElement) => void) | undefined;
     /** What deleting it drops with it, said in the confirm: the entries after it no signature here covers (DESIGN 29.3 item 6). */
     alsoDeletes: string | null;
     onCopy: () => void;
@@ -51,7 +53,7 @@
     onWarm: () => void;
   }
 
-  let { edition, justPublished, link, canWriteFrom, signing, notSigned, alone = false, alsoDeletes, deletion, onCopy, onDownload, onWriteFrom, onAsk, onDismiss, onDelete, onWarm }: Props = $props();
+  let { edition, justPublished, link, canWriteFrom, signing, notSigned, alone = false, onSettings, alsoDeletes, deletion, onCopy, onDownload, onWriteFrom, onAsk, onDismiss, onDelete, onWarm }: Props = $props();
 
   let dialog = $state<HTMLDialogElement>();
   let phase = $state<'asking' | 'deleting' | { failed: string }>('asking');
@@ -131,7 +133,11 @@
         {#if shareable || toSign}<hr class="mp-menu-separator" />{/if}
         <button type="button" class="mp-menu-item" role="menuitem" data-part="write-from" onclick={onWriteFrom}>{@html iconMarkup('write')}Write a new issue from this</button>
       {/if}
-      {#if shareable || toSign || canWriteFrom}<hr class="mp-menu-separator" />{/if}
+      {#if onSettings}
+        {#if shareable || toSign || canWriteFrom}<hr class="mp-menu-separator" />{/if}
+        <button type="button" class="mp-menu-item" role="menuitem" data-part="settings" onclick={() => button && onSettings(button)}>{@html iconMarkup('settings')}Settings</button>
+      {/if}
+      {#if shareable || toSign || canWriteFrom || onSettings}<hr class="mp-menu-separator" />{/if}
       <button type="button" class="mp-menu-item" role="menuitem" data-part="issue-id" aria-label="Copy Issue ID" {@attach (element) => showId(element, { label: 'Issue ID', value: edition.editionId })}></button>
       <button type="button" class="mp-menu-item" role="menuitem" data-tone="danger" data-part="edition-delete" onclick={ask}>{@html iconMarkup('trash')}Delete</button>
     </div>

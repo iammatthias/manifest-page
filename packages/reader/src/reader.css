@@ -375,9 +375,9 @@
   gap: max(var(--s1), min(var(--mr-corner) * 999, var(--mp-space-3)));
 }
 
-/* Letter opens with its date flush right: where the menu reaches the column, the date starts under it. */
+/* Letter opens with its date flush right, as broadsheet does with no masthead: where the menu reaches the column, the date starts under it. */
 @media screen {
-  .mr-sheet[data-layout='letter'] .mp-pub-head {
+  .mr-sheet:is([data-layout='letter'], [data-layout='broadsheet']:not(:has(.mp-pub-masthead))) .mp-pub-head {
     padding-top: min(var(--mr-corner) * 999, max(0px, var(--mp-inset) + var(--mp-target) + var(--mp-space-2) - clamp(var(--s5), 7cqw, var(--s8))));
   }
 }
