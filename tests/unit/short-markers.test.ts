@@ -34,7 +34,7 @@ test('no link text, issue key, list key or seed reaches a request, a response or
   const issue = (n: number) => ({ publisher: writer.publisher, link: `${READER}/read#v=2&p=${marker}${n}`, publicationId: anyId(), editionId: anyId(), expiresAt: null, linkKeys: [writer.signer.key.keyId] });
   // Each state of the tables is read while its rows are live: an ended row no longer holds what it held.
   const rows: string[] = [];
-  const store: LinkStore = { keep: () => {}, drop: () => {} };
+  const store: LinkStore = { keep: () => {}, drop: () => {}, has: () => false };
   const listed = await shorten(asWriter, { ...issue(1), list: { ...list, generation: on.generation } }, store);
   rows.push(await dumpTables(d1.db));
   const unlisted = await shorten(asWriter, { ...issue(2), list: null }, store);
