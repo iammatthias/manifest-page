@@ -1,0 +1,52 @@
+---
+/*
+ * /admin on the Studio host (DESIGN 34.6): who may make short links. The shell says nothing about
+ * anyone; the grant list is drawn only after the admin's passkey signs `admin-read`. Not indexed.
+ */
+import '@fontsource-variable/fraunces/opsz.css';
+import '@manifest/brand/kit.css';
+import '../../../../../packages/brand/src/studio.css';
+import '@manifest/brand/shell.css';
+import { SHELL } from '@manifest/brand';
+import Head from '../../components/Head.astro';
+import Mark from '../../components/Mark.astro';
+import { originFor, rpIdFor } from '../../surfaces';
+
+const { profile, url } = Astro.locals;
+---
+
+<!doctype html>
+<html lang="en" data-surface="studio">
+  <head>
+    <Head title="Short link admin · manifest.page" description="Who may make short links." kind="app" canonicalPath="/admin" />
+  </head>
+  <body class="mp-app">
+    <div class={SHELL.page}>
+      <header class={SHELL.header}>
+        <div class={SHELL.inner}>
+          <div class={SHELL.start}>
+            <a class="mp-lockup" href={originFor('reader', url, profile) + '/'} aria-label="manifest.page">
+              <Mark size={24} />
+              <span class="mp-wordmark" translate="no">manifest<span>.page</span><span class="mp-surface">Studio</span></span>
+            </a>
+          </div>
+          <div class={SHELL.end}><nav class="mp-shell-nav"><a href="/">Studio</a></nav></div>
+        </div>
+      </header>
+      <main
+        class="mp-page"
+        data-admin
+        data-origin={originFor('studio', url, profile)}
+        data-rp-id={rpIdFor(url, profile)}
+        data-reader-origin={originFor('reader', url, profile)}
+        data-environment={profile.environment}
+      >
+        <h1 class="mp-page-title">Short link admin</h1>
+        <div data-admin-body></div>
+      </main>
+    </div>
+    <script>
+      import '../../studio/admin/page';
+    </script>
+  </body>
+</html>
