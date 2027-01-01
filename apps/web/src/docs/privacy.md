@@ -45,7 +45,13 @@ For each short link the server keeps:
 - your publisher ID, and the public keys your account was granted
 - when it was made, and the day the issue's link expires, if it does
 
-**Lists of issues.** A publication's list has its own short link, and its key comes from the publication's secret seed, which Studio never sends. For each listed issue the server also keeps the issue's key, encrypted under the list's key, and a signed proof that you listed it. Anyone who has the list's short link can open every issue on it, and stays able to for as long as it is listed. Turning the list off removes it and its entries.
+When a short link expires or is removed, the server deletes the encrypted link. It keeps the three words, your publisher ID, when the link was made and ended, and the day it expired, if it did. It keeps these for good, so that nobody can use the same words again.
+
+**Lists of issues.** A publication's list has its own short link, and its key comes from the publication's secret seed, which Studio never sends. Every full issue link holds that seed. So anyone who has a full link to any issue of the publication can find the list and open every issue on it, and so can anyone who has the list's short link.
+
+For each listed issue the server also keeps the issue's key, encrypted under the list's key, a signed proof that you listed it, and a code that is the same for every issue on the list. So the server can tell which listed issues belong together.
+
+Taking an issue off the list, or turning the list off, removes the entries from the server. It cannot take back a key or a copy that someone already has.
 
 A key that opens an issue exists in only three places: the short link itself, this browser's storage on the device that made it, and, for a listed issue, the list's entry, which only the list's key opens.
 
@@ -53,7 +59,7 @@ A publication imported from a file keeps the seed it came with. Whoever made tha
 
 **What else the server learns.** It sees when you make, list and remove short links, how big each encrypted link is, and which short links a browser opens. Anyone can ask the server whether a publisher ID may make short links. Cloudflare keeps earlier copies of the database for 7 or 30 days, including publisher IDs, public keys and encrypted links.
 
-Removing a short link stops that short link only. The full link still works, and so does any other short link for the same issue. The server stops serving a short link a few minutes after its issue expires, and deletes expired ones every day.
+Removing a short link stops that short link only. The full link still works, and so does any other short link for the same issue. A few minutes after an issue expires, its short link shows only the day it expired. The server deletes the encrypted links of expired ones every day.
 
 Cloudflare limits how often a browser can use short links. Its limits are approximate and counted separately in each of its locations.
 
