@@ -407,6 +407,16 @@ describe('purge (34.14 items 3 and 5)', () => {
     expect((await d1.db.prepare('SELECT COUNT(*) AS n FROM short_member WHERE publisher = ?').bind(victim.publisher).first<{ n: number }>())!.n).toBe(0);
     expect((await c.call('POST', 'studio', '/s/api/nonce', { publisher: victim.publisher })).status).toBe(403);
   });
+
+  test('after revoke and purge, an admin can grant keys from an older epoch again (34.13)', async () => {
+    const grantee = { publisher: anyId(), signer: await signer() };
+    const grantAt = (epoch: number, expectedGeneration: number) => c.write(admin, { kind: 'grant', publisher: grantee.publisher, keys: [grantee.signer.key], epoch, expectedGeneration });
+    expect((await grantAt(2, 0)).status).toBe(200);
+    expect((await c.write(admin, { kind: 'revoke', publisher: grantee.publisher, expectedGeneration: 1 })).status).toBe(200);
+    expect((await grantAt(1, 2)).body).toEqual({ error: 'epoch' });
+    expect((await c.write(admin, { kind: 'purge', publisher: grantee.publisher, expectedGeneration: 2 })).status).toBe(200);
+    expect((await grantAt(1, 3)).status).toBe(200);
+  });
 });
 
 describe('expiry (34.7)', () => {

@@ -449,6 +449,7 @@ async function planOp(db: D1Database, signed: Signed): Promise<Plan> {
       };
     }
     case 'purge': {
+      // The epoch floor goes too: after a purge an admin may grant keys from an older link (34.13).
       const grant = await grantOf(db, op.publisher);
       if ((grant?.generation ?? 0) !== op.expectedGeneration) stop('generation');
       const p = { T: op.publisher, E: op.expectedGeneration, N };
@@ -456,7 +457,7 @@ async function planOp(db: D1Database, signed: Signed): Promise<Plan> {
         statements: [
           guard('COALESCE((SELECT generation FROM short_grant WHERE publisher = ?T), 0) = ?E', p),
           run(`INSERT INTO short_grant (publisher, generation, epoch, revoked, granted_by, granted_at, revoked_at) VALUES (?T, ?E + 1, 0, 1, NULL, NULL, ?N)
-            ON CONFLICT (publisher) DO UPDATE SET generation = short_grant.generation + 1, revoked = 1, revoked_at = COALESCE(short_grant.revoked_at, excluded.revoked_at)`, p),
+            ON CONFLICT (publisher) DO UPDATE SET generation = short_grant.generation + 1, epoch = 0, revoked = 1, revoked_at = COALESCE(short_grant.revoked_at, excluded.revoked_at)`, p),
           run('DELETE FROM short_member WHERE publisher = ?T', p),
           run(`UPDATE short SET ${TOMBSTONE} WHERE publisher = ?T AND deleted_at IS NULL`, p),
           // Every list of the publisher goes off with its generation moved on (34.14 item 3).
