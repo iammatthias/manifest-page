@@ -1114,39 +1114,102 @@
 
 /*
  * The strip and the card draw the mark's square at the one arch size of a screen (--mp-mark, 24px)
- * whatever their text size: --mk is the ink, 83% of the square. A preset's sample draws no mark.
+ * whatever their text size: --mk is the ink, 83% of the square.
  */
-.mp-pub:is([data-size='strip'], [data-size='card']:not([data-mini])) .mp-pub-masthead .mp-mark {
+.mp-pub:is([data-size='strip'], [data-size='card']) .mp-pub-masthead .mp-mark {
   --mk: calc(var(--mp-mark, 24px) * 0.83);
 }
 
-/* ---- Mini: a small sample of a look, as in the look chooser. The card at a smaller size ---- */
+/* ---- Index: a publication's public list of issues. Its name is the title; an issue is its number and date over its title ---- */
 
-/* It sits 8px inside its choice, so its corner is the choice's less that gap. */
-.mp-pub[data-size='card'][data-mini] {
-  --f: calc(0.75rem * var(--pub-scale, 1));
-  border-radius: calc(var(--mp-radius-box, 12px) - var(--mp-space-2, 8px));
-  --pub-top: var(--s4);
-  --pub-bottom: var(--s3);
+.mp-pub-index {
+  display: grid;
+  gap: var(--s5);
+  margin: var(--s6) 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.mp-pub[data-size='card'][data-mini] .mp-pub-body {
-  max-height: 4.5em;
+.mp-pub-index a {
+  display: block;
+  min-height: var(--mp-target);
+  color: inherit;
+  text-align: var(--pub-align);
+  text-decoration: none;
 }
 
-/* A small page is about a hundred pixels wide: its side margin is half the sheet's smallest, so the column keeps some width. */
-.mp-pub[data-size='card'][data-mini] .mp-pub-page {
-  --g: 0.5rem;
+.mp-pub-index-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: var(--pub-align);
+  gap: 0 0.75em;
+  color: var(--pub-muted);
+  font-size: 0.8125em;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Its title keeps each layout's proportion at a size that fits: two lines at most, and a long word is cut, not broken. */
-.mp-pub[data-size='card'][data-mini] .mp-pub-title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  font-size: calc(1.3em * var(--ts, 1));
-  overflow-wrap: normal;
+.mp-pub-index-number {
+  color: var(--pub-accent);
+  font-weight: 600;
+}
+
+/* The layouts keep their head. A cover is lower, so the first issues are on the first screen; a broadsheet's name is its nameplate. */
+.mp-pub[data-index] {
+  --pub-cover: calc(var(--f) * 14);
+}
+
+.mp-pub[data-index][data-layout='cover'] .mp-pub-title {
+  margin-top: auto;
+}
+
+.mp-pub[data-index][data-layout='broadsheet'] .mp-pub-head {
+  padding-bottom: var(--s4);
+  border-bottom: 3px solid var(--pub-accent);
+  text-align: center;
+}
+
+.mp-pub[data-index][data-layout='broadsheet'] .mp-pub-head :is(.mp-pub-title, .mp-pub-description) {
+  text-align: center;
+}
+
+@container (min-width: 48em) {
+  .mp-pub[data-layout='margin'] .mp-pub-index a {
+    display: grid;
+    grid-template-columns: calc(var(--f) * 9) minmax(0, 1fr);
+    column-gap: var(--s6);
+    align-items: baseline;
+  }
+
+  .mp-pub[data-layout='margin'] .mp-pub-index-line {
+    justify-content: flex-end;
+    text-align: right;
+  }
+}
+
+.mp-pub-index-title {
+  font-family: var(--pub-head);
+  font-size: 1.25em;
+  font-weight: var(--pub-title-weight);
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  text-decoration: underline transparent 1px;
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  .mp-pub-index a:hover .mp-pub-index-title {
+    text-decoration-color: currentColor;
+  }
+}
+
+.mp-pub-index + [role='status'] {
+  margin-top: var(--s5);
+  color: var(--pub-muted);
+}
+
+.mp-pub[data-index] .mp-pub-footer {
+  padding-top: var(--s5);
 }
 
 /* ---- Viewer preferences win over the publication's look ---- */

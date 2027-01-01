@@ -118,6 +118,8 @@ One identity passkey signs every publication and stores the list of publications
 
 ### 6. Settings (per publication, from home)
 
+Three views, one at a time, under the publication's name (owner, 2027-01-01: "this modal needs to be rethought"): **Details** (name, description, when new issues expire, the Publication ID, "Delete publication"), **Look**, and **Short link** for an account that may make one. The title and the buttons stay in sight and only the view scrolls. In Look the live page stays over the presets and the fields. Short link changes at once with its own prompt, so it has no "Save" unless another view holds a change.
+
 Name (refused if another publication has it), description, expiry default, look (the same chooser as screen 3), and, once an entry is published, "Applies to new entries.". For a published publication "Save" reads the passkey first, then "Sign" signs the new settings. "Delete publication" (screen 5). The identity's passkeys are in the account menu's Passkeys dialog: the list, "Add a passkey" (four prompts, each its own button named for its step; the last writes the stored list to the new passkey so it signs in on its own), "Remove" on each but the last, and under a list of one the quiet hint "Add a second passkey as a spare.".
 
 ## Reader

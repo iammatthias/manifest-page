@@ -370,7 +370,7 @@ try {
       await size(tab, width);
       await Bun.sleep(300);
       const m = await tab.evaluate<{ sw: number; cw: number; overflowX: string; preview: number; vh: number; fieldsTop: number }>(`(() => { const p = ${q(c.presets)}; const r = ${q(`${START} .mp-look-preview`)}.getBoundingClientRect(); return { sw: p.scrollWidth, cw: p.clientWidth, overflowX: getComputedStyle(p).overflowX, preview: Math.round(r.height), vh: innerHeight, fieldsTop: Math.round(${q(c.fields)}.getBoundingClientRect().top - ${q(START)}.getBoundingClientRect().top + ${q(START)}.scrollTop) }; })()`);
-      check(m.sw > m.cw && m.overflowX === 'auto', `presets scroll sideways at ${width}px`, { selector: c.presets, measured: m, expected: 'scrollWidth > clientWidth, overflow-x auto' });
+      check(m.sw <= m.cw, `all ten presets are in sight at ${width}px, with no sideways scroll`, { selector: c.presets, measured: m, expected: 'scrollWidth <= clientWidth' });
       note(`at ${width}px the preview is ${m.preview} px tall in a ${m.vh} px window; the Layout field starts ${m.fieldsTop} px down the dialog`);
     }
     await size(tab, 1280);

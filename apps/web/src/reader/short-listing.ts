@@ -1,7 +1,7 @@
 // The entries of a short-link list as the reader collects them across items pages (DESIGN 34.5, 34.13),
 // and as Studio does, so both agree on what the list shows (34.19 item 5).
 import { encodeBase64Url } from '@manifest/protocol';
-import { EXPIRY_ALLOWANCE_SECONDS } from '@manifest/protocol/v2';
+import { EXPIRY_ALLOWANCE_SECONDS, type PublicationRecord2 } from '@manifest/protocol/v2';
 import type { OpenedItem } from '../short/item';
 
 export interface Entry {
@@ -10,7 +10,9 @@ export interface Entry {
   hash: string;
   sequence: number;
   title: string;
-  publicationTitle: string;
+  createdAt: string;
+  /** The publication as this issue was published: its name and look. */
+  publication: PublicationRecord2;
   expiresAt: string | null;
 }
 
@@ -22,7 +24,8 @@ export function entryOf(slug: string, { issueKey, verified }: OpenedItem): Entry
     hash: entry.hash,
     sequence: entry.sequence,
     title: entry.edition.title,
-    publicationTitle: (entry.publication as { title: string }).title,
+    createdAt: entry.edition.createdAt,
+    publication: entry.publication,
     expiresAt: verified.expiresAt,
   };
 }

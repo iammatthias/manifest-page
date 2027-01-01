@@ -34,7 +34,7 @@ export type SheetParts = {
   details: DetailsHooks;
 };
 
-type Face = { publicationId: Digest; name: string | null; showMark: boolean };
+export type Face = { publicationId: Digest; name: string | null; showMark: boolean };
 
 /** The publication's mark as the page's link home: the page has no site header to carry one. */
 function homeMark(doc: Document, publicationId: Digest, home: string) {
@@ -42,7 +42,7 @@ function homeMark(doc: Document, publicationId: Digest, home: string) {
 }
 
 /** The mark and the name, as plain text. A publication with no name shows its mark alone, and with no mark either there is no masthead. */
-function masthead(doc: Document, { publicationId, name, showMark }: Face, home: string) {
+export function masthead(doc: Document, { publicationId, name, showMark }: Face, home: string) {
   const h = builder(doc);
   if (name === null && !showMark) return null;
   return h('div', { class: 'mp-pub-masthead mr-masthead' }, showMark ? homeMark(doc, publicationId, home) : null, name === null ? null : h('p', { class: 'mp-pub-name' }, name));

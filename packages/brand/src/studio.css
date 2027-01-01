@@ -700,13 +700,12 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
 
 /*
  * ---------- panel: a flat panel of the sunken ground under a group ----------
- * Every list and the preset row (README, "Surfaces"). The tint groups what is on it, with no line and
+ * Every list (README, "Surfaces"). The tint groups what is on it, with no line and
  * no shadow; a plate on it is a plate. Its transparent border is the panel's edge in forced colors, where
  * the tint is not drawn.
  */
 
-.mp-list,
-.mp-look-presets {
+.mp-list {
   border: 1px solid transparent;
   border-radius: var(--mp-radius-box);
   background: var(--mp-sunken);
@@ -942,44 +941,62 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
 }
 
 /*
- * ---------- the look chooser: the preset row, the live page and the fields ----------
- * The ten presets are one panel, a row that scrolls sideways at every width so the preview, the presets
- * and the fields are on screen together; each choice stands on the panel in its colour. The row's label
- * sits above the panel, where its choices' text starts, as every group's label does.
+ * ---------- the look chooser: the live page, the presets and the fields ----------
+ * The live page is the one picture of the look. A preset is its ground, its type and its accent: a
+ * swatch and a name, all ten in sight at once. Each choice stands on the sheet, with no panel under them.
  */
-.mp-look {
-  position: relative;
-}
-
 .mp-look-presets {
-  display: flex;
-  gap: var(--mp-space-3);
-  margin-top: var(--mp-space-5);
-  /* Its choices start 12px inside its edge, its transparent border included, where its label starts. */
-  padding: calc(var(--mp-space-3) - 1px);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-}
-
-.mp-look-presets > legend {
-  position: absolute;
-  top: 0;
-  left: var(--mp-space-3);
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
 }
 
 .mp-look-presets > .mp-choice {
-  flex: 0 0 7.5rem;
-  scroll-snap-align: start;
+  padding: var(--mp-space-1) var(--mp-space-1) var(--mp-space-2);
+  font-size: var(--mp-text-caption);
+  text-align: center;
 }
 
-/* Every small page is the same height, whatever its layout, so the names under them stand on one line. */
-.mp-look-presets .mp-pub {
-  height: 8.5rem;
+.mp-look-presets .mp-choice-label {
+  display: block;
 }
 
-.mp-look-preview {
-  max-width: 30rem;
+.mp-look-presets .mp-choice-label > .mp-icon {
+  position: absolute;
+  top: var(--mp-space-2);
+  right: var(--mp-space-2);
+}
+
+.mp-look-swatch.mp-pub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  height: 3rem;
+  border-radius: calc(var(--mp-radius-box) - var(--mp-space-1));
+  font-family: var(--pub-head);
+  font-size: 1.25rem;
+  font-weight: var(--pub-title-weight);
+}
+
+.mp-look-swatch::after {
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: var(--pub-mark);
+  content: '';
+}
+
+/* One height whatever the layout, so the presets and the fields never move under a choice. */
+.mp-look-preview > .mp-pub {
+  height: 12rem;
+}
+
+/* In a sheet it stays over the presets and the fields, so every choice is seen as it is made. */
+.mp-dialog-body .mp-look-preview {
+  position: sticky;
+  z-index: 1;
+  top: calc(-1 * var(--mp-space-1));
+  padding-block: var(--mp-space-1) var(--mp-space-3);
+  background: var(--mp-raised);
 }
 
 .mp-look-fields {
@@ -1028,8 +1045,7 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   .mp-pill-note,
   .mp-popover,
   .mp-pub-notes,
-  .mp-list,
-  .mp-look-presets {
+  .mp-list {
     border-color: CanvasText;
   }
 

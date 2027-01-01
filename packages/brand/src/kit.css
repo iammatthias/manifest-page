@@ -632,6 +632,62 @@ html[data-settling~='dock'] .mp-pill-dock {
 }
 
 /*
+ * A sheet's title, its views and its actions stay in sight and its body scrolls between them, in a form
+ * or not. The body reaches the sheet's sides, so its scrollbar and its fields' rings have room. In a
+ * window too low for that (a phone on its side) the whole sheet scrolls.
+ */
+@media (min-height: 26rem) {
+  .mp-dialog[open]:not([data-size]):has(> .mp-dialog-body, > form > .mp-dialog-body),
+  .mp-dialog:not([data-size]) > form:has(> .mp-dialog-body) {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.mp-dialog:not([data-size]) > form:has(> .mp-dialog-body) {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.mp-dialog:not([data-size]) :is(.mp-dialog-title, .mp-dialog-actions, .mp-dialog-views) {
+  flex: none;
+}
+
+.mp-dialog:not([data-size]) .mp-dialog-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin-inline: calc(-1 * var(--mp-space-5));
+  padding: var(--mp-space-1) var(--mp-space-5);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+/* A sheet of several views keeps one height, so choosing a view moves nothing but the view. */
+.mp-dialog[data-views] {
+  height: 41rem;
+}
+
+.mp-dialog[data-views] .mp-dialog-body {
+  flex: 1 1 auto;
+}
+
+.mp-dialog-views {
+  align-self: flex-start;
+  max-width: 100%;
+  margin-block: var(--mp-space-2) var(--mp-space-4);
+}
+
+.mp-dialog-view:not([hidden]) {
+  display: grid;
+  gap: var(--mp-space-4);
+}
+
+.mp-dialog-view > * {
+  min-width: 0;
+  margin: 0;
+}
+
+/*
  * A sheet ends at its last line, at every width. The room under a body is for the actions after it; a
  * status line that says nothing takes no room; and a text action that ends a sheet gives the part of
  * its target that hangs below its words to the sheet's padding.

@@ -3,7 +3,7 @@
 import { expect, test } from 'bun:test';
 import { Listing, type Entry } from '../../apps/web/src/reader/short-listing';
 
-const entry = (sequence: number, hash: string, more: Partial<Entry> = {}): Entry => ({ slug: `s-${hash}`, href: `/s/${hash}`, hash, sequence, title: `No. ${sequence}`, publicationTitle: 'Field Notes', expiresAt: null, ...more });
+const entry = (sequence: number, hash: string, more: Partial<Entry> = {}): Entry => ({ slug: `s-${hash}`, href: `/s/${hash}`, hash, sequence, title: `No. ${sequence}`, createdAt: '2026-12-31T00:00:00Z', publication: {} as Entry['publication'], expiresAt: null, ...more });
 const shown = (listing: Listing, now?: number) => listing.live(now).map((e) => [e.sequence, e.hash]);
 
 test('two short links for one edition show as one entry', () => {

@@ -113,6 +113,10 @@ const row = (title: string) => `[...document.querySelectorAll('[data-part="editi
 const DIALOG = '[data-part="short-dialog"]';
 const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
 const SWITCH = '[data-part="short-list-switch"]';
+const VIEW = `${SETTINGS} [data-part="view-link"]`;
+/** An issue on the list's public page, and how a test reads it: "No. 2 · Title". */
+const ISSUE = '.mp-pub-index a';
+const issuesShown = `[...document.querySelectorAll('${ISSUE}')].map((a) => a.querySelector('.mp-pub-index-number').textContent + ' · ' + a.querySelector('.mp-pub-index-title').textContent)`;
 
 /** Publishes an issue and returns its full link, as home holds it for "Open". */
 async function publishIssue(tab: Tab, title: string, first = false): Promise<string> {
@@ -162,7 +166,7 @@ const shortUrlIn = (tab: Tab, scope: string) => tab.evaluate<string>(`${q(`${sco
 async function press(tab: Tab, selector: string, settled: string, what: string, alerts = 'dialog[open] [role="alert"]') {
   await tab.until(`${q(selector)} && !${q(selector)}.disabled`, selector, 15_000);
   await pointerClick(tab, q(selector));
-  await tab.until(`(${settled}) || ${q(alerts)}`, what, 20_000);
+  await tab.until(`(${settled}) || ${q(alerts)}`, what, 20_000).catch(async (error) => (await tab.screenshot(join(OUT, 'short-failed.png')), Promise.reject(error)));
   const problem = await textOf(tab, alerts);
   if (problem) throw new Error(`FAIL ${what}: ${problem}`);
 }
@@ -178,11 +182,14 @@ async function make(tab: Tab, title: string): Promise<string> {
 
 async function openSettings(tab: Tab) {
   await pointerClick(tab, q('[data-part="settings"]'));
+  await tab.until(`${q(SETTINGS)}?.open && ${q(VIEW)}`, 'the "Short link" view', 20_000);
+  await still(tab);
+  await pointerClick(tab, q(VIEW));
   await tab.until(`${q(`${SETTINGS} ${SWITCH}`)} && !${q(`${SETTINGS} ${SWITCH}`)}.disabled`, '"List of issues"', 20_000);
   await still(tab);
 }
 async function closeSettings(tab: Tab) {
-  await pointerClick(tab, byText(SETTINGS, 'Cancel'));
+  await pointerClick(tab, q(`${SETTINGS} .mp-dialog-close`));
   await tab.until(`!${q(SETTINGS)}.open`, 'the settings to close');
 }
 
@@ -192,14 +199,14 @@ async function reads(tab: Tab, url: string): Promise<{ issue: string; list: stri
   await tab.until(`location.href === 'about:blank'`, 'about:blank');
   await tab.send('Page.navigate', { url });
   await tab.until(
-    `['verified','rejected','content-rejected','render-failed','expired'].includes(${q('.mr-reader')}?.dataset.readerState) || (${q('.mr-site-title')} && !${q('.mr-site [role="status"]')} && ${q('.mr-site-title')}.textContent !== 'Checking')`,
+    `['verified','rejected','content-rejected','render-failed','expired'].includes(${q('.mr-reader')}?.dataset.readerState) || ${q('.mr-site-title')} || (${q('.mp-pub-index')} && !${q('.mp-pub-index + [role="status"]')})`,
     'the short link to settle',
     20_000,
   );
   const state = await R.readerState(tab);
   return {
     issue: state === 'verified' ? await R.editionTitle(tab) : '',
-    list: await tab.evaluate<string[]>(`[...document.querySelectorAll('.mr-site li a')].map((a) => a.textContent.trim())`),
+    list: await tab.evaluate<string[]>(issuesShown),
     line: state ? '' : await textOf(tab, '.mr-site-title'),
   };
 }
@@ -463,7 +470,13 @@ try {
     check(JSON.stringify(rows) === JSON.stringify(walks.slice(0, n).reverse()), `the list's page shows ${n}: ${rows.join(' | ')}`);
   };
   await listsFirst(5);
-  await shots(reader, 'list-page-all', [390, 1280]);
+  await shots(reader, 'list-page-all');
+  const face = await reader.evaluate<{ name: string; mark: boolean; dates: number; site: boolean; home: string; title: string }>(`({ name: ${q('h1.mp-pub-title')}?.textContent, mark: !!${q('.mp-pub-home .mp-mark')}, dates: document.querySelectorAll('.mp-pub-index time').length, site: ${q('.mp-shell-header')}.getBoundingClientRect().height > 0, home: ${q('.mp-pub-footer a')}?.textContent, title: document.title })`);
+  check(face.name === 'Field Notes' && face.title === 'Field Notes' && face.mark && face.dates === 5 && !face.site, `the list is the publication's own page, with its mark, dates and no site header (${JSON.stringify(face)})`);
+  for (const layout of ['folio', 'broadsheet', 'margin', 'cover', 'chapbook', 'card', 'letter']) {
+    await reader.evaluate(`${q('.mp-pub')}.dataset.layout = ${JSON.stringify(layout)}`);
+    await shots(reader, `list-layout-${layout}`);
+  }
   check((await reads(reader, fifth)).issue === 'Fifth walk', 'the short link that was there before still opens its issue');
   await openShort(admin.tab, 'Fourth walk');
   await admin.tab.until(`document.querySelectorAll('${DIALOG} [data-part="short-link"][data-listed]').length === 1`, 'an issue added with the others to have a listed short link of its own', 20_000);
@@ -542,7 +555,7 @@ try {
     };
   })()` });
   await writer.tab.send('Page.navigate', { url: again });
-  await writer.tab.until(`${q('.mr-site li a')}?.textContent.includes('Low tide')`, 'the first page of the list', 20_000);
+  await writer.tab.until(`${q(ISSUE)}?.textContent.includes('Low tide')`, 'the first page of the list', 20_000);
   await writer.tab.until(`${q('.mr-site-title')}?.textContent === ${JSON.stringify(FAILED)}`, 'the list to fail at its second page', 10_000);
   check((await reads(reader, tide)).issue === 'Low tide', 'before it expires, its short link opens it');
   await Bun.sleep(Math.max(0, lapses + 1_000 - Date.now()));
@@ -615,7 +628,7 @@ try {
   await pointerClick(admin.tab, `${row('A Postcard')}.querySelector('[data-part="settings"]')`);
   await admin.tab.until(`${q(SETTINGS)}?.open && ${q(`${SETTINGS} [data-part="publication-id"]`)}`, 'its settings', 20_000);
   await Bun.sleep(2000);
-  check(!(await admin.tab.evaluate<boolean>(`!!${q(SWITCH)}`)), 'its settings have no "List of issues"');
+  check(!(await admin.tab.evaluate<boolean>(`!!${q(SWITCH)} || !!${q(VIEW)}`)), 'its settings have no "Short link" view');
   await closeSettings(admin.tab);
   await reads(reader, tide);
   check((await notice()) === shortNotice, 'after later writes collected it, the short link still shows that notice');

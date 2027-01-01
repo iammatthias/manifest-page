@@ -7,7 +7,7 @@
 import { showPress } from '@manifest/brand';
 import { decodeBase64Url } from '@manifest/protocol';
 import { EXPIRY_ALLOWANCE_SECONDS } from '@manifest/protocol/v2';
-import { localPreferences, mountReader, verifiedLinkOf, type ReaderHandle, type ReaderSource } from '@manifest/reader';
+import { localPreferences, mountReader, showPublication, verifiedLinkOf, type ReaderHandle, type ReaderSource } from '@manifest/reader';
 import { expiredLine } from '@manifest/reader/verify';
 import Verifier from '@manifest/reader/worker?worker';
 import { decryptIssue } from '../short/crypto';
@@ -133,10 +133,22 @@ async function recheck(handle: ReaderHandle, source: ReaderSource) {
 function renderList(listing: Listing, progress: 'loading' | 'done' | 'cut') {
   const entries = listing.live();
   if (entries.length === 0 && progress !== 'loading') return void (progress === 'cut' ? siteView(NOT_LOADED) : listing.served > 0 && listing.entries.size === 0 ? failed() : siteView(NONE_LISTED));
-  const title = entries[0]?.publicationTitle ?? 'Checking';
-  const rows = entries.map((entry) => h('li', {}, h('a', { class: 'mp-list-row', href: entry.href }, h('span', { class: 'mp-list-title mp-list-title-whole' }, `No. ${entry.sequence} · ${entry.title || 'Untitled'}`))));
-  const heading = siteView(title, ...(rows.length ? [h('ul', { class: 'mp-list' }, ...rows.reverse())] : []), ...(progress === 'done' ? [] : [h('p', { role: 'status' }, progress === 'loading' ? 'Checking' : 'The rest of this list did not load.')]));
-  heading.removeAttribute('tabindex');
+  const newest = entries.at(-1);
+  // Nothing has been checked yet: "Checking" stays.
+  if (!newest) return;
+  reader?.destroy();
+  reader = null;
+  root.removeAttribute('data-reader-state');
+  // The page is the publication's own, as its newest issue has it (flow.md section 7).
+  root.setAttribute('data-reader-look', 'publication');
+  const name = showPublication(root, {
+    publication: newest.publication,
+    issues: entries.toReversed(),
+    home: `${location.origin}/`,
+    preferencesStore: localPreferences(storage()),
+    ...(progress === 'done' ? {} : { status: progress === 'loading' ? 'Checking' : 'The rest of this list did not load.' }),
+  });
+  document.title = name;
   const soonest = entries.map((entry) => entry.expiresAt).filter((at): at is string => at !== null).sort()[0];
   if (soonest) atExpiry(soonest, () => renderList(listing, progress));
 }

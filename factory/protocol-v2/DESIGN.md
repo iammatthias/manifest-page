@@ -5577,3 +5577,8 @@ While the list is on, its setting offers **Add all N issues**, the ones of this 
 8. **Limits and schema.** No table or column changes: staging holds rows already. The JSON parameter stays under D1's 2 MB for a string: ciphertexts within the 1.5 MB body, and the shared challenge and assertion bound once, not repeated 50 times in it. To be proved on staging with a full batch, since local D1 does not enforce every limit.
 9. **Strictness.** `leaf` has exactly its members; every path hash decodes strictly to 32 bytes; `index` is below `size`; the path's length is the one `size` and `index` fix. In the batch, existing links are matched by count against the number asked for, not by `EXISTS`.
 10. Publishing adds nothing to the list by itself. A new issue is counted by the same button, or joins when its short link is made.
+
+### 34.20 The list's page is the publication's (owner, 2027-01-01: "the list view is a bit garbage")
+
+1. The page behind a list's short link is the publication's own, as its newest listed issue signed it: its mark, name, description, colours, type and layout. Its issues follow, newest first, each with its number, date, expiry if it has one, and title. Nothing of manifest.page is on it but the footer line. The site's header and footer stay on the views that are the site's: a failure, an empty list, an expired link.
+2. Every value drawn comes from an issue that passed the checks of 34.13.

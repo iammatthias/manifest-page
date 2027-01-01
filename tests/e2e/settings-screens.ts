@@ -49,8 +49,22 @@ try {
   await pointerClick(tab, q('[data-part="publication"] [data-part="settings"]'));
   await tab.until(`${q(SETTINGS)}.open && ${saveStep} && !${saveStep}.disabled`, 'settings with its read prepared', 20_000);
   await shots(tab, 'settings-save');
-  // Its actions row, which the form's length puts below the fold.
-  await shots(tab, 'settings-save-actions', `${saveStep}.scrollIntoView({ block: 'end' })`);
+  // The title, the views and the actions stay in sight in every view, and the sheet keeps its height.
+  const at = () => tab.evaluate<number[]>(`[${q(SETTINGS)}.getBoundingClientRect().height, ${q('#mp-settings-title')}.getBoundingClientRect().top, ${saveStep}.getBoundingClientRect().bottom, innerHeight].map(Math.round)`);
+  const details = await at();
+  await pointerClick(tab, q(`${SETTINGS} .mp-dialog-views input[value="look"]`));
+  await tab.evaluate(`${q(`${SETTINGS} .mp-look-fields`)}.scrollIntoView({ block: 'end' })`);
+  const look = await at();
+  check(look.join() === details.join() && details[1]! > 0 && details[2]! <= details[3]!, `choosing Look and scrolling it moves neither the title nor Save (${details.join()} and ${look.join()})`);
+  await tab.evaluate(`${q(`${SETTINGS} .mp-dialog-body`)}.scrollTo(0, 0)`);
+  await shots(tab, 'settings-look');
+  await shots(tab, 'settings-look-fields', `${q(`${SETTINGS} .mp-look-fields`)}.scrollIntoView({ block: 'end' })`);
+  // A name that is refused is shown where it can be mended.
+  await tab.evaluate(`(() => { const f = ${q(`${SETTINGS} [data-part="name"]`)}; f.value = ''; f.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await pointerClick(tab, saveStep);
+  await tab.until(`document.activeElement === ${q(`${SETTINGS} [data-part="name"]`)}`, 'an empty name to bring its field back from Look');
+  await shots(tab, 'settings-name-problem');
+  await tab.evaluate(`(() => { const f = ${q(`${SETTINGS} [data-part="name"]`)}; f.value = 'A fairly long publication name'; f.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   // The delete confirm, its button prepared.
   await pointerClick(tab, q('[data-part="delete-publication"]'));
   const confirmDelete = q('[data-part="delete-publication-confirm"]');

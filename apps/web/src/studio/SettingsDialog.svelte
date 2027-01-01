@@ -78,6 +78,10 @@
   let sample = $state.raw<{ title: string; nodes: readonly InertNode[] | null }>({ title: '', nodes: null });
   /** What the form shows: every setting, or the look alone. */
   let showing = $state<'all' | 'look'>('all');
+  /** The settings' views. Each stays in the page while another shows, so what was typed or read in it is kept. */
+  let view = $state<'details' | 'look' | 'link'>('details');
+  /** Whether this account may list the publication under a short link; its view is offered then. */
+  let listed = $state(false);
   let saving = $state(false);
   let problem = $state('');
   /** The read "Save" makes for a published publication, prepared when the dialog opens. */
@@ -165,9 +169,11 @@
       .then(async (ui) => {
         if (!ui || (await standaloneIds(author, store)).apart.has(publicationId) || gone) return;
         stop = ui.mountList(element, author, publicationId);
+        listed = true;
       });
     return () => {
       gone = true;
+      listed = false;
       stop?.();
     };
   };
@@ -177,6 +183,7 @@
     release();
     opens++;
     showing = show;
+    view = show === 'look' ? 'look' : 'details';
     publication = target;
     context = about;
     name = target.title;
@@ -224,6 +231,10 @@
    * would sign all of it (fix review 3, R3-1). Home marks it and names it; its settings open there.
    */
   const unsignedLook = $derived(showing === 'look' && context.unproven);
+  const editing = $derived(!signing && !unsignedLook);
+  const views = $derived(showing === 'all' && !signing && !deleting);
+  /** The list changes at once, each with a prompt of its own, so its view has nothing to save. What was changed in another view still has. */
+  const savable = $derived(view !== 'link' || (publication !== null && changesOver(publication, publication).changed));
 
   /** The fields the person changed, laid over `current`: a field left alone keeps what `current` holds. */
   function changesOver(current: CurrentLocalPublication, opened: CurrentLocalPublication) {
@@ -242,8 +253,10 @@
   }
 
   /** A refusal under its field, tied to it, with focus back on the field. */
-  function fieldProblem(field: HTMLInputElement, message: string) {
+  async function fieldProblem(field: HTMLInputElement, message: string) {
     problem = '';
+    view = 'details';
+    await tick();
     setFieldError(field, message).dataset.part = 'name-problem';
   }
 
@@ -254,12 +267,12 @@
     if (!opened || saving) return;
     if (signing) return void sign(signing);
     if (!name.trim()) {
-      if (nameField) fieldProblem(nameField, 'Enter a name.');
+      if (nameField) void fieldProblem(nameField, 'Enter a name.');
       return;
     }
     if (!changesOver(opened, opened).changed) return void dialog?.close();
     if (name.trim() !== opened.title && (await nameTaken(author, name, opened.publicationId, await standaloneIds(author, store).then((found) => found.apart, () => markedStandalone(author.projectId))).catch(() => false))) {
-      if (nameField) fieldProblem(nameField, 'You already have a publication with this name.');
+      if (nameField) void fieldProblem(nameField, 'You already have a publication with this name.');
       return;
     }
     const answered = context.published && reading ? read(reading) : null;
@@ -446,11 +459,12 @@
       });
   }
 
+  const EXPIRES = 'New issues expire';
   const entries = (count: number) => (count === 1 ? '1 issue' : `${count} issues`);
-  const FIELD = { title: 'Name', description: 'Description', branding: 'Look', expiry: 'Expires' } as const;
+  const FIELD = { title: 'Name', description: 'Description', branding: 'Look', expiry: EXPIRES } as const;
 </script>
 
-<dialog class="mp-dialog" aria-labelledby="mp-settings-title" bind:this={dialog} onclose={closed}>
+<dialog class="mp-dialog" data-views={views ? '' : undefined} aria-labelledby="mp-settings-title" bind:this={dialog} onclose={closed}>
   <button type="button" class="mp-icon-button mp-dialog-close" aria-label="Close" data-tip="Close" disabled={closing} onclick={() => dialog?.close()}>{@html iconMarkup('close')}</button>
   {#if deleting && publication}
     <h2 class="mp-dialog-title" id="mp-settings-title">Delete “{publication.title}”?</h2>
@@ -467,40 +481,50 @@
   {:else}
     <form onsubmit={save} novalidate>
       <h2 class="mp-dialog-title" id="mp-settings-title" bind:this={titleElement}>{publication?.title ?? 'Publication'}</h2>
+      {#if views}
+        <div class="mp-segmented mp-dialog-views" role="radiogroup" aria-label="Settings">
+          <label><input type="radio" name="{fieldId}-view" value="details" bind:group={view} />Details</label>
+          <label><input type="radio" name="{fieldId}-view" value="look" bind:group={view} />Look</label>
+          {#if listed}<label><input type="radio" name="{fieldId}-view" value="link" bind:group={view} data-part="view-link" />Short link</label>{/if}
+        </div>
+      {/if}
       <div class="mp-dialog-body">
-        {#if unsignedLook}
-        <p class="mp-notice" data-part="look-not-signed">{NOT_SIGNED_HERE}. Change the look from home.</p>
-        {:else if !signing}
+        {#if unsignedLook}<p class="mp-notice" data-part="look-not-signed">{NOT_SIGNED_HERE}. Change the look from home.</p>{/if}
+        {#if editing}
         {#if context.notSigned.length > 0}<p class="mp-notice" data-part="not-signed-settings">{NOT_SIGNED_HERE}: {context.notSigned.map((member) => FIELD[member]).join(', ')}</p>{/if}
-        {#if showing === 'all'}
-        <div class="mp-field">
-          <label class="mp-label" for="{fieldId}-name">Name</label>
-          <input class="mp-input" id="{fieldId}-name" bind:this={nameField} bind:value={name} maxlength="160" oninput={(event) => clearFieldError(event.currentTarget)} {@attach (element) => applyFieldKind(element, 'name')} data-part="name" />
-        </div>
-        <div class="mp-field">
-          <label class="mp-label" for="{fieldId}-description">Description</label>
-          <textarea class="mp-input" id="{fieldId}-description" rows="2" maxlength="1024" bind:value={description} {@attach (element) => { applyFieldKind(element, 'sentence'); element.setAttribute('enterkeyhint', 'enter'); }} data-part="description"></textarea>
-        </div>
-        <ExpiryField value={expiry} onChange={(next) => (expiry = next)} />
-        {/if}
-        <LookChooser {look} name={name.trim() || (publication?.title ?? '')} title={sample.title} nodes={sample.nodes} markSeed={publication?.branding.publisherMark ? publicationSeed(publication.publicationId) : null} number={context.size + 1} onChange={(next) => (look = next)} />
-        {#if context.published}<p class="mp-hint">Applies to new issues.</p>{/if}
-        {#if showing === 'all' && context.published && publication}{#key opens}<div data-part="short-list" {@attach shortList}></div>{/key}{/if}
-        {/if}
-        {#if publication && !signing && showing === 'all'}
-          {@const id = publication.publicationId}
+        {#if showing === 'all' && publication}
+        {@const id = publication.publicationId}
+        <div class="mp-dialog-view" hidden={view !== 'details'}>
+          <div class="mp-field">
+            <label class="mp-label" for="{fieldId}-name">Name</label>
+            <input class="mp-input" id="{fieldId}-name" bind:this={nameField} bind:value={name} maxlength="160" oninput={(event) => clearFieldError(event.currentTarget)} {@attach (element) => applyFieldKind(element, 'name')} data-part="name" />
+          </div>
+          <div class="mp-field">
+            <label class="mp-label" for="{fieldId}-description">Description</label>
+            <textarea class="mp-input" id="{fieldId}-description" rows="2" maxlength="1024" bind:value={description} {@attach (element) => { applyFieldKind(element, 'sentence'); element.setAttribute('enterkeyhint', 'enter'); }} data-part="description"></textarea>
+          </div>
+          <ExpiryField label={EXPIRES} value={expiry} onChange={(next) => (expiry = next)} />
           <div data-part="publication-id" {@attach (element) => showId(element, { label: 'Publication ID', value: id })}></div>
+          <p>
+            <button type="button" class="mp-button mp-button-text mp-button-danger" bind:this={deleteTrigger} onclick={askDelete} data-part="delete-publication">Delete publication</button>
+          </p>
+        </div>
+        {/if}
+        <div class="mp-dialog-view" hidden={view !== 'look'}>
+          <LookChooser {look} name={name.trim() || (publication?.title ?? '')} title={sample.title} nodes={sample.nodes} markSeed={publication?.branding.publisherMark ? publicationSeed(publication.publicationId) : null} number={context.size + 1} onChange={(next) => (look = next)} />
+          {#if context.published}<p class="mp-hint">Applies to new issues.</p>{/if}
+        </div>
+        {#if showing === 'all' && context.published && publication}
+        <div class="mp-dialog-view" hidden={view !== 'link'}>
+          {#key opens}<div data-part="short-list" {@attach shortList}></div>{/key}
+        </div>
+        {/if}
         {/if}
         <Covers ceremony={slotCeremony(signing)} named={() => titleElement} block />
         {#if acting}<p class="mp-hint" role="status" data-part="act-status">{acting}</p>{/if}
         {#if withdrawnLine || problem}<p class="mp-notice" data-tone="error" role="alert">{@html iconMarkup('warning')}<span>{withdrawnLine || problem}</span></p>{/if}
-        {#if !signing && showing === 'all'}
-        <p>
-          <button type="button" class="mp-button mp-button-text mp-button-danger" bind:this={deleteTrigger} onclick={askDelete} data-part="delete-publication">Delete publication</button>
-        </p>
-        {/if}
       </div>
-      <div class="mp-dialog-actions">
+      {#if savable}<div class="mp-dialog-actions">
         <button type="button" class="mp-button" onclick={() => dialog?.close()}>{unsignedLook ? 'Close' : 'Cancel'}</button>
         {#if unsignedLook}
           <!-- Nothing to save or sign here. -->
@@ -510,7 +534,7 @@
         {:else}
           <button type="submit" class="mp-button mp-button-primary" disabled={saving || (context.published && !reading)} data-part="settings-save">{#if context.published}{@html iconMarkup('passkey')}{/if}Save</button>
         {/if}
-      </div>
+      </div>{/if}
     </form>
   {/if}
 </dialog>

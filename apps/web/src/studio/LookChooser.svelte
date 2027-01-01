@@ -1,12 +1,12 @@
 <script lang="ts">
-  // Choosing a publication's look: presets as small pages, the writer's own draft as a live page,
+  // Choosing a publication's look: the writer's own draft as a live page, presets as swatches,
   // then layout, type, a free accent and the ground. The ground is worked out from the accent
   // (the Tint rule in @manifest/content) until the writer picks a named ground or a colour of their
   // own. Used when starting a publication and in settings.
   //
   // While a colour is dragged, only the preview's CSS colours follow, once a frame, and its pictures
   // wait; the choice is handed on (and pictures drawn again) when the drag rests.
-  import { applyPublicationColours, iconMarkup } from '@manifest/brand';
+  import { applyPublicationColours, applyPublicationLook, iconMarkup } from '@manifest/brand';
   import { deriveGround, groundFromColour, isGroundName, PALETTE_ORDER, PRESETS, resolveLook, type Accent, type GroundName, type Scheme } from '@manifest/content/reader';
   import type { InertNode } from '@manifest/editor';
   import { holdTreated } from '@manifest/reader/treated';
@@ -139,21 +139,20 @@
 </script>
 
 <div class="mp-stack mp-look">
+  <div class="mp-look-preview" bind:this={preview}>
+    <EditionCard {name} look={lookOfChoice(look)} {markSeed} title={shownTitle} nodes={shownNodes} {number} date={today} />
+  </div>
+
   <fieldset class="mp-choices mp-look-presets">
     <legend>Preset</legend>
     {#each PRESETS as candidate (candidate.palette)}
       <label class="mp-choice">
         <input type="radio" name={`${id}-preset`} value={candidate.palette} checked={preset === candidate.palette} onchange={() => ((own = false), choose({ palette: candidate.palette, accent: candidate.accent, typeface: candidate.typeface, layout: candidate.layout }))} />
-        <EditionCard size="mini" {name} look={lookOfChoice(candidate)} {markSeed} title={shownTitle} nodes={shownNodes} />
+        <span class="mp-pub mp-look-swatch" data-size="strip" aria-hidden="true" {@attach (element) => applyPublicationLook(element, lookOfChoice(candidate))}>Aa</span>
         <span class="mp-choice-label">{@html iconMarkup('check')}{candidate.name}</span>
       </label>
     {/each}
   </fieldset>
-
-  <!-- The preview stands between the presets and the fields, so whichever the writer is using, it is on the same screen. -->
-  <div class="mp-look-preview" bind:this={preview}>
-    <EditionCard {name} look={lookOfChoice(look)} {markSeed} title={shownTitle} nodes={shownNodes} {number} date={today} />
-  </div>
 
   <div class="mp-look-fields">
     <div class="mp-field">
