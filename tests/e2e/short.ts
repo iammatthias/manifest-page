@@ -87,10 +87,11 @@ async function studioBrowser(port: number) {
 
 const size = (tab: Tab, width: number) => tab.send('Emulation.setDeviceMetricsOverride', { width, height: width < 600 ? 844 : 900, deviceScaleFactor: 1, mobile: width < 600 });
 /** A screenshot at each width, failing when the page or an open dialog is wider than its box. */
-async function shots(tab: Tab, name: string, widths = [320, 390, 768, 1280]) {
+async function shots(tab: Tab, name: string, widths = [320, 390, 768, 1280], reveal = '') {
   for (const width of widths) {
     await size(tab, width);
     await Bun.sleep(350);
+    if (reveal) await tab.evaluate(`${q(reveal)}.scrollIntoView({ block: 'center' })`);
     const over = await tab.evaluate<string>(`[...document.querySelectorAll('dialog[open], dialog[open] .mp-dialog-body, html')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.tagName + ' ' + e.scrollWidth + '>' + e.clientWidth).join()`);
     check(over === '', `${name} fits ${width} wide${over ? `: ${over}` : ''}`);
     await tab.screenshot(join(OUT, `short-${name}-${width}.png`));
@@ -259,8 +260,7 @@ try {
   check(!(await admin.tab.evaluate<boolean>(`${q(SWITCH)}.checked`)), '"List of issues" starts off');
   await press(admin.tab, `${SETTINGS} ${SWITCH}`, `${q(SWITCH)}.checked && ${q(`${SETTINGS} [data-part="short-url"]`)}`, 'turning the list on');
   const list = await shortUrlIn(admin.tab, SETTINGS);
-  await admin.tab.evaluate(`${q(SWITCH)}.scrollIntoView({ block: 'center' })`);
-  await shots(admin.tab, 'list-setting');
+  await shots(admin.tab, 'list-setting', undefined, SWITCH);
   await closeSettings(admin.tab);
   await openSettings(admin.tab);
   await admin.tab.until(`${q(SWITCH)}.checked`, 'the list to read as on again');
