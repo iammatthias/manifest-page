@@ -53,7 +53,7 @@ describe('rule 3: no caller of the API chooses what a prompt authorizes', () => 
     expect(schema.$defs['value_merge_Params']!.additionalProperties).toBe(false);
   });
 
-  test('S2: the browser’s credential container is reached in three files, by these methods, and never under another spelling', () => {
+  test('S2: the browser’s credential container is reached in four files, by these methods, and never under another spelling', () => {
     // Every mention of the container, however it is written: a member, a bracket, a destructuring, the interface by name.
     const container = /\bnavigator\s*(?:\?\.|\.|\[\s*['"`])\s*credentials\b|\bCredentialsContainer\b|\{[^}]*\bcredentials\b[^}]*\}\s*=\s*navigator\b/g;
     const call = /\bnavigator\.credentials\.(\w+)\(/g;
@@ -63,8 +63,12 @@ describe('rule 3: no caller of the API chooses what a prompt authorizes', () => 
         return [path, { mentions: [...text.matchAll(container)].length, calls: [...new Set([...text.matchAll(call)].map((m) => m[1]!))].sort(), called: [...text.matchAll(call)].length }];
       }),
     );
-    expect(Object.keys(uses)).toEqual(['apps/web/src/probe/probe.ts', 'apps/web/src/studio/credentials.ts', 'apps/web/src/studio/passkey.ts']);
-    // `get()`, the call that can sign and can read or write the stored value, is in Studio's one passkey file and the probe page.
+    expect(Object.keys(uses)).toEqual(['apps/web/src/probe/probe.ts', 'apps/web/src/studio/credentials.ts', 'apps/web/src/studio/passkey.ts', 'apps/web/src/studio/short/signer.ts']);
+    // `get()`, the call that can sign and can read or write the stored value, is in Studio's passkey file, the probe page and the
+    // short-link signer (DESIGN 34.4), which asks for no extension and so neither reads nor writes the value and gets no PRF.
+    const signer = read('apps/web/src/studio/short/signer.ts');
+    expect(uses['apps/web/src/studio/short/signer.ts']).toEqual({ mentions: 1, calls: ['get'], called: 1 });
+    expect(signer).not.toMatch(/extensions|largeBlob|prf/i);
     expect(uses['apps/web/src/studio/passkey.ts']!.calls).toEqual(['create', 'get']);
     expect(uses['apps/web/src/studio/credentials.ts']!.calls).toEqual(['create']);
     expect(uses['apps/web/src/probe/probe.ts']!.calls).toEqual(['create', 'get']);

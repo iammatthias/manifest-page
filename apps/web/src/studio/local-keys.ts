@@ -86,8 +86,11 @@ export const LEGACY_KEYS = [LAST_DRAFT, LAST_PUBLICATION, SECOND_PASSKEY_DISMISS
 /** The fixed keys: facts about this browser or its engine, not about an account. Keys under the prefixes are found by listing. */
 export const STUDIO_KEYS = [PERSISTENCE_ANSWER, ADOPT_WARNED, BLOB_WRITE_LIMIT, CREATION_KEY_DIFFERS, ...LEGACY_KEYS] as const;
 
+/** The short links this account made here, each with its issue key (DESIGN 34.6, short/kept.ts), per project id. */
+export const SHORT_LINKS_PREFIX = 'manifest.studio.short-links.';
+
 /** Keys of one account, each its prefix and the project id (DESIGN 33.1). Removing the account takes them (accounts.ts `sweepAccount`). */
-export const PROJECT_PREFIXES = [PENDING_START_PREFIX, ACCOUNT_PREFIX, LOCKS_PREFIX, LAST_DRAFT_PREFIX, LAST_PUBLICATION_PREFIX, STANDALONE_PREFIX, USAGE_QUEUE_PREFIX] as const;
+export const PROJECT_PREFIXES = [PENDING_START_PREFIX, ACCOUNT_PREFIX, LOCKS_PREFIX, LAST_DRAFT_PREFIX, LAST_PUBLICATION_PREFIX, STANDALONE_PREFIX, USAGE_QUEUE_PREFIX, SHORT_LINKS_PREFIX] as const;
 /** Keys of one passkey, each its prefix and the credential id. A credential belongs to one account here (S1, DESIGN 33.9). */
 export const CREDENTIAL_PREFIXES = [LARGE_BLOB_PREFIX, CAPACITY_PREFIX, PIN_PREFIX, ROAMING_PREFIX, LAST_VALUE_PREFIX, REPLACED_PREFIX, PASSKEY_PREFIX] as const;
 /** The prefixes whose keys are found by listing: every one is Studio's own and goes with "Remove everything from this browser" (forget.ts). */

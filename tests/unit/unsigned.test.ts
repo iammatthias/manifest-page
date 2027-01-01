@@ -149,7 +149,8 @@ const filesWith = (pattern: RegExp) => sources(STUDIO).filter((file) => pattern.
 
 test('one file in Studio asks the browser for a signature, one sends acceptUnsigned, one records what was drawn', () => {
   // The probe page asks too: it is a device test with its own challenge, not Studio, and holds no ceremony.
-  expect(filesWith(/navigator\.credentials\.get\(/)).toEqual(['probe/probe.ts', 'studio/passkey.ts']);
+  // short/signer.ts signs a short-link op (DESIGN 34.4), in the on-demand chunk: no ceremony, no head, nothing unsigned to accept.
+  expect(filesWith(/navigator\.credentials\.get\(/)).toEqual(['probe/probe.ts', 'studio/passkey.ts', 'studio/short/signer.ts']);
   // The bridge names the member only to refuse it from a script, and the operation reference describes it.
   expect(filesWith(/acceptUnsigned/)).toEqual(['bridge/bridge.ts', 'docs/operations.ts', 'studio/unsigned.ts']);
   expect(filesWith(/noteDrawn\(/)).toEqual(['studio/Covers.svelte', 'studio/shown.ts']);

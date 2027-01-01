@@ -35,6 +35,8 @@
   import EditionRow from './EditionRow.svelte';
   import { readKey, studioStorage, writeKey } from './local-keys';
   import PasskeysDialog from './PasskeysDialog.svelte';
+  import type { ShortUi } from './short';
+  import { shortLinks } from './short-gate';
   import PasskeyChoice from './PasskeyChoice.svelte';
   import DeleteAccountDialog from './DeleteAccountDialog.svelte';
   import RemoveDialog from './RemoveDialog.svelte';
@@ -83,6 +85,9 @@
   let { author, store, compile, note: cornerNote, docs, buildNote, credentials, profile, justPublished, onOpenDraft, onNewDraft, onSettings, onNewPublication, onSwitch }: Props = $props();
 
   let shelf = $state.raw<Shelf | null>(null);
+  /** Short links, once the Worker accepts this publisher. */
+  let short = $state.raw<ShortUi | null>(null);
+  $effect(() => void shortLinks(store, author.projectId).then((ui) => (short = ui)));
   /** Drafts that are exactly an edition, by draft id: the edition's id. */
   let published = $state.raw<Map<DraftId, string>>(new Map());
   let publisherId = $state<string | null>(null);
@@ -777,6 +782,7 @@
       <button type="button" class="mp-menu-item" role="menuitem" onclick={lockNow} data-part="lock">{@html iconMarkup('lock')}Lock</button>
       <hr class="mp-menu-separator" />
       <button type="button" class="mp-menu-item" role="menuitem" onclick={() => adoptDialog?.open(accountButton ?? null)} data-part="open-link-menu">{@html iconMarkup('link')}Open a link</button>
+      {#if short?.admin}<a class="mp-menu-item" role="menuitem" href="/admin" data-part="short-admin">{@html iconMarkup('settings')}Short link admin</a>{/if}
       <a class="mp-menu-item" role="menuitem" href={docs} data-part="docs">{@html iconMarkup('docs')}Docs</a>
       {#if buildNote}<p class="mp-menu-note" role="presentation"><span class="mp-chip" data-part="build-note" title="Issues signed here do not verify on manifest.page.">{buildNote}</span></p>{/if}
     </div>
@@ -895,6 +901,7 @@
                 onCopy={() => copy(source, edition.editionId)}
                 onDownload={() => source && download(source, edition)}
                 onWriteFrom={() => draft && onOpenDraft(draft)}
+                onShortLink={short && source ? (opener) => short?.openIssue(author, source, edition, opener) : null}
                 deletion={deletionOf(item, edition)}
                 onAsk={() => void prepareDelete(item, edition.editionId)}
                 onDismiss={() => dismissDelete(edition.editionId)}

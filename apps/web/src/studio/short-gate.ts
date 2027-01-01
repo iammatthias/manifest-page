@@ -1,0 +1,32 @@
+// DESIGN 34.6: nothing of short links is on screen, and none of its code is loaded, until the
+// Worker's nonce endpoint accepts this account's publisher. It is asked once per account per page
+// load: the endpoint shares its rate limit with writes. A refusal is remembered; any other failure
+// (offline, a limit) shows nothing and is asked again the next time.
+import type { LocalId, StudioStore } from '@manifest/adapters-browser';
+import type { ShortUi } from './short';
+
+const asked = new Map<string, Promise<ShortUi | null>>();
+
+export function shortLinks(store: StudioStore, projectId: string): Promise<ShortUi | null> {
+  let known = asked.get(projectId);
+  if (!known) {
+    known = open(store, projectId).catch(() => {
+      asked.delete(projectId);
+      return null;
+    });
+    asked.set(projectId, known);
+  }
+  return known;
+}
+
+async function open(store: StudioStore, projectId: string): Promise<ShortUi | null> {
+  const project = await store.project(projectId as LocalId).load();
+  const publisher = project.kind === 'ok' ? project.value?.publisher?.publisherId : undefined;
+  if (!publisher) throw new Error('no publisher');
+  const response = await fetch('/s/api/nonce', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ publisher }) });
+  if (response.status === 403) return null;
+  if (!response.ok) throw new Error('unavailable');
+  const { admin } = (await response.json()) as { admin: boolean };
+  const { shortUi } = await import('./short');
+  return shortUi(store, publisher, admin);
+}

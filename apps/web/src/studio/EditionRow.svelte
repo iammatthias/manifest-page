@@ -37,6 +37,8 @@
     onCopy: () => void;
     onDownload: () => void;
     onWriteFrom: () => void;
+    /** "Short link", for an account that may make one (short-gate.ts). */
+    onShortLink: ((opener: HTMLElement) => void) | null;
     /**
      * The delete this row's confirm offers. `signs`: a signature here covers the entry, so "Delete"
      * is one passkey prompt that signs its deletion and writes the passkey, enabled once `ready`.
@@ -53,7 +55,7 @@
     onWarm: () => void;
   }
 
-  let { edition, justPublished, link, canWriteFrom, signing, notSigned, alone = false, onSettings, alsoDeletes, deletion, onCopy, onDownload, onWriteFrom, onAsk, onDismiss, onDelete, onWarm }: Props = $props();
+  let { edition, justPublished, link, canWriteFrom, signing, notSigned, alone = false, onSettings, alsoDeletes, deletion, onCopy, onDownload, onWriteFrom, onShortLink, onAsk, onDismiss, onDelete, onWarm }: Props = $props();
 
   let dialog = $state<HTMLDialogElement>();
   let phase = $state<'asking' | 'deleting' | { failed: string }>('asking');
@@ -128,6 +130,7 @@
       {/if}
       {#if shareable}
         <button type="button" class="mp-menu-item" role="menuitem" onclick={onDownload} data-part="download">{@html iconMarkup('download')}Download file</button>
+        {#if onShortLink}<button type="button" class="mp-menu-item" role="menuitem" data-part="short-link-open" onclick={() => onShortLink(button!)}>{@html iconMarkup('link')}Short link</button>{/if}
       {/if}
       {#if canWriteFrom}
         {#if shareable || toSign}<hr class="mp-menu-separator" />{/if}

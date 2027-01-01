@@ -152,9 +152,28 @@
   /** Ends this dialog's hold on the publication's "Sign" (held.ts `claim`), taken once "Save" has read and saved. */
   let release = () => {};
 
+  /** Counts openings: "List of issues" reads the server again each time. */
+  let opens = $state(0);
+  /** "List of issues" (DESIGN 34.6), for an account that may make short links: its code loads then. */
+  const shortList = (element: HTMLElement) => {
+    const publicationId = publication!.publicationId;
+    let stop: (() => void) | undefined;
+    let gone = false;
+    void import('./short-gate')
+      .then((gate) => gate.shortLinks(store, author.projectId))
+      .then((ui) => {
+        if (ui && !gone) stop = ui.mountList(element, author, publicationId);
+      });
+    return () => {
+      gone = true;
+      stop?.();
+    };
+  };
+
   export function open(target: CurrentLocalPublication, about: Context, draft: { title: string; nodes: readonly InertNode[] | null }, opener: HTMLElement | null, show: 'all' | 'look' = 'all') {
     if (!dialog) return;
     release();
+    opens++;
     showing = show;
     publication = target;
     context = about;
@@ -464,6 +483,7 @@
         {/if}
         <LookChooser {look} name={name.trim() || (publication?.title ?? '')} title={sample.title} nodes={sample.nodes} markSeed={publication?.branding.publisherMark ? publicationSeed(publication.publicationId) : null} number={context.size + 1} onChange={(next) => (look = next)} />
         {#if context.published}<p class="mp-hint">Applies to new issues.</p>{/if}
+        {#if showing === 'all' && context.published && publication}{#key opens}<div data-part="short-list" {@attach shortList}></div>{/key}{/if}
         {/if}
         {#if publication && !signing && showing === 'all'}
           {@const id = publication.publicationId}

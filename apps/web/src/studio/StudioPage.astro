@@ -39,6 +39,7 @@ const readerOrigin = originFor('reader', url, profile);
       data-origin={originFor('studio', url, profile)}
       data-rp-id={rpIdFor(url, profile)}
       data-reader-origin={originFor('reader', url, profile)}
+      data-environment={profile.environment}
       data-build-note={buildNote}
     >
       <!-- What shows before the script draws the real page, and with no script: the shared header and footer around one line. -->

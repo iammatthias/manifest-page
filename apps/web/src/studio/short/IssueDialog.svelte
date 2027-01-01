@@ -1,0 +1,163 @@
+<script lang="ts">
+  // "Short link" for one issue (DESIGN 34.6, 34.14 item 2): make one, copy the ones this browser made,
+  // list or unlist them while the publication's list is on, and remove them. Each change is one passkey
+  // prompt. The list's state is read from the server, so every device sees the same one.
+  import { untrack } from 'svelte';
+  import type { StudioStore } from '@manifest/adapters-browser';
+  import { iconMarkup, openDialog } from '@manifest/brand';
+  import { decodeBase64Url } from '@manifest/protocol';
+  import { access, addToList, canList, listState, removeShortLink, shorten, unlist } from '../../short/client';
+  import type { ListState } from '../../short/shape';
+  import type { Author } from '../author';
+  import type { EditionSource } from '../shelf';
+  import ShortUrl from './ShortUrl.svelte';
+  import { dropLink, keepLink, keptLinks, type Kept } from './kept';
+  import { exportedLink, type Exported } from './link';
+  import { shortDeps, shortPage } from './signer';
+  import { failureText } from './words';
+
+  interface Props {
+    author: Author;
+    store: StudioStore;
+    publisher: string;
+    source: EditionSource;
+    edition: { editionId: string; number: number; title: string };
+    opener: HTMLElement;
+    onClosed: () => void;
+  }
+  let { author, store, publisher, source, edition, opener, onClosed }: Props = $props();
+
+  type Ready = Exported & { state: ListState; listable: ReadonlySet<string> };
+  const page = shortPage();
+  let dialog = $state<HTMLDialogElement>();
+  let ready = $state.raw<Ready | null>(null);
+  let why = $state('');
+  let links = $state.raw<Kept[]>([]);
+  let busy = $state(false);
+  let problem = $state('');
+  /** The short link "Remove short link" asks about. */
+  let removing = $state.raw<Kept | null>(null);
+
+  const here = () => keptLinks(author.projectId).filter((link) => link.editionId === edition.editionId);
+
+  async function load() {
+    links = here();
+    const exported = await exportedLink(author, source, edition.editionId, page);
+    if ('why' in exported) return void (why = exported.why);
+    const deps = await shortDeps(store, author.projectId, page);
+    const state = await listState(deps, publisher, exported.list.locator);
+    // Which links can be listed matters only while the list is on; asking costs one request.
+    const granted = state.on && links.some((link) => link.listed !== state.generation) ? await access(deps, publisher) : null;
+    ready = { ...exported, state, listable: new Set(granted ? links.filter((link) => canList(deps, granted, link)).map((link) => link.slug) : []) };
+  }
+
+  $effect(() => {
+    if (!dialog) return;
+    void openDialog(dialog, { opener });
+    untrack(() => void load().catch((error: unknown) => (problem = failureText(error))));
+  });
+
+  async function act(work: () => Promise<void>) {
+    if (busy) return;
+    busy = true;
+    problem = '';
+    try {
+      await work();
+    } catch (error) {
+      problem = failureText(error);
+    }
+    links = here();
+    // A refusal can mean the list changed on another device: read it again.
+    if (problem) await load().catch(() => {});
+    busy = false;
+  }
+
+  const make = (current: Ready) =>
+    act(async () => {
+      const deps = await shortDeps(store, author.projectId, page);
+      const { verified, link, list, state } = current;
+      const listed = state.on ? state.generation : null;
+      const kept = await shorten(deps, {
+        publisher,
+        link,
+        publicationId: source.publicationId,
+        editionId: edition.editionId,
+        expiresAt: verified.expiresAt === null ? null : new Date(verified.expiresAt).toISOString(),
+        linkKeys: [...verified.authority.keys.keys()],
+        list: listed === null ? null : { ...list, generation: listed },
+      });
+      keepLink(author.projectId, { ...kept, listed });
+    });
+
+  const add = (current: Ready, kept: Kept) =>
+    act(async () => {
+      const deps = await shortDeps(store, author.projectId, page);
+      const { generation } = current.state;
+      await addToList(deps, publisher, kept, { ...current.list, generation }, decodeBase64Url(kept.key));
+      keepLink(author.projectId, { ...kept, listed: generation });
+    });
+
+  const takeOff = (kept: Kept) =>
+    act(async () => {
+      await unlist(await shortDeps(store, author.projectId, page), publisher, kept.slug);
+      keepLink(author.projectId, { ...kept, listed: null });
+    });
+
+  const remove = (kept: Kept) =>
+    act(async () => {
+      await removeShortLink(await shortDeps(store, author.projectId, page), publisher, kept.slug);
+      dropLink(author.projectId, kept.slug);
+      removing = null;
+    });
+
+  const listedNow = (current: Ready, kept: Kept) => current.state.on && kept.listed === current.state.generation;
+</script>
+
+<dialog class="mp-dialog" aria-labelledby="mp-short-title" data-part="short-dialog" bind:this={dialog} onclose={onClosed}>
+  <button type="button" class="mp-icon-button mp-dialog-close" aria-label="Close" data-tip="Close" disabled={busy} onclick={() => dialog?.close()}>{@html iconMarkup('close')}</button>
+  <h2 class="mp-dialog-title" id="mp-short-title">{removing ? 'Remove short link' : 'Short link'}</h2>
+  <div class="mp-dialog-body">
+    {#if removing}
+      <p>This short link stops working. The full link still works.</p>
+      <p class="mp-hint">{removing.url}</p>
+    {:else}
+      <p class="mp-hint">No. {edition.number} · {edition.title || 'Untitled'}</p>
+      {#if why}<p data-part="short-why">{why}</p>{/if}
+      {#each links as kept (kept.slug)}
+        <div class="mp-field" data-part="short-link" data-listed={ready && listedNow(ready, kept) ? '' : undefined}>
+          <ShortUrl url={kept.url} label="Short link" />
+          {#if ready}
+            {@const current = ready}
+            {#if listedNow(current, kept)}<p class="mp-hint">In the list of issues.</p>{/if}
+            <p>
+              {#if listedNow(current, kept)}
+                <button type="button" class="mp-button mp-button-text" disabled={busy} onclick={() => takeOff(kept)} data-part="short-unlist">Remove from list</button>
+              {:else if current.state.on && current.listable.has(kept.slug)}
+                <button type="button" class="mp-button mp-button-text" disabled={busy} onclick={() => add(current, kept)} data-part="short-add">Add to list</button>
+              {:else if current.state.on}
+                <button type="button" class="mp-button mp-button-text" disabled={busy} onclick={() => make(current)} data-part="short-remake">Make a new short link</button>
+              {/if}
+              <button type="button" class="mp-button mp-button-text mp-button-danger" disabled={busy} onclick={() => ((problem = ''), (removing = kept))} data-part="short-remove">Remove short link</button>
+            </p>
+          {/if}
+        </div>
+      {/each}
+      {#if !ready && !why && !problem}<p class="mp-hint" role="status">Checking…</p>{/if}
+      {#if ready?.state.on && links.length === 0}<p class="mp-hint">It joins the list of issues.</p>{/if}
+    {/if}
+    {#if problem}<p class="mp-notice" data-tone="error" role="alert">{@html iconMarkup('warning')}<span>{problem}</span></p>{/if}
+  </div>
+  <div class="mp-dialog-actions">
+    {#if removing}
+      {@const kept = removing}
+      <button type="button" class="mp-button" disabled={busy} onclick={() => ((problem = ''), (removing = null))}>Cancel</button>
+      <button type="button" class="mp-button mp-button-danger" disabled={busy} onclick={() => remove(kept)} data-part="short-remove-confirm">{@html iconMarkup('passkey')}Remove</button>
+    {:else}
+      <button type="button" class="mp-button" disabled={busy} onclick={() => dialog?.close()}>Close</button>
+      {#if ready && links.length === 0}
+        {@const current = ready}
+        <button type="button" class="mp-button mp-button-primary" disabled={busy} onclick={() => make(current)} data-part="short-make">{@html iconMarkup('passkey')}Make short link</button>
+      {/if}
+    {/if}
+  </div>
+</dialog>
