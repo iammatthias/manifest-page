@@ -38,7 +38,7 @@
         "write": false,
         "prf": true,
         "allowed": 0,
-        "sinceTap": 0
+        "sinceTap": 0.1
       }
     ],
     "designed": "1, \"Sign in\"",
@@ -53,7 +53,7 @@
         "write": true,
         "prf": false,
         "allowed": 1,
-        "sinceTap": 0.2
+        "sinceTap": 0.3
       }
     ],
     "designed": "1",
@@ -68,7 +68,7 @@
         "write": false,
         "prf": true,
         "allowed": 0,
-        "sinceTap": 0.2
+        "sinceTap": 0.1
       }
     ],
     "designed": "1, and A stays",
@@ -83,7 +83,7 @@
         "write": false,
         "prf": true,
         "allowed": 0,
-        "sinceTap": 0.1
+        "sinceTap": 0.2
       },
       {
         "kind": "get",
@@ -91,15 +91,7 @@
         "write": false,
         "prf": false,
         "allowed": 1,
-        "sinceTap": 0
-      },
-      {
-        "kind": "get",
-        "read": false,
-        "write": false,
-        "prf": false,
-        "allowed": 1,
-        "sinceTap": 0.1
+        "sinceTap": 0.2
       }
     ],
     "designed": "3, and A stays",
@@ -114,7 +106,7 @@
         "write": false,
         "prf": true,
         "allowed": 0,
-        "sinceTap": 0.4
+        "sinceTap": 0.3
       }
     ],
     "designed": "1",
@@ -129,7 +121,7 @@
         "write": false,
         "prf": true,
         "allowed": 0,
-        "sinceTap": 0.2
+        "sinceTap": 0.3
       },
       {
         "kind": "get",
@@ -188,7 +180,7 @@
         "write": false,
         "prf": true,
         "allowed": 0,
-        "sinceTap": 0
+        "sinceTap": 0.1
       }
     ],
     "designed": "1 by either",
@@ -203,7 +195,7 @@
         "write": true,
         "prf": false,
         "allowed": 1,
-        "sinceTap": 0.6
+        "sinceTap": 0.4
       },
       {
         "kind": "get",
@@ -249,7 +241,7 @@
         "write": true,
         "prf": false,
         "allowed": 1,
-        "sinceTap": 0.2
+        "sinceTap": 0.3
       }
     ],
     "designed": "2, in two taps",
@@ -264,7 +256,7 @@
         "write": false,
         "prf": true,
         "allowed": 0,
-        "sinceTap": 0
+        "sinceTap": 0.1
       }
     ],
     "designed": "1",
@@ -279,7 +271,7 @@
         "write": false,
         "prf": true,
         "allowed": 0,
-        "sinceTap": 0
+        "sinceTap": 0.1
       },
       {
         "kind": "get",

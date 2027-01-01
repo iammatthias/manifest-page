@@ -567,7 +567,7 @@ try {
   await js(`localStorage.setItem('manifest.display', '{"scale":1.1}')`);
   await openStudio(tab, '/');
   const menuText = await js<string>(`${q('#mp-account-menu')}.textContent.replace(/\\s+/g, ' ')`);
-  check(!menuText.includes('Publisher') && !menuText.includes('Identity') && !menuText.includes('Only one passkey') && menuText.includes('Passkeys') && !menuText.includes('Check passkey') && menuText.includes('Open a link') && menuText.includes('Remove from this browser'), `the account menu has no Publisher line, no Identity label and no one-passkey warning: ${menuText}`);
+  check(menuText.includes('Publisher ID') && !/Publisher(?! ID)/.test(menuText) && !menuText.includes('Identity') && !menuText.includes('Only one passkey') && menuText.includes('Passkeys') && !menuText.includes('Check passkey') && menuText.includes('Open a link') && menuText.includes('Remove from this browser'), `the account menu has the Publisher ID and no other Publisher line, no Identity label and no one-passkey warning: ${menuText}`);
   check(!(await js<boolean>(`!!${q('[data-part="account-dot"]')}`)) && (await js<string>(`${q('[data-part="account"]')}.getAttribute('aria-label')`)) === 'Menu', 'with nothing to act on, the account button says Menu and shows no dot');
   const editionsBefore = await homeEditions(tab);
   await pointerClick(tab, q('#mp-account-menu [data-part="remove-from-browser"]'));
