@@ -16,10 +16,15 @@ test('an identity seeds from its first four bytes', () => {
 
 test('the lockup carries the mark, the wordmark and the surface label', () => {
   const doc = new Window().document as unknown as Document;
-  const lockup = createLockup(doc, { surface: 'Reader', href: '/' });
+  const lockup = createLockup(doc, { surface: 'Studio', href: '/' });
   expect(lockup.tagName).toBe('A');
   expect(lockup.getAttribute('href')).toBe('/');
   expect(lockup.querySelector('svg.mp-mark')).not.toBeNull();
-  expect(lockup.textContent).toBe('manifest.pageReader');
-  expect(lockup.querySelector('.mp-wordmark-tld')?.textContent).toBe('.page');
+  // The words are outlines, each an image named by its words; ".page" is its own path, to be muted.
+  const images = [...lockup.querySelectorAll('.mp-wordmark > svg[role="img"]')];
+  expect(images.map((image) => image.getAttribute('aria-label'))).toEqual(['manifest.page', 'Studio']);
+  expect(images.map((image) => image.getAttribute('class'))).toEqual(['mp-wordmark-words', 'mp-surface']);
+  expect(lockup.querySelectorAll('.mp-wordmark-words > path').length).toBe(2);
+  expect(lockup.querySelector('path.mp-wordmark-tld')?.getAttribute('d')).toMatch(/^M[\d.-]/);
+  expect(createLockup(doc).querySelector('.mp-surface')).toBeNull();
 });

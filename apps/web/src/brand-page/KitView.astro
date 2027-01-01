@@ -1,5 +1,5 @@
 ---
-import { ICON_NAMES } from '@manifest/brand';
+import { ICON_NAMES, wordmarkMarkup } from '@manifest/brand';
 import { PRESETS } from '@manifest/content/reader';
 import Mark from '../components/Mark.astro';
 import Icon from './Icon.astro';
@@ -37,7 +37,7 @@ const themes = [
 
 <div class="bp-wrap">
   <header class="bp-header">
-    <p class="mp-lockup"><Mark size={24} /><span class="mp-wordmark">manifest<span class="mp-wordmark-tld">.page</span></span></p>
+    <p class="mp-lockup"><Mark size={24} /><span class="mp-wordmark" set:html={wordmarkMarkup()} /></p>
     <nav class="bp-nav" aria-label="Kit views">
       {themes.map((item) => <a class="mp-link" href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
       <a class="mp-link" href={`/brand?view=page${theme ? `&theme=${theme}` : ''}`}>Page layout</a>
@@ -94,7 +94,7 @@ const themes = [
       </ul>
       <dl class="bp-values">
         {
-          ['mp-leading', 'mp-leading-tight', 'mp-font-mark', 'mp-font-body', 'mp-font-mono', 'mp-measure', 'mp-gutter', 'mp-inset', 'mp-control', 'mp-target', 'mp-tool', 'mp-icon', 'mp-mark', 'mp-quick', 'mp-calm', 'mp-ease', 'mp-layer-float', ...radii.map((name) => `mp-radius-${name}`)].map((token) => (
+          ['mp-leading', 'mp-leading-tight', 'mp-font-body', 'mp-font-mono', 'mp-measure', 'mp-gutter', 'mp-inset', 'mp-control', 'mp-target', 'mp-tool', 'mp-icon', 'mp-mark', 'mp-quick', 'mp-calm', 'mp-ease', 'mp-layer-float', ...radii.map((name) => `mp-radius-${name}`)].map((token) => (
             <div>
               <dt><code class="bp-code">--{token}</code></dt>
               <dd data-token-value={token} />
@@ -351,7 +351,7 @@ const themes = [
     <section class="bp-section" aria-labelledby="bp-mark">
       <h2 class="bp-label" id="bp-mark">Mark and lockup</h2>
       <div class="bp-row">
-        <p class="mp-lockup"><Mark size={24} /><span class="mp-wordmark">manifest<span class="mp-wordmark-tld">.page</span></span></p>
+        <p class="mp-lockup"><Mark size={24} /><span class="mp-wordmark" set:html={wordmarkMarkup()} /></p>
         {[12847, 99, 4242, 31337].map((seed) => <Mark seed={seed} size={24} />)}
       </div>
       <p class="mp-published-with">Published with <a href="/">manifest.page</a></p>

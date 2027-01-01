@@ -1,4 +1,4 @@
-import { createLockup } from './lockup';
+import { createLockup, type Surface } from './lockup';
 
 /**
  * The page shell's class names, the one source for the Astro layouts (which write the markup) and
@@ -38,7 +38,7 @@ export type ShellHeaderOptions = {
   /** The reader origin's home: where the lockup goes. */
   home: string;
   /** The label after the wordmark, "Studio" on Studio. */
-  surface?: string;
+  surface?: Surface | undefined;
   /** A way back, first in the left slot. */
   back?: HTMLElement | null;
   /** The page's controls, in the right slot. */

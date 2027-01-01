@@ -5,15 +5,12 @@
  * page has no footer, so the sheet takes the screen. The page checks the edition again before any
  * print code runs; until then it shows one line.
  */
-import '@fontsource-variable/fraunces/opsz.css';
-import '@fontsource-variable/figtree/wght.css';
-import '@fontsource-variable/figtree/wght-italic.css';
 import '@manifest/brand/kit.css';
 import '../../../../packages/brand/src/studio.css';
 import '@manifest/print-browser/print.css';
 import '@manifest/brand/shell.css';
 import '../print/print-page.css';
-import { SHELL } from '@manifest/brand';
+import { SHELL, wordmarkMarkup } from '@manifest/brand';
 import Head from '../components/Head.astro';
 import Mark from '../components/Mark.astro';
 import { originFor, rpIdFor } from '../surfaces';
@@ -33,7 +30,7 @@ const readerOrigin = originFor('reader', url, profile);
         <div class={SHELL.start} data-shell-start>
           <a class="mp-lockup" href={readerOrigin + '/'} aria-label="manifest.page">
             <Mark size={24} />
-            <span class="mp-wordmark">manifest<span class="mp-wordmark-tld">.page</span></span>
+            <span class="mp-wordmark" set:html={wordmarkMarkup()} />
           </a>
         </div>
         <div class={SHELL.end} data-shell-end></div>

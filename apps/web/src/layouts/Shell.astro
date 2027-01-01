@@ -2,7 +2,7 @@
 import Head from '../components/Head.astro';
 import Mark from '../components/Mark.astro';
 import RegisterServiceWorker from '../sw/Register.astro';
-import { SHELL } from '@manifest/brand';
+import { SHELL, wordmarkMarkup, type Surface } from '@manifest/brand';
 import { originFor } from '../surfaces';
 import { FOOTER_LINKS } from '../site-links';
 import '../styles/base.css';
@@ -16,7 +16,7 @@ interface Props {
   /** False for an error page, which has no canonical address. */
   canonical?: boolean;
   /** The lockup's surface label, in title case: "Docs" on the docs. */
-  label?: string | undefined;
+  label?: Surface | undefined;
 }
 
 const { title, description, chrome = 'full', canonical: hasCanonical = true, label } = Astro.props;
@@ -40,7 +40,7 @@ const registersServiceWorker = surface === 'studio';
             <div class={SHELL.start}>
               <a class="mp-lockup" href={readerOrigin + '/'} aria-label="manifest.page">
                 <Mark size={24} />
-                <span class="mp-wordmark">manifest<span class="mp-wordmark-tld">.page</span>{label && <span class="mp-surface">{label}</span>}</span>
+                <span class="mp-wordmark" set:html={wordmarkMarkup(label)} />
               </a>
             </div>
             <div class={SHELL.end}>

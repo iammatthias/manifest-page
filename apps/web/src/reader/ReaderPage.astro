@@ -8,14 +8,12 @@
  * the sheet.
  */
 import '@fontsource-variable/fraunces/opsz.css';
-import '@fontsource-variable/figtree/wght.css';
-import '@fontsource-variable/figtree/wght-italic.css';
 import '@manifest/brand/kit.css';
 import '@manifest/brand/shell.css';
 import '@manifest/brand/publication.css';
 import '@manifest/reader/reader.css';
 import './reader-page.css';
-import { SHELL } from '@manifest/brand';
+import { SHELL, wordmarkMarkup } from '@manifest/brand';
 import Head from '../components/Head.astro';
 import Mark from '../components/Mark.astro';
 import RegisterServiceWorker from '../sw/Register.astro';
@@ -44,7 +42,7 @@ const studioOrigin = originFor('studio', url, profile);
         <div class={SHELL.start}>
           <a class="mp-lockup" href={readerOrigin + '/'} aria-label="manifest.page">
             <Mark size={24} />
-            <span class="mp-wordmark">manifest<span class="mp-wordmark-tld">.page</span></span>
+            <span class="mp-wordmark" set:html={wordmarkMarkup()} />
           </a>
         </div>
         <div class={SHELL.end}>

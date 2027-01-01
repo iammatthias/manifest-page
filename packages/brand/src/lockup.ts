@@ -1,11 +1,15 @@
 import { ARCH_PATH, hillPath } from './hills';
+import { SURFACE_LABELS, WORDMARK, WORDMARK_ABOVE, WORDMARK_UNITS } from './wordmark';
 
 const SVG = 'http://www.w3.org/2000/svg';
 export const BRAND_SEED = 12847;
 
+/** The surfaces that have a label: each is drawn by scripts/wordmark.py. */
+export type Surface = keyof typeof SURFACE_LABELS;
+
 export interface LockupOptions {
-  /** The surface label shown after the wordmark, in title case: "Studio" or "Docs". The reader has none. */
-  surface?: string;
+  /** The surface label shown after the wordmark. The reader has none. */
+  surface?: Surface;
   /** When set, the lockup is a link to this address. */
   href?: string;
   size?: number;
@@ -58,17 +62,23 @@ export function createLockup(doc: Document, { surface, href, size = 24 }: Lockup
 
   const wordmark = doc.createElement('span');
   wordmark.className = 'mp-wordmark';
-  wordmark.append('manifest');
-  const tld = doc.createElement('span');
-  tld.className = 'mp-wordmark-tld';
-  tld.textContent = '.page';
-  wordmark.appendChild(tld);
-  if (surface) {
-    const label = doc.createElement('span');
-    label.className = 'mp-surface';
-    label.textContent = surface;
-    wordmark.appendChild(label);
-  }
+  wordmark.innerHTML = wordmarkMarkup(surface);
   lockup.appendChild(wordmark);
   return lockup;
+}
+
+const HEIGHT = WORDMARK_ABOVE * WORDMARK_UNITS;
+const words = (className: string, label: string, width: number, paths: string) =>
+  `<svg class="${className}" viewBox="0 ${-HEIGHT} ${width} ${HEIGHT}" role="img" aria-label="${label}">${paths}</svg>`;
+
+/**
+ * What `.mp-wordmark` holds: "manifest.page", then the surface's label, as outlines of the words in
+ * Fraunces (wordmark.ts), so no page loads a face for them. Each is an image named by its words.
+ * chrome.css sizes them in em and colours them.
+ */
+export function wordmarkMarkup(surface?: Surface): string {
+  const name = words('mp-wordmark-words', 'manifest.page', WORDMARK.width, `<path d="${WORDMARK.manifest}"/><path class="mp-wordmark-tld" d="${WORDMARK.page}"/>`);
+  if (!surface) return name;
+  const label = SURFACE_LABELS[surface];
+  return name + words('mp-surface', surface, label.width, `<path d="${label.d}"/>`);
 }

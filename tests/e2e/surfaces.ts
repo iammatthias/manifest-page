@@ -18,8 +18,8 @@
 //      - a field's and a field's bar's edge is 3:1 against the ground and the field's fill, turns ink with
 //        focus, and draws no ring; every other focus ring is 3:1 against the ground;
 //      - forced colors: every part draws a real border, and the primary's is wider than a secondary's;
-//      - the lockup: its words in the loaded Fraunces, the wordmark 500, the label (Docs, Studio) 400 at
-//        the wordmark's size in title case, muted, and hidden at 390.
+//      - the lockup: its words as outlines at the size their Fraunces text had, named by their words,
+//        ".page" and the label (Docs, Studio) muted, the label hidden at 390.
 //   No sideways overflow at either width, and no console error or CSP violation.
 //
 //   BASE_PORT=… CDP_PORT_OFFSET=… CHROME_PATH=… OUT=dir bun tests/e2e/surfaces.ts
@@ -70,31 +70,31 @@ async function shoot(tab: Tab, name: string, before?: () => Promise<void>) {
 }
 
 /**
- * The lockup in the header (README, Marks), at 1280 and at 390: the wordmark in Fraunces 500 with ".page"
- * muted, drawn in the loaded Fraunces (a fallback serif looks plausible in a screenshot); the label, where
- * the surface has one, in Fraunces 400 at the wordmark's size, title case, muted, and hidden on a phone.
+ * The lockup in the header (README, Marks), at 1280 and at 390: the wordmark as outlines at the size its
+ * Fraunces text had (130.92 by 17 px over a 20 px line), named "manifest.page", with ".page" muted; the
+ * label, where the surface has one, an outline named by its word, muted, and hidden on a phone.
  */
 async function lockupCheck(tab: Tab, where: string, label: string | null) {
   const read = () =>
-    tab.evaluate<{ family: string; weight: string; size: string; ink: string; tld: string; loaded: boolean; label: { text: string; family: string; weight: string; size: string; transform: string; color: string; drawn: boolean } | null }>(`(() => {
+    tab.evaluate<{ name: string | null; width: number; height: number; line: number; text: string; ink: string; tld: string; label: { name: string | null; color: string; height: number; drawn: boolean } | null }>(`(() => {
       const word = document.querySelector('.mp-shell-header .mp-wordmark');
-      const w = getComputedStyle(word);
-      const s = word.querySelector('.mp-surface');
-      const l = s && getComputedStyle(s);
+      const words = word.querySelector('svg.mp-wordmark-words');
+      const box = words.getBoundingClientRect();
+      const s = word.querySelector('svg.mp-surface');
       return {
-        family: w.fontFamily, weight: w.fontWeight, size: w.fontSize, ink: w.color, tld: getComputedStyle(word.querySelector('.mp-wordmark-tld')).color,
-        loaded: [...document.fonts].some((f) => f.family.replace(/["']/g, '') === 'Fraunces Variable' && f.status === 'loaded') && document.fonts.check(w.fontWeight + ' ' + w.fontSize + ' ' + w.fontFamily),
-        label: s && { text: s.textContent, family: l.fontFamily, weight: l.fontWeight, size: l.fontSize, transform: l.textTransform, color: l.color, drawn: s.getClientRects().length > 0 },
+        name: words.getAttribute('aria-label'), width: box.width, height: box.height, line: word.getBoundingClientRect().height, text: word.textContent.trim(),
+        ink: getComputedStyle(words.querySelector('path:not(.mp-wordmark-tld)')).fill, tld: getComputedStyle(words.querySelector('.mp-wordmark-tld')).fill,
+        label: s && { name: s.getAttribute('aria-label'), color: getComputedStyle(s.querySelector('path')).fill, height: s.getBoundingClientRect().height, drawn: s.getClientRects().length > 0 },
       };
     })()`);
   await tab.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   const wide = await read();
-  check(/^"?Fraunces Variable/.test(wide.family) && wide.weight === '500' && wide.size === '20px' && wide.loaded, `${where}: the wordmark is Fraunces 500 at 20px, and Fraunces is loaded (${wide.family}, ${wide.weight}, ${wide.size}, loaded ${wide.loaded})`);
+  check(wide.name === 'manifest.page' && wide.text === '' && Math.abs(wide.width - 130.92) < 0.1 && Math.abs(wide.height - 17) < 0.05 && Math.abs(wide.line - 20) < 0.05, `${where}: the wordmark is an outline named manifest.page, ${wide.width.toFixed(2)} by ${wide.height.toFixed(2)} px in a ${wide.line.toFixed(2)} px line`);
   check(wide.tld !== wide.ink, `${where}: ".page" is muted (${wide.tld} against ${wide.ink})`);
   if (label === null) check(wide.label === null, `${where}: the lockup has no surface label`);
   else {
     const l = wide.label;
-    check(!!l && l.text === label && l.family === wide.family && l.weight === '400' && l.size === wide.size && l.transform === 'none' && l.color === wide.tld && l.drawn, `${where}: the label is "${label}" in Fraunces 400 at the wordmark's size, title case, muted (${JSON.stringify(l)})`);
+    check(!!l && l.name === label && l.color === wide.tld && Math.abs(l.height - wide.height) < 0.05 && l.drawn, `${where}: the label is an outline named "${label}" at the wordmark's size, muted`);
     await tab.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     check((await read()).label?.drawn === false, `${where}: the label is hidden at 390`);
     await tab.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });

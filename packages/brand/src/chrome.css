@@ -45,21 +45,35 @@
   fill: var(--mp-gold);
 }
 
+/*
+ * The words are outlines (lockup.ts), sized in em of the wordmark's size. Each image's box is what
+ * stood above the baseline when the words were text, 0.85em of a 1em line, so its foot is the
+ * baseline; descenders hang below it, in the 0.15em the margin keeps.
+ */
 .mp-wordmark {
-  font-family: var(--mp-font-mark);
+  display: flex;
+  align-items: baseline;
   font-size: var(--mp-text-mark);
-  font-weight: 500;
-  letter-spacing: -0.01em;
 }
 
+.mp-wordmark > svg {
+  flex: none;
+  width: auto;
+  height: 0.85em;
+  margin-bottom: 0.15em;
+  overflow: visible;
+  fill: currentColor;
+}
+
+/* Colour, not fill, so forced colors repaint them with the text. */
 .mp-wordmark-tld,
 .mp-surface {
   color: var(--mp-ink-muted);
+  fill: currentColor;
 }
 
 .mp-surface {
   margin-inline-start: var(--mp-space-2);
-  font-weight: 400;
 }
 
 @media (max-width: 480px) {
