@@ -154,15 +154,17 @@
 
   /** Counts openings: "List of issues" reads the server again each time. */
   let opens = $state(0);
-  /** "List of issues" (DESIGN 34.6), for an account that may make short links: its code loads then. */
+  /** "List of issues" (DESIGN 34.6), for an account that may make short links: its code loads then. An issue
+   * without a publication has no list (DESIGN 34.8): what home lists apart gets none. */
   const shortList = (element: HTMLElement) => {
     const publicationId = publication!.publicationId;
     let stop: (() => void) | undefined;
     let gone = false;
     void import('./short-gate')
       .then((gate) => gate.shortLinks(store, author.projectId))
-      .then((ui) => {
-        if (ui && !gone) stop = ui.mountList(element, author, publicationId);
+      .then(async (ui) => {
+        if (!ui || (await standaloneIds(author, store)).apart.has(publicationId) || gone) return;
+        stop = ui.mountList(element, author, publicationId);
       });
     return () => {
       gone = true;

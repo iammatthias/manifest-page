@@ -10,8 +10,8 @@ import ListSetting from './ListSetting.svelte';
 export interface ShortUi {
   /** Whether `SHORT_LINK_ADMINS` names this publisher: home then links to /admin. */
   admin: boolean;
-  /** "Short link" on one issue. */
-  openIssue(author: Author, source: EditionSource, edition: { editionId: string; number: number; title: string }, opener: HTMLElement): void;
+  /** "Short link" on one issue. `number` is null for an issue without a publication. */
+  openIssue(author: Author, source: EditionSource, edition: { editionId: string; number: number | null; title: string }, opener: HTMLElement): void;
   /** "List of issues" in one publication's settings, drawn into `target`. Returns what takes it down. */
   mountList(target: HTMLElement, author: Author, publicationId: string): () => void;
 }

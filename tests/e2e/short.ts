@@ -99,7 +99,8 @@ async function shots(tab: Tab, name: string, widths = [320, 390, 768, 1280], rev
   await size(tab, 1280);
 }
 
-const row = (title: string) => `[...document.querySelectorAll('[data-part="edition"]')].find((r) => r.querySelector('.mp-list-title').textContent.endsWith(${JSON.stringify(` · ${title}`)}))`;
+/** An issue's row on home: "No. 2 · Title", or the title alone for an issue without a publication. */
+const row = (title: string) => `[...document.querySelectorAll('[data-part="edition"]')].find((r) => r.querySelector('.mp-list-title').textContent.split(' · ').at(-1) === ${JSON.stringify(title)})`;
 const DIALOG = '[data-part="short-dialog"]';
 const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
 const SWITCH = '[data-part="short-list-switch"]';
@@ -309,6 +310,29 @@ try {
   check((await reads(reader, list)).line === FAILED, "the list's link no longer opens");
   check((await reads(reader, second)).issue === 'Second walk', "an issue's own short link still opens");
   await sentCarriesNoSecret(admin, [first, second, list]);
+
+  await step('an issue without a publication', admin.tab, reader);
+  await home(admin.tab);
+  await S.newDraft(admin.tab);
+  await S.writeDraft(admin.tab, { title: 'A Postcard', body: 'Wish you were here.' });
+  await S.pressPublish(admin.tab);
+  await S.choosePublication(admin.tab, 'No publication');
+  await S.publish(admin.tab);
+  await S.closePublish(admin.tab);
+  await home(admin.tab);
+  const postcard = await make(admin.tab, 'A Postcard');
+  check((await textOf(admin.tab, `${DIALOG} [data-part="short-issue"]`)) === 'A Postcard', 'its sheet names it by title, with no number');
+  check(!(await admin.tab.evaluate<boolean>(`!!${q(`${DIALOG} :is([data-part="short-add"], [data-part="short-unlist"], [data-part="short-remake"])`)}`)), 'its sheet offers nothing about a list');
+  await closeShort(admin.tab);
+  await pointerClick(admin.tab, `${row('A Postcard')}.querySelector('[data-part="edition-more"]')`);
+  await pointerClick(admin.tab, `${row('A Postcard')}.querySelector('[data-part="settings"]')`);
+  await admin.tab.until(`${q(SETTINGS)}?.open && ${q(`${SETTINGS} [data-part="publication-id"]`)}`, 'its settings', 20_000);
+  await Bun.sleep(2000);
+  check(!(await admin.tab.evaluate<boolean>(`!!${q(SWITCH)}`)), 'its settings have no "List of issues"');
+  await closeSettings(admin.tab);
+  const alone = await reads(reader, postcard);
+  check(alone.issue === 'A Postcard' && (await R.publicationName(reader)) === '' && (await textOf(reader, '.mp-pub-number')) === '', 'its short link shows the issue with no publication frame');
+  await shots(reader, 'alone-page', [390, 1280]);
 
   // ---- e ----
   await step('e. grant a second account', admin.tab, writer.tab, reader);

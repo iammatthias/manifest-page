@@ -21,7 +21,8 @@
     store: StudioStore;
     publisher: string;
     source: EditionSource;
-    edition: { editionId: string; number: number; title: string };
+    /** `number` is null for an issue without a publication, which has no list (DESIGN 34.8). */
+    edition: { editionId: string; number: number | null; title: string };
     opener: HTMLElement;
     onClosed: () => void;
   }
@@ -45,7 +46,7 @@
     const exported = await exportedLink(author, source, edition.editionId, page);
     if ('why' in exported) return void (why = exported.why);
     const deps = await shortDeps(store, author.projectId, page);
-    const state = await listState(deps, publisher, exported.list.locator);
+    const state = edition.number === null ? { on: false, generation: 0, slug: null } : await listState(deps, publisher, exported.list.locator);
     // Which links can be listed matters only while the list is on, and a listed one may be taken off it here.
     const granted = state.on && links.length > 0 ? await access(deps, publisher) : null;
     ready = { ...exported, state, listable: new Set(granted ? links.filter((link) => canList(deps, granted, link)).map((link) => link.slug) : []) };
@@ -121,7 +122,7 @@
       <p>This short link stops working. The full link still works.</p>
       <p class="mp-hint">{removing.slug}</p>
     {:else}
-      <p class="mp-hint">No. {edition.number} · {edition.title || 'Untitled'}</p>
+      <p class="mp-hint" data-part="short-issue">{edition.number === null ? '' : `No. ${edition.number} · `}{edition.title || 'Untitled'}</p>
       {#if why}<p data-part="short-why">{why}</p>{/if}
       {#each links as kept (kept.slug)}
         <div class="mp-field" data-part="short-link" data-listed={ready && listedNow(ready, kept) ? '' : undefined}>

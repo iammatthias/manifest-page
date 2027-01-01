@@ -901,7 +901,7 @@
                 onCopy={() => copy(source, edition.editionId)}
                 onDownload={() => source && download(source, edition)}
                 onWriteFrom={() => draft && onOpenDraft(draft)}
-                onShortLink={short && source ? (opener) => short?.openIssue(author, source, edition, opener) : null}
+                onShortLink={short && source ? (opener) => short?.openIssue(author, source, alone ? { ...edition, number: null } : edition, opener) : null}
                 deletion={deletionOf(item, edition)}
                 onAsk={() => void prepareDelete(item, edition.editionId)}
                 onDismiss={() => dismissDelete(edition.editionId)}
