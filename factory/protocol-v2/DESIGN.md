@@ -5454,3 +5454,21 @@ No protocol change. The review showed that a new `PublicationRecord2` member wou
 | L2 | 34.4 | Described as identity authorization |
 | L3 | 34.1 | A frozen vocabulary, a checksum and a grammar |
 | L4 | 34.9 | Synthetic markers in tests. deploy-check stays non-mutating |
+| (owner) | 34.12, 34.13 | Grants by admins replace the allow-list variable. IDs with Copy on every surface |
+
+### 34.12 Grants and the admin page (owner, 2026-12-31: "give my id's an admin page where i can grant permalinks capability and revoke it")
+
+This replaces the allow-list variable of 34.4 and 34.9.
+
+- `SHORT_LINK_ADMINS`, a Worker variable, holds the admin publisher IDs of its environment: production `Xykut_VM3C6dUw1bH2xCo_eu8tcF9kHk4k-K30DwPn0`, staging `OlUNsKOu70c8KT0PkQM5yPqGMWGriROx8-p78ouV5U0` (read from the owner's links, 2026-12-31). An admin may always write short links.
+- A table `short_grant (publisher TEXT PRIMARY KEY, granted_by TEXT NOT NULL, granted_at TEXT NOT NULL, revoked_at TEXT)` holds everyone else. A publisher may write while it has a row with no `revoked_at`.
+- Grant and revoke are ops of the 34.4 write (`grant { publisher }`, `revoke { publisher }`), in the same challenge, nonce and batch. The server accepts them only from an admin. A revoke takes effect with the batch: the next write by that publisher is refused. Rows the publisher already wrote keep serving. The admin page offers "Remove their short links" as a separate op (`purge { publisher }`, admin only), which tombstones every row of that publisher.
+- The nonce endpoint's refusal (34.7) now reads the grant table and the admin variable.
+- The page: `/admin` on the Studio host. It loads on demand, only when the open account's publisher is an admin, and the server refuses its ops otherwise, so hiding it is not the control. It lists granted publishers (ID, granted when, by whom, revoked when), a field to paste a publisher ID or any issue link (Studio reads the ID out of the link locally), and Grant, Revoke and "Remove their short links". Each action is one passkey sheet.
+
+### 34.13 IDs everywhere (owner, 2026-12-31: "make it easier to get publisher / publication / issue ids throughout the app and from the signature block")
+
+- One shared control in `@manifest/brand`: a label, the ID in full, shortened in the middle on narrow screens, and Copy. Used on every surface below, never restyled.
+- **Reader, signature block.** "Signature valid for publisher d006 5014 d860." gains "Details", a disclosure showing the publisher ID, the publication ID and the issue ID (the edition record hash), each with Copy. The values come from the verified link only.
+- **Studio.** The account menu shows the publisher ID. A publication's settings show its publication ID. An issue's share sheet shows its issue ID. The admin page accepts any of these pasted.
+- Names in the docs and on screen: "Publisher ID", "Publication ID", "Issue ID". No engine word.
