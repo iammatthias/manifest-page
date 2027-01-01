@@ -123,10 +123,10 @@ test('a listed link is signed by a key its issue names, when the device has anot
   expect([asked, link.listed]).toEqual([[admin.signer.key.keyId], on.generation]);
 });
 
-test('a browser that cannot save the link sends nothing', async () => {
+test('a browser that cannot save the link sends nothing and asks for no passkey', async () => {
   full = true;
   await expect(shorten(deps(), issue(), store())).rejects.toMatchObject({ code: 'not-kept' });
-  expect(await rows()).toEqual([]);
+  expect([signed, await rows()]).toEqual([0, []]);
 });
 
 test('each link has a storage key of its own, so what one tab saves does not depend on what it read before', async () => {

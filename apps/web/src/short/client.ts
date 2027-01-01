@@ -183,13 +183,16 @@ export async function shorten(deps: ShortDeps, input: ShortenInput, store: LinkS
     const digest = await digestOf(ciphertext);
     const op: Op = { kind: 'put-issue', slug, ciphertext: digest, expiresAt: input.expiresAt, locator: list?.locator ?? null, wrappedKey: wrappedKey ? await digestOf(wrappedKey) : null, listGeneration: list?.generation ?? null };
     const link: KeptShortLink = { slug, key: encodeBase64Url(issueKey), url: shortUrl(deps.readerOrigin, slug, issueKey), publicationId, editionId, ciphertext: digest, linkKeys, createdAt: now.toISOString(), listed: op.listGeneration };
-    const send = await signed(deps, input.publisher, op, { ciphertext, ...(wrappedKey ? { wrappedKey } : {}) }, list ? linkKeys : undefined);
     const unconfirmed = { ...link, unconfirmed: true as const };
+    // Before the sheet: a browser that cannot save asks for no passkey.
     store.keep(unconfirmed);
+    let sent = false;
     try {
+      const send = await signed(deps, input.publisher, op, { ciphertext, ...(wrappedKey ? { wrappedKey } : {}) }, list ? linkKeys : undefined);
+      sent = true;
       await send();
     } catch (error) {
-      if (unanswered(error)) return unconfirmed;
+      if (sent && unanswered(error)) return unconfirmed;
       store.drop(slug);
       if (error instanceof ShortError && error.code === 'slug-taken' && attempt < SLUG_TRIES) continue;
       throw error;
