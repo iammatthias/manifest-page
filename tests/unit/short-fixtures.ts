@@ -76,7 +76,7 @@ export interface Traffic {
 export interface Client {
   env: ShortEnv;
   traffic: Traffic;
-  /** The clock every request reads, epoch milliseconds. Tests move it. */
+  /** The clock every request reads, epoch milliseconds. Tests move it forward; the database keeps the real one, which ends nonces too. */
   now: number;
   /** Sends any request through the real classifier and handler. */
   handle(host: 'reader' | 'studio', request: Request): Promise<Response>;
@@ -86,7 +86,7 @@ export interface Client {
   write(who: { publisher: string; signer: Signer }, op: Op, bytes?: { ciphertext?: Uint8Array; wrappedKey?: Uint8Array; items?: ManyItem[] }, options?: { nonce?: string; origin?: string; tamper?: (request: Record<string, unknown>) => void; assertion?: Partial<Parameters<Signer['assert']>[1]> }): Promise<{ status: number; body: any }>;
 }
 
-export function client(env: ShortEnv, now = Date.parse('2026-12-31T12:00:00.000Z')): Client {
+export function client(env: ShortEnv, now = Date.now()): Client {
   const traffic: Traffic = { requests: [], responses: [] };
   const self: Client = {
     env,

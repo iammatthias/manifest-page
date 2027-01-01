@@ -18,7 +18,9 @@ import { keptLinks, linkStore } from '../../apps/web/src/studio/short/kept';
 import { adminsText, anyId, client, dumpTables, ENVIRONMENT, interleaved, localD1, manyOp, openLimiter, pageStorage, putOp, READER, RP_ID, signer, STUDIO, studioFetch, type Client, type Signer } from './short-fixtures';
 
 const PROJECT = 'project';
-const NOW = Date.parse('2026-12-31T12:00:00.000Z');
+/** To the second, as the press writes times. Real, since the database ends nonces by its own clock. */
+const NOW = Math.floor(Date.now() / 1000) * 1000;
+const LATER = new Date(NOW + 60 * 86_400_000).toISOString();
 const site = { origin: STUDIO, rpId: RP_ID, environment: ENVIRONMENT };
 /** The press's keys as JWK private scalars: 1 founded the identity, 9 was added, then the first was retired. */
 const scalar = (n: number) => encodeBase64Url(new Uint8Array(32).fill(n, 31));
@@ -130,7 +132,7 @@ const listed = async ({ slug, ciphertext, wrappedKey, proof }: ListItem) => {
 
 describe('the Worker takes a batch whole or not at all', () => {
   test('a batch that makes two short links and lists one that exists is read back, and every issue passes the reader\'s own check', async () => {
-    const expiresAt = '2027-03-01T00:00:00.000Z';
+    const expiresAt = LATER;
     const own = await links(3, 'added', press.founding, (n) => (n === 2 ? expiresAt : undefined), await press.publication(seed));
     const first = await shorten(deps(), { publisher, link: own[0]!.link, publicationId: list.publicationId, editionId: own[0]!.editionId, expiresAt: null, linkKeys: own[0]!.linkKeys, list: null }, store());
     expect(await shown()).toEqual([]);
@@ -157,8 +159,8 @@ describe('the Worker takes a batch whole or not at all', () => {
     const guest = { publisher: anyId(), signer: await signer() };
     expect((await c.write(me(), { kind: 'grant', publisher: guest.publisher, keys: [guest.signer.key], epoch: 0, expectedGeneration: 0 })).status).toBe(200);
     const theirs = await existing(guest);
-    const lasting = await sealed(64, { expiresAt: '2027-03-01T00:00:00.000Z' });
-    expect((await c.write(me(), await putOp(lasting.slug, lasting.ciphertext, { expiresAt: '2027-03-01T00:00:00.000Z' }), { ciphertext: lasting.ciphertext })).status).toBe(200);
+    const lasting = await sealed(64, { expiresAt: LATER });
+    expect((await c.write(me(), await putOp(lasting.slug, lasting.ciphertext, { expiresAt: LATER }), { ciphertext: lasting.ciphertext })).status).toBe(200);
     Object.assign(lasting, { exists: true });
     const gone = await existing();
     expect((await c.write(me(), { kind: 'delete', slug: gone.slug })).status).toBe(200);
@@ -171,9 +173,9 @@ describe('the Worker takes a batch whole or not at all', () => {
       ["a list's own link", [good, held, { ...(await sealed()), slug: list.slug, exists: true }], 'not-found'],
       ["another publisher's", [good, held, theirs], 'not-yours'],
       ['another ciphertext than the stored one', [good, held, { ...taken, ciphertext: good.ciphertext }], 'changed'],
-      ['another expiry than the stored one', [good, held, { ...taken, expiresAt: '2027-03-01T00:00:00.000Z' }], 'changed'],
+      ['another expiry than the stored one', [good, held, { ...taken, expiresAt: LATER }], 'changed'],
       ['no expiry, for a short link that has one', [good, held, { ...lasting, expiresAt: null }], 'changed'],
-      ['an issue past its expiry', [held, { ...good, expiresAt: '2026-12-31T11:54:59.999Z' }], 'bad-request'],
+      ['an issue past its expiry', [held, { ...good, expiresAt: new Date(NOW - 300_001).toISOString() }], 'bad-request'],
       ['an earlier generation of the list', [good, held], 'list-changed', 0],
     ];
     const nonce = await c.nonce(publisher);
@@ -226,7 +228,7 @@ describe('the Worker takes a batch whole or not at all', () => {
       ['another wrapped key', [{ ...one, wrappedKey: encodeBase64Url(other.wrappedKey) }, two]],
       ['another digest', [one, { ...two, digest: await digestOf(other.ciphertext) }]],
       ['another slug', [{ ...one, slug: other.slug }, two]],
-      ['another expiry', [{ ...one, expiresAt: '2027-03-01T00:00:00.000Z' }, two]],
+      ['another expiry', [{ ...one, expiresAt: LATER }, two]],
       ['another order', [two, one]],
       ['one missing', [one]],
       ['one more', [one, two, two]],
@@ -341,7 +343,7 @@ describe('the reader takes only what was signed', () => {
       ['a shorter path', { ...proof, leaf: { ...leaf, path: [] } }],
       ['another path', { ...proof, leaf: { ...leaf, path: [anyId()] } }],
       ['a path in another encoding', { ...proof, leaf: { ...leaf, path: [loose] } }],
-      ['expiry', { ...proof, leaf: { ...leaf, expiresAt: '2027-03-01T00:00:00.000Z' } }],
+      ['expiry', { ...proof, leaf: { ...leaf, expiresAt: LATER } }],
       ['made', { ...proof, leaf: { ...leaf, made: false } }],
       ['a member more', { ...proof, leaf: { ...leaf, slug: item.slug } }],
       ['a member less', { ...proof, leaf: { expiresAt: null, made: true, index: 2 } }],
@@ -509,6 +511,8 @@ describe('Studio prepares, sends and settles', () => {
     const { batch } = await prepared();
     expect(await addMany(deps(lost(false)), publisher, batch!, store())).toBe('no-answer');
     const mute: [string, () => Response][] = [
+      ['a 200 cut short', () => new Response('{"kind":"issue","ciph', { status: 200 })],
+      ['a 200 without its bytes', () => Response.json({ kind: 'issue' })],
       ['offline', () => { throw new TypeError('offline'); }],
       ['a limit', () => Response.json({ error: 'rate-limited' }, { status: 429 })],
       ['a fault', () => new Response('', { status: 500 })],
@@ -588,10 +592,12 @@ describe('Studio prepares, sends and settles', () => {
     expect(await addMany(deps(), publisher, (await prepared([issues[0]!, issues[1]!])).batch!, store())).toBe('added');
     expect(await offered()).toEqual([[3], 0]);
     // Another edition under number 2, as a publication continued on two devices makes: the reader shows neither.
-    const fork = await links(2, 'added', press.founding, () => '2027-03-01T00:00:00.000Z', await press.publication(seed));
+    const fork = await links(2, 'added', press.founding, () => LATER, await press.publication(seed));
     expect(await addMany(deps(), publisher, (await prepared([fork[1]!])).batch!, store())).toBe('added');
     expect(await shown()).toEqual(ids([issues[0]!, issues[1]!, fork[1]!]));
     expect(await offered()).toEqual([[3], 1]);
+    // A browser that knows the three by number alone counts the hidden one too.
+    expect(lacks((await read()).listing, [], [1, 2, 3]).left).toBe(2);
   });
 
   test('an issue whose text the reader would not show does not count as listed', async () => {
@@ -615,8 +621,8 @@ describe('Studio prepares, sends and settles', () => {
   });
 
   test('a short link made by itself for an issue that expires is reused: its leaf has the expiry its row was made with', async () => {
-    const [issue] = await links(1, 'added', press.founding, () => '2027-03-01T00:00:00.000Z', await press.publication(seed));
-    expect(issue!.expiresAt).toBe('2027-03-01T00:00:00.000Z');
+    const [issue] = await links(1, 'added', press.founding, () => LATER, await press.publication(seed));
+    expect(issue!.expiresAt).toBe(LATER);
     const { link, editionId, expiresAt, linkKeys } = issue!;
     const made = await shorten(deps(), { publisher, link, publicationId: list.publicationId, editionId, expiresAt, linkKeys, list: null }, store());
     const { batch } = await prepared([issue!]);

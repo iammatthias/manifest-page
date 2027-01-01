@@ -119,6 +119,17 @@ describe('who may write', () => {
     expect((await c.write(writer, await putOp(slug(), ciphertext), { ciphertext }, { nonce: await issueNonce(NONCE_SECRET, ENVIRONMENT, c.now) })).status).toBe(200);
   });
 
+  test('a write that stalls until its nonce has run out writes nothing, whatever time it was when the request was read', async () => {
+    const ciphertext = bytes(64);
+    const s = slug();
+    const at = c.now;
+    c.now -= 301_000;
+    const nonce = await c.nonce(writer.publisher);
+    expect((await c.write(writer, await putOp(s, ciphertext), { ciphertext }, { nonce })).body).toEqual({ error: 'changed' });
+    c.now = at;
+    expect((await c.call('GET', 'reader', `/s/api/${s}`)).status).toBe(404);
+  });
+
   test('a nonce that expires while the body arrives is refused, and a spent one is remembered an hour past its expiry', async () => {
     const ciphertext = bytes(64);
     const s = slug();

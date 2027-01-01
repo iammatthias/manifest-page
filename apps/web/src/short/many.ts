@@ -41,18 +41,21 @@ export async function readList(deps: ShortDeps, slug: string, open: (items: read
  */
 export function lacks<E extends { editionId: string; number: number; whole: boolean }>(listing: Listing, editions: readonly E[], unheld: readonly number[]): { missing: E[]; left: number } {
   const held = editions.filter((edition) => edition.whole && !listing.entries.has(edition.editionId));
+  const shown = new Set([...listing.entries.values()].map((entry) => entry.sequence));
   const missing = held.filter((edition) => !listing.claims(edition.number)).sort((a, b) => a.number - b.number);
-  return { missing, left: held.length - missing.length + unheld.filter((number) => !listing.claims(number)).length };
+  return { missing, left: held.length - missing.length + unheld.filter((number) => !shown.has(number)).length };
 }
 
 /** Whether a link whose answer was lost may still be on its way. */
 export const isWaiting = (links: readonly KeptShortLink[], now = Date.now()) => links.some((link) => !isSettled(link, now));
 
-/** What the Worker holds under a link's slug: this link, something else or nothing, or null when it did not say. */
+/** What the Worker holds under a link's slug: this link, something else or nothing, or null when it did not say, or its answer was cut short. */
 async function rowOf(deps: ShortDeps, link: KeptShortLink): Promise<'this' | 'gone' | null> {
   try {
-    const row = await get<{ kind: string; ciphertext?: string }>(deps, `/s/api/${link.slug}`);
-    return row.kind === 'issue' && (await digestOf(decodeBase64Url(row.ciphertext ?? ''))) === link.ciphertext ? 'this' : 'gone';
+    const row = await get<{ kind?: string; ciphertext?: string }>(deps, `/s/api/${link.slug}`);
+    if (row.kind === 'list') return 'gone';
+    if (row.kind !== 'issue' || !row.ciphertext) return null;
+    return (await digestOf(decodeBase64Url(row.ciphertext))) === link.ciphertext ? 'this' : 'gone';
   } catch (error) {
     return error instanceof ShortError && (error.code === 'not-found' || error.code === 'expired') ? 'gone' : null;
   }

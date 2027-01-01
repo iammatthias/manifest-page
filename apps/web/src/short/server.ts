@@ -662,7 +662,8 @@ async function handleWrite(request: Request, context: ShortContext, db: D1Databa
   const auth = { A: signed.viaAdmin ? 1 : 0, P: parsed.publisher, K: key.keyId, X: key.x, Y: key.y };
   const statements: Bound[] = [
     run('INSERT INTO short_nonce (nonce, expires_at) VALUES (?I, ?V)', { I: nonce.id, V: nonce.expiresAt }),
-    guard('?V > ?W', { V: nonce.expiresAt, W: iso(now) }),
+    // By the database's clock: a write that stalled past its nonce must not land after Studio has given its link up (34.19 item 7).
+    guard(`?V > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`, { V: nonce.expiresAt }),
     ...(isAdminOp(parsed.op) ? [] : [guard(WRITER_KEY, auth)]),
     ...plan.statements,
     ...collect(20, { C, N: iso(now) }),

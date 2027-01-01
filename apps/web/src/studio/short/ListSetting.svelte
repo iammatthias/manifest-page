@@ -33,6 +33,8 @@
 
   /** Goes up when what is being read no longer matters. */
   let turn = 0;
+  /** How many counts are under way: the timer starts none beside another, or a slow one would never finish. */
+  let counting = 0;
   /** False once the Worker no longer had a short link this browser kept: new ones are made instead. */
   let reuse = true;
 
@@ -95,6 +97,7 @@
     if (adding !== 'waiting' || !state.on) adding = null;
     if (!state.on || !state.slug) return;
     const { generation } = state;
+    counting++;
     try {
       const deps = await shortDeps(store, author.projectId, page);
       const asked = Date.now();
@@ -115,6 +118,8 @@
       if (mine !== turn) return;
       adding = isWaiting(kept()) ? 'waiting' : null;
       if (!adding) problem ||= failureText(error);
+    } finally {
+      counting--;
     }
   }
 
@@ -124,7 +129,7 @@
     const fresh = () => void (document.visibilityState === 'visible' && refresh().catch(() => {}));
     const tick = setInterval(() => {
       fresh();
-      if (list && adding === 'waiting' && !isWaiting(kept())) void count(list);
+      if (list && adding === 'waiting' && counting === 0 && !isWaiting(kept())) void count(list);
     }, 30_000);
     // Another tab made, settled or removed short links: what is ready here may be in the list by now.
     // One batch is up to fifty of these events, and the list is read once for them all.
