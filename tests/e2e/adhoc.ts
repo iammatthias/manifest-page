@@ -182,6 +182,24 @@ try {
   await shoot(tab, 'asks-again');
   await choosePublication(tab, 'No publication');
   await tab.until(`${ready} && !${q(`${PUBLISH} .mp-pub-name`)}`, 'the review without a publication again', 20_000);
+  // The same publication under another name: its head would no longer be an issue alone (DESIGN 34.8).
+  const third = await openFrom(9895, tab, `${STUDIO}/`, 'window.manifest');
+  const renamed = await third.evaluate<string>(`(async () => {
+    const call = async (operation, params) => {
+      const answer = await window.manifest.call({ apiVersion: 1, operation, requestId: crypto.randomUUID(), params });
+      if (!answer.ok) throw new Error(operation + ': ' + JSON.stringify(answer.error));
+      return answer.data;
+    };
+    const { projectId } = (await call('project.list', { cursor: null, limit: 1 })).items[0];
+    const { publicationId, settingsRevision, description, branding } = (await call('publication.list', { projectId, cursor: null, limit: 50 })).items.map(({ publication }) => publication).find((publication) => publication?.title === 'Left alone');
+    return (await call('publication.update', { projectId, publicationId, expectedRevision: settingsRevision, title: 'Renamed', description, branding })).publication.publication.title;
+  })()`);
+  check(renamed === 'Renamed', 'another tab renames the publication made for the issue');
+  await Bun.sleep(1_500);
+  third.close();
+  check((await publishAsks(tab)) && !(await tab.evaluate<boolean>(ready)) && (await prompts(tab)).length === asked, `the first tab asks again, with no prompt: ${await textOf(tab, PUBLISH)}`);
+  await choosePublication(tab, 'No publication');
+  await tab.until(`${ready} && !${q(`${PUBLISH} .mp-pub-name`)}`, 'the review under its own title', 20_000);
   const leftAlone = await publish(tab);
   await closePublish(tab);
   await openStudio(tab, '/');
