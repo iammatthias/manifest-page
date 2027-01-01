@@ -152,10 +152,10 @@
                   <dd>{whenText(row.revokedAt)}</dd>
                 {/if}
               </dl>
-              <p>
+              <div class="mp-step-actions">
                 {#if !row.revoked}<button type="button" class="mp-button mp-button-text mp-button-danger" disabled={busy} onclick={() => stop(row)} data-part="admin-revoke">Revoke</button>{/if}
                 <button type="button" class="mp-button mp-button-text mp-button-danger" disabled={busy} onclick={() => clear(row)} data-part="admin-purge">Remove their short links</button>
-              </p>
+              </div>
             </div>
           </li>
         {/each}

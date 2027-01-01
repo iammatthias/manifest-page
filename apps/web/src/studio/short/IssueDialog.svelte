@@ -46,8 +46,8 @@
     if ('why' in exported) return void (why = exported.why);
     const deps = await shortDeps(store, author.projectId, page);
     const state = await listState(deps, publisher, exported.list.locator);
-    // Which links can be listed matters only while the list is on; asking costs one request.
-    const granted = state.on && links.some((link) => link.listed !== state.generation) ? await access(deps, publisher) : null;
+    // Which links can be listed matters only while the list is on, and a listed one may be taken off it here.
+    const granted = state.on && links.length > 0 ? await access(deps, publisher) : null;
     ready = { ...exported, state, listable: new Set(granted ? links.filter((link) => canList(deps, granted, link)).map((link) => link.slug) : []) };
   }
 
@@ -119,7 +119,7 @@
   <div class="mp-dialog-body">
     {#if removing}
       <p>This short link stops working. The full link still works.</p>
-      <p class="mp-hint">{removing.url}</p>
+      <p class="mp-hint">{removing.slug}</p>
     {:else}
       <p class="mp-hint">No. {edition.number} · {edition.title || 'Untitled'}</p>
       {#if why}<p data-part="short-why">{why}</p>{/if}
@@ -129,7 +129,7 @@
           {#if ready}
             {@const current = ready}
             {#if listedNow(current, kept)}<p class="mp-hint">In the list of issues.</p>{/if}
-            <p>
+            <div class="mp-step-actions">
               {#if listedNow(current, kept)}
                 <button type="button" class="mp-button mp-button-text" disabled={busy} onclick={() => takeOff(kept)} data-part="short-unlist">Remove from list</button>
               {:else if current.state.on && current.listable.has(kept.slug)}
@@ -138,7 +138,7 @@
                 <button type="button" class="mp-button mp-button-text" disabled={busy} onclick={() => make(current)} data-part="short-remake">Make a new short link</button>
               {/if}
               <button type="button" class="mp-button mp-button-text mp-button-danger" disabled={busy} onclick={() => ((problem = ''), (removing = kept))} data-part="short-remove">Remove short link</button>
-            </p>
+            </div>
           {/if}
         </div>
       {/each}
