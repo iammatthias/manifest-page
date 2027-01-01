@@ -6,7 +6,7 @@
 //      value cannot hold the signature it was made beside (DESIGN 27.1). BEFORE the value was keyed by the passkey's PRF
 //      the head arrived with no proof: home marked it "Not signed here", Publish asked which publication, and drew "Also
 //      signs: This publication, No. 1". NOW it arrives VOUCHED by the passkey that was read (DESIGN 32.4): no mark, Publish
-//      goes straight to "Zine" with no "Also signs" line, and "Sign and publish" is one prompt, as on A.
+//      opens with "Zine" chosen and no "Also signs" line, and "Sign and publish" is one prompt, as on A.
 //   C. With the value A's second publish wrote: the same, naming nothing, since Z2's head is vouched too.
 //
 //   Look from the draft opens with no "Not signed here" note. `vouched-second-device.ts` covers rename and delete.
@@ -23,7 +23,6 @@ import * as S from './studio';
 
 const { q, pointerClick, textOf, byText } = S;
 const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
-const TO = `${PUBLISH} select[data-part="publish-to"]`;
 const SIGN = byText(PUBLISH, 'Sign and publish');
 const section = `[...document.querySelectorAll('[data-part="publication"]')].find((p) => p.querySelector('.mp-pub-name').textContent.trim() === 'Zine')`;
 
@@ -85,8 +84,8 @@ try {
   await S.writeDraft(late.tab, { title: 'B1', body: 'From the second device.' });
   check((await S.pressPublish(late.tab)) === 'publish', 'after two entries: Publish opens (tap 1)');
   await late.tab.until(`${SIGN} && !${SIGN}.disabled`, '"Sign and publish"', 30_000);
-  const b = { chooser: await late.tab.evaluate<boolean>(`!!${q(TO)}`), name: await textOf(late.tab, `${PUBLISH} .mp-pub-name`), also: await textOf(late.tab, `${PUBLISH} [data-part="unsigned"]`) };
-  check(!b.chooser && b.name === 'Zine' && b.also === '', `after two entries: Publish goes straight to "Zine", with no choice and no "Also signs" line (the head is vouched, DESIGN 32.4): ${JSON.stringify(b)}`);
+  const b = { chosen: (await S.publishTo(late.tab))?.chosen, name: await textOf(late.tab, `${PUBLISH} .mp-pub-name`), also: await textOf(late.tab, `${PUBLISH} [data-part="unsigned"]`) };
+  check(b.chosen === 'Zine' && b.name === 'Zine' && b.also === '', `after two entries: Publish opens with "Zine" chosen and no "Also signs" line (the head is vouched, DESIGN 32.4): ${JSON.stringify(b)}`);
   await S.pressStage(late.tab, 'Sign and publish');
   await late.tab.until(`${q(`${PUBLISH} [data-part="copy-status"]`)} || ${q(`${PUBLISH} [data-part="failure"]`)}`, 'publishing to finish', 30_000);
   check((await textOf(late.tab, `${PUBLISH} [data-part="failure"]`)) === '', 'after two entries: "Sign and publish" publishes (tap 2)');
@@ -109,8 +108,8 @@ try {
   await early.tab.until(`!${q(LOOK)}.open`, 'the look dialog to close');
   check((await S.pressPublish(early.tab)) === 'publish', 'after one entry: Publish opens (tap 1)');
   await early.tab.until(`${SIGN} && !${SIGN}.disabled`, '"Sign and publish"', 30_000);
-  const first = { chooser: await early.tab.evaluate<boolean>(`!!${q(TO)}`), name: await textOf(early.tab, `${PUBLISH} .mp-pub-name`), also: await textOf(early.tab, `${PUBLISH} [data-part="unsigned"]`), text: await early.tab.evaluate<string>(`${q(PUBLISH)}.innerText.replace(/\\s+/g, ' ')`) };
-  check(!first.chooser && first.name === 'Zine' && first.also === '' && !first.text.includes('Also signs') && !first.text.includes('Not signed here'), `after one entry: Publish goes straight to "Zine", with no choice, no "Also signs" and no "Not signed here": ${JSON.stringify({ chooser: first.chooser, name: first.name, also: first.also })}`);
+  const first = { chosen: (await S.publishTo(early.tab))?.chosen, name: await textOf(early.tab, `${PUBLISH} .mp-pub-name`), also: await textOf(early.tab, `${PUBLISH} [data-part="unsigned"]`), text: await early.tab.evaluate<string>(`${q(PUBLISH)}.innerText.replace(/\\s+/g, ' ')`) };
+  check(first.chosen === 'Zine' && first.name === 'Zine' && first.also === '' && !first.text.includes('Also signs') && !first.text.includes('Not signed here'), `after one entry: Publish opens with "Zine" chosen, no "Also signs" and no "Not signed here": ${JSON.stringify({ chosen: first.chosen, name: first.name, also: first.also })}`);
   check((await counted(early.tab)) === 'none', 'after one entry: opening it makes no prompt');
   const shots = process.env['SHOTS'];
   /** With SHOTS set: the dialog at four widths, failing on anything wider than the window. */
@@ -137,13 +136,13 @@ try {
   await early.tab.until(`!!${section} && ${section}.dataset.signed === 'true'`, 'home after the publish', 20_000);
   check(await early.tab.evaluate<boolean>(`!${section}.querySelector('[data-part="not-signed"]')`), 'after one entry: the publication is signed here now');
 
-  // The next draft goes straight there.
+  // The next draft goes there too.
   await S.newDraft(early.tab);
   await S.writeDraft(early.tab, { title: 'C2', body: 'The next one.' });
   check((await S.pressPublish(early.tab)) === 'publish', 'after one entry: Publish opens for the next draft');
   await early.tab.until(`${SIGN} && !${SIGN}.disabled`, '"Sign and publish"', 30_000);
-  check(await early.tab.evaluate<boolean>(`!${q(TO)} && ${q(`${PUBLISH} .mp-pub-name`)}.textContent.trim() === 'Zine'`), 'after one entry: the next draft goes straight to "Zine", with no choice');
-  console.log('ok   a second device publishes in two taps and one prompt, straight to its publication, whether its value came from the first publish or the second (the head arrives vouched, DESIGN 32.4)');
+  check((await S.publishTo(early.tab))?.chosen === 'Zine' && (await textOf(early.tab, `${PUBLISH} .mp-pub-name`)) === 'Zine', 'after one entry: the next draft has "Zine" chosen');
+  console.log('ok   a second device publishes in two taps and one prompt, with its publication already chosen, whether its value came from the first publish or the second (the head arrives vouched, DESIGN 32.4)');
 } finally {
   for (const b of opened) b.tab.close();
 }

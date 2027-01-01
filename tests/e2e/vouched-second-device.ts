@@ -6,7 +6,7 @@
 //   planted: every browser is honest.
 //
 // End state, for each: the publication and its entries are listed with no "Not signed here" anywhere;
-// the publish after it opens straight on the publication with no "Also signs" line, and is the same
+// the publish after it opens with the publication chosen and no "Also signs" line, and is the same
 // two taps and one prompt as on A. Today each act arrives unsigned until A's next write (29.15 B,
 // flows 1 to 3), so the first check fails on the mark or on "Also signs: “Z2”".
 //
@@ -23,7 +23,6 @@ import * as S from './studio';
 const { q, pointerClick, textOf, byText, check } = S;
 const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
 const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
-const TO = `${PUBLISH} select[data-part="publish-to"]`;
 const SIGN = byText(PUBLISH, 'Sign and publish');
 const homeReady = `${q('[data-part="home"]')}?.getAttribute('aria-busy') === 'false'`;
 const section = (name: string) => `[...document.querySelectorAll('[data-part="publication"]')].find((p) => p.querySelector('.mp-pub-name').textContent.trim() === ${JSON.stringify(name)})`;
@@ -64,14 +63,14 @@ const homeOf = (tab: Tab) =>
   tab.evaluate<{ names: string[]; titles: string[]; marks: number; text: string }>(
     `({ names: [...document.querySelectorAll('[data-part="publication"] .mp-pub-name')].map((e) => e.textContent.trim()), titles: [...document.querySelectorAll('[data-part="edition"] .mp-list-title')].map((e) => e.textContent.trim().split(' · ').pop()), marks: document.querySelectorAll('[data-part="not-signed"]').length, text: ${q('[data-part="home"]')}.innerText.replace(/\\s+/g, ' ') })`,
   );
-/** A new draft published from `b`: Publish must open straight on `name`, with no choice and no line, and be one prompt. */
+/** A new draft published from `b`: Publish must open with `name` chosen and no line, and be one prompt. */
 async function publishAfter(b: Browser, name: string, what: string) {
   await S.newDraft(b.tab);
   await S.writeDraft(b.tab, { title: 'B1', body: 'From the second device.' });
   check((await S.pressPublish(b.tab)) === 'publish', `${what}: Publish opens (tap 1)`);
   await b.tab.until(`${SIGN} && !${SIGN}.disabled`, '"Sign and publish"', 30_000);
-  const seen = { chooser: await b.tab.evaluate<boolean>(`!!${q(TO)}`), name: await textOf(b.tab, `${PUBLISH} .mp-pub-name`), also: await textOf(b.tab, `${PUBLISH} [data-part="unsigned"]`), text: await b.tab.evaluate<string>(`${q(PUBLISH)}.innerText.replace(/\\s+/g, ' ')`) };
-  check(!seen.chooser && seen.name === name, `${what}: Publish goes straight to "${name}", with no choice: ${JSON.stringify({ chooser: seen.chooser, name: seen.name })}`);
+  const seen = { chosen: (await S.publishTo(b.tab))?.chosen, name: await textOf(b.tab, `${PUBLISH} .mp-pub-name`), also: await textOf(b.tab, `${PUBLISH} [data-part="unsigned"]`), text: await b.tab.evaluate<string>(`${q(PUBLISH)}.innerText.replace(/\\s+/g, ' ')`) };
+  check(seen.chosen === name && seen.name === name, `${what}: Publish opens with "${name}" chosen: ${JSON.stringify({ chosen: seen.chosen, name: seen.name })}`);
   check(seen.also === '' && !seen.text.includes('Also signs') && !seen.text.includes('Not signed here'), `${what}: no "Also signs" line and no "Not signed here" in Publish (${JSON.stringify(seen.also)})`);
   await counted(b.tab);
   await S.pressStage(b.tab, 'Sign and publish');

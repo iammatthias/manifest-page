@@ -5,7 +5,7 @@ const PORT = process.env['BASE_PORT'] ?? '8787';
 const reader = `http://manifest.localhost:${PORT}`;
 const studio = `http://studio.manifest.localhost:${PORT}`;
 
-const READER_PAGES = ['/', '/read', '/print', '/draft', '/brand'];
+const READER_PAGES = ['/', '/read', '/print', '/draft', '/brand', '/s/apple-brick-cloud'];
 const STUDIO_PAGES = ['/', '/write', '/probe'];
 
 /** Every /_astro/ script and stylesheet the pages at `origin` load, following each script's imports. */
