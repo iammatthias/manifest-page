@@ -5,9 +5,9 @@ path: /docs/agents
 nav: Publish from the command line
 ---
 
-The `manifest` command signs on macOS only. It checks links and files on macOS and Linux. The command calls an issue an `edition`.
+The `manifest` command signs on macOS only. It checks links and files on macOS and Linux. It does not make or open short links. The command calls an issue an `edition`.
 
-An agent can also publish in a browser: see [Publish an issue](/docs/publish). Studio and the command do not share a publisher, and a reader cannot tell their links apart. See [What a signature proves](/docs/signatures#passkeys-and-software-keys).
+An agent can also publish in a browser. See [Publish an issue](/docs/publish). Studio and the command do not share a publisher, and a reader cannot tell their links apart. See [What a signature proves](/docs/signatures#passkeys-and-software-keys).
 
 ## Install the command
 

@@ -11,8 +11,6 @@ For every string a person reads: Studio, a publication's page, print, the public
 
 On a screen the first fix is to cut the text. Reword only what has to stay. Google's guide never adds words to a screen: its "be conversational and friendly" and "provide context on the page" apply to docs only. A screen that needs a paragraph gets a link to the docs or a redesign (HIG: "use that as an opportunity to rethink the interaction").
 
-This file replaces the word list in `worker-brief.md` line 18.
-
 ## One name per thing
 
 | Say | For | Never, on a screen or in a how-to |

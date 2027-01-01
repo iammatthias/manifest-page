@@ -8,7 +8,7 @@ nav: About
 manifest.page is a zine press.
 
 - There is no sign-up and no password. A passkey signs what you publish.
-- The link holds the whole issue. No server stores it.
+- The link holds the whole issue. No server stores an issue that it can read.
 - A reader needs only the link.
 - You cannot change a published issue or take back a link.
 

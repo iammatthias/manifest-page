@@ -26,7 +26,21 @@ Anyone who has the link or the file. There is no password and no reader list.
 - Over 8,192 characters, some apps cut the link, and a cut link does not open.
 - A link holds at most 32,768 characters. A longer issue goes in a file.
 
-Nobody can shorten a link, because the link is the issue.
+## Short links
+
+Short links are invite-only. A short link is `manifest.page/s/`, three words, and a key after the `#`. It opens the same issue.
+
+To make one:
+
+1. On Studio's home, select **More** beside the issue, then **Short link**. After you publish, **Short link** is beside **Copy link**.
+2. Select **Make short link**, then confirm on your device.
+3. Select **Copy**.
+
+The server stores the full link encrypted, and the key is only in the short link. A short link cut before its key does not open. [Privacy](/privacy#short-links) lists what the server keeps.
+
+A short link ends when the issue expires. To end it sooner, open **Short link** again and select **Remove short link**. The full link still works.
+
+To share all of a publication's issues at one address, see [List a publication's issues](/docs/publications#list-a-publications-issues).
 
 ## Files
 
@@ -55,5 +69,6 @@ May need a connection:
 
 Needs a connection:
 
+- Opening a short link.
 - Loading an image from another site.
 - Printing. The print page loads its fonts from the site.

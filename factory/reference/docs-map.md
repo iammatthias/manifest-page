@@ -36,7 +36,7 @@ The tree lives in code in `apps/web/src/docs/tree.ts`. The routes, the service w
 | --- | --- | --- |
 | `/docs/publish` | Publish an issue | Make a passkey, write, publish, share the link or the file, what expiry does, correct, delete |
 | `/docs/images` | Add images | Add an image, choose a treatment, use an image from another site |
-| `/docs/publications` | Change or delete a publication | Start another, change name, description, expiry and look, sign a change, delete |
+| `/docs/publications` | Change or delete a publication | Start another, change name, description, expiry and look, sign a change, list issues at a short link, delete |
 | `/docs/devices` | Move to another device | Sign in elsewhere, what the passkey stores, keep two devices in step, start from a link, back up, restore |
 | `/docs/passkeys` | Manage passkeys and publishers | Add and remove a passkey, rename, lock, switch, remove a publisher from a browser, delete one |
 | `/docs/read` | Open a link or a file | The reader's guide: open, compare fingerprints, keep, print, display, errors |
@@ -46,9 +46,9 @@ The tree lives in code in `apps/web/src/docs/tree.ts`. The routes, the service w
 
 | Path | Title | Covers |
 | --- | --- | --- |
-| `/docs/links` | What a link holds | The issue travels after `#`, who can read it, what cannot be undone, length, files, what works offline |
+| `/docs/links` | What a link holds | The issue travels after `#`, who can read it, what cannot be undone, length, short links, files, what works offline |
 | `/docs/signatures` | What a signature proves | The one claim, what it does not prove, comparing fingerprints, what the page checked, passkeys and software keys |
-| `/privacy` | Privacy | What stays on the device, what the passkey holds, what the server sees, what the usage counts send |
+| `/privacy` | Privacy | What stays on the device, what the passkey holds, what the server sees, what it keeps for short links, what the usage counts send |
 
 ### Reference
 
@@ -72,7 +72,7 @@ The tree lives in code in `apps/web/src/docs/tree.ts`. The routes, the service w
 
 ## What the condensing merged
 
-33 documents became 20. Nothing is deployed, so no removed path has a redirect.
+33 documents became 20 before the first deploy, so no removed path has a redirect.
 
 | Removed | Now |
 | --- | --- |

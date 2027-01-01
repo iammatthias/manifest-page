@@ -32,7 +32,7 @@ A draft stays in this browser. To keep a copy, [save a backup](/docs/devices#sav
 ## Publish the draft
 
 1. In the draft, select **Publish**.
-2. If you have several publications, choose one for **Publish to**.
+2. For **Publish to**, choose a publication. **No publication** publishes the issue on its own, with no number.
 3. Optional: For **Expires**, choose **After 1 day**, **After 1 week**, **After 1 month** or **After 1 year**.
 4. Select **Sign and publish**, then confirm on your device. Studio shows **Published**.
 
@@ -46,7 +46,7 @@ When Studio shows **Fix these first**, select the link beside a problem, such as
 2. Paste the link into a message, an email or a post. Anyone with the link can read the issue.
 3. Select **Done**.
 
-To share later, select **Copy link** beside the issue on Studio's home. To open the issue or download its file, select **More** beside it.
+To share later, select **Copy link** beside the issue on Studio's home. To open the issue, select its title. To download its file, select **More**, then **Download file**.
 
 ## Send a file when the link is too long
 
@@ -75,10 +75,8 @@ The old link still opens the old issue.
 
 1. On Studio's home, select **More** beside the draft or the issue.
 2. Select **Delete**, then **Delete** again.
-3. For an issue, confirm on your device. Your passkey signs the deletion and stores it.
+3. For an issue, confirm on your device. Your passkey signs the deletion and stores it. Deleting a draft takes no passkey prompt.
 
-Deleting an issue does not take back its link.
-
-If you cancel the passkey prompt, Studio deletes nothing. Deleting a draft takes no passkey prompt.
+Deleting an issue does not take back its link. If you cancel the passkey prompt, Studio deletes nothing.
 
 Your other devices drop the issue after the next time this browser publishes or signs a change. Until then they list it and name the deletion beside **Also signs:**.

@@ -4,12 +4,13 @@ description: For developers and agents. The pages, their Markdown, llms.txt, the
 path: /docs/site
 ---
 
-The server sends the site's own pages and files. It stores no content and runs no operation.
+The server sends the site's own pages and files. It stores short links, encrypted, and runs no operation.
 
 ## Pages
 
 - The pages listed in [Documentation](/docs), and the home, about and contact pages.
 - A publication's page at `/read`, and the print page at `/print`. Each reads the issue from the text after `#` in your browser.
+- Short links at `/s/` and three words. The page fetches the encrypted link and opens it in your browser with the key after `#`.
 
 ## Pages as Markdown
 
@@ -51,15 +52,16 @@ The site serves each file as `application/schema+json`. The files under `v2` des
 
 ## Methods and status codes
 
-- Every address answers `GET` and `HEAD`.
-- Other methods get `405` with `Allow: GET, HEAD`.
+- Every page and file answers `GET` and `HEAD`. Other methods get `405` with `Allow: GET, HEAD`.
 - Studio's `/usage` takes only `POST`, from Studio's own pages, and only what a passkey signed. It adds to the counts that [Privacy](/privacy) describes.
+- The addresses under `/s/api/` serve Studio and the short-link pages. They are not a public API and can change.
 - An unknown address gets a `404` page, as HTML or Markdown.
 
 ## What the server does not do
 
 - It has no HTTP API for issues, no OAuth, no sign-up and no MCP server.
 - It does not publish, sign, store drafts or decode links.
+- It cannot open a short link, because it never gets the key.
 - It cannot look up an issue by hash, title or publisher.
 
 Fetching a link returns only the empty page that reads issues. To check a link, decode it on your device. See [Publish from the command line](/docs/agents).

@@ -1,6 +1,6 @@
 ---
 title: Change or delete a publication
-description: Start another publication, change its name, description, expiry or look, and delete it.
+description: Start another publication, change its name, description, expiry or look, list its issues at one short link, and delete it.
 path: /docs/publications
 ---
 
@@ -15,13 +15,15 @@ The publication exists only in this browser until you publish its first issue.
 ## Change the name, description, expiry or look
 
 1. On Studio's home, select **Settings** beside the publication's name.
-2. Make your changes. **Expires** sets the expiry that new issues start with.
+2. Make your changes. **New issues expire** sets the expiry that new issues start with.
 3. Select **Save**, then confirm on your device.
 4. Select **Sign**, then confirm again.
 
 A publication with no published issue saves with no passkey prompt.
 
 The change applies to new issues. Published issues keep the name, look and expiry they were signed with.
+
+An issue with no publication keeps its settings under **More**, then **Settings**.
 
 ## Choose a look
 
@@ -39,9 +41,22 @@ A reader can switch the page between **Light** and **Dark**.
 
 ## Sign a change you left unsigned
 
-If you close the settings after **Save** and before **Sign**, home shows **Sign** on the publication. Select it.
+If you leave the settings after **Save** and before **Sign**, home shows **Sign** on the publication. Select it.
 
 Home shows **Sign again** when another device signed the publication without your change. Select it to apply your change again.
+
+## List a publication's issues
+
+An account that can make [short links](/docs/links#short-links) can also list a publication's issues at one short link. The page shows the publication's name and look, and its issues with the newest first.
+
+1. On Studio's home, select **Settings** beside the publication's name.
+2. Turn on **List of issues**, then confirm on your device.
+3. To add the issues you already published, select **Add all**, then confirm. One prompt adds up to 50.
+4. Select **Copy** beside the list's short link.
+
+While the list is on, an issue joins it when you make its short link. To take one off, select **More** beside the issue, then **Short link**, then **Remove from list**.
+
+Anyone who has a full link to one of the issues can find the list and open every issue on it. [Privacy](/privacy#short-links) says why.
 
 ## Delete a publication
 

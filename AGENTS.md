@@ -8,7 +8,7 @@ Read `spec/AGENTS.md` first and follow it: it is the factory's instructions (aut
 
 ## Shared styles
 
-`@manifest/brand` owns the tokens, the mark and wordmark lockup, the header and footer bars, every control, sheet and panel, the hill mark algorithm and `createLockup`. Its README holds the design language's rule table (language 4, "Paper").
+`@manifest/brand` owns the tokens, the mark and wordmark lockup, the header and footer bars, every control, sheet and panel, the hill mark algorithm and `createLockup`. Its README holds the design language's rule table (language 5, "Daylight").
 
 - Every surface takes its header, wordmark and mark from that package. Don't restyle the wordmark, redefine a token, or copy the hill algorithm into another package.
 - No component gets its own `<style>` block. A missing shared style goes into the brand package, as a new row of the language if it is a new rule.

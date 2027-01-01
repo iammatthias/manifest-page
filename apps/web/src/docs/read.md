@@ -6,7 +6,7 @@ path: /docs/read
 
 ## Open a link
 
-Select the link, or paste all of it into your browser's address bar. A link that lost its end does not open.
+Select the link, or paste all of it into your browser's address bar. A link that lost its end does not open. A short link, `manifest.page/s/` and three words, needs the part after `#` too.
 
 ## Open a file
 
@@ -60,6 +60,7 @@ The page shows only the date the issue expired. Ask the publisher for a new issu
 
 - **This link is damaged** or **This link is incomplete**: Ask the sender for the whole link, or for the file.
 - **This issue was changed after it was signed**, **The signature is not valid** or **The signature does not cover this content**: Do not trust the content. Ask the publisher for a new link.
+- **This short link does not open. Check that you copied all of it.**: Ask the sender for the whole short link, or for the full link.
 - Another message: Select **Details** for the error code, then look it up in [Error codes](/docs/errors).
 
 When you report a problem, never send the link. The link is the whole issue. [Contact](/contact) says what to send.

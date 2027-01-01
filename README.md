@@ -1,6 +1,6 @@
 # manifest.page
 
-A zine as a single link. You write in Studio, sign the issue with a passkey, and share a link that holds the whole issue: its text, its look and its signature. The reader's browser checks the signature and shows the issue. No server holds the content, and there is no account or password.
+A zine as a single link. You write in Studio, sign the issue with a passkey, and share a link that holds the whole issue: its text, its look and its signature. The reader's browser checks the signature and shows the issue. No server can read the issue, and there is no account or password.
 
 - Read: [manifest.page](https://manifest.page)
 - Write: [studio.manifest.page](https://studio.manifest.page)
@@ -8,7 +8,7 @@ A zine as a single link. You write in Studio, sign the issue with a passkey, and
 
 ## Short links
 
-Invited accounts can shorten an issue's link to `manifest.page/s/<three words>#k=<key>`, and can keep a list of a publication's issues at one short link. Studio encrypts the full link in the browser. The Worker stores only the encrypted link, the publisher ID, the account's granted public keys and the times, in a D1 database. The key stays after the `#`, so the server never sees it. The [privacy page](https://manifest.page/privacy) says exactly what the server keeps. An admin named in `SHORT_LINK_ADMINS` grants and revokes accounts at studio.manifest.page/admin.
+Invited accounts can shorten an issue's link to `manifest.page/s/<three words>#k=<key>`, and can keep a list of a publication's issues at one short link. Studio encrypts the full link in the browser. The Worker stores only the encrypted link, the publisher ID, the account's granted public keys and the times, in a D1 database. The key stays after the `#`, so the server never sees it. The [privacy page](https://manifest.page/privacy) lists what the server keeps. An admin named in `SHORT_LINK_ADMINS` grants and revokes accounts at studio.manifest.page/admin.
 
 ## Install the command
 
@@ -48,6 +48,8 @@ manifest publish --draft <draft id>
 bun install
 bun run check      # specification checksums and type checks
 bun run test       # unit tests and protocol conformance
+bun run build      # builds the site
+bun run test:e2e   # browser tests against that build, with CHROME_PATH set to a Chromium
 bun run preview    # builds the site and serves it with wrangler dev
 ```
 

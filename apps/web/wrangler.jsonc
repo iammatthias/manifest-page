@@ -8,7 +8,7 @@
   // and SHORT_LIMIT_READ, and one daily Cron Trigger collects its expired rows (amendment of
   // 2026-12-31, DESIGN.md 34.13). The secrets are USAGE_HASH_KEY, which keys the usage hashes, and
   // SHORT_NONCE_KEY, which keys short-link nonces. Both are set with `wrangler secret put`, never
-  // written here (factory/reference/deploy.md section 4.1). SHORT_LINK_ADMINS is the admins'
+  // written here (factory/reference/deploy.md). SHORT_LINK_ADMINS is the admins'
   // publisher IDs and public keys, read from their own links: public values, as JSON text.
   // Bindings are not inherited, so each environment names its own database and limiter namespace.
   // No database id: wrangler finds or creates the database by name (factory/reference/deploy.md).
