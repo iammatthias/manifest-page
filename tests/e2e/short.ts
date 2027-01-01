@@ -245,21 +245,23 @@ async function addPasskey(b: Device) {
   await pointerClick(b.tab, q(`${PASSKEYS} .mp-dialog-close`));
 }
 
-/** Shifts Date on every page this tab opens from now on, or puts it back. */
-const shifts = new WeakMap<Tab, string>();
-async function moveClock(tab: Tab, ms: number) {
-  const before = shifts.get(tab);
-  if (before) await tab.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: before });
-  shifts.delete(tab);
-  if (ms === 0) return;
-  const source = `(() => {
+const clockAhead = (ms: number) => `(() => {
     const Real = Date;
     globalThis.Date = class Date extends Real {
       constructor(...args) { if (args.length === 0) super(Real.now() + ${ms}); else super(...args); }
       static now() { return Real.now() + ${ms}; }
     };
   })();`;
-  shifts.set(tab, (await tab.send('Page.addScriptToEvaluateOnNewDocument', { source })).identifier);
+const clockBack = 'void (globalThis.Date = Object.getPrototypeOf(Date))';
+
+/** Shifts Date on every page this tab opens from now on, or puts it back. The page it has open keeps its clock. */
+const shifts = new WeakMap<Tab, string>();
+async function moveClock(tab: Tab, ms: number) {
+  const before = shifts.get(tab);
+  if (before) await tab.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: before });
+  shifts.delete(tab);
+  if (ms === 0) return;
+  shifts.set(tab, (await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: clockAhead(ms) })).identifier);
 }
 
 /** The last short-link prompt followed its tap at once: its nonce was already here. */
@@ -389,11 +391,10 @@ try {
   await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove-confirm"]`));
   await admin.tab.until(q(`${DIALOG} [role="alert"]`), 'the sheet to say it cannot tell yet', 20_000);
   check((await textOf(admin.tab, `${DIALOG} [role="alert"]`)) === 'Studio cannot tell yet whether this short link was made. Try again in a few minutes.', 'one that may still be on its way is kept');
-  await moveClock(admin.tab, 7 * 60_000);
+  await admin.tab.evaluate(clockAhead(7 * 60_000));
   await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove-confirm"]`));
   await admin.tab.until(`${q(`${DIALOG} [data-part="short-make"]`)} && !${q(`${DIALOG} [data-part="short-link"]`)}`, 'removing the one that was never made', 20_000);
-  await moveClock(admin.tab, 0);
-  await admin.tab.evaluate('void (globalThis.Date = Object.getPrototypeOf(Date))');
+  await admin.tab.evaluate(clockBack);
   await closeShort(admin.tab);
 
   // ---- d ----
@@ -471,17 +472,16 @@ try {
 
   // Home leaves an expired issue out when it loads, so its row is only on a page that was open before.
   await moveClock(admin.tab, 0);
-  await admin.tab.evaluate('void (globalThis.Date = Object.getPrototypeOf(Date))');
+  await admin.tab.evaluate(clockBack);
   await openShort(admin.tab, 'Low tide');
   await admin.tab.until(`${q(`${DIALOG} [role="alert"]`)} || ${q(`${DIALOG} [data-part="short-why"]`)}`, 'the sheet to find the issue has no link', 20_000);
   check(await admin.tab.evaluate<boolean>(`!!${q(`${DIALOG} [data-part="short-remove"]`)} && !!${q(`${DIALOG} [data-part="short-copy"]`)} && !!${q(`${DIALOG} [data-part="short-unconfirmed"]`)} && !${q(`${DIALOG} [data-part="short-make"]`)}`), 'an issue whose link cannot be made again: its short link, unconfirmed here, can still be copied and removed');
   check((await textOf(admin.tab, `${DIALOG} [data-part="short-why"]`)) === 'This issue has expired.', 'the sheet says the issue has expired');
   await shots(admin.tab, 'expired-sheet');
-  await moveClock(admin.tab, 7 * 60_000);
+  await admin.tab.evaluate(clockAhead(7 * 60_000));
   await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove"]`));
   await press(admin.tab, `${DIALOG} [data-part="short-remove-confirm"]`, `!${q(`${DIALOG} [data-part="short-remove-confirm"]`)} && !${q(`${DIALOG} [data-part="short-remove"]`)}`, 'removing the expired short link');
-  await moveClock(admin.tab, 0);
-  await admin.tab.evaluate('void (globalThis.Date = Object.getPrototypeOf(Date))');
+  await admin.tab.evaluate(clockBack);
   await closeShort(admin.tab);
 
   await step('an issue without a publication', admin.tab, reader);
