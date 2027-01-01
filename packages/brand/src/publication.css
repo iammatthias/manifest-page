@@ -56,8 +56,8 @@
 .mp-pub[data-typeface='serif'] { --pub-head: Georgia, 'Times New Roman', serif; --pub-font: Georgia, 'Times New Roman', serif; --pub-title-weight: 400; }
 .mp-pub[data-typeface='sans'] { --pub-head: system-ui, sans-serif; --pub-font: system-ui, sans-serif; --pub-title-weight: 600; }
 .mp-pub[data-typeface='mono'] { --pub-head: ui-monospace, monospace; --pub-font: ui-monospace, monospace; --pub-title-weight: 500; }
-.mp-pub[data-typeface='display'] { --pub-head: 'Fraunces Variable', Georgia, serif; --pub-font: system-ui, sans-serif; --pub-title-weight: 400; }
-.mp-pub[data-typeface='book'] { --pub-head: 'Fraunces Variable', Georgia, serif; --pub-font: Georgia, 'Times New Roman', serif; --pub-title-weight: 400; }
+.mp-pub[data-typeface='display'] { --pub-head: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif; --pub-font: system-ui, sans-serif; --pub-title-weight: 400; }
+.mp-pub[data-typeface='book'] { --pub-head: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif; --pub-font: Georgia, 'Times New Roman', serif; --pub-title-weight: 400; }
 .mp-pub[data-typeface='gazette'] { --pub-head: system-ui, sans-serif; --pub-font: Georgia, 'Times New Roman', serif; --pub-title-weight: 700; }
 
 /* The text column's width in em, the leading, and where the head sits on the column. */

@@ -5,6 +5,7 @@ import {
   cachesToDelete,
   parseToWorker,
   precached,
+  webFont,
   routeRequest,
   SHELL_PATHS,
 } from '../../apps/web/src/sw/policy';
@@ -84,12 +85,22 @@ describe('offline signing', () => {
   });
 });
 
+describe('what a build may carry', () => {
+  test('no face but the ones print embeds', () => {
+    expect(['/_astro/a.js', '/_astro/fraunces-latin.woff2', '/_astro/figtree.woff', '/_astro/Other-Regular.ttf', '/_astro/NotoSerif-Regular-x.ttf', '/_astro/NotoSansCJKsc-Regular-subset-y.otf'].filter(webFont)).toEqual([
+      '/_astro/fraunces-latin.woff2',
+      '/_astro/figtree.woff',
+      '/_astro/Other-Regular.ttf',
+    ]);
+  });
+});
+
 describe('what install stores', () => {
   test('every versioned file except the print fonts', () => {
-    expect(['/_astro/a.js', '/_astro/b.css', '/_astro/fraunces-latin.woff2', '/_astro/NotoSerif-Regular-x.ttf', '/_astro/NotoSansCJKsc-Regular-subset-y.otf'].filter(precached)).toEqual([
+    expect(['/_astro/a.js', '/_astro/b.css', '/_astro/c.svg', '/_astro/NotoSerif-Regular-x.ttf', '/_astro/NotoSansCJKsc-Regular-subset-y.otf'].filter(precached)).toEqual([
       '/_astro/a.js',
       '/_astro/b.css',
-      '/_astro/fraunces-latin.woff2',
+      '/_astro/c.svg',
     ]);
   });
 });

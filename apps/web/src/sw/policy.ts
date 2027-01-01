@@ -24,6 +24,12 @@ export const cacheNameFor = (buildId: string) => CACHE_PREFIX + buildId;
  */
 export const precached = (assetPath: string) => !/\.(ttf|otf)$/.test(assetPath);
 
+/**
+ * Whether a built file is a face a page would fetch. The site sets its type in the system's faces
+ * (owner, 2026-12-31), so the build refuses one; the Noto files are what /print embeds in a PDF.
+ */
+export const webFont = (assetPath: string) => /\.(woff2?|ttf|otf|eot)$/.test(assetPath) && !/\/Noto[^/]*$/.test(assetPath);
+
 /** The path a shell is stored under: no query, no trailing slash. */
 export const shellKey = (pathname: string) => (pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname);
 

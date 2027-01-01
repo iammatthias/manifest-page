@@ -73,8 +73,8 @@ test('the spec\'s typefaces are its platform stacks; the three pairings add only
   expect(property(rule("data-typeface='sans'"), 'pub-font')).toBe('system-ui, sans-serif');
   expect(property(rule("data-typeface='mono'"), 'pub-font')).toBe('ui-monospace, monospace');
   for (const name of ['serif', 'sans', 'mono']) expect(property(rule(`data-typeface='${name}'`), 'pub-head')).toBe(property(rule(`data-typeface='${name}'`), 'pub-font'));
-  expect([property(rule("data-typeface='display'"), 'pub-head'), property(rule("data-typeface='display'"), 'pub-font')]).toEqual(["'Fraunces Variable', Georgia, serif", 'system-ui, sans-serif']);
-  expect([property(rule("data-typeface='book'"), 'pub-head'), property(rule("data-typeface='book'"), 'pub-font')]).toEqual(["'Fraunces Variable', Georgia, serif", "Georgia, 'Times New Roman', serif"]);
+  expect([property(rule("data-typeface='display'"), 'pub-head'), property(rule("data-typeface='display'"), 'pub-font')]).toEqual(["'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif", 'system-ui, sans-serif']);
+  expect([property(rule("data-typeface='book'"), 'pub-head'), property(rule("data-typeface='book'"), 'pub-font')]).toEqual(["'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif", "Georgia, 'Times New Roman', serif"]);
   expect([property(rule("data-typeface='gazette'"), 'pub-head'), property(rule("data-typeface='gazette'"), 'pub-font')]).toEqual(['system-ui, sans-serif', "Georgia, 'Times New Roman', serif"]);
   // The stylesheet names the face; it never declares or fetches one.
   expect(css).not.toMatch(/@font-face|url\(/);

@@ -11,7 +11,8 @@ under which a browser sets no ligatures) and writes src/wordmark.ts. Run from th
 
     uv run packages/brand/scripts/wordmark.py
 
-The face is read from the @fontsource-variable/fraunces package (OFL), which publications still use.
+The face is read from the @fontsource-variable/fraunces package (OFL), a development dependency of this
+package alone: nothing imports it, so no build carries it.
 """
 from pathlib import Path
 
@@ -21,12 +22,17 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[3]
-FACE = ROOT / "apps/web/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2"
+FACE = ROOT / "packages/brand/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2"
 OUT = ROOT / "packages/brand/src/wordmark.ts"
 OPSZ = 20
 TRACKING = -0.01
 # Where the words' baseline sat in their 20px line as text: 17px down (measured in Chromium, 2026-12-31).
 ABOVE = 0.85
+# macOS thickens text as it smooths it, and the lockup was picked from a Mac's drawing of it at two
+# device pixels to one. A bare outline carries 14% less ink than that text; a stroke this wide, in
+# outline units (0.275px at the lockup's size), carries the same to within 0.4%, for the wordmark
+# and the labels alike.
+SMOOTHING = 5.5
 
 sfnt = Path(FACE.with_suffix(".ttf").name)
 font = TTFont(FACE)
@@ -71,6 +77,8 @@ lines = [
     "/** Font units to the em, and how much of a word's box stands above its baseline, in em. */",
     f"export const WORDMARK_UNITS = {UNITS};",
     f"export const WORDMARK_ABOVE = {ABOVE};",
+    "/** The stroke, in font units, that gives an outline the ink macOS gave the words as text. */",
+    f"export const WORDMARK_SMOOTHING = {SMOOTHING};",
     "",
     '/** "manifest" and ".page" as outlines on one baseline at y = 0, and the width of both. */',
     f"export const WORDMARK = {{ width: {round(whole_end * SCALE, 2)}, manifest: '{head}', page: '{tail}' }} as const;",

@@ -20,10 +20,10 @@ test('the lockup carries the mark, the wordmark and the surface label', () => {
   expect(lockup.tagName).toBe('A');
   expect(lockup.getAttribute('href')).toBe('/');
   expect(lockup.querySelector('svg.mp-mark')).not.toBeNull();
-  // The words are outlines, each an image named by its words; ".page" is its own path, to be muted.
-  const images = [...lockup.querySelectorAll('.mp-wordmark > svg[role="img"]')];
-  expect(images.map((image) => image.getAttribute('aria-label'))).toEqual(['manifest.page', 'Studio']);
-  expect(images.map((image) => image.getAttribute('class'))).toEqual(['mp-wordmark-words', 'mp-surface']);
+  // The words are text for a screen reader and outlines for the eye; ".page" is its own path, to be muted.
+  expect(lockup.textContent).toBe('manifest.page Studio');
+  const outlines = [...lockup.querySelectorAll('.mp-wordmark > svg')];
+  expect(outlines.map((svg) => [svg.getAttribute('class'), svg.getAttribute('aria-hidden')])).toEqual([['mp-wordmark-words', 'true'], ['mp-surface', 'true']]);
   expect(lockup.querySelectorAll('.mp-wordmark-words > path').length).toBe(2);
   expect(lockup.querySelector('path.mp-wordmark-tld')?.getAttribute('d')).toMatch(/^M[\d.-]/);
   expect(createLockup(doc).querySelector('.mp-surface')).toBeNull();

@@ -39,10 +39,15 @@ const ADOPT = (text: string, id: string) => `(() => {
 })()`;
 
 const BUILD_ONLY = SHOT_COLUMNS.length === 1 && SHOT_COLUMNS[0] === 'now';
+// The chrome is set in the system's face, and this Mac has only its own: L5_FACE="Arial, sans-serif" stands in for another system's (Arial has no 500 or 600, as Segoe UI has no 500; Verdana is the widest a system falls back to).
+const FACE = process.env['L5_FACE'];
 
 async function column(tab: Tab, key: Column) {
   // The build alone: nothing is adopted, so a face the build fails to serve shows as a fallback.
-  if (BUILD_ONLY) return void (await tab.evaluate(`document.fonts.ready.then(() => true)`));
+  if (BUILD_ONLY) {
+    if (FACE) await tab.evaluate(ADOPT(`:root { --mp-font-body: ${FACE} !important; }`, '__l5face'));
+    return void (await tab.evaluate(`document.fonts.ready.then(() => true)`));
+  }
   await tab.evaluate(ADOPT(fonts, '__l5fonts'));
   await tab.evaluate(ADOPT(css, '__l5'));
   await tab.evaluate(key === 'now' ? `document.documentElement.removeAttribute('data-l5')` : `document.documentElement.setAttribute('data-l5', '${key}')`);

@@ -25,7 +25,7 @@ export type Measured = {
   layout: string; typeface: string; palette: string; theme: string; short: boolean; titleAttr: string | null; titleSize: number; headingSize: number;
   mark: Rect | null; name: Rect[]; no: Rect[]; noParts: Rect[][]; noSize: number; time: Rect[]; title: Rect[]; description: Rect[];
   head: Rect; page: Rect; body: Rect; blocks: Block[]; signoff: Rect | null; signName: Rect[]; closing: Rect[]; closingBox: Rect;
-  controls: Rect[]; cpl: number | null; fraunces: boolean;
+  controls: Rect[]; cpl: number | null; fetched: string[];
 };
 
 /** Evaluated in the reader page: where the ink of every part of the sheet is, relative to the sheet. */
@@ -107,7 +107,7 @@ export const MEASURE = `(() => {
     // A pill that floats (position: fixed, on phones) is over the content by design; only one in flow is judged.
     controls: after.map((c) => c.querySelector('.mr-pill') ?? c).filter((e) => getComputedStyle(e).position !== 'fixed').map((e) => box(e)).filter((r) => r && r.r - r.l > 0),
     cpl,
-    fraunces: [...document.fonts].some((f) => f.family.replace(/["']/g, '') === 'Fraunces Variable' && f.status === 'loaded') && document.fonts.check("1em 'Fraunces Variable'"),
+    fetched: [...document.fonts].map((f) => f.family),
   };
 })()`;
 

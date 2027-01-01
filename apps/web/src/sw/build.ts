@@ -11,7 +11,7 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import { build } from 'vite';
-import { SURFACE_ASSETS_PATH } from './policy';
+import { SURFACE_ASSETS_PATH, webFont } from './policy';
 import { studioOnlyAssets, surfaceGraph, type GraphNode } from './surface-assets';
 
 /**
@@ -298,6 +298,8 @@ export function serviceWorker(): AstroIntegration {
       'astro:build:done': async ({ dir, logger }) => {
         const clientDir = fileURLToPath(dir);
         const assetPaths = (await filesUnder(join(clientDir, assetsDir))).map((file) => '/' + relative(clientDir, file).split(sep).join('/'));
+        const fonts = assetPaths.filter(webFont);
+        if (fonts.length > 0) throw new Error(`The build carries a web font, and the site uses system faces only: ${fonts.join(', ')}`);
         const studioOnly = studioOnlyAssets(graph, assetsDir);
         await writeFile(join(clientDir, SURFACE_ASSETS_PATH), JSON.stringify({ studioOnly }) + '\n');
         // The script itself is part of the version, so a change to it alone still makes a new cache.

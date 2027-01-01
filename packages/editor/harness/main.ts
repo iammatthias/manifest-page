@@ -1,4 +1,3 @@
-import '@fontsource-variable/fraunces/opsz.css';
 import '@manifest/brand/kit.css';
 import '@manifest/brand/shell.css';
 import '../../brand/src/studio.css';

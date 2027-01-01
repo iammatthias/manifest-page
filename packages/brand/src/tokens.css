@@ -76,14 +76,10 @@
 }
 
 :root {
-  /*
-   * Type (README, "Type"). No page loads a face for the chrome (owner, 2026-12-31: "stick to web safe
-   * system fonts"): the system's own sans, named for each platform in turn, and its own monospace. The
-   * wordmark is drawn as outlines (lockup.ts), at --mp-text-mark, which nothing else reads.
-   */
-  --mp-font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif;
-  --mp-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Roboto Mono', 'Liberation Mono', monospace;
-  /* Three weights: 400; 500 for a label and a control; 600 for a primary's label, a title, a heading and bold. Where a system face has no 500 (Segoe UI) a browser draws 400, and where it has no 600, 700. */
+  /* Type (README, "Type"). The system's own faces: no page loads one. --mp-text-mark is the lockup's alone. */
+  --mp-font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mp-font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  /* Three weights: 400; 500 for a label and a control; 600 for a primary's label, a title, a heading and bold. */
   --mp-text-title: 1.875rem; /* 30: a page's title */
   --mp-text-heading: 1.375rem; /* 22: a sheet's or a step's title, a heading in Writing and in a document */
   --mp-text-body: 1.125rem; /* 18: writing and a document's text */

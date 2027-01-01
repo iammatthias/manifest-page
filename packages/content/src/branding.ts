@@ -49,12 +49,12 @@ export const PALETTES: Readonly<Record<GroundName, NamedGround>> = {
   ember: { background: '#221512', foreground: '#F4EAE3', muted: '#C6B3A9', border: '#806A60', scheme: 'dark', counterpart: 'clay' },
 };
 
-/** Font stacks. Three are the platform's; Fraunces is the one file the site serves from its own origin. */
+/** Font stacks, every one the platform's own: no page fetches a face. `oldstyle` is the book serif each system has (Noto Serif where it has none). */
 export const FONT_STACKS = {
   georgia: 'Georgia, Times New Roman, serif',
   system: 'system-ui, sans-serif',
   mono: 'ui-monospace, monospace',
-  fraunces: 'Fraunces Variable, Georgia, serif',
+  oldstyle: 'Iowan Old Style, Palatino Linotype, Palatino, Book Antiqua, Georgia, serif',
 } as const;
 export type FontName = keyof typeof FONT_STACKS;
 
@@ -65,8 +65,8 @@ export const TYPEFACES: Readonly<Record<Typeface, TypefaceTokens>> = {
   serif: { heading: 'georgia', body: 'georgia', titleWeight: 400 },
   sans: { heading: 'system', body: 'system', titleWeight: 600 },
   mono: { heading: 'mono', body: 'mono', titleWeight: 500 },
-  display: { heading: 'fraunces', body: 'system', titleWeight: 400 },
-  book: { heading: 'fraunces', body: 'georgia', titleWeight: 400 },
+  display: { heading: 'oldstyle', body: 'system', titleWeight: 400 },
+  book: { heading: 'oldstyle', body: 'georgia', titleWeight: 400 },
   gazette: { heading: 'system', body: 'georgia', titleWeight: 700 },
 };
 

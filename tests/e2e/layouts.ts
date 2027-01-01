@@ -166,7 +166,7 @@ if (runs('measure')) {
       if (m.typeface !== link.look.typeface || (m.palette !== link.look.palette && !(m.palette === 'own' && link.look.palette.startsWith('#')))) fails.push(`look drawn ${m.typeface}/${m.palette}, published ${link.look.typeface}/${link.look.palette}`);
       if (Math.abs(m.F - 18) > 0.01) fails.push(`body size ${m.F}, declared 18`);
       if ((m.titleAttr === 'long') !== (link.title.length > 60)) fails.push(`data-title is ${m.titleAttr}, the title has ${link.title.length} characters`);
-      if (['display', 'book'].includes(m.typeface) && !m.fraunces) fails.push('Fraunces Variable is not loaded: the heading face fell back');
+      if (m.fetched.length) fails.push(`a face was fetched, and the site uses system faces only: ${m.fetched.join(', ')}`);
       if (m.scrolls.length) fails.push(`scrolls inside: ${m.scrolls.join(', ')}`);
       const problems = tab.problems.slice(before);
       if (problems.length) fails.push(`console: ${problems.join(' | ')}`);

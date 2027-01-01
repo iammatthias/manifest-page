@@ -82,7 +82,8 @@ const MEASURE = `(() => {
     if (at) items.push({ what: name(box ?? e), left: at.left, top: at.top, bottom: at.bottom });
   }
   const leading = items.filter((item) => !items.some((other) => other.left < item.left - 0.5 && other.top < item.bottom - 2 && other.bottom > item.top + 2));
-  const boxed = [...document.querySelectorAll('.mp-button, a.button')].filter((e) => visible(e) && drawn(e)).map((e) => ({ label: e.textContent.trim().slice(0, 24), radius: getComputedStyle(e).borderTopLeftRadius }));
+  // A button in a field's bar takes the bar's inner corner (README, Fields), so it is not one of these.
+  const boxed = [...document.querySelectorAll('.mp-button, a.button')].filter((e) => !e.closest('.mp-inline-form') && visible(e) && drawn(e)).map((e) => ({ label: e.textContent.trim().slice(0, 24), radius: getComputedStyle(e).borderTopLeftRadius }));
   const middle = (selector) => { const e = document.querySelector(selector); if (!e || !visible(e)) return null; const r = e.getBoundingClientRect(); return r.left + r.width / 2; };
   const row = [...document.querySelectorAll('.mp-list .mp-list-title')].find(visible);
   return { panelText, panelEdge: row ? words(row)?.left ?? null : null, lockup: left('.mp-shell-header .mp-lockup'), bar: left('.mp-shell-header .mp-shell-start'), footer: middle('.mp-shell-footer > .mp-shell-inner'), column: middle('.mp-shell-footer'), leading: leading.map(({ what, left }) => ({ what, left })), boxed };

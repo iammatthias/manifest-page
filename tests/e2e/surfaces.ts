@@ -18,7 +18,7 @@
 //      - a field's and a field's bar's edge is 3:1 against the ground and the field's fill, turns ink with
 //        focus, and draws no ring; every other focus ring is 3:1 against the ground;
 //      - forced colors: every part draws a real border, and the primary's is wider than a secondary's;
-//      - the lockup: its words as outlines at the size their Fraunces text had, named by their words,
+//      - the lockup: its words as outlines at the size their Fraunces text had, the words kept as text,
 //        ".page" and the label (Docs, Studio) muted, the label hidden at 390.
 //   No sideways overflow at either width, and no console error or CSP violation.
 //
@@ -71,30 +71,30 @@ async function shoot(tab: Tab, name: string, before?: () => Promise<void>) {
 
 /**
  * The lockup in the header (README, Marks), at 1280 and at 390: the wordmark as outlines at the size its
- * Fraunces text had (130.92 by 17 px over a 20 px line), named "manifest.page", with ".page" muted; the
- * label, where the surface has one, an outline named by its word, muted, and hidden on a phone.
+ * Fraunces text had (130.92 by 17 px over a 20 px line), with its words as hidden text and ".page" muted; the
+ * label, where the surface has one, an outline, muted, and hidden on a phone.
  */
 async function lockupCheck(tab: Tab, where: string, label: string | null) {
   const read = () =>
-    tab.evaluate<{ name: string | null; width: number; height: number; line: number; text: string; ink: string; tld: string; label: { name: string | null; color: string; height: number; drawn: boolean } | null }>(`(() => {
+    tab.evaluate<{ width: number; height: number; line: number; text: string; ink: string; tld: string; label: { color: string; height: number; drawn: boolean } | null }>(`(() => {
       const word = document.querySelector('.mp-shell-header .mp-wordmark');
       const words = word.querySelector('svg.mp-wordmark-words');
       const box = words.getBoundingClientRect();
       const s = word.querySelector('svg.mp-surface');
       return {
-        name: words.getAttribute('aria-label'), width: box.width, height: box.height, line: word.getBoundingClientRect().height, text: word.textContent.trim(),
+        width: box.width, height: box.height, line: word.getBoundingClientRect().height, text: word.textContent.trim(),
         ink: getComputedStyle(words.querySelector('path:not(.mp-wordmark-tld)')).fill, tld: getComputedStyle(words.querySelector('.mp-wordmark-tld')).fill,
-        label: s && { name: s.getAttribute('aria-label'), color: getComputedStyle(s.querySelector('path')).fill, height: s.getBoundingClientRect().height, drawn: s.getClientRects().length > 0 },
+        label: s && { color: getComputedStyle(s.querySelector('path')).fill, height: s.getBoundingClientRect().height, drawn: s.getClientRects().length > 0 },
       };
     })()`);
   await tab.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   const wide = await read();
-  check(wide.name === 'manifest.page' && wide.text === '' && Math.abs(wide.width - 130.92) < 0.1 && Math.abs(wide.height - 17) < 0.05 && Math.abs(wide.line - 20) < 0.05, `${where}: the wordmark is an outline named manifest.page, ${wide.width.toFixed(2)} by ${wide.height.toFixed(2)} px in a ${wide.line.toFixed(2)} px line`);
+  check(wide.text === (label ? `manifest.page ${label}` : 'manifest.page') && Math.abs(wide.width - 130.92) < 0.1 && Math.abs(wide.height - 17) < 0.05 && Math.abs(wide.line - 20) < 0.05, `${where}: the wordmark is "${wide.text}" as text and an outline ${wide.width.toFixed(2)} by ${wide.height.toFixed(2)} px in a ${wide.line.toFixed(2)} px line`);
   check(wide.tld !== wide.ink, `${where}: ".page" is muted (${wide.tld} against ${wide.ink})`);
   if (label === null) check(wide.label === null, `${where}: the lockup has no surface label`);
   else {
     const l = wide.label;
-    check(!!l && l.name === label && l.color === wide.tld && Math.abs(l.height - wide.height) < 0.05 && l.drawn, `${where}: the label is an outline named "${label}" at the wordmark's size, muted`);
+    check(!!l && l.color === wide.tld && Math.abs(l.height - wide.height) < 0.05 && l.drawn, `${where}: the label "${label}" is an outline at the wordmark's size, muted`);
     await tab.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     check((await read()).label?.drawn === false, `${where}: the label is hidden at 390`);
     await tab.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });

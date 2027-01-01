@@ -1,5 +1,5 @@
 import { ARCH_PATH, hillPath } from './hills';
-import { SURFACE_LABELS, WORDMARK, WORDMARK_ABOVE, WORDMARK_UNITS } from './wordmark';
+import { SURFACE_LABELS, WORDMARK, WORDMARK_ABOVE, WORDMARK_SMOOTHING, WORDMARK_UNITS } from './wordmark';
 
 const SVG = 'http://www.w3.org/2000/svg';
 export const BRAND_SEED = 12847;
@@ -68,17 +68,17 @@ export function createLockup(doc: Document, { surface, href, size = 24 }: Lockup
 }
 
 const HEIGHT = WORDMARK_ABOVE * WORDMARK_UNITS;
-const words = (className: string, label: string, width: number, paths: string) =>
-  `<svg class="${className}" viewBox="0 ${-HEIGHT} ${width} ${HEIGHT}" role="img" aria-label="${label}">${paths}</svg>`;
+const outline = (className: string, width: number, paths: string) =>
+  `<svg class="${className}" viewBox="0 ${-HEIGHT} ${width} ${HEIGHT}" stroke-width="${WORDMARK_SMOOTHING}" aria-hidden="true">${paths}</svg>`;
 
 /**
- * What `.mp-wordmark` holds: "manifest.page", then the surface's label, as outlines of the words in
- * Fraunces (wordmark.ts), so no page loads a face for them. Each is an image named by its words.
- * chrome.css sizes them in em and colours them.
+ * What `.mp-wordmark` holds: the words as text, kept from the eye, then their outlines in Fraunces
+ * (wordmark.ts), so no page loads a face for them. chrome.css sizes the outlines in em and colours them.
  */
 export function wordmarkMarkup(surface?: Surface): string {
-  const name = words('mp-wordmark-words', 'manifest.page', WORDMARK.width, `<path d="${WORDMARK.manifest}"/><path class="mp-wordmark-tld" d="${WORDMARK.page}"/>`);
-  if (!surface) return name;
+  const text = `<span class="mp-visually-hidden">manifest.page${surface ? ` ${surface}` : ''}</span>`;
+  const name = outline('mp-wordmark-words', WORDMARK.width, `<path d="${WORDMARK.manifest}"/><path class="mp-wordmark-tld" d="${WORDMARK.page}"/>`);
+  if (!surface) return text + name;
   const label = SURFACE_LABELS[surface];
-  return name + words('mp-surface', surface, label.width, `<path d="${label.d}"/>`);
+  return text + name + outline('mp-surface', label.width, `<path d="${label.d}"/>`);
 }

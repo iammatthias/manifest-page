@@ -76,7 +76,7 @@ try {
       const fails = judge(link.layout, m, link.words < 120);
       if (Math.abs(m.F - 18) > 0.01) fails.push(`body size ${m.F}, declared 18`);
       if ((m.titleAttr === 'long') !== (link.title.length > 60)) fails.push(`data-title is ${m.titleAttr}, the title has ${link.title.length} characters`);
-      if (['display', 'book'].includes(m.typeface) && !m.fraunces) fails.push('Fraunces Variable is not loaded: the heading face fell back');
+      if (m.fetched.length) fails.push(`a face was fetched, and the site uses system faces only: ${m.fetched.join(', ')}`);
       if (m.scrolls.length) fails.push(`scrolls inside: ${m.scrolls.join(', ')}`);
       if (problems.length > before) fails.push(`console: ${problems.slice(before).join(' | ')}`);
       results.push({ layout: link.layout, sample: link.sample, width, fails });

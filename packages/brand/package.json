@@ -12,5 +12,5 @@
     "./publication.css": "./src/publication.css"
   },
   "scripts": { "test": "bun test", "check": "tsc --noEmit" },
-  "devDependencies": { "typescript": "^6", "@types/bun": "latest", "happy-dom": "21.0.4" }
+  "devDependencies": { "typescript": "^6", "@types/bun": "latest", "happy-dom": "21.0.4", "@fontsource-variable/fraunces": "5.3.0" }
 }
