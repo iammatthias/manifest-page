@@ -2,11 +2,13 @@
   // Who may make short links (DESIGN 34.2, 34.6, 34.13). The grant list shows after `admin-read`.
   // A grant enrols the keys of an issue link this page verifies itself; revoke stops new writes;
   // "Remove their short links" tombstones everything the publisher shortened. Each is one passkey prompt.
+  import { untrack } from 'svelte';
   import type { StudioStore } from '@manifest/adapters-browser';
   import { iconMarkup, showId } from '@manifest/brand';
   import { inspectLink } from '@manifest/protocol/v2';
-  import { ShortError, adminRead, grant, purge, revoke, warm } from '../../short/client';
+  import { ShortError, adminRead, grant, purge, revoke } from '../../short/client';
   import type { GrantRow, ShortKey } from '../../short/shape';
+  import { NextNonce } from '../short/next-nonce.svelte';
   import { shortDeps, shortPage } from '../short/signer';
   import { failureText } from '../short/words';
   import { whenText } from '../shelf';
@@ -23,8 +25,10 @@
   let problem = $state('');
   let done = $state('');
 
-  /** The next tap's nonce. A failure waits for that tap, which asks again and says what went wrong. */
-  const ready = () => shortDeps(store, projectId, page).then((deps) => warm(deps, admin)).catch(() => {});
+  const nonce = new NextNonce(() => shortDeps(store, projectId, page), untrack(() => admin), (text) => (problem = text));
+  /** No tap can sign now. */
+  const held = $derived(busy || nonce.refreshing);
+  $effect(() => nonce.keep());
 
   /** An identifier in a list of facts: the shared control, which the term beside it labels. */
   const id = (label: string, value: string) => (host: HTMLElement) => showId(host, { label, value });
@@ -33,7 +37,7 @@
   const replace = (row: GrantRow) => (grants = [row, ...(grants ?? []).filter((other) => other.publisher !== row.publisher)]);
 
   async function act(work: () => Promise<void>) {
-    if (busy) return;
+    if (busy || !nonce.canSign()) return;
     busy = true;
     problem = done = '';
     try {
@@ -44,7 +48,8 @@
       // The list is stale: show it again, with a new prompt.
       if (code === 'generation' || code === 'changed') grants = null;
     }
-    void ready();
+    // A failure waits for the next tap, which asks again and says what went wrong.
+    void nonce.refresh().catch(() => {});
     busy = false;
   }
 
@@ -111,7 +116,7 @@
   {#if done}<p class="mp-notice" data-tone="success" role="status">{@html iconMarkup('check')}<span>{done}</span></p>{/if}
 
   {#if !grants}
-    <p><button type="button" class="mp-button mp-button-primary" disabled={busy} onclick={show} data-part="admin-show">{@html iconMarkup('passkey')}Show grants</button></p>
+    <p><button type="button" class="mp-button mp-button-primary" disabled={held} onclick={show} data-part="admin-show">{@html iconMarkup('passkey')}Show grants</button></p>
   {:else}
     <form class="mp-field" onsubmit={check} novalidate>
       <label class="mp-label" for="mp-admin-link">Issue link</label>
@@ -132,7 +137,7 @@
         <dd>{#each target.keys as key (key.keyId)}<div {@attach id('Key ID', key.keyId)}></div>{/each}</dd>
       </dl>
       <p class="mp-hint">These are the keys in this link. If the link is old, they may be retired.</p>
-      <p><button type="button" class="mp-button mp-button-primary" disabled={busy} onclick={() => give(target)} data-part="admin-grant">{@html iconMarkup('passkey')}Grant</button></p>
+      <p><button type="button" class="mp-button mp-button-primary" disabled={held} onclick={() => give(target)} data-part="admin-grant">{@html iconMarkup('passkey')}Grant</button></p>
     {/if}
 
     {#if grants.length === 0}
@@ -161,8 +166,8 @@
                 {/if}
               </dl>
               <div class="mp-step-actions">
-                {#if !row.revoked}<button type="button" class="mp-button mp-button-text mp-button-danger" disabled={busy} onclick={() => stop(row)} data-part="admin-revoke">Revoke</button>{/if}
-                <button type="button" class="mp-button mp-button-text mp-button-danger" disabled={busy} onclick={() => clear(row)} data-part="admin-purge">Remove their short links</button>
+                {#if !row.revoked}<button type="button" class="mp-button mp-button-text mp-button-danger" disabled={held} onclick={() => stop(row)} data-part="admin-revoke">Revoke</button>{/if}
+                <button type="button" class="mp-button mp-button-text mp-button-danger" disabled={held} onclick={() => clear(row)} data-part="admin-purge">Remove their short links</button>
               </div>
             </div>
           </li>

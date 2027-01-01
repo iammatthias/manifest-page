@@ -162,9 +162,14 @@ const UNCONFIRMED = 'Studio got no answer when it made this short link. Open it 
 const shortUrlIn = (tab: Tab, scope: string) => tab.evaluate<string>(`${q(`${scope} [data-part="short-url"]`)}?.value ?? ''`);
 
 /** Presses `selector` and waits for `settled`, or throws with the words of `alerts`. */
-async function press(tab: Tab, selector: string, settled: string, what: string, alerts = 'dialog[open] [role="alert"]') {
+/** Taps a control that signs once it is offered: it waits while the next nonce is on its way. */
+async function tapSigns(tab: Tab, selector: string) {
   await tab.until(`${q(selector)} && !${q(selector)}.disabled`, selector, 15_000);
   await pointerClick(tab, q(selector));
+}
+
+async function press(tab: Tab, selector: string, settled: string, what: string, alerts = 'dialog[open] [role="alert"]') {
+  await tapSigns(tab, selector);
   await tab.until(`(${settled}) || ${q(alerts)}`, what, 20_000).catch(async (error) => (await tab.screenshot(join(OUT, 'short-failed.png')), Promise.reject(error)));
   const problem = await textOf(tab, alerts);
   if (problem) throw new Error(`FAIL ${what}: ${problem}`);
@@ -259,6 +264,8 @@ const clockAhead = (ms: number) => `(() => {
     };
   })();`;
 const clockBack = 'void (globalThis.Date = Object.getPrototypeOf(Date))';
+/** Seven minutes pass and the page is shown again, so an open sheet renews its nonce before the next tap. */
+const comeBackLater = (tab: Tab) => tab.evaluate(`${clockAhead(7 * 60_000)} document.dispatchEvent(new Event('visibilitychange'))`);
 
 /** Shifts Date on every page this tab opens from now on, or puts it back. The page it has open keeps its clock. */
 const shifts = new WeakMap<Tab, string>();
@@ -362,7 +369,22 @@ try {
   const words = `${await textOf(admin.tab, `${DIALOG} .mp-dialog-title`)}. ${await textOf(admin.tab, `${DIALOG} .mp-dialog-body > p`)}`;
   check(words === 'Remove short link. This short link stops working. The full link still works.', `the removal says: ${words}`);
   await shots(admin.tab, 'remove');
+  // The sheet left open past its nonce's life: shown again it renews the nonce, and the tap that comes first opens no passkey sheet.
+  const confirm = q(`${DIALOG} [data-part="short-remove-confirm"]`);
+  await admin.tab.until(`!${confirm}.disabled`, 'the removal to be ready', 10_000);
+  const askedBefore = (await prompts(admin.tab)).length;
+  await admin.tab.evaluate(clockAhead(7 * 60_000));
+  await pointerClick(admin.tab, confirm);
+  check(await admin.tab.evaluate<boolean>(`${confirm}.disabled`) && (await prompts(admin.tab)).length === askedBefore, 'with an old nonce the tap opens nothing, and "Remove" waits for a new one');
+  await admin.tab.until(`!${confirm}.disabled`, '"Remove" to be offered again', 10_000);
+  await admin.tab.evaluate(clockAhead(7 * 60_000));
+  await admin.tab.evaluate(`document.dispatchEvent(new Event('visibilitychange'))`);
+  check(await admin.tab.evaluate<boolean>(`${confirm}.disabled`), 'the open sheet renews its nonce when the page is shown again');
+  await admin.tab.until(`!${confirm}.disabled`, 'the renewed nonce', 10_000);
+  await admin.tab.evaluate(clockBack);
+  await admin.tab.evaluate(clockBack);
   await press(admin.tab, `${DIALOG} [data-part="short-remove-confirm"]`, q(`${DIALOG} [data-part="short-make"]`), 'removing the short link');
+  await promptAtOnce(admin.tab, 'removing the short link');
   await closeShort(admin.tab);
   await reader.evaluate(`void dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))`);
   await reader.until(`${q('.mr-site-title')}?.textContent === ${JSON.stringify(FAILED)}`, 'the page that still showed the issue to ask again when it is restored', 10_000);
@@ -397,11 +419,12 @@ try {
   await press(admin.tab, `${DIALOG} [data-part="short-make"]`, q(`${DIALOG} [data-part="short-unconfirmed"]`), 'the short link that was never made');
   check((await reads(reader, await shortUrlIn(admin.tab, DIALOG))).line === FAILED, 'one that never reached the Worker does not open');
   await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove"]`));
-  await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove-confirm"]`));
+  await tapSigns(admin.tab, `${DIALOG} [data-part="short-remove-confirm"]`);
   await admin.tab.until(q(`${DIALOG} [role="alert"]`), 'the sheet to say it cannot tell yet', 20_000);
   check((await textOf(admin.tab, `${DIALOG} [role="alert"]`)) === 'Studio cannot tell yet whether this short link was made. Try again in a few minutes.', 'one that may still be on its way is kept');
-  await admin.tab.evaluate(clockAhead(7 * 60_000));
-  await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove-confirm"]`));
+  await admin.tab.until(`!${q(`${DIALOG} [data-part="short-remove-confirm"]`)}.disabled`, 'the next nonce', 10_000);
+  await comeBackLater(admin.tab);
+  await tapSigns(admin.tab, `${DIALOG} [data-part="short-remove-confirm"]`);
   await admin.tab.until(`${q(`${DIALOG} [data-part="short-make"]`)} && !${q(`${DIALOG} [data-part="short-link"]`)}`, 'removing the one that was never made', 20_000);
   await admin.tab.evaluate(clockBack);
   await closeShort(admin.tab);
@@ -583,7 +606,7 @@ try {
   check(await admin.tab.evaluate<boolean>(`!!${q(`${DIALOG} [data-part="short-remove"]`)} && !!${q(`${DIALOG} [data-part="short-copy"]`)} && !!${q(`${DIALOG} [data-part="short-unconfirmed"]`)} && !${q(`${DIALOG} [data-part="short-make"]`)}`), 'an issue whose link cannot be made again: its short link, unconfirmed here, can still be copied and removed');
   check((await textOf(admin.tab, `${DIALOG} [data-part="short-why"]`)) === 'This issue has expired.', 'the sheet says the issue has expired');
   await shots(admin.tab, 'expired-sheet');
-  await admin.tab.evaluate(clockAhead(7 * 60_000));
+  await comeBackLater(admin.tab);
   await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove"]`));
   await press(admin.tab, `${DIALOG} [data-part="short-remove-confirm"]`, `!${q(`${DIALOG} [data-part="short-remove-confirm"]`)} && !${q(`${DIALOG} [data-part="short-remove"]`)}`, 'removing the expired short link');
   await admin.tab.evaluate(clockBack);
@@ -688,7 +711,7 @@ try {
   await step('e. revoke', admin.tab, writer.tab, reader);
   await adminPress('[data-part="admin-revoke"]', q('[data-part="admin-grant-row"][data-revoked]'), 'revoking');
   await openShort(writer.tab, 'Causeway');
-  await pointerClick(writer.tab, q(`${DIALOG} [data-part="short-make"]`));
+  await tapSigns(writer.tab, `${DIALOG} [data-part="short-make"]`);
   await writer.tab.until(q(`${DIALOG} [role="alert"]`), 'the refusal', 20_000);
   check((await textOf(writer.tab, `${DIALOG} [role="alert"]`)) === 'This account cannot make short links.', 'revoked, the account cannot shorten');
   await closeShort(writer.tab);
@@ -710,7 +733,7 @@ try {
   await checkLink(newerLink);
   await adminPress('[data-part="admin-grant"]', told('Granted'), 'granting the newer keys');
   await checkLink(olderLink);
-  await pointerClick(admin.tab, q('[data-part="admin-grant"]'));
+  await tapSigns(admin.tab, '[data-part="admin-grant"]');
   await admin.tab.until(q(ADMIN_ALERT), 'the older keys to be refused', 20_000);
   check((await textOf(admin.tab, ADMIN_ALERT)) === 'These keys are older than the grant. To use them, revoke, remove their short links, then grant again.', 'keys from an older link are refused, with the way back');
   await adminPress('[data-part="admin-revoke"]', told('Revoked'), 'revoking before the older keys');

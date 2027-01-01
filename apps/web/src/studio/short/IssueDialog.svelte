@@ -13,6 +13,7 @@
   import ShortUrl from './ShortUrl.svelte';
   import { dropLink, keepLink, keptLinks, linkStore } from './kept';
   import { exportedLink, type Exported } from './link';
+  import { NextNonce } from './next-nonce.svelte';
   import { shortDeps, shortPage } from './signer';
   import { failureText } from './words';
 
@@ -38,6 +39,9 @@
   const none = $derived(links.every((link) => link.unconfirmed));
   let busy = $state(false);
   let problem = $state('');
+  const nonce = new NextNonce(() => shortDeps(store, author.projectId, page), untrack(() => publisher), (text) => (problem = text));
+  /** No tap can sign now. */
+  const held = $derived(busy || nonce.refreshing);
   /** The short link "Remove short link" asks about. */
   let removing = $state.raw<KeptShortLink | null>(null);
 
@@ -56,9 +60,10 @@
 
   /** The next tap's nonce, and which links the keys it accepts can list. */
   async function recheck(current: Omit<Ready, 'listable'> | null = ready) {
+    await nonce.refresh();
+    if (!current) return;
     const deps = await shortDeps(store, author.projectId, page);
     const granted = await warm(deps, publisher);
-    if (!current) return;
     ready = { ...current, listable: new Set(granted ? here().filter((link) => canList(deps, granted, link)).map((link) => link.slug) : []) };
   }
 
@@ -66,10 +71,11 @@
     if (!dialog) return;
     void openDialog(dialog, { opener });
     untrack(() => void load().catch((error: unknown) => (problem = failureText(error))));
+    return nonce.keep();
   });
 
   async function act(work: () => Promise<void>) {
-    if (busy) return;
+    if (busy || !nonce.canSign()) return;
     busy = true;
     problem = '';
     try {
@@ -151,11 +157,11 @@
             {#if ready && !kept.unconfirmed}
               {@const current = ready}
               {#if listedNow(current, kept)}
-                <button type="button" class="mp-button mp-button-text" disabled={busy} onclick={() => takeOff(kept)} data-part="short-unlist">Remove from list</button>
+                <button type="button" class="mp-button mp-button-text" disabled={held} onclick={() => takeOff(kept)} data-part="short-unlist">Remove from list</button>
               {:else if current.state.on && current.listable.has(kept.slug)}
-                <button type="button" class="mp-button mp-button-text" disabled={busy} onclick={() => add(current, kept)} data-part="short-add">Add to list</button>
+                <button type="button" class="mp-button mp-button-text" disabled={held} onclick={() => add(current, kept)} data-part="short-add">Add to list</button>
               {:else if current.state.on}
-                <button type="button" class="mp-button mp-button-text" disabled={busy} onclick={() => make(current)} data-part="short-remake">Make a new short link</button>
+                <button type="button" class="mp-button mp-button-text" disabled={held} onclick={() => make(current)} data-part="short-remake">Make a new short link</button>
               {/if}
             {/if}
             <button type="button" class="mp-button mp-button-text mp-button-danger" disabled={busy} onclick={() => ((problem = ''), (removing = kept))} data-part="short-remove">Remove short link</button>
@@ -171,12 +177,12 @@
     {#if removing}
       {@const kept = removing}
       <button type="button" class="mp-button" disabled={busy} onclick={() => ((problem = ''), (removing = null))}>Cancel</button>
-      <button type="button" class="mp-button mp-button-danger" disabled={busy} onclick={() => remove(kept)} data-part="short-remove-confirm">{@html iconMarkup('passkey')}Remove</button>
+      <button type="button" class="mp-button mp-button-danger" disabled={held} onclick={() => remove(kept)} data-part="short-remove-confirm">{@html iconMarkup('passkey')}Remove</button>
     {:else}
       <button type="button" class="mp-button" disabled={busy} onclick={() => dialog?.close()}>Close</button>
       {#if ready && none}
         {@const current = ready}
-        <button type="button" class="mp-button mp-button-primary" disabled={busy} onclick={() => make(current)} data-part="short-make">{@html iconMarkup('passkey')}Make short link</button>
+        <button type="button" class="mp-button mp-button-primary" disabled={held} onclick={() => make(current)} data-part="short-make">{@html iconMarkup('passkey')}Make short link</button>
       {/if}
     {/if}
   </div>

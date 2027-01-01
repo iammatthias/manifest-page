@@ -6,7 +6,7 @@
   import { untrack } from 'svelte';
   import type { StudioStore } from '@manifest/adapters-browser';
   import { iconMarkup } from '@manifest/brand';
-  import { ShortError, isReady, listOff, listOn, listState, shortUrl, warm, type ListSecrets, type ShortDeps } from '../../short/client';
+  import { ShortError, listOff, listOn, listState, shortUrl, warm, type ListSecrets, type ShortDeps } from '../../short/client';
   import { openItems } from '../../short/item';
   import { addMany, isWaiting, lacks, prepareMany, readList, settle, type Missing, type Prepared } from '../../short/many';
   import type { ListState } from '../../short/shape';
@@ -15,6 +15,7 @@
   import ShortUrl from './ShortUrl.svelte';
   import { isLinkKey, keptLinks, linkStore } from './kept';
   import { exportedLink, verifierOf } from './link';
+  import { NextNonce } from './next-nonce.svelte';
   import { shortDeps, shortPage } from './signer';
   import { failureText } from './words';
 
@@ -27,9 +28,8 @@
   let adding = $state.raw<(Prepared & { deps: ShortDeps }) | 'waiting' | null>(null);
   let why = $state('');
   let busy = $state(false);
-  /** The next nonce is on its way: a tap now would have to wait for it. */
-  let refreshing = $state(false);
   let problem = $state('');
+  const nonce = new NextNonce(() => shortDeps(store, author.projectId, page), untrack(() => publisher), (text) => (problem = text));
 
   /** Goes up when what is being read no longer matters. */
   let turn = 0;
@@ -58,28 +58,9 @@
     if ('why' in secrets) return void (why = secrets.why);
     const deps = await shortDeps(store, author.projectId, page);
     const state = await listState(deps, publisher, secrets.locator);
-    await refresh();
+    await nonce.refresh();
     list = { secrets, state };
     void count(list);
-  }
-
-  /** The next tap's nonce, asked for again once it is too old to sign with. */
-  async function refresh() {
-    if (isReady(publisher)) return;
-    refreshing = true;
-    try {
-      await warm(await shortDeps(store, author.projectId, page), publisher);
-    } finally {
-      refreshing = false;
-    }
-  }
-
-  /** Whether a tap can open the sheet at once. If not, the nonce is asked for, and the control is offered again. */
-  function canSign(): boolean {
-    if (isReady(publisher)) return true;
-    problem = '';
-    void refresh().catch((error: unknown) => (problem = failureText(error)));
-    return false;
   }
 
   async function* exported(editions: readonly ShelfEdition[], mine: number): AsyncGenerator<Missing | null> {
@@ -112,7 +93,7 @@
       const editions = item?.editions ?? [];
       const { missing, left } = lacks(read.listing, editions, unstored(item?.log ?? null, editions));
       const ready = await prepareMany(deps, granted, { ...secrets, generation, publicationId }, exported(missing, mine), reuse ? kept() : [], linkStore(author.projectId));
-      await refresh();
+      await nonce.refresh();
       if (mine === turn) adding = { ...ready, left: ready.left + left + (item?.log?.expired.length ?? 0), deps };
     } catch (error) {
       if (mine !== turn) return;
@@ -125,10 +106,8 @@
 
   $effect(() => {
     untrack(() => void load().catch((error: unknown) => (problem = failureText(error))));
-    // A nonce lapses while the settings stay open or the page sleeps.
-    const fresh = () => void (document.visibilityState === 'visible' && refresh().catch(() => {}));
+    const release = nonce.keep();
     const tick = setInterval(() => {
-      fresh();
       if (list && adding === 'waiting' && counting === 0 && !isWaiting(kept())) void count(list);
     }, 30_000);
     // Another tab made, settled or removed short links: what is ready here may be in the list by now.
@@ -142,19 +121,18 @@
       again = setTimeout(() => list && !busy && void count(list), 300);
     };
     addEventListener('storage', elsewhere);
-    document.addEventListener('visibilitychange', fresh);
     return () => {
       turn++;
+      release();
       clearInterval(tick);
       clearTimeout(again);
       removeEventListener('storage', elsewhere);
-      document.removeEventListener('visibilitychange', fresh);
     };
   });
 
   async function addAll() {
     const current = list;
-    if (!current || busy || !adding || adding === 'waiting' || !adding.batch || !canSign()) return;
+    if (!current || busy || !adding || adding === 'waiting' || !adding.batch || !nonce.canSign()) return;
     const { deps, batch } = adding;
     busy = true;
     problem = '';
@@ -177,7 +155,7 @@
   async function change(event: MouseEvent) {
     event.preventDefault();
     const current = list;
-    if (!current || busy || !canSign()) return;
+    if (!current || busy || !nonce.canSign()) return;
     busy = true;
     problem = '';
     const { secrets, state } = current;
@@ -185,7 +163,7 @@
       const deps = await shortDeps(store, author.projectId, page);
       const next = state.on ? await listOff(deps, publisher, secrets, state.generation) : await listOn(deps, publisher, secrets, state.generation);
       list = { secrets, state: next };
-      void refresh().catch(() => {});
+      void nonce.refresh().catch(() => {});
       void count(list);
     } catch (error) {
       adding = null;
@@ -197,7 +175,7 @@
 </script>
 
 <div class="mp-field">
-  <label class="mp-switch">List of issues <input type="checkbox" checked={list?.state.on ?? false} disabled={!list || busy || refreshing} onclick={change} data-part="short-list-switch" /></label>
+  <label class="mp-switch">List of issues <input type="checkbox" checked={list?.state.on ?? false} disabled={!list || busy || nonce.refreshing} onclick={change} data-part="short-list-switch" /></label>
   {#if list?.state.on && list.state.slug}
     <ShortUrl url={shortUrl(page.readerOrigin, list.state.slug, list.secrets.listKey)} label="Short link to the list" />
     {#if adding === 'waiting'}
@@ -205,7 +183,7 @@
     {:else if adding}
       {#if adding.batch}
         <div class="mp-step-actions">
-          <button type="button" class="mp-button mp-button-text" disabled={busy || refreshing} onclick={addAll} data-part="short-add-all">{addText(adding)}</button>
+          <button type="button" class="mp-button mp-button-text" disabled={busy || nonce.refreshing} onclick={addAll} data-part="short-add-all">{addText(adding)}</button>
         </div>
       {:else if adding.left === 0}
         <p class="mp-hint" role="status" data-part="short-list-whole">Every issue is in the list.</p>
