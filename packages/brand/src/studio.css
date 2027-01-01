@@ -895,8 +895,14 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   margin-top: var(--mp-space-5);
 }
 
-.mp-shelf-group + .mp-shelf-group {
+.mp-shelf-group + .mp-shelf-group,
+.mp-shelf-group + .mp-section-label {
   margin-top: var(--mp-space-6);
+}
+
+/* A label heads the group after it: the groups' gap is above the label, and its first row is as near as a row is inside a group. */
+.mp-section-label + .mp-shelf-group {
+  margin-top: var(--mp-space-2);
 }
 
 .mp-shelf-group > .mp-section-label {
