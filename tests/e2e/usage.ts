@@ -387,8 +387,7 @@ try {
 
   const closed = await sendsOne(A, 'deleting the first publication', 'close', async () => {
     await pointerClick(A.tab, `${section('Signed on home')}.querySelector('[data-part="settings"]')`);
-    // The button stays mounted while the dialog is closed, so the wait is for the dialog it sits in to be open.
-    await A.tab.until(`${q('[data-part="delete-publication"]')}?.closest('dialog')?.open === true`, 'settings open');
+    await A.tab.until(`${q('[data-part="delete-publication"]')}?.checkVisibility()`, 'settings open');
     const confirm = q('[data-part="delete-publication-confirm"]');
     await pointerClick(A.tab, q('[data-part="delete-publication"]'));
     await A.tab.until(confirm, 'the delete confirm');
