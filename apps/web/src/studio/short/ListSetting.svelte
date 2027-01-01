@@ -5,7 +5,7 @@
   import { untrack } from 'svelte';
   import type { StudioStore } from '@manifest/adapters-browser';
   import { iconMarkup } from '@manifest/brand';
-  import { listOff, listOn, listState, shortUrl, type ListSecrets } from '../../short/client';
+  import { listOff, listOn, listState, shortUrl, warm, type ListSecrets } from '../../short/client';
   import type { ListState } from '../../short/shape';
   import type { Author } from '../author';
   import { readShelf } from '../shelf';
@@ -38,7 +38,9 @@
     const secrets = await secretsOf();
     if ('why' in secrets) return void (why = secrets.why);
     const deps = await shortDeps(store, author.projectId, page);
-    list = { secrets, state: await listState(deps, publisher, secrets.locator) };
+    const state = await listState(deps, publisher, secrets.locator);
+    await warm(deps, publisher);
+    list = { secrets, state };
   }
 
   $effect(() => untrack(() => void load().catch((error: unknown) => (problem = failureText(error)))));
@@ -55,6 +57,7 @@
       const deps = await shortDeps(store, author.projectId, page);
       const next = state.on ? await listOff(deps, publisher, secrets, state.generation) : await listOn(deps, publisher, secrets, state.generation);
       list = { secrets, state: next };
+      void warm(deps, publisher).catch(() => {});
     } catch (error) {
       problem = failureText(error);
       await load().catch(() => {});

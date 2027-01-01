@@ -6,7 +6,7 @@
   import type { LocalId, StudioStore } from '@manifest/adapters-browser';
   import { iconMarkup } from '@manifest/brand';
   import { inspectLink } from '@manifest/protocol/v2';
-  import { ShortError, adminRead, grant, purge, revoke } from '../../short/client';
+  import { ShortError, adminRead, grant, purge, revoke, warm } from '../../short/client';
   import type { GrantRow, ShortKey } from '../../short/shape';
   import { shortDeps, shortPage } from '../short/signer';
   import { failureText } from '../short/words';
@@ -25,13 +25,20 @@
   let problem = $state('');
   let done = $state('');
 
+  /** The next tap's nonce. A failure waits for that tap, which asks again and says what went wrong. */
+  const ready = async (publisher: string) => void (await shortDeps(store, projectId, page).then((deps) => warm(deps, publisher)).catch(() => {}));
+
   $effect(() =>
     untrack(
       () =>
         void store
           .project(projectId as LocalId)
           .load()
-          .then((project) => (admin = (project.kind === 'ok' && project.value?.publisher?.publisherId) || '')),
+          .then(async (project) => {
+            const publisher = (project.kind === 'ok' && project.value?.publisher?.publisherId) || '';
+            if (publisher) await ready(publisher);
+            admin = publisher;
+          }),
     ),
   );
 
@@ -50,6 +57,7 @@
       // The list is stale: show it again, with a new prompt.
       if (code === 'generation' || code === 'changed') grants = null;
     }
+    void ready(admin);
     busy = false;
   }
 

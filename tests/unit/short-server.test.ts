@@ -455,3 +455,12 @@ test('every refusal is JSON with no-store, and the write endpoint refuses anothe
   const result = await c.call('POST', 'studio', '/s/api/write', '{', { Origin: STUDIO });
   expect(result).toEqual({ status: 400, body: { error: 'bad-request' } });
 });
+
+test('the daily collection runs on a database no request has touched', async () => {
+  const fresh = await localD1();
+  try {
+    expect(await collectShort(fresh.db, Date.now())).toEqual({ rows: 0, nonces: 0 });
+  } finally {
+    await fresh.dispose();
+  }
+});

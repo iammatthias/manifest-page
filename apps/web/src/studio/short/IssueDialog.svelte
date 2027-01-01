@@ -6,7 +6,7 @@
   import type { StudioStore } from '@manifest/adapters-browser';
   import { iconMarkup, openDialog } from '@manifest/brand';
   import { decodeBase64Url } from '@manifest/protocol';
-  import { ShortError, access, addToList, canList, listState, removeShortLink, shorten, unlist } from '../../short/client';
+  import { ShortError, addToList, canList, listState, removeShortLink, shorten, unlist, warm } from '../../short/client';
   import type { ListState } from '../../short/shape';
   import type { Author } from '../author';
   import type { EditionSource } from '../shelf';
@@ -47,9 +47,15 @@
     if ('why' in exported) return void (why = exported.why);
     const deps = await shortDeps(store, author.projectId, page);
     const state = edition.number === null ? { on: false, generation: 0, slug: null } : await listState(deps, publisher, exported.list.locator);
-    // Which links can be listed matters only while the list is on, and a listed one may be taken off it here.
-    const granted = state.on && links.length > 0 ? await access(deps, publisher) : null;
-    ready = { ...exported, state, listable: new Set(granted ? links.filter((link) => canList(deps, granted, link)).map((link) => link.slug) : []) };
+    await recheck({ ...exported, state });
+  }
+
+  /** The next tap's nonce, and which links the keys it accepts can list. */
+  async function recheck(current: Omit<Ready, 'listable'> | null = ready) {
+    if (!current) return;
+    const deps = await shortDeps(store, author.projectId, page);
+    const granted = await warm(deps, publisher);
+    ready = { ...current, listable: new Set(granted ? here().filter((link) => canList(deps, granted, link)).map((link) => link.slug) : []) };
   }
 
   $effect(() => {
@@ -68,8 +74,8 @@
       problem = failureText(error);
     }
     links = here();
-    // A refusal can mean the list changed on another device: read it again.
-    if (problem) await load().catch(() => {});
+    // Ready for the next tap. A refusal can mean the list changed on another device: read it again.
+    void (problem ? load() : recheck()).catch(() => {});
     busy = false;
   }
 

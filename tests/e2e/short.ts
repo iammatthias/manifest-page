@@ -21,6 +21,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inspectLink } from '../../packages/protocol/src/v2';
 import { launch, type Tab } from './cdp';
+import { countPrompts, prompts } from './prompts';
 
 const PORT = process.env['SHORT_PORT'] ?? '8885';
 process.env['BASE_PORT'] = PORT;
@@ -66,11 +67,14 @@ async function step(name: string, ...tabs: Tab[]) {
   console.log(`\n-- ${name}`);
 }
 
+const NONCE_DELAY = 400;
 /** Every body this page sends to /s/api, kept where a reload does not lose it; and what Copy puts on the clipboard. */
 const RECORD = `(() => {
   const real = window.fetch.bind(window);
   window.fetch = (input, init) => {
     if (String(input).startsWith('/s/api/') && init?.body) localStorage.setItem('e2e.sent', (localStorage.getItem('e2e.sent') ?? '') + String(init.body) + '\\n');
+    // A phone's round trip: a nonce asked for after the tap would hold the passkey sheet back this long.
+    if (String(input) === '/s/api/nonce') return new Promise((done) => setTimeout(done, ${NONCE_DELAY})).then(() => real(input, init));
     return real(input, init);
   };
   if (navigator.clipboard) navigator.clipboard.writeText = async (text) => void (window.__copied = text);
@@ -80,6 +84,7 @@ async function studioBrowser(port: number) {
   const tab = await launch(port);
   await tab.send('Network.enable');
   await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: RECORD });
+  await countPrompts(tab);
   await tab.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   const { authenticatorId } = await S.withPasskey(tab);
   return { tab, authenticatorId };
@@ -225,6 +230,12 @@ async function addPasskey(b: Device) {
   await pointerClick(b.tab, q(`${PASSKEYS} .mp-dialog-close`));
 }
 
+/** The last short-link prompt followed its tap at once: its nonce was already here. */
+async function promptAtOnce(tab: Tab, what: string) {
+  const last = (await prompts(tab)).at(-1);
+  check(last?.sinceTap !== null && last!.sinceTap < NONCE_DELAY / 2, `${what}: the passkey sheet follows the tap, not the network (${Math.round(last?.sinceTap ?? -1)} ms)`);
+}
+
 const browsers: Tab[] = [];
 // A reader asking for a short link that has stopped, the request this journey blocks, and a removal of a short link already gone.
 const expected: RegExp[] = [/status of 404 .*\/s\/api\/[a-z-]+$/, /ERR_BLOCKED_BY_CLIENT .*\/s\/api\/[a-z-]+$/];
@@ -245,6 +256,8 @@ try {
   const inspected = await inspectLink({ form: 'url', url: firstLink }, { profile: { origin: STUDIO, rpId: new URL(STUDIO).hostname }, readerOrigin: READER, now: Date.now() });
   if (!('verified' in inspected)) throw new Error(`FAIL the admin's link did not verify: ${inspected.status}`);
   const keys = [...inspected.verified.authority.keys.values()].map(({ keyId, publicKey }) => ({ keyId, x: publicKey.x, y: publicKey.y }));
+  // Home's own question about short links is over before the Worker goes down.
+  await Bun.sleep(2 * NONCE_DELAY);
   await serve(JSON.stringify([{ publisher: inspected.verified.publisher.publisherId, keys }]));
 
   // ---- a ----
@@ -256,6 +269,7 @@ try {
   await admin.tab.until(`window.__copied === ${JSON.stringify(first)}`, 'Copy to put the short link on the clipboard');
   await closeShort(admin.tab);
   const opened = await reads(reader, first);
+  await shots(reader, 'issue-page', [390, 1280]);
   check(opened.issue === 'First walk' && (await R.signatureLine(reader)).includes('Signature valid'), 'the short link opens "First walk", verified');
 
   // ---- b ----
@@ -273,10 +287,12 @@ try {
 
   await openShort(admin.tab, 'First walk');
   await press(admin.tab, `${DIALOG} [data-part="short-add"]`, q(`${DIALOG} [data-part="short-unlist"]`), 'adding the earlier link to the list');
+  await promptAtOnce(admin.tab, 'adding to the list');
   await shots(admin.tab, 'short-link');
   await closeShort(admin.tab);
   const second = await make(admin.tab, 'Second walk');
   check(await admin.tab.evaluate<boolean>(`!!${q(`${DIALOG} [data-part="short-link"][data-listed]`)}`), 'a short link made while the list is on is listed');
+  await promptAtOnce(admin.tab, 'shortening');
   await closeShort(admin.tab);
   const both = await reads(reader, list);
   check(JSON.stringify(both.list) === JSON.stringify(['No. 2 · Second walk', 'No. 1 · First walk']), `the list shows both issues: ${both.list.join(' | ')}`);
@@ -305,6 +321,7 @@ try {
   await step('d. list off', admin.tab, reader);
   await openSettings(admin.tab);
   await press(admin.tab, `${SETTINGS} ${SWITCH}`, `!${q(SWITCH)}.checked`, 'turning the list off');
+  await promptAtOnce(admin.tab, 'the list switch');
   check((await shortUrlIn(admin.tab, SETTINGS)) === '', 'off, no list link is shown');
   await closeSettings(admin.tab);
   check((await reads(reader, list)).line === FAILED, "the list's link no longer opens");
@@ -364,6 +381,7 @@ try {
   await shots(admin.tab, 'admin-checked');
   await adminPress('[data-part="admin-grant"]', q('[data-part="admin-grant-row"]'), 'granting');
   await shots(admin.tab, 'admin-granted');
+  await promptAtOnce(admin.tab, 'granting');
 
   await step('e. the granted account shortens', writer.tab, reader);
   await home(writer.tab);

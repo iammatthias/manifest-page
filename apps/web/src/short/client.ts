@@ -56,13 +56,38 @@ export async function access(deps: ShortDeps, publisher: string): Promise<Access
   }
 }
 
+/** One nonce per publisher, asked for before the tap that spends it. */
+const waiting = new Map<string, { at: number; answer: Promise<Access | null> }>();
+/** A nonce lives five minutes (shape.ts NONCE_SECONDS); one this old could lapse while the sheet is open. */
+const NONCE_READY_MS = 4 * 60_000;
+
+/**
+ * Asks for the next op's nonce now. A screen calls it before it enables a button, so nothing waits on
+ * the network between the tap and the passkey sheet: iOS may refuse a sheet that has lost the tap.
+ */
+export function warm(deps: ShortDeps, publisher: string): Promise<Access | null> {
+  const held = waiting.get(publisher);
+  if (held && Date.now() - held.at < NONCE_READY_MS) return held.answer;
+  const answer = access(deps, publisher);
+  waiting.set(publisher, { at: Date.now(), answer });
+  answer.catch(() => waiting.delete(publisher));
+  return answer;
+}
+
+/** Takes the waiting nonce, or asks for one: each is spent once. */
+function spend(deps: ShortDeps, publisher: string): Promise<Access | null> {
+  const answer = warm(deps, publisher);
+  waiting.delete(publisher);
+  return answer;
+}
+
 /**
  * One op: a fresh nonce, one sheet, one write. The challenge names the key, so the key is chosen
  * first: the first of this device's keys that the Worker accepts and, when `within` is given, that is
  * among those too.
  */
 async function write<T = Record<string, unknown>>(deps: ShortDeps, publisher: string, op: Op, bytes: { ciphertext?: Uint8Array; wrappedKey?: Uint8Array } = {}, within?: readonly string[]): Promise<T> {
-  const granted = await access(deps, publisher);
+  const granted = await spend(deps, publisher);
   const keyId = granted && deps.keys.find((id) => granted.keyIds.includes(id) && (!within || within.includes(id)));
   if (!granted || !keyId) throw new ShortError('not-allowed', 403);
   const { nonce } = granted;
