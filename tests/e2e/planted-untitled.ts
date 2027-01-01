@@ -82,7 +82,7 @@ try {
     const first: EditionRecord2 = { v: 1, kind: 'edition', publisherId: other.publisherId, publicationId: plantedId, sequence: 1, previous: null, title: 'Planted first', createdAt, publicationHash: await recordHash2(other), documentHash: await recordHash2(document as never), assetHashes: [], sourceHash: null };
     const firstId = await recordHash2(first);
     const edge = await appendLeaf(0, [], firstId);
-    const whole = { revision: 1, createdAt, proof: null, base: null, deleted: [], publication: { publication: other, size: 1, last: firstId, peaks: edge.edge, editions: { from: 0, previous: null, peaks: [], records: [first] } } };
+    const whole = { revision: 1, createdAt, proof: null, vouchers: null, base: null, deleted: [], publication: { publication: other, size: 1, last: firstId, peaks: edge.edge, editions: { from: 0, previous: null, peaks: [], records: [first] } } };
     // PLANTED=empty: the same publication with no entry at all, which the value format also allows.
     const none = { ...whole, publication: { publication: other, size: 0, last: null, peaks: [], editions: { from: 0, previous: null, peaks: [], records: [] } } };
     return (EMPTY ? { ...value, publications: [none], content: [] } : { ...value, publications: [whole], content: [document] }) as Value;

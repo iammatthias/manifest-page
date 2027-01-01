@@ -82,9 +82,14 @@ const STEPS = [
   'bun tests/e2e/accounts-stale-gate.ts',
   'bun tests/e2e/accounts-fork.ts',
   'bun tests/e2e/prompt-table.ts',
+  'bun tests/e2e/docs-links.ts',
+  'bun tests/e2e/edges.ts',
+  'bun tests/e2e/empty-edition.ts',
+  'bun tests/e2e/webkit-images.ts',
+  'bun tests/e2e/planted-untitled.ts',
 ];
-/** It waits on a limit every other step shares, so it runs after them. */
-const LAST = ['bun tests/e2e/usage.ts'];
+/** They wait on a limit every other step shares, so they run after them. */
+const LAST = ['bun tests/e2e/usage.ts', 'bun tests/e2e/usage-worker.ts'];
 
 const words = process.argv.slice(2);
 const wanted = (step: string) => words.length === 0 || words.some((word) => step.includes(word));
