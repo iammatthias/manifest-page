@@ -1,20 +1,15 @@
-<script lang="ts" module>
-  // Every Studio page arrives with its lockup drawn (StudioPage.astro). Those nodes are kept before
-  // the first screen replaces them, so the words' outlines are in the page once and not in the script.
-  const DRAWN = [...(document.querySelector('.mp-lockup')?.childNodes ?? [])];
-</script>
-
 <script lang="ts">
   // Studio's header: the shared site header (@manifest/brand shell.css). The lockup carries the
   // "Studio" label and links to the reader's home; the page's controls go in the right slot.
   import { LOCKUP_LABEL, SHELL, iconMarkup } from '@manifest/brand';
   import type { Snippet } from 'svelte';
+  import { DRAWN_LOCKUP } from './drawn-lockup';
   import { readerHome } from './shell';
 
   /** `end` adds a class to the right slot (Home keeps .mp-corner-end, which positions the page's short notes). `onBack` adds the Back control, for a page opened from another. */
   let { end = '', onBack, children }: { end?: string; onBack?: () => void; children?: Snippet } = $props();
 
-  const lockup = (element: HTMLElement) => element.replaceChildren(...DRAWN.map((node) => node.cloneNode(true)));
+  const lockup = (element: HTMLElement) => element.replaceChildren(...DRAWN_LOCKUP.map((node) => node.cloneNode(true)));
 </script>
 
 <header class={SHELL.header}>

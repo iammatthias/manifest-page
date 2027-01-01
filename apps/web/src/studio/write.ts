@@ -23,6 +23,7 @@ import { pointerBudgetFor } from './verdicts';
 import { loadPrfInput } from './passkey-value';
 import { sessions } from './session';
 import Studio from './Studio.svelte';
+import './drawn-lockup';
 import { departureOf, type Departure } from './delete-account';
 import { REMOVED } from './local-keys';
 import { joinTabs } from './forget';
