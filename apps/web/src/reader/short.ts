@@ -163,8 +163,8 @@ function renderList(listing: Listing, progress: 'loading' | 'done' | 'cut') {
   const entries = listing.live();
   if (entries.length === 0 && progress !== 'loading') return void (progress === 'cut' ? siteView(NOT_LOADED) : failed());
   const title = entries[0]?.publicationTitle ?? 'Checking';
-  const rows = entries.map((entry) => h('li', {}, h('a', { href: entry.href }, `No. ${entry.sequence} · ${entry.title || 'Untitled'}`)));
-  const heading = siteView(title, ...(rows.length ? [h('ul', {}, ...rows.reverse())] : []), ...(progress === 'done' ? [] : [h('p', { role: 'status' }, progress === 'loading' ? 'Checking' : 'The rest of this list did not load.')]));
+  const rows = entries.map((entry) => h('li', {}, h('a', { class: 'mp-list-row', href: entry.href }, h('span', { class: 'mp-list-title mp-list-title-whole' }, `No. ${entry.sequence} · ${entry.title || 'Untitled'}`))));
+  const heading = siteView(title, ...(rows.length ? [h('ul', { class: 'mp-list' }, ...rows.reverse())] : []), ...(progress === 'done' ? [] : [h('p', { role: 'status' }, progress === 'loading' ? 'Checking' : 'The rest of this list did not load.')]));
   heading.removeAttribute('tabindex');
   const soonest = entries.map((entry) => entry.expiresAt).filter((at): at is string => at !== null).sort()[0];
   if (soonest) atExpiry(soonest, () => renderList(listing, progress));

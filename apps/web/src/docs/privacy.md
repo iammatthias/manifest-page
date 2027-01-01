@@ -33,7 +33,9 @@ Cloudflare runs the server.
 
 ## Short links
 
-Short links are invite-only. A short link such as `manifest.page/s/apple-brick-cloud#k=…` stands for an issue's full link.
+Short links are invite-only. When Studio opens an account, it sends the account's publisher ID to the site to ask whether the account may make them. The server answers and does not store the question.
+
+A short link such as `manifest.page/s/apple-brick-cloud#k=…` stands for an issue's full link.
 
 Studio encrypts the full link in your browser with a new key, and the key goes after the `#` in the short link. The server stores the encrypted link, never the key, so it cannot read the issue or the full link. Anyone who has the short link can.
 

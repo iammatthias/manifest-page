@@ -226,8 +226,8 @@ async function addPasskey(b: Device) {
 }
 
 const browsers: Tab[] = [];
-// A reader asking for a short link that has stopped.
-const expected: RegExp[] = [/status of 404 .*\/s\/api\/[a-z-]+$/];
+// A reader asking for a short link that has stopped, the request this journey blocks, and a removal of a short link already gone.
+const expected: RegExp[] = [/status of 404 .*\/s\/api\/[a-z-]+$/, /ERR_BLOCKED_BY_CLIENT .*\/s\/api\/[a-z-]+$/];
 // The one refused grant of the older keys.
 const olderRefused = /status of 409 .*\/s\/api\/write$/;
 try {
@@ -309,6 +309,9 @@ try {
   await closeSettings(admin.tab);
   check((await reads(reader, list)).line === FAILED, "the list's link no longer opens");
   check((await reads(reader, second)).issue === 'Second walk', "an issue's own short link still opens");
+  await reader.send('Network.setBlockedURLs', { urls: ['*/s/api/*'] });
+  check((await reads(reader, second)).line === 'This short link did not load. Wait a minute and try again.', 'a request that fails is not called a wrong link');
+  await reader.send('Network.setBlockedURLs', { urls: [] });
   await sentCarriesNoSecret(admin, [first, second, list]);
 
   await step('an issue without a publication', admin.tab, reader);
@@ -405,6 +408,10 @@ try {
   const causeway = await make(writer.tab, 'Causeway');
   await closeShort(writer.tab);
   check((await reads(reader, causeway)).issue === 'Causeway', 'after revoke, removal and a grant of the older keys, the account shortens again');
+  await openShort(writer.tab, 'Harbour');
+  await pointerClick(writer.tab, q(`${DIALOG} [data-part="short-remove"]`));
+  await press(writer.tab, `${DIALOG} [data-part="short-remove-confirm"]`, q(`${DIALOG} [data-part="short-make"]`), 'clearing a short link the admin had removed');
+  await closeShort(writer.tab);
 
   await step('e. the grant list as the server holds it', admin.tab);
   await admin.tab.send('Page.reload');

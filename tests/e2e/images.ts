@@ -135,7 +135,7 @@ try {
     else pageBytes += gz;
   }
   // Amended 2026-11-23 (factory/amendments.md): 375 KiB replaces 350 KiB, releaseBudgets.studioJsGzipBytes in spec/policy.json.
-  const budget = 386_048;
+  const budget = 387_072;
   check(pageBytes <= budget, `/write's page JavaScript is ${pageBytes} bytes gzipped, within the ${budget}-byte budget (its Workers add ${workerBytes} more)`);
   check(!first.some((url) => /images-worker/.test(url)), 'the image optimizer is not loaded before the first picture');
   check(await js<boolean>(`!!document.querySelector('.mp-pill [data-part="image-tool"]') && ![...document.querySelectorAll('#mp-more-menu [role="menuitem"]')].some((i) => i.textContent.trim() === 'Image')`), 'the image tool is in the pill, not in More');

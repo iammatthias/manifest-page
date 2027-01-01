@@ -6,7 +6,7 @@
   import type { StudioStore } from '@manifest/adapters-browser';
   import { iconMarkup, openDialog } from '@manifest/brand';
   import { decodeBase64Url } from '@manifest/protocol';
-  import { access, addToList, canList, listState, removeShortLink, shorten, unlist } from '../../short/client';
+  import { ShortError, access, addToList, canList, listState, removeShortLink, shorten, unlist } from '../../short/client';
   import type { ListState } from '../../short/shape';
   import type { Author } from '../author';
   import type { EditionSource } from '../shelf';
@@ -106,7 +106,12 @@
 
   const remove = (kept: Kept) =>
     act(async () => {
-      await removeShortLink(await shortDeps(store, author.projectId, page), publisher, kept.slug);
+      try {
+        await removeShortLink(await shortDeps(store, author.projectId, page), publisher, kept.slug);
+      } catch (error) {
+        // Already gone, as after an admin removed this account's short links: only this browser's copy is left.
+        if (!(error instanceof ShortError && error.code === 'not-found')) throw error;
+      }
       dropLink(author.projectId, kept.slug);
       removing = null;
     });
