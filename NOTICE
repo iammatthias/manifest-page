@@ -1,0 +1,12 @@
+manifest.page
+
+Short links take their words from the EFF Large Wordlist for Passphrases,
+by the Electronic Frontier Foundation, under the Creative Commons
+Attribution 3.0 United States license
+(https://creativecommons.org/licenses/by/3.0/us/).
+
+Source: https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt
+Copy in this repository: factory/short-words/eff_large_wordlist.txt
+Changes: apps/web/src/short/words.ts keeps the words of 3 to 9 lowercase
+letters, drops "api", and removes the dice numbers
+(factory/short-words/generate.ts).

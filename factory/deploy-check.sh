@@ -167,6 +167,39 @@ request "$READER/usage" -X POST -H 'Content-Type: application/json' -H "Origin: 
 expect_status "POST reader /usage" 405
 request "$READER/usage"
 expect_status "GET reader /usage" 404
+# Short links (DESIGN 34): pages and refusals only. Nothing here writes, and no nonce is asked for.
+SLUG=zzz-check-slug
+request "$READER/s/$SLUG"
+expect_status "reader /s/<slug>" 200
+expect_body_has "reader /s/<slug>" data-short
+for path in /s /s/ "/s/$SLUG/" /s/Zzz-check-slug /s/api/nonce; do
+  request "$READER$path"
+  expect_status "reader $path" 404
+done
+request "$READER/s/api/$SLUG"
+expect_status "reader /s/api/<slug nobody holds>" 404
+expect_header "reader /s/api/<slug>" Cache-Control no-store
+request "$READER/s/api/$SLUG?x=1"
+expect_status "reader /s/api/<slug> with a query" 400
+request "$READER/s/api/$SLUG/items?limit=5"
+expect_status "reader /s/api/<slug>/items with another query" 400
+request "$READER/s/api/nonce" -X POST -H 'Content-Type: application/json' -H "Origin: $STUDIO" -d '{}'
+expect_status "POST reader /s/api/nonce" 404
+request "$STUDIO/s/$SLUG"
+expect_status "Studio /s/<slug>" 404
+request "$STUDIO/s/api/nonce" -X POST -H 'Content-Type: application/json' -d '{}'
+expect_status "POST Studio /s/api/nonce with no Origin" 403
+request "$STUDIO/s/api/write" -X POST -H 'Content-Type: application/json' -H "Origin: $READER" -d '{}'
+expect_status "POST Studio /s/api/write from the reader's origin" 403
+request "$STUDIO/s/api/write"
+expect_status "GET Studio /s/api/write" 405
+request "$STUDIO/admin"
+expect_status "Studio /admin" 200
+expect_header_has "Studio /admin" X-Robots-Tag noindex
+request "$STUDIO/admin/"
+expect_status "Studio /admin/" 404
+request "$READER/admin"
+expect_status "reader /admin" 404
 request "$STUDIO/probe"
 if [ $PRODUCTION = 1 ]; then expect_status "Studio /probe (test tool) on production" 404; else expect_status "Studio /probe (test tool) on a test build" 200; fi
 

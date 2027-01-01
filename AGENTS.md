@@ -4,7 +4,7 @@ Read `spec/AGENTS.md` first and follow it: it is the factory's instructions (aut
 
 ## Amendment to the spec
 
-- The spec's "no D1" invariant has one exception (factory/amendments.md, 2026-11-23): usage counters in a D1 database bound as `USAGE`, and Cloudflare's rate limiter bound as `USAGE_LIMIT`. Nothing else. `apps/web/src/sw/build.ts` and `factory/deploy-preflight.sh` fail on any other binding, so don't "fix" these two away, and don't add a third.
+- The spec's "no D1" invariant has two exceptions (factory/amendments.md, 2026-11-23 and 2026-12-31): usage counters in a D1 database bound as `USAGE` with Cloudflare's rate limiter `USAGE_LIMIT`; and encrypted short links (DESIGN 34) in a D1 database bound as `SHORT` with the limiters `SHORT_LIMIT_WRITE` and `SHORT_LIMIT_READ`, the secret `SHORT_NONCE_KEY`, the variable `SHORT_LINK_ADMINS` and one daily Cron Trigger. Nothing else. `apps/web/src/sw/build.ts` and `factory/deploy-preflight.sh` fail on any other binding, so don't "fix" these away, and don't add another.
 
 ## Shared styles
 

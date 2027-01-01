@@ -109,7 +109,7 @@ What this deploy must not replace. Stop and ask the owner if any of these is not
 - A Custom Domain or a DNS record for `manifest.page`, `studio`, `staging` or `studio.staging`. None existed after the cleanup.
 - The email records: three MX, DKIM and SPF, with Email Routing enabled. A Custom Domain on the apex should add its own record and leave MX and TXT alone. That is inferred, not documented, and staging never tries the apex, so this comparison is the check. Compare `dig MX` and `dig TXT` before and after each deploy.
 - The KV and R2 lists. They must be the same after the deploy as before. This Worker has no such binding.
-- The D1 list. The only difference a deploy may make is one database per environment: `manifest-usage-staging` and `manifest-usage` (section 4.1). Any other change is a stop.
+- The D1 list. The only difference a deploy may make is two databases per environment: `manifest-usage-staging` and `manifest-short-staging`, `manifest-usage` and `manifest-short` (sections 4.1 and 4.2). Any other change is a stop.
 
 ### 4.1 The usage database, its limiter and its secret
 
@@ -142,6 +142,22 @@ openssl rand -base64 32    # one value for staging, another for production
 - There is no migration. The endpoint creates its three tables on its first report.
 - The limiter needs nothing created. Its `namespace_id` is a number this account chooses: 4202 for staging and 4203 for production. Check that no other Worker in the account uses them.
 - Read the counts with `bun factory/usage-report.ts staging` or `production`. It runs one SELECT.
+
+### 4.2 Short links: their database, limiters, secret, admins and cron
+
+Each environment also binds a D1 database as `SHORT`, two rate limiters `SHORT_LIMIT_WRITE` (20 a minute) and `SHORT_LIMIT_READ` (60 a minute), the secret `SHORT_NONCE_KEY`, the variable `SHORT_LINK_ADMINS` and one daily Cron Trigger (`factory/amendments.md` 2026-12-31, `factory/protocol-v2/DESIGN.md` section 34). Production waits for the owner's go, as does creating `manifest-short` and its secret.
+
+- The database follows 4.1: named in `wrangler.jsonc` with no id, created on the first deploy or by hand. There is no migration; the Worker creates its six tables on the first short-link request.
+
+```sh
+(cd apps/web && bunx wrangler d1 create manifest-short-staging)
+(cd apps/web && bunx wrangler d1 create manifest-short)
+```
+
+- `SHORT_NONCE_KEY` signs the one-time nonces of short-link writes. One value per environment, kept in the password manager, set like `USAGE_HASH_KEY` (a secrets file on the first deploy, `wrangler secret put SHORT_NONCE_KEY --name <worker>` later). Changing it only voids nonces issued in the last five minutes. Without it every write is refused; reads still work.
+- The limiters' namespace ids are 4212 and 4222 for staging, 4213 and 4223 for production. Check that no other Worker in the account uses them.
+- `SHORT_LINK_ADMINS` is public: each admin's publisher ID and public keys, already in `wrangler.jsonc`. An admin is added or removed by editing it and deploying. A malformed value refuses every admin op and no writer op.
+- The Cron Trigger (`17 4 * * *`) tombstones expired short links. `wrangler deploy` registers it; nothing else is needed.
 
 ## 5. Staging
 

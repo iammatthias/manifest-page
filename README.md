@@ -6,6 +6,10 @@ A zine as a single link. You write in Studio, sign the issue with a passkey, and
 - Write: [studio.manifest.page](https://studio.manifest.page)
 - Docs: [manifest.page/docs](https://manifest.page/docs)
 
+## Short links
+
+Invited accounts can shorten an issue's link to `manifest.page/s/<three words>#k=<key>`, and can keep a list of a publication's issues at one short link. Studio encrypts the full link in the browser. The Worker stores only the encrypted link, the publisher ID, the account's granted public keys and the times, in a D1 database. The key stays after the `#`, so the server never sees it. The [privacy page](https://manifest.page/privacy) says exactly what the server keeps. An admin named in `SHORT_LINK_ADMINS` grants and revokes accounts at studio.manifest.page/admin.
+
 ## Install the command
 
 The `manifest` command publishes from a terminal, for people and agents. It signs on macOS, with the key in the login keychain. On Linux it checks links and files.
@@ -52,3 +56,5 @@ bun run preview    # builds the site and serves it with wrangler dev
 ## License
 
 The repository is under the [Functional Source License 1.1, ALv2 future license](LICENSE.md): you can use, change and share it for any purpose except a competing commercial product, and each version becomes Apache 2.0 two years after it is published. `packages/protocol` is under [Apache 2.0](packages/protocol/LICENSE) now, so anyone can build a compatible reader or verifier.
+
+The word list for short links is the EFF Large Wordlist for Passphrases, under CC BY 3.0 US; see [NOTICE](NOTICE).

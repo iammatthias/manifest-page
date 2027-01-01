@@ -5,7 +5,7 @@ path: /privacy
 nav: Privacy
 ---
 
-The site's server stores nothing you write. The site sets no cookies.
+The site's server stores nothing you write that it can read. The site sets no cookies.
 
 ## What stays on your device
 
@@ -30,6 +30,30 @@ A link holds the whole issue. Anyone with the link can read it. You cannot take 
 - Never what comes after the `#` in a link. The issue is there, so the server never sees it.
 
 Cloudflare runs the server.
+
+## Short links
+
+Short links are invite-only. A short link such as `manifest.page/s/apple-brick-cloud#k=…` stands for an issue's full link.
+
+Studio encrypts the full link in your browser with a new key, and the key goes after the `#` in the short link. The server stores the encrypted link, never the key, so it cannot read the issue or the full link. Anyone who has the short link can.
+
+For each short link the server keeps:
+
+- the three words and the encrypted link
+- your publisher ID, and the public keys your account was granted
+- when it was made, and the day the issue's link expires, if it does
+
+**Lists of issues.** A publication's list has its own short link, and its key comes from the publication's secret seed, which Studio never sends. For each listed issue the server also keeps the issue's key, encrypted under the list's key, and a signed proof that you listed it. Anyone who has the list's short link can open every issue on it, and stays able to for as long as it is listed. Turning the list off removes it and its entries.
+
+A key that opens an issue exists in only three places: the short link itself, this browser's storage on the device that made it, and, for a listed issue, the list's entry, which only the list's key opens.
+
+A publication imported from a file keeps the seed it came with. Whoever made that file knows the seed, and so can open its list.
+
+**What else the server learns.** It sees when you make, list and remove short links, how big each encrypted link is, and which short links a browser opens. Anyone can ask the server whether a publisher ID may make short links. Cloudflare keeps earlier copies of the database for 7 or 30 days, including publisher IDs, public keys and encrypted links.
+
+Removing a short link stops that short link only. The full link still works, and so does any other short link for the same issue. The server stops serving a short link a few minutes after its issue expires, and deletes expired ones every day.
+
+Cloudflare limits how often a browser can use short links. Its limits are approximate and counted separately in each of its locations.
 
 ## Usage counts
 
