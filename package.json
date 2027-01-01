@@ -10,10 +10,11 @@
     "dev": "bun run --cwd apps/web dev",
     "build": "bun run --cwd apps/web build",
     "preview": "bun run --cwd apps/web preview",
-    "check": "bun run check:spec && bun run --filter \"./packages/*\" check && bun run --cwd apps/web check",
+    "check": "bun run check:spec && bun run --filter \"./packages/*\" check && bun run --cwd apps/web check && bun run check:tests",
     "test": "bun test tests/unit && for p in packages/*/; do (cd \"$p\" && bun run test) || exit 1; done",
     "test:e2e": "bun tests/e2e/run.ts",
     "check:spec": "cd spec && shasum -a 256 -c --quiet SHA256SUMS",
+    "check:tests": "bun tests/typecheck.ts",
     "coverage": "bun factory/coverage.ts",
     "verify": "factory/verify.sh",
     "test:offline": "BASE_PORT=${BASE_PORT:-8789} bun tests/e2e/offline.ts"

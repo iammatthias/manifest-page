@@ -449,7 +449,7 @@ describe('icons and the web manifest, on both origins', () => {
     for (const icon of manifest.icons) {
       const response = await get(reader + icon.src);
       expect(response.headers.get('Content-Type')).toStartWith(icon.type);
-      const [width, height] = icon.sizes.split('x').map(Number);
+      const [width = NaN, height = NaN] = icon.sizes.split('x').map(Number);
       expect(pngSize(new Uint8Array(await response.arrayBuffer()))).toEqual({ width, height });
     }
   });

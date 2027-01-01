@@ -21,8 +21,8 @@ const editions: Candidate[] = [
 describe('publishedDrafts', () => {
   test('a published, unedited draft matches its edition', async () => {
     expect([...(await publishedDrafts([draft('a', 'River', 'p1'), draft('b', 'Heron', 'p1')], editions, matching))]).toEqual([
-      ['a', 'e1'],
-      ['b', 'e2'],
+      ['a' as DraftId, 'e1'],
+      ['b' as DraftId, 'e2'],
     ]);
   });
 

@@ -113,9 +113,9 @@ try {
   // A short window, so this short entry scrolls.
   await tab.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 240, deviceScaleFactor: 1, mobile: true });
   await Bun.sleep(300);
-  const more = () => js<{ opacity: string; events: string; fixed: boolean; right: number; top: number }>(tab, `(() => { const c = ${q('.mr-actions')}; const s = getComputedStyle(c); const r = c.querySelector('button').getBoundingClientRect(); return { opacity: s.opacity, events: s.pointerEvents, fixed: s.position === 'fixed', right: innerWidth - r.right, top: r.top }; })()`);
+  const more = () => js<{ opacity: string; events: string; fixed: boolean; right: number; top: number }>(tab!, `(() => { const c = ${q('.mr-actions')}; const s = getComputedStyle(c); const r = c.querySelector('button').getBoundingClientRect(); return { opacity: s.opacity, events: s.pointerEvents, fixed: s.position === 'fixed', right: innerWidth - r.right, top: r.top }; })()`);
   const scrollTo = async (y: number) => {
-    await js(tab, `scrollTo(0, ${y})`);
+    await js(tab!, `scrollTo(0, ${y})`);
     await Bun.sleep(500);
   };
   const room = await js<number>(tab, 'document.documentElement.scrollHeight - innerHeight');
@@ -155,8 +155,8 @@ try {
 
   console.log('== 3. One entry, no index');
   const lonely = async (label: string) => {
-    check((await js<number>(tab, `document.querySelectorAll('.mr-masthead button, .mr-masthead a:not(.mp-pub-home), .mp-pub-name a, .mr-all, dialog.mr-index').length`)) === 0, `${label}: the masthead's name is plain text, with no index control`);
-    const body = await text(tab, 'body');
+    check((await js<number>(tab!, `document.querySelectorAll('.mr-masthead button, .mr-masthead a:not(.mp-pub-home), .mp-pub-name a, .mr-all, dialog.mr-index').length`)) === 0, `${label}: the masthead's name is plain text, with no index control`);
+    const body = await text(tab!, 'body');
     check(!/All editions|Not here|\bNo\. \d+[–-]\d+|editions\b.*search/i.test(body), `${label}: nothing on the page names the publication's other editions`);
   };
   await lonely('edition 2');

@@ -169,10 +169,13 @@ describe('who may write', () => {
 
   test('a missing database, nonce key or limiter refuses; a limiter that says no is a 429', async () => {
     const { SHORT, ...rest } = baseEnv();
+    const { SHORT_NONCE_KEY, ...noKey } = baseEnv();
+    const { SHORT_LIMIT_WRITE, ...noWrite } = baseEnv();
+    const { SHORT_LIMIT_READ, ...noRead } = baseEnv();
     expect((await client(rest).call('POST', 'studio', '/s/api/nonce', { publisher: admin.publisher })).status).toBe(503);
-    expect((await client({ ...baseEnv(), SHORT_NONCE_KEY: undefined }).call('POST', 'studio', '/s/api/nonce', { publisher: admin.publisher })).status).toBe(503);
-    expect((await client({ ...baseEnv(), SHORT_LIMIT_WRITE: undefined }).call('POST', 'studio', '/s/api/nonce', { publisher: admin.publisher })).status).toBe(429);
-    expect((await client({ ...baseEnv(), SHORT_LIMIT_READ: undefined }).call('GET', 'reader', `/s/api/${slug()}`)).status).toBe(429);
+    expect((await client(noKey).call('POST', 'studio', '/s/api/nonce', { publisher: admin.publisher })).status).toBe(503);
+    expect((await client(noWrite).call('POST', 'studio', '/s/api/nonce', { publisher: admin.publisher })).status).toBe(429);
+    expect((await client(noRead).call('GET', 'reader', `/s/api/${slug()}`)).status).toBe(429);
     const closed = { limit: async () => ({ success: false }) } as unknown as RateLimit;
     expect((await client({ ...baseEnv(), SHORT_LIMIT_WRITE: closed }).call('POST', 'studio', '/s/api/nonce', { publisher: admin.publisher })).status).toBe(429);
     const broken = { limit: async () => Promise.reject(new Error('down')) } as unknown as RateLimit;
@@ -208,11 +211,11 @@ describe('a malformed admin configuration refuses every admin op', () => {
 describe('grant generations (34.13, 34.14 item 5)', () => {
   test('a replayed or late grant, revoke or purge cannot undo a newer one', async () => {
     const grantee = { publisher: anyId(), signer: await signer() };
-    const first = { kind: 'grant', publisher: grantee.publisher, keys: [grantee.signer.key], epoch: 0, expectedGeneration: 0 } as const;
+    const first: Extract<Op, { kind: 'grant' }> = { kind: 'grant', publisher: grantee.publisher, keys: [grantee.signer.key], epoch: 0, expectedGeneration: 0 };
     expect((await c.write(admin, first)).status).toBe(200);
     // The same grant again, with a new nonce: generation 0 is gone.
     expect((await c.write(admin, first)).body).toEqual({ error: 'generation' });
-    const purgeSignedEarly = { kind: 'purge', publisher: grantee.publisher, expectedGeneration: 1 } as const;
+    const purgeSignedEarly: Op = { kind: 'purge', publisher: grantee.publisher, expectedGeneration: 1 };
     expect((await c.write(admin, { kind: 'revoke', publisher: grantee.publisher, expectedGeneration: 1 })).status).toBe(200);
     const ciphertext = bytes(64);
     expect((await c.call('POST', 'studio', '/s/api/nonce', { publisher: grantee.publisher })).status).toBe(403);

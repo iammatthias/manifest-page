@@ -5,6 +5,7 @@
 // error for any write over 2,048 bytes; storage is in memory; the session's key comes from 32 fixed
 // bytes standing in for a PRF result. Nothing here is a passkey or a browser.
 import { describe, expect, test } from 'bun:test';
+import type { ChallengeInput } from '../../packages/protocol/src';
 
 function memoryStorage(): Storage {
   const map = new Map<string, string>();
@@ -81,7 +82,8 @@ function fresh(at: { focused?: boolean; delayMs?: number } = {}) {
   refusalDelayMs = at.delayMs ?? 0;
 }
 
-const signed = async (size = 4096) => sign({ ...(await prepared(size)), input: { purpose: 'test' } as never });
+const INPUT: ChallengeInput = { purpose: 'snapshot', commitmentHash: 'synthetic', keyId: 'k', nonce: 'n' };
+const signed = async (size = 4096) => sign({ ...(await prepared(size)), input: INPUT });
 
 describe('a signature whose write is refused for its size', () => {
   for (const [name, at] of [

@@ -271,7 +271,7 @@ function strip_rules(mode: 'light' | 'dark' | 'forced', parts: Part[]) {
     // The kit draws a real border on every part here; the system colours carry the rest.
     for (const kind of ['primary', 'secondary', 'in-field-bar', 'primary-in-field-bar', 'field', 'fields-bar']) {
       const b = one(kind, 'rest').border;
-      check(b.style !== 'none' && b.width > 0 && !!b.colour && b.colour[3] > 0, `forced colors: ${kind} draws a real border (${b.style} ${b.width}px)`);
+      check(b.style !== 'none' && b.width > 0 && !!b.colour && (b.colour[3] ?? 0) > 0, `forced colors: ${kind} draws a real border (${b.style} ${b.width}px)`);
     }
     check(one('primary', 'rest').border.width > one('secondary', 'rest').border.width, `forced colors: the primary's border is wider than a secondary's (${one('primary', 'rest').border.width} > ${one('secondary', 'rest').border.width})`);
     return;

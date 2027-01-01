@@ -163,7 +163,7 @@ try {
     await js(`document.querySelectorAll('.mp-pub-body .mp-external button').forEach((b) => b.click())`);
     await tab.until(`[...document.querySelectorAll('.mp-pub-body .mp-external')].every((f) => f.dataset.state === 'verified')`, 'both images verified', 20_000);
     check(toPublic().log === 1 && toPrivate().log === 1 && toPublic().server === 1 && toPrivate().server === 1, `local /read requested each address once (log ${JSON.stringify([toPublic().log, toPrivate().log])}, server ${arrived.join(', ')})`);
-    writeFileSync(STATE, JSON.stringify({ link, hostPort: host.port, picture: Buffer.from(picture).toString('base64'), privateAsset: privateAsset!.asset, privateHash: privateAsset!.hash } satisfies Saved));
+    writeFileSync(STATE, JSON.stringify({ link, hostPort: host.port!, picture: Buffer.from(picture).toString('base64'), privateAsset: privateAsset!.asset, privateHash: privateAsset!.hash } satisfies Saved));
     console.log(`state written to ${STATE}`);
   } else {
     // ---- Staging Studio: the editor refuses the address, and Preview refuses an attached one ----

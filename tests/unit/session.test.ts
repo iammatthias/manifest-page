@@ -319,7 +319,7 @@ describe('seal (SOFTWARE FIXTURES: a synthetic PRF output, not a passkey ceremon
     const author = await makeAuthor();
     const state = await author.state([await author.held(await author.publication(1), 2)], { signed: false });
     state.publications = state.publications.map((p) => ({ ...p, vouchers: [0] }));
-    const { bytes: stream } = await packValue(state, 1 << 20, 8);
+    const { bytes: stream } = await packValue(state, 1 << 20);
     const session = await read(a, 1);
     const value = await a.seal({ session: session.id, previous: NO_VALUE, stream });
     expect(value[0]).toBe(8);

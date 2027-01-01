@@ -104,7 +104,8 @@ test('an unconfirmed link is not known to be gone until its nonce has run out', 
   const link = await shorten(deps(wire(lost)), issue(), store());
   const made = Date.parse(link.createdAt);
   expect([isSettled(link, made + 5 * 60_000), isSettled(link, made + 7 * 60_000)]).toEqual([false, true]);
-  expect(isSettled({ ...link, unconfirmed: undefined }, made)).toBe(true);
+  const { unconfirmed: _, ...confirmed } = link;
+  expect(isSettled(confirmed, made)).toBe(true);
 });
 
 test('each attempt is timed once its nonce is here, so a slow nonce, or new words after a clash, cannot make a link look settled while it may still land', async () => {

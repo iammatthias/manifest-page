@@ -102,7 +102,7 @@ export function client(env: ShortEnv, now = Date.now()): Client {
       const origin = host === 'reader' ? READER : STUDIO;
       const text = body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body);
       if (text) traffic.requests.push(text);
-      const request = new Request(new URL(path, origin), { method, body: text, headers: { 'Content-Type': 'application/json', Origin: STUDIO, ...headers } });
+      const request = new Request(new URL(path, origin), { method, body: text ?? null, headers: { 'Content-Type': 'application/json', Origin: STUDIO, ...headers } });
       const response = await self.handle(host, request);
       const answer = await response.text();
       traffic.responses.push(answer);

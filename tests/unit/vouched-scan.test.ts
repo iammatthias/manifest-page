@@ -97,7 +97,7 @@ describe('rule 3: no caller of the API chooses what a prompt authorizes', () => 
       onMutation: () => {},
     });
     for (const operation of names) {
-      const response = (await call({ apiVersion: 1, operation, requestId, params: { projectId: 'p' } })) as { ok: boolean; data: { ceremony: { write: unknown } } };
+      const response = (await call({ apiVersion: 1, operation, requestId, params: { projectId: 'p' } })) as Envelope & { ok: boolean; data: { ceremony: { write: unknown } } };
       expect(response.ok).toBe(true);
       expect(response.data.ceremony.write).toBeNull();
       expect(JSON.stringify(response)).not.toContain(SEALED);

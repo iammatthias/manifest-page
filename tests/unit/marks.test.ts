@@ -14,7 +14,7 @@ const doc = {
     return node;
   },
 } as unknown as Document;
-const hills = (svg: unknown) => (svg as Node).children.find((c) => c.attrs['class']?.includes('mp-mark-hills'))!.attrs['d'];
+const hills = (svg: unknown) => (svg as Node).children.find((c) => c.attrs['class']?.includes('mp-mark-hills'))!.attrs['d']!;
 const publisherId = encodeBase64Url(new Uint8Array(32).map((_, i) => i * 7 + 3));
 
 test('two publications of one publisher get different mark paths, and neither is the publisher mark', async () => {

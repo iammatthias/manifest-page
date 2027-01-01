@@ -14,6 +14,8 @@ import { challengeJson } from '../../apps/web/src/short/shape';
 import { shorten, type LinkStore, type ShortDeps } from '../../apps/web/src/short/client';
 import { putOp, signer, type Signer } from '../unit/short-fixtures';
 
+type Row = { kind: string; ciphertext: string };
+
 const PORT = Number(process.env['SHORT_PORT'] ?? 8881);
 const reader = `http://manifest.localhost:${PORT}`;
 const studio = `http://studio.manifest.localhost:${PORT}`;
@@ -105,14 +107,14 @@ describe('the API', () => {
     const fragment = 'v=2&p=synthetic-fragment';
     const ciphertext = await encryptIssue(key, slug, fragment);
     const op = await putOp(slug, ciphertext);
-    const { nonce } = await (await post(`${studio}/s/api/nonce`, { publisher: ADMIN })).json();
+    const { nonce } = (await (await post(`${studio}/s/api/nonce`, { publisher: ADMIN })).json()) as { nonce: string };
     const challenge = challengeJson({ purpose: 'short-write', v: 1, environment: 'local', publisher: ADMIN, keyId: admin.key.keyId, nonce, op });
     const body = { publisher: ADMIN, keyId: admin.key.keyId, nonce, op, ciphertext: encodeBase64Url(ciphertext), assertion: await admin.assert(challenge) };
     expect(JSON.stringify(body)).not.toContain(encodeBase64Url(key));
     const written = await post(`${studio}/s/api/write`, body);
     expect(written.status).toBe(200);
     expect((await post(`${studio}/s/api/write`, body)).status).toBe(401);
-    const row = await (await get(`${reader}/s/api/${slug}`)).json();
+    const row = (await (await get(`${reader}/s/api/${slug}`)).json()) as Row;
     expect(row.kind).toBe('issue');
     expect(await decryptIssue(key, slug, new Uint8Array(Buffer.from(row.ciphertext, 'base64url')))).toBe(fragment);
     // Studio asks for a row by itself when an answer was lost.
@@ -138,7 +140,7 @@ test("Studio's own client shortens a link the reader host gives back, and no req
   const link = await shorten(deps, { publisher: ADMIN, link: `${reader}/read#${fragment}`, publicationId: 'local-publication', editionId: 'local-edition', expiresAt: null, linkKeys: [admin.key.keyId], list: null }, store);
   const url = new URL(link.url);
   expect(`${url.origin}${url.pathname}`).toBe(`${reader}/s/${link.slug}`);
-  const row = await (await get(`${reader}/s/api/${link.slug}`)).json();
+  const row = (await (await get(`${reader}/s/api/${link.slug}`)).json()) as Row;
   const key = new Uint8Array(Buffer.from(url.hash.slice('#k='.length), 'base64url'));
   expect(await decryptIssue(key, link.slug, new Uint8Array(Buffer.from(row.ciphertext, 'base64url')))).toBe(fragment);
   expect(sent.map((request) => request.split('\n')[0])).toEqual([`POST ${studio}/s/api/nonce`, `POST ${studio}/s/api/write`]);

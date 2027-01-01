@@ -181,7 +181,7 @@ async function show(surface: SurfaceName, state: StateName, title: string, layou
   await clear();
   const host = SURFACES[surface](title, layout);
   const ceremony = ceremonyFor(host, state, title);
-  const app = mount(Covers, { target: host.target, anchor: host.anchor ?? undefined, props: { ceremony, ...host.props } });
+  const app = mount(Covers, { target: host.target, ...(host.anchor && { anchor: host.anchor }), props: { ceremony, ...host.props } });
   staged = { host, ceremony, app };
   // Covers draws after one tick and records after the next.
   for (let i = 0; i < 4; i++) await tick();

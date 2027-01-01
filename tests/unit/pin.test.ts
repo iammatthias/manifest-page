@@ -20,7 +20,7 @@ describe('T-K5: the rule and the pin lifecycle equal the model on every input', 
   test('judge: every combination of read key, pin, attachment, bytes, ownWrite and holds', () => {
     let n = 0;
     for (const mine of mines) for (const pin of pins) for (const attachment of attachments) for (const opened of opens) for (const ownWrite of bools) for (const holds of bools) {
-      const facts = { mine, pin, attachment, opened, ownWrite, holds };
+      const facts = { mine, pin, attachment, opened, ...(ownWrite !== undefined && { ownWrite }), ...(holds !== undefined && { holds }) };
       expect(judge(facts)).toEqual(modelJudge(facts));
       n++;
     }

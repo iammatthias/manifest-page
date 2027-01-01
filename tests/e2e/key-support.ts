@@ -18,7 +18,7 @@ export type Browser = { name: string; tab: Tab; authenticatorId: string; all: Pr
 export async function browser(name: string, port: number, { prf = 'prf', synthetic = true, variant, atCreation, width = 1280 }: { prf?: S.PrfMode; synthetic?: boolean; variant?: string; atCreation?: boolean; width?: number } = {}): Promise<Browser> {
   const tab = await launch(port);
   await tab.send('Emulation.setDeviceMetricsOverride', { width, height: width < 600 ? 844 : 900, deviceScaleFactor: 1, mobile: width < 600 });
-  if (synthetic) await syntheticPrf(tab, { variant, atCreation });
+  if (synthetic) await syntheticPrf(tab, { ...(variant !== undefined && { variant }), ...(atCreation !== undefined && { atCreation }) });
   await syntheticLargeBlob(tab);
   await countPrompts(tab);
   const { authenticatorId } = await S.withPasskey(tab, { prf });

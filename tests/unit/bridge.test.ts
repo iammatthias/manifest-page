@@ -40,21 +40,21 @@ function bridge(options: { approve?: () => Promise<'approved' | 'declined'>; per
 describe('browser bridge', () => {
   test('an operation this surface does not offer fails at /operation without reaching the service', async () => {
     const { call, seen } = bridge();
-    const response = (await call({ apiVersion: 1, operation: 'library.remove', requestId, params: {} })) as { ok: false; error: { code: string; fieldPath: string } };
+    const response = (await call({ apiVersion: 1, operation: 'library.remove', requestId, params: {} })) as Envelope & { ok: false; error: { code: string; fieldPath: string } };
     expect(response.error).toMatchObject({ code: 'INVALID_ARGUMENT', fieldPath: '/operation' });
     expect(seen).toHaveLength(0);
   });
 
   test('a signer-policy operation without an approval path answers INTERACTION_REQUIRED and signs nothing', async () => {
     const { call, seen } = bridge();
-    const response = (await call({ apiVersion: 1, operation: 'edition.publish', requestId, params: {} })) as { ok: false; error: { code: string; resolution: string } };
+    const response = (await call({ apiVersion: 1, operation: 'edition.publish', requestId, params: {} })) as Envelope & { ok: false; error: { code: string; resolution: string } };
     expect(response.error).toMatchObject({ code: 'INTERACTION_REQUIRED', resolution: 'approve-in-studio' });
     expect(seen).toHaveLength(0);
   });
 
   test('a declined review signs nothing; an approved one reaches the service', async () => {
     const declined = bridge({ approve: async () => 'declined' });
-    expect(((await declined.call({ apiVersion: 1, operation: 'edition.publish', requestId, params: {} })) as { error: { code: string } }).error.code).toBe('PASSKEY_CANCELLED');
+    expect(((await declined.call({ apiVersion: 1, operation: 'edition.publish', requestId, params: {} })) as Envelope & { error: { code: string } }).error.code).toBe('PASSKEY_CANCELLED');
     expect(declined.seen).toHaveLength(0);
     const approved = bridge({ approve: async () => 'approved' });
     expect((await approved.call({ apiVersion: 1, operation: 'edition.publish', requestId, params: {} })).ok).toBe(true);
@@ -63,21 +63,21 @@ describe('browser bridge', () => {
 
   test('a script cannot accept unsigned input for the person: acceptUnsigned is refused before the service (DESIGN 29.3 item 4)', async () => {
     const { call, seen } = bridge();
-    const response = (await call({ apiVersion: 1, operation: 'edition.prepare', requestId, params: { projectId: 'p', acceptUnsigned: 'h' } })) as { ok: false; error: { code: string; fieldPath: string; diagnosticCode: string } };
+    const response = (await call({ apiVersion: 1, operation: 'edition.prepare', requestId, params: { projectId: 'p', acceptUnsigned: 'h' } })) as Envelope & { ok: false; error: { code: string; fieldPath: string; diagnosticCode: string } };
     expect(response.error).toMatchObject({ code: 'INVALID_ARGUMENT', fieldPath: '/params/acceptUnsigned', diagnosticCode: 'caller-accept' });
     expect(seen).toHaveLength(0);
   });
 
   test('a ceremony handed out over the bridge carries no value to write', async () => {
     const { call } = bridge();
-    const prepared = (await call({ apiVersion: 1, operation: 'edition.prepare', requestId, params: {} })) as { data: { ceremony: typeof CEREMONY } };
+    const prepared = (await call({ apiVersion: 1, operation: 'edition.prepare', requestId, params: {} })) as Envelope & { data: { ceremony: Omit<typeof CEREMONY, 'write'> & { write: string | null } } };
     expect(prepared.data.ceremony).toEqual({ ...CEREMONY, write: null });
   });
 
   test('a prepare that needs the passkey read first gets the review, whose tap reads it; then the prepare runs again, and its ceremony carries no write (B1)', async () => {
     let reads = 0;
     const { call, seen } = bridge({ readFirst: async () => (reads++, { kind: 'performed', proof: null, written: null }) }, 'read-needed');
-    const response = (await call({ apiVersion: 1, operation: 'edition.prepare', requestId, params: { draftId: 'd' } })) as { ok: true; data: { ceremony: { write: unknown } } };
+    const response = (await call({ apiVersion: 1, operation: 'edition.prepare', requestId, params: { draftId: 'd' } })) as Envelope & { ok: true; data: { ceremony: { write: unknown } } };
     expect(reads).toBe(1);
     expect(seen).toHaveLength(2);
     expect(response.ok).toBe(true);
@@ -86,11 +86,11 @@ describe('browser bridge', () => {
 
   test('a declined read review answers PASSKEY_CANCELLED and prepares nothing more; with no review the answer is read-needed as it is', async () => {
     const declined = bridge({ readFirst: async () => ({ kind: 'declined' }) }, 'read-needed');
-    const answer = (await declined.call({ apiVersion: 1, operation: 'edition.prepare', requestId, params: { draftId: 'd' } })) as { error: { code: string } };
+    const answer = (await declined.call({ apiVersion: 1, operation: 'edition.prepare', requestId, params: { draftId: 'd' } })) as Envelope & { error: { code: string } };
     expect(answer.error.code).toBe('PASSKEY_CANCELLED');
     expect(declined.seen).toHaveLength(1);
     const none = bridge({}, 'read-needed');
-    expect(((await none.call({ apiVersion: 1, operation: 'edition.prepare', requestId, params: { draftId: 'd' } })) as { error: { diagnosticCode: string } }).error.diagnosticCode).toBe('read-needed');
+    expect(((await none.call({ apiVersion: 1, operation: 'edition.prepare', requestId, params: { draftId: 'd' } })) as Envelope & { error: { diagnosticCode: string } }).error.diagnosticCode).toBe('read-needed');
   });
 
   test("a caller's own proof or written flag is refused before any review", async () => {
@@ -101,7 +101,7 @@ describe('browser bridge', () => {
       ['edition.publish', { preparationId: 'prep1', ceremonyId: 'c1', proof: {} }],
       ['ceremony.commit', { ceremonyId: 'c1', written: true }],
     ] as const) {
-      const refused = (await call({ apiVersion: 1, operation, requestId, params })) as { error: { code: string; diagnosticCode: string } };
+      const refused = (await call({ apiVersion: 1, operation, requestId, params })) as Envelope & { error: { code: string; diagnosticCode: string } };
       expect(refused.error).toMatchObject({ code: 'INVALID_ARGUMENT', diagnosticCode: 'caller-proof' });
     }
     expect(asked).toBe(0);
@@ -120,7 +120,7 @@ describe('browser bridge', () => {
   test('a declined review reaches neither the passkey nor the service', async () => {
     const { call, seen } = bridge({ perform: async () => ({ kind: 'declined' }) });
     await call({ apiVersion: 1, operation: 'edition.prepare', requestId, params: {} });
-    const declined = (await call({ apiVersion: 1, operation: 'edition.publish', requestId, params: { preparationId: 'prep1', ceremonyId: 'c1' } })) as { error: { code: string; message: string } };
+    const declined = (await call({ apiVersion: 1, operation: 'edition.publish', requestId, params: { preparationId: 'prep1', ceremonyId: 'c1' } })) as Envelope & { error: { code: string; message: string } };
     expect(declined.error).toMatchObject({ code: 'PASSKEY_CANCELLED', message: 'The review was declined. Nothing was signed or written.' });
     expect(seen).toHaveLength(1);
   });
@@ -128,14 +128,14 @@ describe('browser bridge', () => {
   test('a ceremony this bridge did not hand out, or one of another preparation or operation, is refused before any review', async () => {
     let asked = 0;
     const { call, seen } = bridge({ perform: async () => (asked++, { kind: 'declined' }) });
-    const unknown = (await call({ apiVersion: 1, operation: 'edition.publish', requestId, params: { preparationId: 'prep1', ceremonyId: 'c1' } })) as { error: { code: string } };
+    const unknown = (await call({ apiVersion: 1, operation: 'edition.publish', requestId, params: { preparationId: 'prep1', ceremonyId: 'c1' } })) as Envelope & { error: { code: string } };
     expect(unknown.error.code).toBe('STALE_PREPARATION');
     await call({ apiVersion: 1, operation: 'edition.prepare', requestId, params: {} });
     for (const [operation, params] of [
       ['edition.publish', { preparationId: 'prep2', ceremonyId: 'c1' }],
       ['ceremony.commit', { ceremonyId: 'c1' }],
     ] as const) {
-      expect(((await call({ apiVersion: 1, operation, requestId, params })) as { error: { code: string } }).error.code).toBe('STALE_PREPARATION');
+      expect(((await call({ apiVersion: 1, operation, requestId, params })) as Envelope & { error: { code: string } }).error.code).toBe('STALE_PREPARATION');
     }
     expect(asked).toBe(0);
     expect(seen).toHaveLength(1);
@@ -151,7 +151,7 @@ describe('browser bridge', () => {
     const { call } = bridge();
     const cyclic: Record<string, unknown> = {};
     cyclic.self = cyclic;
-    expect(((await call(cyclic)) as { error: { code: string } }).error.code).toBe('INVALID_ARGUMENT');
+    expect(((await call(cyclic)) as Envelope & { error: { code: string } }).error.code).toBe('INVALID_ARGUMENT');
   });
 
   test('a successful mutation tells the page, a read does not', async () => {

@@ -23,10 +23,10 @@ const WEATHER_MORE =
 const markdownOf = (block: Block, assets: string[]): string | null => {
   const [kind, value] = block;
   if (kind === 'img') return value < assets.length ? `![Picture ${value + 1}](asset:${assets[value]})` : null;
+  if (kind === 'ul') return value.map((item) => `- ${item}`).join('\n');
   if (kind === 'p') return value.replace('(#mix)', '(https://example.org/ferry)');
   if (kind === 'h2') return `## ${value}`;
-  if (kind === 'quote') return `> ${value}`;
-  return value.map((item) => `- ${item}`).join('\n');
+  return `> ${value}`;
 };
 
 /** The entry's Markdown with `assets` as its pictures (as many as the sample shows). */

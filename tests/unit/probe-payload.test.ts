@@ -77,7 +77,7 @@ describe('signature form', () => {
     for (let i = 0; i < 20; i++) {
       const raw = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, pair.privateKey, data));
       expect(derToRaw(toDer(raw))).toEqual(raw);
-      expect(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pair.publicKey, derToRaw(toDer(raw)), data)).toBe(true);
+      expect(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pair.publicKey, new Uint8Array(derToRaw(toDer(raw))), data)).toBe(true);
     }
   });
 

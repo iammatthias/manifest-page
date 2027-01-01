@@ -16,6 +16,7 @@ import { bridgeCall, type Envelope } from '../../apps/web/src/bridge/bridge';
 import { studioDispatch, studioOperations } from '../../apps/web/src/bridge/studio';
 import { softwareCredentials } from '../../packages/core/test/software-credentials';
 import { publishNext2, restoredAccount, v2World } from '../../packages/core/test/v2/support';
+import type { LocalId } from '../../packages/adapters-browser/src/storage/local-data';
 
 // Browsers provide IDBKeyRange globally; Bun does not.
 globalThis.IDBKeyRange ??= IDBKeyRange;
@@ -70,7 +71,7 @@ async function page() {
     dispatch,
     approve: async ({ operation }) => (asked.approved.push(operation), 'approved'),
     perform: async ({ operation }) => (asked.performed.push(operation), { kind: 'declined' }),
-    scope: async (projectId) => projectId === state.open && (await store.listProjects()).kind === 'ok' && (await store.project(String(projectId)).load()).kind === 'ok' && ((await store.project(String(projectId)).load()) as { value: unknown }).value !== null,
+    scope: async (projectId) => projectId === state.open && (await store.listProjects()).kind === 'ok' && (await store.project(projectId as LocalId).load()).kind === 'ok' && ((await store.project(projectId as LocalId).load()) as { value: unknown }).value !== null,
   });
   const request = (operation: string, params: Record<string, unknown>) => call({ apiVersion: 1, operation, requestId: crypto.randomUUID(), params });
   return { store, a, b, state, asked, request, offered: new Set(studioOperations(bridged).map((o) => o.name)) };

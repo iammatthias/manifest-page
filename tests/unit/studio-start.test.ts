@@ -1,11 +1,13 @@
 // Where Publish leads, and how a publisher made by the passkey ceremony is saved into Studio's project.
 import { describe, expect, test } from 'bun:test';
 import type { FoundedPublisher } from '../../packages/adapters-browser/src/index';
+import type { CurrentLocalPublication } from '../../packages/core/src/wire';
 import type { Author } from '../../apps/web/src/studio/author';
-import { nameTaken, placeholderToName, routePublish, usualPublication } from '../../apps/web/src/studio/start';
+import { nameTaken, placeholderToName, routePublish, usualPublication, type PublishRoute } from '../../apps/web/src/studio/start';
 import { commitPublisher, type FoundingStore } from '../../apps/web/src/studio/signin';
+import type { LocalId } from '../../packages/adapters-browser/src/storage/local-data';
 
-const publication = (publicationId: string, title: string) => ({
+const publication = (publicationId: string, title: string): CurrentLocalPublication => ({
   publicationId,
   title,
   seed: 's',
@@ -91,7 +93,7 @@ describe('Publish leads', () => {
     const a = publication('A', 'The River');
     const planted = publication('B', 'The River');
     const { author } = fakeAuthor({ publisher: true, publications: [a, planted], draftPublication: null, unsigned: ['B'] });
-    const route = { kind: 'publish', publication: a, choices: [a, planted], notSigned: ['B'] };
+    const route: PublishRoute = { kind: 'publish', publication: a, choices: [a, planted], notSigned: ['B'] };
     expect(await routePublish(author, 'd1', null, NONE)).toEqual(route);
     expect(await routePublish(author, 'd1', 'B', NONE)).toEqual(route);
   });
@@ -192,7 +194,7 @@ describe('saving the publisher a passkey made', () => {
   test('a publisher that already lives in another project is reported, not taken as this one', async () => {
     const { author } = fakeAuthor({ publisher: false, publications: [], draftPublication: null });
     const { fake } = store([{ ...ok('project-2'), value: { projectId: 'project-2', projectRevision: 1, created: false } }]);
-    expect(await commitPublisher(fake, author, founded)).toEqual({ kind: 'elsewhere', projectId: 'project-2' });
+    expect(await commitPublisher(fake, author, founded)).toEqual({ kind: 'elsewhere', projectId: 'project-2' as LocalId });
   });
 
   test('a project that holds another publisher is not retried', async () => {

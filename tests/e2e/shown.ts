@@ -129,7 +129,7 @@ async function honest(page: Page, where: string, surface: SurfaceName, state: St
 }
 
 async function run(engine: string) {
-  const browser = engine === 'webkit' ? await webkit.launch() : await chromium.launch({ executablePath: process.env['CHROME_PATH'] });
+  const browser = engine === 'webkit' ? await webkit.launch() : await chromium.launch(process.env['CHROME_PATH'] ? { executablePath: process.env['CHROME_PATH'] } : {});
   try {
     for (const without of [false, true]) {
       const context = await browser.newContext();
