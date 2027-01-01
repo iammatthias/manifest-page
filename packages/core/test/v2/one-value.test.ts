@@ -282,7 +282,7 @@ describe('two browsers and one value (27.7)', () => {
     for (const x of [a, b]) {
       for (const value of [aValue, bValue]) {
         const merged = await read(x, value);
-        expect(merged.forks.every((f) => f.kept === 'this-browser' && f.republished.length === 0)).toBe(true);
+        expect(merged.forks).toEqual([]);
         expect(await titles(x, zine.publicationId)).toEqual(['Z1', 'A2', 'A3', 'B1']);
       }
     }

@@ -171,12 +171,15 @@ describe('the pre-scan does not refuse ordinary text', () => {
 
   test('no corpus fixture that compiles is refused', () => {
     const dir = new URL('../../../fixtures/markdown/', import.meta.url);
+    let compiled = 0;
     for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
       const fixture = JSON.parse(readFileSync(new URL(file, dir), 'utf8'));
       if (!('html' in fixture)) continue;
       const { markdown } = fixture;
       expect([file, checkSourceBudget(markdown)]).toEqual([file, null]);
+      compiled++;
     }
+    expect(compiled).toBeGreaterThan(0);
   });
 
   test('no generated input that the compiler accepts is refused by the pre-scan', () => {

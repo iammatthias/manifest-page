@@ -16,6 +16,7 @@ test('every icon is drawn on the 20-unit grid with absolute coordinates inside i
   for (const [name, paths] of Object.entries(ICONS)) {
     for (const d of paths) {
       // Each subpath starts with an absolute move inside the grid.
+      expect({ name, d, starts: d.startsWith('M') }).toEqual({ name, d, starts: true });
       for (const move of d.matchAll(/M\s*(-?[\d.]+)[\s,]+(-?[\d.]+)/g)) {
         const [x, y] = [Number(move[1]), Number(move[2])];
         expect({ name, inside: x >= 0 && x <= 20 && y >= 0 && y <= 20 }).toEqual({ name, inside: true });

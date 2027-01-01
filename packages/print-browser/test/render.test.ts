@@ -136,7 +136,9 @@ describe('DOM output', () => {
     expect(container.querySelectorAll('.mp-print-sheet.mp-page-a4-landscape')).toHaveLength(j.plan.sheetSides.length);
     const ids = [...container.querySelectorAll('[id]')].map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const use of container.querySelectorAll('use')) expect(use.closest('svg')!.querySelector(`[id="${use.getAttribute('href')!.slice(1)}"]`)).not.toBeNull();
+    const uses = [...container.querySelectorAll('use')];
+    expect(uses.length).toBeGreaterThan(0);
+    for (const use of uses) expect(use.closest('svg')!.querySelector(`[id="${use.getAttribute('href')!.slice(1)}"]`)).not.toBeNull();
   });
 
   test('attribute values stay data: markup in a label is never parsed', async () => {
