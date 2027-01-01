@@ -3,7 +3,7 @@
 // link text, an issue key, the list key or the publication's seed, in base64url or in hex.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { encodeBase64Url } from '../../packages/protocol/src';
-import { addToList, adminRead, grant, listOff, listOn, listState, purge, removeShortLink, revoke, shorten, unlist, type LinkStore, type ShortDeps } from '../../apps/web/src/short/client';
+import { addToList, adminRead, grant, listOff, listOn, listState, purge, removeShortLink, revoke, shorten, unlist, warm, type LinkStore, type ShortDeps } from '../../apps/web/src/short/client';
 import { addMany, prepareMany } from '../../apps/web/src/short/many';
 import { listSecrets } from '../../apps/web/src/short/crypto';
 import { adminsText, anyId, client, dumpTables, ENVIRONMENT, localD1, openLimiter, READER, signer, studioFetch, type Signer } from './short-fixtures';
@@ -52,6 +52,7 @@ test('no link text, issue key, list key or seed reaches a request, a response or
   const { batch } = await prepareMany(asWriter, granted, { ...list, generation: on.generation, publicationId: anyId() }, both, [unlisted], store);
   expect(batch!.items.map((item) => item.made)).toEqual([false, true]);
   const many = batch!.links[1]!;
+  await warm(asWriter, writer.publisher);
   expect(await addMany(asWriter, writer.publisher, batch!, store)).toBe('added');
   rows.push(await dumpTables(d1.db));
   expect(rows.at(-1)).toContain(many.ciphertext);

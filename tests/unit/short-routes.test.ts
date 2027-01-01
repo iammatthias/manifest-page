@@ -39,7 +39,7 @@ const cases: [string, 'reader' | 'studio', string, string, unknown][] = [
   ['the nonce on the reader', 'reader', '/s/api/nonce', 'POST', { kind: 'not-found' }],
   ['a write on the reader', 'reader', '/s/api/write', 'POST', { kind: 'not-found' }],
   ['a page on Studio', 'studio', `/s/${S}`, 'GET', { kind: 'not-found' }],
-  ['a row on Studio', 'studio', `/s/api/${S}`, 'GET', { kind: 'not-found' }],
+  ['a row on Studio', 'studio', `/s/api/${S}`, 'GET', { kind: 'api', endpoint: 'read', slug: S }],
   ['/admin on Studio', 'studio', '/admin', 'GET', { kind: 'admin' }],
   ['/admin by POST', 'studio', '/admin', 'POST', { kind: 'method', allow: ['GET', 'HEAD'] }],
   ['/admin/ on Studio', 'studio', '/admin/', 'GET', { kind: 'not-found' }],

@@ -54,7 +54,7 @@ export function classifyShort(surface: Surface, url: URL, method: string): Short
     return withMethod(method, WRITE, noQuery({ kind: 'api', endpoint }));
   }
   if (pathname === '/s/api/invited') return surface === 'studio' ? withMethod(method, ['GET'], noQuery({ kind: 'api', endpoint: 'invited' })) : { kind: 'not-found' };
-  // Studio reads a list to know which issues are in it (34.19 item 5).
+  // Studio reads a list to know which issues are in it, and a row to know whether it was made (34.19 items 5 and 7).
   const items = ITEMS_API.exec(pathname);
   if (items) {
     if (!isSlug(items[1])) return { kind: 'not-found' };
@@ -63,7 +63,6 @@ export function classifyShort(surface: Surface, url: URL, method: string): Short
     if (query && (keys.length !== 1 || keys[0] !== 'after' || !isSlug(after) || search !== `?after=${after}`)) return withMethod(method, ['GET'], { kind: 'bad-request' });
     return withMethod(method, ['GET'], { kind: 'api', endpoint: 'items', slug: items[1]!, after });
   }
-  if (surface !== 'reader') return { kind: 'not-found' };
   const read = READ_API.exec(pathname);
   if (read) return isSlug(read[1]) ? withMethod(method, ['GET'], noQuery({ kind: 'api', endpoint: 'read', slug: read[1]! })) : { kind: 'not-found' };
   return isShortPage(surface, pathname) ? withMethod(method, READ, { kind: 'page' }) : { kind: 'not-found' };

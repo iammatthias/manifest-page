@@ -403,9 +403,9 @@ try {
   await closeShort(admin.tab);
 
   await step('add every issue to the list', admin.tab, reader);
-  const PARTS = { missing: 'short-list-missing', add: 'short-add-all', whole: 'short-list-whole', waiting: 'short-list-waiting' };
+  const PARTS = { add: 'short-add-all', whole: 'short-list-whole', waiting: 'short-list-waiting' };
   const part = (name: keyof typeof PARTS) => `${SETTINGS} [data-part="${PARTS[name]}"]`;
-  const offers = async () => [await textOf(admin.tab, part('missing')), await textOf(admin.tab, part('add'))].join(' ');
+  const offers = () => textOf(admin.tab, part('add'));
   await home(admin.tab);
   await publishIssue(admin.tab, 'Fifth walk');
   const fifth = await make(admin.tab, 'Fifth walk');
@@ -413,9 +413,44 @@ try {
   await closeShort(admin.tab);
   await openSettings(admin.tab);
   await admin.tab.until(q(part('add')), 'the issues the list lacks', 20_000);
-  check((await offers()) === '3 issues are not in the list. Add all 3 issues', `the setting counts the issues the list lacks: ${await offers()}`);
+  check((await offers()) === 'Add all 3 issues', `the setting counts the issues the list lacks: ${await offers()}`);
   await shots(admin.tab, 'list-missing', undefined, part('add'));
   const asked3 = (await prompts(admin.tab)).length;
+
+  // Another tab, here a frame, writes one of this account's short links: a real storage event reaches the page.
+  const prefix = await admin.tab.evaluate<string>(`Object.keys(localStorage).find((key) => key.startsWith('manifest.studio.short-links.')).replace(/[^.]*$/, '')`);
+  await admin.tab.evaluate(`void (() => {
+    window.__other = document.body.appendChild(document.createElement('iframe')).contentWindow;
+    const held = JSON.parse(localStorage.getItem(Object.keys(localStorage).find((key) => key.startsWith('${prefix}'))));
+    __other.localStorage.setItem('${prefix}apple-brick-cloud', JSON.stringify({ ...held, slug: 'apple-brick-cloud', unconfirmed: true, createdAt: new Date().toISOString() }));
+  })()`);
+  await admin.tab.until(q(part('waiting')), 'the setting to see that another tab waits for an answer', 20_000);
+  check(!(await admin.tab.evaluate<boolean>(`!!${q(part('add'))}`)), 'while another tab waits for an answer, nothing is offered here');
+  await admin.tab.evaluate(`void (window.__gone = false, new MutationObserver(() => { if (!${q(part('add'))}) window.__gone = true; }).observe(${q(SETTINGS)}, { subtree: true, childList: true }), __other.localStorage.removeItem('${prefix}apple-brick-cloud'))`);
+  await admin.tab.evaluate(clockAhead(7 * 60_000));
+  await admin.tab.until(q(part('add')), 'the button to come back', 45_000);
+  await admin.tab.evaluate('void (window.__gone = false)');
+  await admin.tab.evaluate(`void __other.localStorage.setItem('${prefix}other', localStorage.getItem(Object.keys(localStorage).find((key) => key.startsWith('${prefix}'))))`);
+  await admin.tab.until(`window.__gone && ${q(part('add'))}`, 'the button to go, and come back once the list was read again', 20_000);
+  await admin.tab.evaluate(`void (__other.localStorage.removeItem('${prefix}other'), __other.frameElement.remove())`);
+  await admin.tab.evaluate(clockBack);
+  await Bun.sleep(1000);
+
+  // A nonce from before the page slept is too old to sign with: the tap asks for another and opens no sheet.
+  await admin.tab.until(`${q(part('add'))} && !${q(part('add'))}.disabled`, 'the button once more', 20_000);
+  const nonces = () => admin.tab.evaluate<number>(`(localStorage.getItem('e2e.sent') ?? '').split('\\n').filter((line) => /^{"publisher":"[^"]+"}$/.test(line)).length`);
+  const before = await nonces();
+  await admin.tab.evaluate(clockAhead(14 * 60_000));
+  await pointerClick(admin.tab, q(part('add')));
+  check(await admin.tab.evaluate<boolean>(`${q(part('add'))}.disabled && ${q(SWITCH)}.disabled`), 'with an old nonce the tap opens nothing, and both controls wait for a new one');
+  await admin.tab.until(`!${q(part('add'))}.disabled`, 'the button to be offered again', 10_000);
+  check((await prompts(admin.tab)).length === asked3 && (await nonces()) === before + 1, 'no passkey sheet opened, and one nonce was asked for');
+  await admin.tab.evaluate(clockAhead(7 * 60_000));
+  await admin.tab.evaluate(`document.dispatchEvent(new Event('visibilitychange'))`);
+  check(await admin.tab.evaluate<boolean>(`${q(part('add'))}.disabled`), 'the nonce is renewed when the page is shown again');
+  await admin.tab.until(`!${q(part('add'))}.disabled`, 'the renewed nonce', 10_000);
+  await admin.tab.evaluate(clockBack);
+  await admin.tab.evaluate(clockBack);
   await press(admin.tab, part('add'), q(part('whole')), 'adding every issue');
   check((await prompts(admin.tab)).length === asked3 + 1, 'three issues join the list with one passkey prompt');
   await promptAtOnce(admin.tab, 'adding every issue');
@@ -439,14 +474,14 @@ try {
   await publishIssue(admin.tab, 'Sixth walk');
   await openSettings(admin.tab);
   await admin.tab.until(q(part('add')), 'the new issue to be offered', 20_000);
-  check((await offers()) === '1 issue is not in the list. Add 1 issue', `a new issue is counted by the same button: ${await offers()}`);
+  check((await offers()) === 'Add 1 issue', `a new issue is counted by the same button: ${await offers()}`);
   await loseAnswer(admin.tab, false);
   await press(admin.tab, part('add'), q(part('waiting')), 'the lost answer');
   check((await textOf(admin.tab, part('waiting'))) === 'Studio got no answer. Try again in a few minutes.' && !(await admin.tab.evaluate<boolean>(`!!${q(part('add'))}`)), 'with no answer the setting says so and offers nothing');
   await shots(admin.tab, 'list-waiting', undefined, part('waiting'));
   await admin.tab.evaluate(clockAhead(7 * 60_000));
   await admin.tab.until(q(part('add')), 'the open settings to offer the issue again', 45_000);
-  check((await offers()) === '1 issue is not in the list. Add 1 issue', 'after six minutes what never landed is offered again');
+  check((await offers()) === 'Add 1 issue', 'after six minutes what never landed is offered again');
   await loseAnswer(admin.tab, true);
   await press(admin.tab, part('add'), q(part('whole')), 'the list to be read again after an answer that was lost');
   await admin.tab.evaluate(clockBack);
@@ -547,7 +582,7 @@ try {
   await openSettings(admin.tab);
   const LEFT = `${SETTINGS} [data-part="short-list-left"]`;
   await admin.tab.until(q(LEFT), 'the issue that cannot be added', 20_000);
-  check((await offers()) === '6 issues are not in the list. Add all 6 issues' && (await textOf(admin.tab, LEFT)) === '1 issue cannot be added: expired, too long for a link, or on another device.', `an expired issue is left out and counted: ${await textOf(admin.tab, LEFT)}`);
+  check((await offers()) === 'Add all 6 issues' && (await textOf(admin.tab, LEFT)) === '1 issue cannot be added: expired, too long for a link, or on another device.', `an expired issue is left out and counted: ${await textOf(admin.tab, LEFT)}`);
   await shots(admin.tab, 'list-left', undefined, LEFT);
   await closeSettings(admin.tab);
 

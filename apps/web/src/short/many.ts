@@ -2,7 +2,8 @@
 // answers it, what one `list-many` can add, and sending it. Everything that takes time is done before
 // the tap: after it, the links are saved and the sheet opens.
 import { buildMerkleTree, decodeBase64Url, encodeBase64Url } from '@manifest/protocol';
-import { ShortError, get, isSettled, shortUrl, signed, unanswered, type Access, type KeptShortLink, type LinkStore, type ListSecrets, type ShortDeps } from './client';
+import { Listing, entryOf } from '../reader/short-listing';
+import { ShortError, get, isReady, isSettled, reserve, shortUrl, signed, unanswered, type Access, type KeptShortLink, type LinkStore, type ListSecrets, type ShortDeps } from './client';
 import { digestOf, encryptIssue, newKey, randomSlug, wrapKey } from './crypto';
 import type { OpenedItem } from './item';
 import { manyLeafHash } from './proof';
@@ -11,46 +12,75 @@ import { MANY_ITEMS, MAX_BODY_BYTES, type ListItem, type ManyItem, type ManyLeaf
 /** Room in a body for all that is not `items`: the op, the nonce and an assertion no longer than a listing proof may be. */
 const BODY_FRAME = 8_192;
 
-/** What a list holds: every slug the Worker sent, and the issues whose items check out. */
+/** What a list holds. */
 export interface ListRead {
-  slugs: ReadonlySet<string>;
-  /** Edition hashes, which are edition IDs. */
-  issues: ReadonlySet<string>;
-  numbers: ReadonlySet<number>;
+  /** The digest of the ciphertext the Worker sent under each slug. */
+  digests: ReadonlyMap<string, string>;
+  /** What the reader shows of it. */
+  listing: Listing;
 }
 
 /** Every page of a list. Throws when one does not load: part of a list says nothing of what it lacks. */
 export async function readList(deps: ShortDeps, slug: string, open: (items: readonly ListItem[]) => Promise<(OpenedItem | null)[]>): Promise<ListRead> {
-  const read = { slugs: new Set<string>(), issues: new Set<string>(), numbers: new Set<number>() };
+  const digests = new Map<string, string>();
+  const listing = new Listing();
   let after: string | null = null;
   do {
     const page: { items: ListItem[]; next: string | null } = await get(deps, `/s/api/${slug}/items${after ? `?after=${after}` : ''}`);
-    for (const item of page.items) read.slugs.add(item.slug);
-    for (const { verified } of (await open(page.items)).filter((item) => item !== null)) {
-      read.issues.add(verified.entry.hash);
-      read.numbers.add(verified.entry.sequence);
-    }
+    for (const item of page.items) digests.set(item.slug, await digestOf(decodeBase64Url(item.ciphertext)));
+    for (const [i, item] of (await open(page.items)).entries()) if (item) listing.add(entryOf(page.items[i]!.slug, item));
     after = page.next;
   } while (after !== null);
-  return read;
+  return { digests, listing };
 }
 
-const unsure = (link: KeptShortLink, generation: number) => link.unconfirmed === true && link.listed === generation;
-/** Whether a link made for the list at `generation` may still be on its way: its answer was lost less than six minutes ago. */
-export const isWaiting = (links: readonly KeptShortLink[], generation: number, now = Date.now()) => links.some((link) => unsure(link, generation) && !isSettled(link, now));
+/**
+ * The issues a list lacks, oldest first, and how many of the others it does not show and cannot be
+ * given from here. One whose number another edition claims is one of those: listed too, both would go.
+ * `unheld` are the numbers of issues this browser cannot make a link of.
+ */
+export function lacks<E extends { editionId: string; number: number; whole: boolean }>(listing: Listing, editions: readonly E[], unheld: readonly number[]): { missing: E[]; left: number } {
+  const held = editions.filter((edition) => edition.whole && !listing.entries.has(edition.editionId));
+  const missing = held.filter((edition) => !listing.claims(edition.number)).sort((a, b) => a.number - b.number);
+  return { missing, left: held.length - missing.length + unheld.filter((number) => !listing.claims(number)).length };
+}
+
+/** Whether a link whose answer was lost may still be on its way. */
+export const isWaiting = (links: readonly KeptShortLink[], now = Date.now()) => links.some((link) => !isSettled(link, now));
+
+/** What the Worker holds under a link's slug: this link, something else or nothing, or null when it did not say. */
+async function rowOf(deps: ShortDeps, link: KeptShortLink): Promise<'this' | 'gone' | null> {
+  try {
+    const row = await get<{ kind: string; ciphertext?: string }>(deps, `/s/api/${link.slug}`);
+    return row.kind === 'issue' && (await digestOf(decodeBase64Url(row.ciphertext ?? ''))) === link.ciphertext ? 'this' : 'gone';
+  } catch (error) {
+    return error instanceof ShortError && (error.code === 'not-found' || error.code === 'expired') ? 'gone' : null;
+  }
+}
 
 /**
- * Settles this browser's links of one publication by what its list holds (34.19 item 7). A link found
- * there is confirmed. One that is not, and whose nonce had run out at `asked`, before the list was read,
- * never landed: the op that makes a listed link lists it too, or does nothing.
+ * Settles this browser's unconfirmed links of one publication (34.19 item 7). One the list holds, slug
+ * and ciphertext, is confirmed. Absence from the list says nothing, since another device may have taken
+ * it off: once its nonce had run out at `asked`, before the list was read, its own row is asked for.
+ * Returns whether any is still unsettled. `links` reads them anew after each answer: another tab may
+ * have changed them meanwhile.
  */
-export function settle(links: readonly KeptShortLink[], read: ListRead, generation: number, asked: number, store: Pick<LinkStore, 'keep' | 'drop'>): void {
-  for (const link of links) {
-    if (read.slugs.has(link.slug)) {
-      const { unconfirmed, ...confirmed } = link;
-      if (unconfirmed || link.listed !== generation) store.keep({ ...confirmed, listed: generation });
-    } else if (unsure(link, generation) && isSettled(link, asked)) store.drop(link.slug);
+export async function settle(deps: ShortDeps, links: () => KeptShortLink[], read: ListRead, generation: number, asked: number, store: Pick<LinkStore, 'keep' | 'drop'>): Promise<boolean> {
+  for (const link of links()) {
+    if (read.digests.get(link.slug) !== link.ciphertext) continue;
+    const { unconfirmed, ...confirmed } = link;
+    if (unconfirmed || link.listed !== generation) store.keep({ ...confirmed, listed: generation });
   }
+  for (const link of links().filter((held) => held.unconfirmed && isSettled(held, asked))) {
+    const row = await rowOf(deps, link);
+    if (row === null) return true;
+    const current = links().find((held) => held.slug === link.slug);
+    if (!current?.unconfirmed) continue;
+    const { unconfirmed, ...confirmed } = current;
+    if (row === 'this') store.keep({ ...confirmed, listed: null });
+    else store.drop(link.slug);
+  }
+  return isWaiting(links());
 }
 
 /** One issue the list lacks, with what its exported and verified link says. */
@@ -156,13 +186,17 @@ async function fresh(deps: ShortDeps, list: ListSecrets & { generation: number; 
 }
 
 /**
- * Signs and sends a batch: one sheet. The links it makes are saved first, unconfirmed, and taken out
- * again by a refusal or a cancelled sheet; with no answer they stay, for `settle` (34.19 item 7).
- * Their time is the tap's, not the preparation's: a nonce cannot outlive it by six minutes.
+ * Signs and sends a batch: one sheet, and only when its nonce is already here, so that nothing waits on
+ * the network after the tap. The links it makes are timed once the nonce is held, then saved,
+ * unconfirmed, and taken out again by a refusal or a cancelled sheet; with no answer they stay, for
+ * `settle` (34.19 item 7).
  */
-export async function addMany(deps: ShortDeps, publisher: string, batch: Batch, store: LinkStore, now = new Date()): Promise<'added' | 'no-answer'> {
+export async function addMany(deps: ShortDeps, publisher: string, batch: Batch, store: LinkStore): Promise<'added' | 'no-answer' | 'not-ready'> {
+  if (!isReady(publisher)) return 'not-ready';
   const { op, items, keys } = batch;
-  const links = batch.links.map((link, i) => (items[i]!.made ? { ...link, createdAt: now.toISOString() } : link));
+  const reserved = await reserve(deps, publisher, keys);
+  const createdAt = new Date().toISOString();
+  const links = batch.links.map((link, i) => (items[i]!.made ? { ...link, createdAt } : link));
   const saved: string[] = [];
   let sent = false;
   try {
@@ -172,7 +206,7 @@ export async function addMany(deps: ShortDeps, publisher: string, batch: Batch, 
       store.keep({ ...link, unconfirmed: true });
       saved.push(link.slug);
     }
-    const send = await signed(deps, publisher, op, { items }, keys);
+    const send = await signed(deps, publisher, reserved, op, { items });
     sent = true;
     await send();
   } catch (error) {

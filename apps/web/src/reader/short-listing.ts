@@ -1,5 +1,8 @@
-// The entries of a short-link list as the reader collects them across items pages (DESIGN 34.5, 34.13).
+// The entries of a short-link list as the reader collects them across items pages (DESIGN 34.5, 34.13),
+// and as Studio does, so both agree on what the list shows (34.19 item 5).
+import { encodeBase64Url } from '@manifest/protocol';
 import { EXPIRY_ALLOWANCE_SECONDS } from '@manifest/protocol/v2';
+import type { OpenedItem } from '../short/item';
 
 export interface Entry {
   slug: string;
@@ -9,6 +12,19 @@ export interface Entry {
   title: string;
   publicationTitle: string;
   expiresAt: string | null;
+}
+
+export function entryOf(slug: string, { issueKey, verified }: OpenedItem): Entry {
+  const { entry } = verified;
+  return {
+    slug,
+    href: `/s/${slug}#k=${encodeBase64Url(issueKey)}`,
+    hash: entry.hash,
+    sequence: entry.sequence,
+    title: entry.edition.title,
+    publicationTitle: (entry.publication as { title: string }).title,
+    expiresAt: verified.expiresAt,
+  };
 }
 
 /** State across pages (34.13): one entry per edition; two entries that claim one sequence with different hashes both go, wherever they were. */
@@ -29,6 +45,11 @@ export class Listing {
     }
     this.bySequence.set(entry.sequence, entry.hash);
     this.entries.set(entry.hash, entry);
+  }
+
+  /** Whether an entry claims this number, shown or not: another edition under it would hide both. */
+  claims(sequence: number): boolean {
+    return this.bySequence.has(sequence);
   }
 
   /** The entries still within their signed expiry and grace, by sequence. */

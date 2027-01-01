@@ -271,9 +271,9 @@ const WRITER_KEY = `(?A = 1 OR EXISTS (SELECT 1 FROM short_grant g JOIN short_ke
 
 // ---- Reads that name a refusal ----
 
-type RowFacts = { kind: string; publisher: string; digest: string | null; live: number };
+type RowFacts = { kind: string; publisher: string; digest: string | null; expires_at: string | null; live: number };
 const rowOf = (db: D1Database, slug: string, cutoff: string) =>
-  prepare(db, run(`SELECT kind, publisher, digest, (${LIVE()}) AS live FROM short WHERE slug = ?S`, { S: slug, C: cutoff })).first<RowFacts>();
+  prepare(db, run(`SELECT kind, publisher, digest, expires_at, (${LIVE()}) AS live FROM short WHERE slug = ?S`, { S: slug, C: cutoff })).first<RowFacts>();
 const listOf = (db: D1Database, publisher: string, locator: string) =>
   prepare(db, run('SELECT generation, enabled, slug FROM short_list WHERE publisher = ?P AND locator = ?L', { P: publisher, L: locator })).first<{ generation: number; enabled: number; slug: string | null }>();
 const grantOf = (db: D1Database, publisher: string) =>
@@ -388,9 +388,9 @@ async function planOp(db: D1Database, signed: Signed): Promise<Plan> {
       const { many } = signed;
       const made = many.filter(({ leaf }) => leaf.made);
       const proof = proofOf(signed, many.map(({ place }) => place));
-      const J = JSON.stringify(many.map(({ leaf, place, wrappedKey }) => ({ slug: leaf.slug, made: leaf.made, digest: leaf.ciphertext, wrappedKey, place })));
+      const J = JSON.stringify(many.map(({ leaf, place, wrappedKey }) => ({ slug: leaf.slug, made: leaf.made, digest: leaf.ciphertext, expiresAt: leaf.expiresAt, wrappedKey, place })));
       const p = { P, C, N, J, L: op.locator, G: op.listGeneration, M: made.length, O: many.length - made.length, B: made.reduce((sum, { bytes }) => sum + bytes, 0), R: proof, Q: QUOTA_ROWS, Z: QUOTA_BYTES };
-      const { results } = await prepare(db, run(`SELECT slug, kind, publisher, digest, (${LIVE()}) AS live FROM short WHERE slug IN (SELECT value ->> 'slug' FROM json_each(?J))`, p)).all<RowFacts & { slug: string }>();
+      const { results } = await prepare(db, run(`SELECT slug, kind, publisher, digest, expires_at, (${LIVE()}) AS live FROM short WHERE slug IN (SELECT value ->> 'slug' FROM json_each(?J))`, p)).all<RowFacts & { slug: string }>();
       const rows = new Map(results.map((row) => [row.slug, row]));
       for (const { leaf } of many) {
         const row = rows.get(leaf.slug);
@@ -398,7 +398,8 @@ async function planOp(db: D1Database, signed: Signed): Promise<Plan> {
           if (row) stop('slug-taken');
           continue;
         }
-        if (requireIssue(row, publisher).digest !== leaf.ciphertext) stop('changed');
+        const { digest, expires_at } = requireIssue(row, publisher);
+        if (digest !== leaf.ciphertext || expires_at !== leaf.expiresAt) stop('changed');
       }
       const usage = await prepare(db, run(`SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS b FROM short WHERE publisher = ?P AND kind = 'issue' AND ${LIVE()}`, p)).first<{ n: number; b: number }>();
       if (usage!.n + p.M > QUOTA_ROWS || usage!.b + p.B > QUOTA_BYTES) stop('quota');
@@ -409,7 +410,7 @@ async function planOp(db: D1Database, signed: Signed): Promise<Plan> {
           guard(`NOT EXISTS (SELECT 1 FROM short WHERE slug IN (SELECT value ->> 'slug' FROM json_each(?J) WHERE value ->> 'made' = 1))`, p),
           // Counted, not EXISTS: one good row must not stand for the others.
           guard(`(SELECT COUNT(*) FROM json_each(?J) j JOIN short s ON s.slug = j.value ->> 'slug'
-            WHERE j.value ->> 'made' = 0 AND s.kind = 'issue' AND s.publisher = ?P AND s.digest = j.value ->> 'digest' AND ${LIVE('s.')}) = ?O`, p),
+            WHERE j.value ->> 'made' = 0 AND s.kind = 'issue' AND s.publisher = ?P AND s.digest = j.value ->> 'digest' AND s.expires_at IS j.value ->> 'expiresAt' AND ${LIVE('s.')}) = ?O`, p),
           guard(`((SELECT COUNT(*) FROM short WHERE publisher = ?P AND kind = 'issue' AND ${LIVE()}) + ?M <= ?Q
             AND (SELECT COALESCE(SUM(bytes), 0) FROM short WHERE publisher = ?P AND kind = 'issue' AND ${LIVE()}) + ?B <= ?Z)`, p),
           guard('EXISTS (SELECT 1 FROM short_list WHERE publisher = ?P AND locator = ?L AND enabled = 1 AND generation = ?G)', p),

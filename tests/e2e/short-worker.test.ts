@@ -115,7 +115,8 @@ describe('the API', () => {
     const row = await (await get(`${reader}/s/api/${slug}`)).json();
     expect(row.kind).toBe('issue');
     expect(await decryptIssue(key, slug, new Uint8Array(Buffer.from(row.ciphertext, 'base64url')))).toBe(fragment);
-    expect((await get(`${studio}/s/api/${slug}`)).status).toBe(404);
+    // Studio asks for a row by itself when an answer was lost.
+    expect(await (await get(`${studio}/s/api/${slug}`)).json()).toEqual(row);
   });
 });
 

@@ -1,6 +1,6 @@
 // Studio's side of a short link (DESIGN 34.4, 34.6, 34.15, 34.17 items 1 to 3) over the real handler and a real
 // local D1: an answer that is lost, a browser that cannot save, and an account the Worker refused.
-import { afterAll, beforeAll, beforeEach, expect, test } from 'bun:test';
+import { afterAll, beforeAll, beforeEach, expect, setSystemTime, test } from 'bun:test';
 import { dropLink, keptLinks, linkStore } from '../../apps/web/src/studio/short/kept';
 import { isSettled, listOn, shorten, warm, type ShortDeps, type ShortenInput } from '../../apps/web/src/short/client';
 import { listSecrets } from '../../apps/web/src/short/crypto';
@@ -105,6 +105,32 @@ test('an unconfirmed link is not known to be gone until its nonce has run out', 
   const made = Date.parse(link.createdAt);
   expect([isSettled(link, made + 5 * 60_000), isSettled(link, made + 7 * 60_000)]).toEqual([false, true]);
   expect(isSettled({ ...link, unconfirmed: undefined }, made)).toBe(true);
+});
+
+test('each attempt is timed once its nonce is here, so a slow nonce, or new words after a clash, cannot make a link look settled while it may still land', async () => {
+  const start = Date.parse('2026-12-31T12:00:00.000Z');
+  const answered: number[] = [];
+  const stamped: string[] = [];
+  let refusals = 0;
+  const slow = (async (input: string, init?: RequestInit) => {
+    if (String(input) === '/s/api/write' && refusals++ === 0) return Response.json({ error: 'slug-taken' }, { status: 409 });
+    const response = await studioFetch(c)(input, init);
+    if (String(input) === '/s/api/nonce') {
+      setSystemTime(Date.now() + 7 * 60_000);
+      answered.push(Date.now());
+    }
+    return response;
+  }) as typeof fetch;
+  try {
+    setSystemTime(start);
+    const real = store();
+    const link = await shorten(deps(slow), issue(), { ...real, keep: (kept) => (kept.unconfirmed && stamped.push(kept.createdAt), real.keep(kept)) });
+    expect(answered).toEqual([start + 7 * 60_000, start + 14 * 60_000]);
+    expect(stamped.map(Date.parse)).toEqual(answered);
+    expect(Date.parse(link.createdAt)).toBe(answered[1]!);
+  } finally {
+    setSystemTime();
+  }
 });
 
 test('a cancelled passkey sheet leaves nothing', async () => {

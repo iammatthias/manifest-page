@@ -2,17 +2,17 @@
 // real links: the identity press signs each, and what was listed is read back through the check the
 // reader's list page runs (short/item.ts, verify-link.ts). Every signature is a software key's: never
 // a passkey ceremony.
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
-import { encodeBase64Url, sha256 } from '../../packages/protocol/src';
+import { afterAll, beforeAll, beforeEach, describe, expect, setSystemTime, test } from 'bun:test';
+import { buildMerkleTree, encodeBase64Url, inclusionProof, sha256 } from '../../packages/protocol/src';
 import { encodeLinkUrl } from '../../packages/protocol/src/v2/codec';
 import { makeIdentityPress, type IdentityPress } from '../../packages/protocol/test/v2/identity-press';
 import { verifiedLinkOf } from '../../packages/reader/src/verify-link';
-import { listOn, shorten, warm, type KeptShortLink, type ShortDeps } from '../../apps/web/src/short/client';
+import { isReady, listOn, removeShortLink, shorten, unlist, warm, type KeptShortLink, type ShortDeps } from '../../apps/web/src/short/client';
 import { digestOf, encryptIssue, listSecretsOf, newKey, randomSlug, wrapKey } from '../../apps/web/src/short/crypto';
 import { openItems } from '../../apps/web/src/short/item';
-import { addMany, isWaiting, prepareMany, readList, settle, type Missing } from '../../apps/web/src/short/many';
-import { manyLeafHash, parseListingProof } from '../../apps/web/src/short/proof';
-import { challengeJson, MAX_BODY_BYTES, QUOTA_BYTES, QUOTA_ROWS, type ListingProof, type ListItem, type ManyItem, type Op } from '../../apps/web/src/short/shape';
+import { addMany, isWaiting, lacks, prepareMany, readList, settle, type Missing } from '../../apps/web/src/short/many';
+import { manyLeafHash, parseListingProof, verifyListing } from '../../apps/web/src/short/proof';
+import { challengeJson, MAX_BODY_BYTES, QUOTA_BYTES, QUOTA_ROWS, type ListingProof, type ListItem, type ManyItem, type ManyLeaf, type Op } from '../../apps/web/src/short/shape';
 import { keptLinks, linkStore } from '../../apps/web/src/studio/short/kept';
 import { adminsText, anyId, client, dumpTables, ENVIRONMENT, interleaved, localD1, manyOp, openLimiter, pageStorage, putOp, READER, RP_ID, signer, STUDIO, studioFetch, type Client, type Signer } from './short-fixtures';
 
@@ -119,6 +119,14 @@ async function existing(who = me()) {
 }
 const tables = () => dumpTables(d1.db, ['short', 'short_list', 'short_member', 'short_nonce']);
 
+const bytesOf = (text: string) => new Uint8Array(Buffer.from(text, 'base64url'));
+/** What the reader checks of an item whose link this test did not make: its proof, in its shape and against the signed root. */
+const listed = async ({ slug, ciphertext, wrappedKey, proof }: ListItem) => {
+  const parsed = parseListingProof(proof);
+  const child = { head: { publisherId: publisher }, authority: { keys: new Map([[founding.key.keyId, { keyId: founding.key.keyId, publicKey: founding.key }]]) } } as never;
+  return parsed !== null && verifyListing(parsed, { slug, locator: list.locator, ciphertext: bytesOf(ciphertext), wrappedKey: bytesOf(wrappedKey) }, child, site);
+};
+
 describe('the Worker takes a batch whole or not at all', () => {
   test('a batch that makes two short links and lists one that exists is read back, and every issue passes the reader\'s own check', async () => {
     const expiresAt = '2027-03-01T00:00:00.000Z';
@@ -148,6 +156,9 @@ describe('the Worker takes a batch whole or not at all', () => {
     const guest = { publisher: anyId(), signer: await signer() };
     expect((await c.write(me(), { kind: 'grant', publisher: guest.publisher, keys: [guest.signer.key], epoch: 0, expectedGeneration: 0 })).status).toBe(200);
     const theirs = await existing(guest);
+    const lasting = await sealed(64, { expiresAt: '2027-03-01T00:00:00.000Z' });
+    expect((await c.write(me(), await putOp(lasting.slug, lasting.ciphertext, { expiresAt: '2027-03-01T00:00:00.000Z' }), { ciphertext: lasting.ciphertext })).status).toBe(200);
+    Object.assign(lasting, { exists: true });
     const gone = await existing();
     expect((await c.write(me(), { kind: 'delete', slug: gone.slug })).status).toBe(200);
     const bad: [string, Parameters<typeof manyOp>[1], string, number?][] = [
@@ -159,6 +170,8 @@ describe('the Worker takes a batch whole or not at all', () => {
       ["a list's own link", [good, held, { ...(await sealed()), slug: list.slug, exists: true }], 'not-found'],
       ["another publisher's", [good, held, theirs], 'not-yours'],
       ['another ciphertext than the stored one', [good, held, { ...taken, ciphertext: good.ciphertext }], 'changed'],
+      ['another expiry than the stored one', [good, held, { ...taken, expiresAt: '2027-03-01T00:00:00.000Z' }], 'changed'],
+      ['no expiry, for a short link that has one', [good, held, { ...lasting, expiresAt: null }], 'changed'],
       ['an issue past its expiry', [held, { ...good, expiresAt: '2026-12-31T11:54:59.999Z' }], 'bad-request'],
       ['an earlier generation of the list', [good, held], 'list-changed', 0],
     ];
@@ -169,9 +182,9 @@ describe('the Worker takes a batch whole or not at all', () => {
       expect([what, (await c.write(me(), op, { items }, { nonce })).body]).toEqual([what, { error }]);
       expect([what, (await tables()) === before]).toEqual([what, true]);
     }
-    const { op, items } = await manyOp(list, [good, held]);
+    const { op, items } = await manyOp(list, [good, held, lasting]);
     expect((await c.write(me(), op, { items }, { nonce })).status).toBe(200);
-    expect((await pages()).map((item) => item.slug).sort()).toEqual([good.slug, held.slug].sort());
+    expect((await pages()).map((item) => item.slug).sort()).toEqual([good.slug, held.slug, lasting.slug].sort());
   });
 
   test('what changes after the checks is caught by the batch itself, which then writes nothing', async () => {
@@ -281,7 +294,7 @@ describe('the Worker takes a batch whole or not at all', () => {
     const items = (await pages()).filter((item) => item.proof.leaf!.path.length > 0);
     expect(items).toHaveLength(50);
     expect(items.map((item) => item.proof.leaf!.index).sort((x, y) => x - y)).toEqual(Array.from({ length: 50 }, (_, i) => i));
-    for (const { proof } of items) expect(parseListingProof(proof)).toEqual(proof);
+    for (const item of items) expect(await listed(item)).toBe(true);
     expect((await send(51, 64)).answer.body).toEqual({ error: 'bad-request' });
   });
 });
@@ -299,6 +312,8 @@ describe('the reader takes only what was signed', () => {
     const challenge = challengeJson({ ...JSON.parse(proof.challenge), op });
     return { challenge, ...(await founding.assert(challenge)), ...(leaf === undefined ? {} : { leaf }) };
   }
+
+  const leafOf = async (item: ListItem): Promise<ManyLeaf> => ({ slug: item.slug, ciphertext: await digestOf(bytesOf(item.ciphertext)), wrappedKey: await digestOf(bytesOf(item.wrappedKey)), expiresAt: item.proof.leaf!.expiresAt, made: item.proof.leaf!.made });
 
   test('another root, place, path, expiry or kind of entry fails, and so does a path in another encoding', async () => {
     const item = await added();
@@ -318,7 +333,6 @@ describe('the reader takes only what was signed', () => {
     const wrong: [string, unknown][] = [
       ['root', await resigned(proof, { ...op, root: anyId() })],
       ['size', await resigned(proof, { ...op, size: 4 })],
-      ['a size over 50', await resigned(proof, { ...op, size: 51 })],
       ['locator', await resigned(proof, { ...op, locator: anyId() })],
       ['index', { ...proof, leaf: { ...leaf, index: 1 } }],
       ['index past the size', { ...proof, leaf: { ...leaf, index: 3 } }],
@@ -332,6 +346,13 @@ describe('the reader takes only what was signed', () => {
       ['a member less', { ...proof, leaf: { expiresAt: null, made: true, index: 2 } }],
     ];
     for (const [what, changed] of wrong) expect([what, await passes(item, changed)]).toEqual([what, false]);
+    // A whole tree of its own for each size, and a path in it: only 51 is too many.
+    for (const size of [50, 51]) {
+      const others = Array.from({ length: size - 1 }, () => crypto.getRandomValues(new Uint8Array(32)));
+      const tree = await buildMerkleTree([await manyLeafHash(await leafOf(item)), ...others]);
+      const rooted = await resigned(proof, { ...op, size, root: encodeBase64Url(tree.root) }, { ...leaf, index: 0, path: inclusionProof(tree, 0).map(encodeBase64Url) });
+      expect([size, await passes(item, rooted)]).toEqual([size, size === 50]);
+    }
   });
 
   test('a leaf belongs to list-many alone, and list-many has one', async () => {
@@ -349,10 +370,15 @@ describe('the reader takes only what was signed', () => {
     }
   });
 
-  test("one issue's proof does not list another: the leaf holds the slug and both digests", async () => {
+  test('the slug and each digest are signed on their own: a root over any other one does not list the item', async () => {
     const item = await added();
-    const others = (await pages()).filter((other) => other.slug !== item.slug);
-    for (const other of others) expect(await passes(other, item.proof)).toBe(false);
+    const own = await leafOf(item);
+    const over = async (changed: Partial<ManyLeaf>) => {
+      const { root } = await buildMerkleTree([await manyLeafHash({ ...own, ...changed })]);
+      return passes(item, await resigned(item.proof, { ...JSON.parse(item.proof.challenge).op, size: 1, root: encodeBase64Url(root) }, { ...item.proof.leaf!, index: 0, path: [] }));
+    };
+    expect(await over({})).toBe(true);
+    for (const changed of [{ slug: randomSlug() }, { ciphertext: anyId() }, { wrappedKey: anyId() }]) expect([Object.keys(changed), await over(changed)]).toEqual([Object.keys(changed), false]);
   });
 
   test('an issue whose final epoch does not hold the key that signed is refused by the reader, though the Worker took it', async () => {
@@ -392,53 +418,130 @@ describe('Studio prepares, sends and settles', () => {
       throw new TypeError('connection lost');
     }) as typeof fetch;
   const read = () => readList(deps(), list.slug, open);
-  const minutes = (n: number) => NOW + n * 60_000;
+  /** Settles as the setting does `n` minutes from now. */
+  const settled = async (n: number, d = deps()) => settle(d, kept, await readList(d, list.slug, open), 1, Date.now() + n * 60_000, store());
+  const states = () => kept().map(({ unconfirmed, listed }) => [unconfirmed ?? false, listed]);
+  /** The issues as the shelf lists them. */
+  const shelf = (some = issues) => some.map((issue, i) => ({ ...issue, number: i + 1, whole: true }));
 
   test('the links it makes are saved, unconfirmed and timed by the tap, before the sheet opens', async () => {
     const { batch } = await prepared();
     expect(kept()).toEqual([]);
     let atSheet: KeptShortLink[] = [];
     const watched = { ...deps(), sign: (challenge: Uint8Array) => ((atSheet = kept()), founding.assertHashed(challenge)) };
-    await addMany(watched, publisher, batch!, store(), new Date(minutes(30)));
-    expect(atSheet.map(({ unconfirmed, listed, createdAt }) => [unconfirmed, listed, createdAt])).toEqual(Array(3).fill([true, 1, '2026-12-31T12:30:00.000Z']));
+    try {
+      setSystemTime(Date.now() + 60_000);
+      const tapped = new Date().toISOString();
+      setSystemTime(new Date(tapped));
+      await addMany(watched, publisher, batch!, store());
+      expect(atSheet.map(({ unconfirmed, listed, createdAt }) => [unconfirmed, listed, createdAt.slice(0, 19)])).toEqual(Array(3).fill([true, 1, tapped.slice(0, 19)]));
+    } finally {
+      setSystemTime();
+    }
     expect(kept().map((link) => link.unconfirmed)).toEqual([undefined, undefined, undefined]);
   });
 
-  test('after the tap nothing is asked of the network before the sheet', async () => {
+  test('a tap opens the sheet only with a nonce that is here and fresh; otherwise it asks for none, saves nothing and opens nothing', async () => {
     const { batch } = await prepared();
-    await warm(deps(), publisher);
     const sent = c.traffic.requests.length;
-    let atSheet = -1;
-    await addMany({ ...deps(), sign: (challenge) => ((atSheet = c.traffic.requests.length), founding.assertHashed(challenge)) }, publisher, batch!, store());
-    expect(atSheet).toBe(sent);
+    const tap = () => addMany(deps(), publisher, batch!, store());
+    try {
+      setSystemTime(Date.now() + 5 * 60_000);
+      expect([isReady(publisher), await tap()]).toEqual([false, 'not-ready']);
+      // One on its way is not here.
+      let answer = () => {};
+      const slow = (async (input: string, init?: RequestInit) => (await new Promise<void>((done) => (answer = done)), studioFetch(c)(input, init))) as typeof fetch;
+      const coming = warm(deps(slow), publisher);
+      expect([isReady(publisher), await tap()]).toEqual([false, 'not-ready']);
+      expect([sheets, kept(), c.traffic.requests.length]).toEqual([0, [], sent]);
+      answer();
+      await coming;
+      const asked = c.traffic.requests.length;
+      let atSheet = -1;
+      expect(await addMany({ ...deps(), sign: (challenge) => ((atSheet = c.traffic.requests.length), founding.assertHashed(challenge)) }, publisher, batch!, store())).toBe('added');
+      expect(atSheet).toBe(asked);
+    } finally {
+      setSystemTime();
+    }
   });
 
   test('a lost answer to a batch that landed: the next read finds its links and confirms them', async () => {
     const { batch } = await prepared();
-    expect(await addMany(deps(lost(true)), publisher, batch!, store(), new Date(NOW))).toBe('no-answer');
-    expect(isWaiting(kept(), 1, minutes(1))).toBe(true);
-    settle(kept(), await read(), 1, minutes(1), store());
-    expect(isWaiting(kept(), 1, minutes(1))).toBe(false);
-    expect(kept().map(({ unconfirmed, listed }) => [unconfirmed, listed])).toEqual(Array(3).fill([undefined, 1]));
-    expect((await read()).issues).toEqual(new Set(ids(issues)));
+    expect(await addMany(deps(lost(true)), publisher, batch!, store())).toBe('no-answer');
+    expect(isWaiting(kept())).toBe(true);
+    expect(await settled(0)).toBe(false);
+    expect(states()).toEqual(Array(3).fill([false, 1]));
+    expect(lacks((await read()).listing, shelf(), [])).toEqual({ missing: [], left: 0 });
   });
 
   test('a lost answer to one that did not: its links are kept for six minutes, then dropped, and the issues are offered again', async () => {
     const first = issues[0]!;
     const reused = await shorten(deps(), { publisher, link: first.link, publicationId: list.publicationId, editionId: first.editionId, expiresAt: null, linkKeys: first.linkKeys, list: null }, store());
     const { batch } = await prepared();
-    expect(await addMany(deps(lost(false)), publisher, batch!, store(), new Date(NOW))).toBe('no-answer');
-    settle(kept(), await read(), 1, minutes(5), store());
-    expect([kept().length, isWaiting(kept(), 1, minutes(5))]).toEqual([3, true]);
-    // At another generation of the list nothing says what became of them: they stay.
-    settle(kept(), await read(), 2, minutes(7), store());
-    expect([kept().length, isWaiting(kept(), 2, minutes(5))]).toEqual([3, false]);
-    settle(kept(), await read(), 1, minutes(7), store());
+    expect(await addMany(deps(lost(false)), publisher, batch!, store())).toBe('no-answer');
+    expect([await settled(5), kept().length]).toEqual([true, 3]);
+    expect(await settled(7)).toBe(false);
     expect(kept()).toEqual([reused]);
     const next = await prepared();
     expect([next.missing, next.batch!.items.map((item) => item.made)]).toEqual([3, [false, true, true]]);
     expect(await addMany(deps(), publisher, next.batch!, store())).toBe('added');
     expect(await shown()).toEqual(ids(issues));
+  });
+
+  test('a link that landed and was then taken off the list, or removed, by another device: the first is kept and reused, the second dropped', async () => {
+    const { batch } = await prepared();
+    expect(await addMany(deps(lost(true)), publisher, batch!, store())).toBe('no-answer');
+    const [off, removed] = [batch!.links[0]!.slug, batch!.links[1]!.slug];
+    await unlist(deps(), publisher, off);
+    await removeShortLink(deps(), publisher, removed);
+    expect(await settled(7)).toBe(false);
+    const mine = new Map(kept().map((link) => [link.slug, link]));
+    expect([mine.size, mine.has(removed), mine.get(off)!.listed, mine.get(off)!.unconfirmed]).toEqual([2, false, null, undefined]);
+    const { missing } = lacks((await read()).listing, shelf(), []);
+    const next = await prepared(missing);
+    expect(next.batch!.items.map(({ slug, made }) => [slug === off, made])).toEqual([[true, false], [false, true]]);
+    expect(await addMany(deps(), publisher, next.batch!, store())).toBe('added');
+    expect(await shown()).toEqual(ids(issues));
+  });
+
+  test('an answer about a row that does not tell keeps the link and is the last one asked for', async () => {
+    const { batch } = await prepared();
+    expect(await addMany(deps(lost(false)), publisher, batch!, store())).toBe('no-answer');
+    const mute: [string, () => Response][] = [
+      ['offline', () => { throw new TypeError('offline'); }],
+      ['a limit', () => Response.json({ error: 'rate-limited' }, { status: 429 })],
+      ['a fault', () => new Response('', { status: 500 })],
+      ['a 404 that is not the Worker\'s', () => new Response('Not Found', { status: 404 })],
+    ];
+    for (const [what, answer] of mute) {
+      let asked = 0;
+      const d = deps((async (input: string, init?: RequestInit) => (String(input).endsWith('/items') ? studioFetch(c)(input, init) : (asked++, answer()))) as typeof fetch);
+      expect([what, await settled(7, d), asked, kept().length]).toEqual([what, true, 1, 3]);
+    }
+  });
+
+  test('words that are another issue\'s in the same list do not confirm a link: its own row has other bytes, so it is dropped', async () => {
+    const { batch } = await prepared([issues[0]!]);
+    expect(await addMany(deps(), publisher, batch!, store())).toBe('added');
+    const theirs = kept()[0]!;
+    store().keep({ ...theirs, ciphertext: anyId(), editionId: issues[1]!.editionId, unconfirmed: true, createdAt: new Date().toISOString() });
+    expect([await settled(0), states()]).toEqual([true, [[true, 1]]]);
+    expect([await settled(7), kept()]).toEqual([false, []]);
+  });
+
+  test('a link another tab removed or confirmed while its row was asked for is left as that tab left it', async () => {
+    const { batch } = await prepared([issues[0]!, issues[1]!]);
+    expect(await addMany(deps(lost(false)), publisher, batch!, store())).toBe('no-answer');
+    const [a, b] = batch!.links.map((link) => link.slug);
+    const d = deps((async (input: string, init?: RequestInit) => {
+      if (String(input) === `/s/api/${a}` || String(input) === `/s/api/${b}`) {
+        const { unconfirmed, ...confirmed } = kept().find((link) => link.slug === b) ?? kept()[0]!;
+        store().keep(confirmed);
+      }
+      return studioFetch(c)(input, init);
+    }) as typeof fetch);
+    await settled(7, d);
+    expect(kept().map(({ slug, unconfirmed }) => [slug, unconfirmed])).toEqual([[b, undefined]]);
   });
 
   test('a refusal and a cancelled sheet take out the links this attempt saved, and no other', async () => {
@@ -468,24 +571,65 @@ describe('Studio prepares, sends and settles', () => {
   test('a second device that made none of the links sees every issue listed, and has nothing to add', async () => {
     expect(await addMany(deps(), publisher, (await prepared()).batch!, store())).toBe('added');
     storage.held.clear();
-    const seen = await readList(deps(studioFetch(c), second), list.slug, open);
-    expect([...seen.issues].sort()).toEqual(ids(issues));
-    expect([...seen.numbers].sort()).toEqual([1, 2, 3]);
-    expect(await prepared(issues.filter((issue) => !seen.issues.has(issue.editionId)))).toEqual({ batch: null, missing: 0, left: 0 });
+    const { listing } = await readList(deps(studioFetch(c), second), list.slug, open);
+    expect([...listing.entries.keys()].sort()).toEqual(ids(issues));
+    expect(lacks(listing, shelf(), [])).toEqual({ missing: [], left: 0 });
+    // Issues it knows by number alone are listed too; one the list lacks cannot be added from there.
+    expect(lacks(listing, [], [1, 2, 3, 4])).toEqual({ missing: [], left: 1 });
+  });
+
+  test('the list lacks what the reader does not show: an entry that fails its check, or one of two that claim a number', async () => {
+    const offered = async () => {
+      const { missing, left } = lacks((await read()).listing, shelf().reverse(), []);
+      return [missing.map((issue) => issue.number), left];
+    };
+    expect(await offered()).toEqual([[1, 2, 3], 0]);
+    expect(await addMany(deps(), publisher, (await prepared([issues[0]!, issues[1]!])).batch!, store())).toBe('added');
+    expect(await offered()).toEqual([[3], 0]);
+    // Another edition under number 2, as a publication continued on two devices makes: the reader shows neither.
+    const fork = await links(2, 'added', press.founding, () => '2027-03-01T00:00:00.000Z', await press.publication(seed));
+    expect(await addMany(deps(), publisher, (await prepared([fork[1]!])).batch!, store())).toBe('added');
+    expect(await shown()).toEqual(ids([issues[0]!, issues[1]!, fork[1]!]));
+    expect(await offered()).toEqual([[3], 1]);
+  });
+
+  test('an issue whose text the reader would not show does not count as listed', async () => {
+    const record = await press.publication(seed);
+    const [edition] = await press.editions(record, 1);
+    const document = { ...edition!.document, html: '<p>Hello</p><script>alert(1)</script>' };
+    const { recordHash2 } = await import('../../packages/protocol/src/v2/types');
+    const bad = { ...edition!, document, edition: { ...edition!.edition, documentHash: await recordHash2(document) } };
+    const state = await press.state([bad], { authorityChain: press.chains.added });
+    const link = await encodeLinkUrl(await state.link(1));
+    expect(await verify(link.split('#')[1]!)).toBeNull();
+    const { batch } = await prepared([{ ...issues[0]!, link, editionId: state.head.publicationId }]);
+    expect(await addMany(deps(), publisher, batch!, store())).toBe('added');
+    const { digests, listing } = await read();
+    expect([digests.size, listing.entries.size]).toEqual([1, 0]);
   });
 
   test('a list one page of which does not load is not read in part', async () => {
     const { op, items } = await manyOp(list, await Promise.all(Array.from({ length: 50 }, () => sealed(16_000))));
     expect((await c.write(me(), op, { items })).status).toBe(200);
-    expect((await read()).slugs.size).toBe(50);
+    expect((await read()).digests.size).toBe(50);
     const cut = (async (input: string, init?: RequestInit) => (String(input).includes('?after=') ? Response.json({ error: 'unavailable' }, { status: 503 }) : studioFetch(c)(input, init))) as typeof fetch;
     await expect(readList(deps(cut), list.slug, open)).rejects.toMatchObject({ code: 'unavailable' });
   });
 
-  test('a batch holds fifty issues in order, within the body the Worker takes; the rest is the next one', async () => {
+  test('sixty issues are two batches: fifty in order, and the same button then adds the other ten', async () => {
+    const sixty = await links(60, 'added', press.founding, undefined, await press.publication(seed));
+    const first = await prepared(lacks((await read()).listing, shelf(sixty), []).missing);
+    expect([first.missing, first.batch!.links.map((link) => link.editionId)]).toEqual([60, sixty.slice(0, 50).map((issue) => issue.editionId)]);
+    expect(await addMany(deps(), publisher, first.batch!, store())).toBe('added');
+    const second = await prepared(lacks((await read()).listing, shelf(sixty), []).missing);
+    expect([second.missing, second.batch!.links.map((link) => link.editionId)]).toEqual([10, sixty.slice(50).map((issue) => issue.editionId)]);
+    expect(await addMany(deps(), publisher, second.batch!, store())).toBe('added');
+    expect(await shown()).toEqual(ids(sixty));
+    expect(sheets).toBe(2);
+  });
+
+  test('a batch fits the body the Worker takes', async () => {
     const many = (link: string) => Array.from({ length: 60 }, (_, i) => ({ ...issues[0]!, link, editionId: `edition-${i}` }));
-    const small = await prepared(many(issues[0]!.link));
-    expect([small.missing, small.batch!.items.length, small.batch!.links.map((link) => link.editionId)]).toEqual([60, 50, Array.from({ length: 50 }, (_, i) => `edition-${i}`)]);
     // The longest link there is: 32,768 characters.
     const large = await prepared(many(`${READER}/read#v=2&p=${'x'.repeat(32_733)}`));
     expect(large.missing).toBe(60);
@@ -496,15 +640,22 @@ describe('Studio prepares, sends and settles', () => {
     expect(c.traffic.requests.at(-1)!.length).toBeLessThanOrEqual(MAX_BODY_BYTES);
   });
 
-  test('a batch ends where its issues no longer share a key; an issue with no link, or no key here, is left out and counted', async () => {
+  test('a batch ends where its issues no longer share a key, and is signed by the one they share; an issue with no link, or no key here, is left out', async () => {
     const both: ShortDeps = { ...deps(), keys: [second.key.keyId, founding.key.keyId], sign: (challenge, keyId) => (sheets++, (keyId === second.key.keyId ? second : founding).assertHashed(challenge)) };
-    const only = (who: Signer, editionId: string) => ({ ...issues[0]!, editionId, linkKeys: [who.key.keyId] });
-    const stranger = await signer();
-    const order = [issues[0]!, null, only(founding, 'f1'), only(stranger, 's'), only(second, 'g1'), only(founding, 'f2')];
-    const { batch, missing, left } = await prepared(order, [], both);
-    expect([missing, left, batch!.links.map((link) => link.editionId), batch!.keys]).toEqual([4, 2, [issues[0]!.editionId, 'f1'], [founding.key.keyId]]);
-    expect(await addMany(both, publisher, batch!, store())).toBe('added');
-    expect(JSON.parse((await pages())[0]!.proof.challenge).keyId).toBe(founding.key.keyId);
+    // Three frozen key histories of one publication: the first key alone, both, the second alone.
+    const record = await press.publication(seed);
+    const one = (await links(1, 'founded', press.founding, undefined, record))[0]!;
+    const two = (await links(2, 'added', press.founding, undefined, record))[1]!;
+    const three = (await links(3, 'retired', press.second, undefined, record))[2]!;
+    expect([one, two, three].map((issue) => issue.linkKeys.length)).toEqual([1, 2, 1]);
+    const stranger = { ...one, editionId: 'stranger', linkKeys: [anyId()] };
+    const first = await prepared([two, null, stranger, one, three], [], both);
+    expect([first.missing, first.left, first.batch!.links.map((link) => link.editionId)]).toEqual([3, 2, [two.editionId, one.editionId]]);
+    expect(await addMany(both, publisher, first.batch!, store())).toBe('added');
+    expect(await shown()).toEqual(ids([one, two]));
+    const rest = await prepared([three], [], both);
+    expect(await addMany(both, publisher, rest.batch!, store())).toBe('added');
+    expect(await shown()).toEqual(ids([one, two, three]));
   });
 
   test('a short link is reused only when it is confirmed and a key here can list it', async () => {

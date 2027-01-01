@@ -65,7 +65,7 @@ async function access(deps: ShortDeps, publisher: string): Promise<Access | null
 }
 
 /** One nonce per publisher, asked for before the tap that spends it. */
-const waiting = new Map<string, { at: number; answer: Promise<Access | null> }>();
+const waiting = new Map<string, { at: number; answer: Promise<Access | null>; held?: Access | null }>();
 /** A nonce lives five minutes (shape.ts NONCE_SECONDS); one this old could lapse while the sheet is open. */
 const NONCE_READY_MS = 4 * 60_000;
 
@@ -76,10 +76,19 @@ const NONCE_READY_MS = 4 * 60_000;
 export function warm(deps: ShortDeps, publisher: string): Promise<Access | null> {
   const held = waiting.get(publisher);
   if (held && Date.now() - held.at < NONCE_READY_MS) return held.answer;
-  const answer = access(deps, publisher);
-  waiting.set(publisher, { at: Date.now(), answer });
-  answer.catch(() => waiting.delete(publisher));
-  return answer;
+  const asked: { at: number; answer: Promise<Access | null>; held?: Access | null } = { at: Date.now(), answer: access(deps, publisher) };
+  waiting.set(publisher, asked);
+  asked.answer.then(
+    (granted) => (asked.held = granted),
+    () => waiting.delete(publisher),
+  );
+  return asked.answer;
+}
+
+/** Whether the next op's nonce is here and young enough, so that a tap now opens the sheet at once. */
+export function isReady(publisher: string): boolean {
+  const asked = waiting.get(publisher);
+  return asked?.held !== undefined && Date.now() - asked.at < NONCE_READY_MS;
 }
 
 /** Takes the waiting nonce, or asks for one: each is spent once. */
@@ -89,16 +98,26 @@ function spend(deps: ShortDeps, publisher: string): Promise<Access | null> {
   return answer;
 }
 
+/** A nonce taken for one op, and the key that will sign it. */
+export interface Reserved {
+  nonce: string;
+  keyId: string;
+}
+
 /**
- * One op, signed: a fresh nonce and one sheet. What it returns sends it. The challenge names the
- * key, so the key is chosen first: the first of this device's keys that the Worker accepts and, when
- * `within` is given, that is among those too.
+ * Takes the nonce of one op. The challenge names the key, so the key is chosen here: the first of this
+ * device's keys that the Worker accepts and, when `within` is given, that is among those too. A link
+ * saved after this cannot land more than a nonce's life after the time it is saved with.
  */
-export async function signed<T = Record<string, unknown>>(deps: ShortDeps, publisher: string, op: Op, bytes: { ciphertext?: Uint8Array; wrappedKey?: Uint8Array; items?: ManyItem[] } = {}, within?: readonly string[]): Promise<() => Promise<T>> {
+export async function reserve(deps: ShortDeps, publisher: string, within?: readonly string[]): Promise<Reserved> {
   const granted = await spend(deps, publisher);
   const keyId = granted && deps.keys.find((id) => granted.keyIds.includes(id) && (!within || within.includes(id)));
   if (!granted || !keyId) throw new ShortError('not-allowed', 403);
-  const { nonce } = granted;
+  return { nonce: granted.nonce, keyId };
+}
+
+/** One op, signed by one sheet. What it returns sends it. */
+export async function signed<T = Record<string, unknown>>(deps: ShortDeps, publisher: string, { nonce, keyId }: Reserved, op: Op, bytes: { ciphertext?: Uint8Array; wrappedKey?: Uint8Array; items?: ManyItem[] } = {}): Promise<() => Promise<T>> {
   const challenge = challengeJson({ purpose: 'short-write', v: 1, environment: deps.environment, publisher, keyId, nonce, op });
   const assertion = await deps.sign(await sha256(new TextEncoder().encode(challenge)), keyId);
   const body = {
@@ -118,7 +137,7 @@ export async function signed<T = Record<string, unknown>>(deps: ShortDeps, publi
     });
 }
 
-const write = async <T = Record<string, unknown>>(...op: Parameters<typeof signed>): Promise<T> => (await signed<T>(...op))();
+const write = async <T = Record<string, unknown>>(deps: ShortDeps, publisher: string, op: Op, bytes?: { wrappedKey: Uint8Array }, within?: readonly string[]): Promise<T> => (await signed<T>(deps, publisher, await reserve(deps, publisher, within), op, bytes))();
 
 /** What Studio keeps for each short link it made, in the account's local store. */
 export interface KeptShortLink {
@@ -184,7 +203,7 @@ export interface ShortenInput {
  * anything is sent, and not after a refusal; with no answer it stays, unconfirmed, and is never sent
  * again (34.17 item 2).
  */
-export async function shorten(deps: ShortDeps, input: ShortenInput, store: LinkStore, now = new Date()): Promise<KeptShortLink> {
+export async function shorten(deps: ShortDeps, input: ShortenInput, store: LinkStore): Promise<KeptShortLink> {
   const { publicationId, editionId, linkKeys, list } = input;
   for (let attempt = 1; ; attempt++) {
     let slug = randomSlug();
@@ -194,13 +213,14 @@ export async function shorten(deps: ShortDeps, input: ShortenInput, store: LinkS
     const wrappedKey = list ? await wrapKey(list.listKey, slug, issueKey) : undefined;
     const digest = await digestOf(ciphertext);
     const op: Op = { kind: 'put-issue', slug, ciphertext: digest, expiresAt: input.expiresAt, locator: list?.locator ?? null, wrappedKey: wrappedKey ? await digestOf(wrappedKey) : null, listGeneration: list?.generation ?? null };
-    const link: KeptShortLink = { slug, key: encodeBase64Url(issueKey), url: shortUrl(deps.readerOrigin, slug, issueKey), publicationId, editionId, ciphertext: digest, linkKeys, createdAt: now.toISOString(), listed: op.listGeneration };
+    const reserved = await reserve(deps, input.publisher, list ? linkKeys : undefined);
+    const link: KeptShortLink = { slug, key: encodeBase64Url(issueKey), url: shortUrl(deps.readerOrigin, slug, issueKey), publicationId, editionId, ciphertext: digest, linkKeys, createdAt: new Date().toISOString(), listed: op.listGeneration };
     const unconfirmed = { ...link, unconfirmed: true as const };
     // Before the sheet: a browser that cannot save asks for no passkey.
     store.keep(unconfirmed);
     let sent = false;
     try {
-      const send = await signed(deps, input.publisher, op, { ciphertext, ...(wrappedKey ? { wrappedKey } : {}) }, list ? linkKeys : undefined);
+      const send = await signed(deps, input.publisher, reserved, op, { ciphertext, ...(wrappedKey ? { wrappedKey } : {}) });
       sent = true;
       await send();
     } catch (error) {

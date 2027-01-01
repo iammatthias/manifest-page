@@ -6,6 +6,9 @@ import { SHORT_LINKS_PREFIX, accountKey, readKey, removeKey, studioStorage, writ
 
 const under = (projectId: string) => `${accountKey(SHORT_LINKS_PREFIX, projectId)}.`;
 
+/** Whether a storage key, as a `storage` event names it, is one of this account's short links; null is all of storage cleared. */
+export const isLinkKey = (projectId: string, key: string | null) => key === null || key.startsWith(under(projectId));
+
 export function keptLinks(projectId: string): KeptShortLink[] {
   const links: KeptShortLink[] = [];
   try {

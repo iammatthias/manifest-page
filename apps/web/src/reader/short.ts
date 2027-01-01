@@ -5,15 +5,15 @@
 // A missing row, a wrong key and a failed check all show the same one line; an expired issue shows the
 // line its full link shows (34.16).
 import { showPress } from '@manifest/brand';
-import { decodeBase64Url, encodeBase64Url } from '@manifest/protocol';
+import { decodeBase64Url } from '@manifest/protocol';
 import { EXPIRY_ALLOWANCE_SECONDS } from '@manifest/protocol/v2';
 import { localPreferences, mountReader, verifiedLinkOf, type ReaderHandle, type ReaderSource } from '@manifest/reader';
 import { expiredLine } from '@manifest/reader/verify';
 import Verifier from '@manifest/reader/worker?worker';
 import { decryptIssue } from '../short/crypto';
-import { openItems, type OpenedItem } from '../short/item';
+import { openItems } from '../short/item';
 import { isFragmentKey, isSlug, type Environment, type ListItem } from '../short/shape';
-import { Listing, type Entry } from './short-listing';
+import { Listing, entryOf } from './short-listing';
 
 showPress(document);
 
@@ -129,19 +129,6 @@ async function recheck(handle: ReaderHandle, source: ReaderSource) {
 }
 
 // ---- A list ----
-
-function entryOf(slug: string, { issueKey, verified }: OpenedItem): Entry {
-  const { entry } = verified;
-  return {
-    slug,
-    href: `/s/${slug}#k=${encodeBase64Url(issueKey)}`,
-    hash: entry.hash,
-    sequence: entry.sequence,
-    title: entry.edition.title,
-    publicationTitle: (entry.publication as { title: string }).title,
-    expiresAt: verified.expiresAt,
-  };
-}
 
 function renderList(listing: Listing, progress: 'loading' | 'done' | 'cut') {
   const entries = listing.live();
