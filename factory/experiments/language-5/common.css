@@ -1,0 +1,53 @@
+/*
+ * What every direction does, nested by overlay.ts under :root[data-l5]. Each rule answers something
+ * seen in the product on 2026-12-31:
+ *   - the lockup is frozen at its own values, so a direction's type tokens cannot move it;
+ *   - the heaviest weight is 600, a weight every platform's system face has (650 falls to 700 on some);
+ *   - a field's bar and a menu's row take the box's corner, so a form row and a menu are one shape
+ *     (Settings drew a capsule beside three 12 px fields);
+ *   - what a person types is 16 px beside 15 px controls, not 17;
+ *   - a sheet's title and a heading are the body face: Fraunces is a name, not a heading style.
+ */
+.mp-lockup {
+  --mp-font-display: 'Fraunces Variable', Georgia, serif;
+  --mp-text-heading: 1.25rem;
+}
+
+:is(.mp-button-primary, .mp-corner-primary):not(:disabled, [aria-disabled='true']) {
+  color: var(--l5-primary-label);
+  font-weight: 600;
+}
+
+.mp-prose :is(h3, h4, h5, h6, strong, b),
+.mp-doc :is(h3, strong, b, th) {
+  font-weight: 600;
+}
+
+.mp-dialog-title,
+.mp-step-title,
+.mp-gate-title,
+.mp-prose :is(h1, h2),
+h2:not(.mp-pub *) {
+  font-family: var(--mp-font-body);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.mp-input {
+  font-size: 1rem;
+}
+
+.mp-inline-form,
+.mp-inline-form > .mp-input {
+  border-radius: var(--mp-radius-box);
+}
+
+.mp-inline-form > .mp-button,
+.mp-menu-item {
+  border-radius: calc(var(--mp-radius-box) - 5px);
+}
+
+.mp-switch > input,
+.mp-chip {
+  border-radius: 100px;
+}

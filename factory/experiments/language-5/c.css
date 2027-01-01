@@ -1,0 +1,45 @@
+/* C, "Daylight": Figtree, tonal pills, the sun's gold as the one primary. */
+&,
+& [data-theme] {
+  --mp-font-display: var(--mp-font-body);
+  --l5-float-edge: light-dark(rgb(24 27 34 / 0.08), rgb(255 255 255 / 0.1));
+}
+
+.mp-page-title,
+.mp-title-field,
+h1:not(.mp-pub *) {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.mp-dialog-title,
+.mp-step-title,
+.mp-prose :is(h1, h2),
+h2:not(.mp-pub *) {
+  letter-spacing: -0.015em;
+}
+
+/* What floats over writing cannot be a tint: it is a surface. */
+.mp-dialog,
+.mp-menu,
+.mp-popover,
+.mp-note,
+.mp-corner-note,
+.mp-pill,
+.mp-pill-note,
+.mp-pub-notes,
+.mp-shell-notice,
+.mp-shell-header[data-bare] :is(.mp-shell-start, .mp-shell-end) {
+  --mp-face: var(--mp-paper-sheet);
+  --mp-face-foot: var(--mp-paper-sheet);
+}
+
+.mp-button:not(.mp-button-text) {
+  padding-inline: 1.25rem;
+}
+
+.mp-label,
+.mp-fieldset > legend,
+.mp-choices > legend {
+  font-size: 0.875rem;
+}

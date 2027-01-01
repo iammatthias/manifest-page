@@ -1,0 +1,4 @@
+/* A, "Plain": tokens do nearly all of it (directions.ts). The title keeps Fraunces. */
+.mp-button:not(.mp-button-text) {
+  padding-inline: 1.125rem;
+}

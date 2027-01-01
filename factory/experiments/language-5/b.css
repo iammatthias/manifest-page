@@ -1,0 +1,25 @@
+/* B, "Plate": Instrument Sans, squared plates with a drawn edge. */
+&,
+& [data-theme] {
+  --mp-font-display: var(--mp-font-body);
+}
+
+.mp-page-title,
+.mp-title-field,
+h1:not(.mp-pub *) {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* A bar is a box that holds plates: the box's corner, its parts the plate's. */
+.mp-shell-header :is(.mp-shell-start, .mp-shell-end),
+.mp-shell-footer > .mp-shell-inner,
+.mp-segmented,
+.mp-pill {
+  border-radius: var(--mp-radius-box);
+}
+
+.mp-inline-form > .mp-button,
+.mp-menu-item {
+  border-radius: 7px;
+}

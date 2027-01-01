@@ -1,0 +1,146 @@
+/* D, "Proof": Astra's proposal (rounds/round-1-astra.md), drawn as written. */
+&,
+& [data-theme] {
+  --mp-font-display: var(--mp-font-body);
+}
+
+.mp-page-title,
+.mp-title-field,
+h1:not(.mp-pub *) {
+  font-weight: 600;
+  line-height: 1.1875;
+  letter-spacing: -0.025em;
+}
+
+.mp-dialog-title,
+.mp-step-title,
+.mp-prose :is(h1, h2),
+h2:not(.mp-pub *) {
+  letter-spacing: -0.02em;
+}
+
+/* Writing: 18 on a 30 px line, 18 px between paragraphs. */
+.mp-prose,
+.mp-doc {
+  line-height: 1.6667;
+}
+
+.mp-prose :is(p, ul, ol, blockquote, pre, figure, table) {
+  margin-bottom: 1.125rem;
+}
+
+/* Labels 14 at 600; commands 15 at 500; a primary 16 at 600. */
+.mp-label,
+.mp-fieldset > legend,
+.mp-choices > legend {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.mp-button,
+.mp-corner-control,
+.mp-pill-button,
+.mp-segmented > label,
+.mp-shell-nav a,
+.mp-shell-links a {
+  font-size: 0.9375rem;
+}
+
+:is(.mp-button-primary, .mp-corner-primary) {
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.mp-list-title {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.mp-button:not(.mp-button-text) {
+  padding-inline: 0.875rem;
+}
+
+/* 8 px on buttons and fields, 12 on menus and sheets. */
+.mp-input,
+.mp-inline-form,
+.mp-inline-form > .mp-input,
+.mp-choice {
+  border-radius: 8px;
+}
+
+.mp-inline-form > .mp-button,
+.mp-menu-item {
+  border-radius: 4px;
+}
+
+.mp-menu-item {
+  min-height: 44px;
+}
+
+/* A field takes the focus ring. */
+.mp-input:not(.mp-inline-form > *):focus-visible,
+.mp-inline-form:has(> .mp-input:focus-visible) {
+  outline: 2px solid var(--mp-focus);
+  outline-offset: 2px;
+}
+
+/* Bars are transparent in an ordinary header and footer; a floating bar is raised, with one edge and a shadow. */
+.mp-shell-header:not([data-bare]) :is(.mp-shell-start, .mp-shell-end),
+.mp-shell-footer > .mp-shell-inner {
+  background: none;
+  box-shadow: none;
+}
+
+.mp-shell-header :is(.mp-shell-start, .mp-shell-end),
+.mp-pill {
+  border-radius: 12px;
+}
+
+/* A segmented view and a tool that is on: a sunken track, a raised selection with the accent under it. Ink is kept for the next action. */
+.mp-segmented {
+  background: var(--mp-sunken);
+  box-shadow: none;
+}
+
+.mp-segmented > label:has(> input:checked),
+:is(.mp-tool, .mp-icon-button, .mp-pill-button)[aria-pressed='true'] {
+  --mp-held: var(--mp-paper);
+  color: var(--mp-ink);
+  font-weight: 600;
+}
+
+.mp-segmented > label:has(> input:checked),
+:is(.mp-tool, .mp-icon-button, .mp-pill-button)[aria-pressed='true']::before {
+  box-shadow: inset 0 -2px 0 var(--mp-focus);
+}
+
+/* Choices sit on the sheet, each in an 8 px frame; the chosen one takes a 2 px accent edge. */
+.mp-look-presets {
+  background: none;
+}
+
+.mp-choice:is(:has(> input:checked), [aria-pressed='true']) {
+  --mp-face: var(--mp-paper);
+  --mp-face-foot: var(--mp-paper);
+  --mp-face-shadow: inset 0 0 0 2px var(--mp-focus);
+}
+
+/* A switch: an ink thumb on the sunken track off, a ground thumb on ink on. */
+.mp-switch > input {
+  background: var(--mp-sunken);
+  box-shadow: none;
+}
+
+.mp-switch > input::before {
+  background: var(--mp-ink);
+  box-shadow: none;
+}
+
+.mp-switch > input:checked::before {
+  background: var(--mp-ground);
+}
+
+/* Disabled: a sunken fill under the dashed edge. */
+.mp-button:is(:disabled, [aria-disabled='true']):not(.mp-button-text) {
+  background: var(--mp-sunken);
+}
