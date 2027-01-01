@@ -14,10 +14,10 @@ const chrome = process.env['CHROME_PATH'];
 if (!chrome) throw new Error('Set CHROME_PATH to a Chromium or chrome-headless-shell binary');
 
 // The brand's tokens (packages/brand/src/tokens.css).
-const GROUND = '#f5f3f0';
-const GROUND_DARK = '#1a1815';
-const INK = '#2a2520';
-const INK_DARK = '#f5f3f0';
+const GROUND = '#f5f6f7';
+const GROUND_DARK = '#11141a';
+const INK = '#181b22';
+const INK_DARK = '#eef1f5';
 const GOLD = '#d4a012';
 
 const mark = (ink: string, size: number) =>
