@@ -5546,3 +5546,13 @@ Owner: "We need to respect expirations and we also need to prevent takeovers / S
 3. **Words are never used again.** A slug that has ever named anything, whether an issue or a list, live, expired, removed, purged or turned off, is refused for every later `put-issue` and `list-on`, by its own publisher as by any other, grants or not. The tombstone row stays for good and nothing deletes it. The one exception is the exact retry of 34.14 item 4, on a live row. An address that was shared therefore shows its own issue, or a notice, and never another publisher's.
 4. **No overwrite.** No op changes the ciphertext, publisher, kind or expiry of an existing row.
 5. **Code review** `factory/reviews/code-review-short-links-2027-01-01.md`: every finding is accepted. Two are settled here. Items pages always carry one row, even one larger than 1 MB, or a list would never move on; the bound is 1 MB or one row. A nonce's spent row is kept an hour past the nonce's expiry, and the time a write is judged by is read after its body has arrived.
+
+### 34.17 No exact retry, and the verification review (2027-01-01; overrides 34.14 item 4, 34.16 items 3 and 5, and the 1 MB wording of 34.13)
+
+`factory/reviews/code-review-short-links-verify-2027-01-01.md` found no takeover, and ten defects, half of them in sending a put again after its answer was lost. The retry goes instead of being mended.
+
+1. **No exact retry.** Any `put-issue` or `list-on` for a slug that has a row is refused, identical bytes or not. The commitment column and its checks go.
+2. **A lost answer leaves a short link that may not exist.** Studio saves each link, with its key, before sending it. A refusal from the Worker takes it out again. With no answer, it stays, marked unconfirmed: "Studio got no answer when it made this short link. Open it to check that it works." It can be copied and removed like any other, whatever state the issue is in, and removing one that was never made only forgets it. Studio never sends it again. "Make short link" stays offered beside an unconfirmed one.
+3. **One storage key per short link,** so two tabs never overwrite each other's.
+4. **An items page is at most 1 MB as sent,** its Base64url, proofs and JSON counted, or one row.
+5. The other findings of that review are fixed as it says: a list's timer stops when the list fails, Publish compares the publication before it looks for a repeat and reads the draft again when it asks where to publish, and a listing proof's nonce must decode strictly.
