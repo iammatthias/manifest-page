@@ -5524,3 +5524,11 @@ D1 Time Travel keeps earlier states, including publisher IDs, enrolled keys, loc
 - Studio marks such publications in the account's local store when it makes them. On another device, or after pruning, it falls back to 34.8's rule on the last signed state. If neither applies, the issue shows as an ordinary publication.
 - The placeholder title is never used for one.
 - Before publishing an expiring issue without a publication, Studio says: "The title stays in your account after the issue expires."
+
+### 34.14 Fixes from verification review 34d (`design-review-34d-2026-12-31.md`: no critical, five high, each with its fix applied here; the build starts from this)
+
+1. **A listing signs the content.** `list-issue` and a listed `put-issue` carry the issue's ciphertext digest and the wrapped-key digest. The batch checks both against the stored row. The items answer returns each item's proof. The reader verifies the whole assertion: the signature under the key, the client data, the op and its context, and both digests against the bytes it received. A party holding the list key cannot pair a valid wrapped key with another edition.
+2. **Listing after a key change.** Before asking for a signature, Studio checks that the signing key is active in the final epoch of the issue's own frozen authority chain. If it is not, Studio offers "Make a new short link", which exports the issue under the current authority chain and shortens it again, because the reader would refuse the proof.
+3. **Removing a list.** `delete` accepts issue rows only. A list is removed only by `list-off`. `purge` also turns off every list of that publisher, moves each list's generation on and tombstones its slug, in the same batch.
+4. **Exact retries.** After authorization and the nonce, the batch branches. A live row with the identical creation commitment succeeds with no change and no further checks. Only an absent slug is checked for quota and the current list generation. A tombstoned slug, or one with a different commitment, fails.
+5. **Purge carries the generation.** `purge` signs `expectedGeneration`, and the batch enforces it like `grant` and `revoke`. The generation only ever grows, through revoke, purge and grant again.
