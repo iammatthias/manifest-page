@@ -35,6 +35,7 @@
   import { WITHDRAWN_TEXT, onWithdraw, withdrawn } from './withdraw';
   import Covers from './Covers.svelte';
   import { NOT_SIGNED_HERE, prepareEntry } from './unsigned';
+  import type { ShortUi } from './short';
   import { reportSigned, usageBefore, type Before } from './usage';
 
   interface Props {
@@ -80,6 +81,11 @@
   const NONE = 'none';
 
   const fieldId = $props.id();
+  /** "Short link" on the published issue, for an account that may make one (DESIGN 34.6): its code loads then. */
+  let short = $state.raw<ShortUi | null>(null);
+  $effect(() => {
+    if (view.step === 'published') void import('./short-gate').then((gate) => gate.shortLinks(store, author.projectId)).then((ui) => (short = ui), () => {});
+  });
   let dialog = $state<HTMLDialogElement>();
   let view = $state.raw<PublishView>({ step: 'preparing' });
   let opened = $state.raw<Opened | null>(null);
@@ -614,12 +620,14 @@
       {#if published.url}
         <a class="mp-button" href={published.url} target="_blank" rel="noopener" data-part="open">{@html iconMarkup('open')}Open</a>
       {/if}
-      <button type="button" class={published.url ? 'mp-button' : 'mp-button mp-button-primary'} onclick={() => download(published)}>{@html iconMarkup('download')}Download file</button>
       {#if published.url}
+        {#if short}<button type="button" class="mp-button" data-part="short-link-open" onclick={(event) => short?.openIssue(author, published.source, { editionId: published.editionId, number: opened?.alone ? null : published.number, title: published.title }, event.currentTarget)}>{@html iconMarkup('link')}Short link</button>{/if}
         <button type="button" class="mp-button mp-button-primary" data-link={published.url} onclick={() => copyLink(published)}>{@html iconMarkup('copy')}Copy link</button>
+      {:else}
+        <button type="button" class="mp-button mp-button-primary" onclick={() => download(published)}>{@html iconMarkup('download')}Download file</button>
       {/if}
     </div>{/if}
-    <p class="mp-dialog-actions"><button type="button" class="mp-button mp-button-text" onclick={() => dialog?.close('done')}>Done</button></p>
+    <p class="mp-dialog-actions">{#if published.url && !published.waits}<button type="button" class="mp-button mp-button-text" onclick={() => download(published)}>Download file</button>{/if}<button type="button" class="mp-button mp-button-text" onclick={() => dialog?.close('done')}>Done</button></p>
   {:else}
     <h2 class="mp-dialog-title" id="mp-publish-title">Publish</h2>
     <div class="mp-dialog-body">

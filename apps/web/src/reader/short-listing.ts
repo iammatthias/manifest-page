@@ -14,6 +14,8 @@ export interface Entry {
 /** State across pages (34.13): one entry per edition; two entries that claim one sequence with different hashes both go, wherever they were. */
 export class Listing {
   readonly entries = new Map<string, Entry>();
+  /** How many items the Worker sent, whether or not they checked out. */
+  served = 0;
   private readonly bySequence = new Map<number, string>();
   private readonly conflicted = new Set<number>();
 

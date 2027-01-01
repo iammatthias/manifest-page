@@ -202,6 +202,7 @@ async function reads(tab: Tab, url: string): Promise<{ issue: string; list: stri
     line: state ? '' : await textOf(tab, '.mr-site-title'),
   };
 }
+const NONE_LISTED = 'No issues are listed here.';
 const FAILED = 'This short link does not open. Check that you copied all of it.';
 
 type Device = { tab: Tab; authenticatorId: string; added?: string };
@@ -321,6 +322,8 @@ try {
   const list = await shortUrlIn(admin.tab, SETTINGS);
   await shots(admin.tab, 'list-setting', undefined, SWITCH);
   await closeSettings(admin.tab);
+  check((await reads(reader, list)).line === NONE_LISTED, 'a list with no issue yet says so, and not that its link is broken');
+  await shots(reader, 'list-empty', [390, 1280]);
   await openSettings(admin.tab);
   await admin.tab.until(`${q(SWITCH)}.checked`, 'the list to read as on again');
   check((await shortUrlIn(admin.tab, SETTINGS)) === list, 'opened again, the list is on with the same link');
@@ -338,6 +341,7 @@ try {
   const both = await reads(reader, list);
   check(JSON.stringify(both.list) === JSON.stringify(['No. 2 · Second walk', 'No. 1 · First walk']), `the list shows both issues: ${both.list.join(' | ')}`);
   await shots(reader, 'list-page', [390, 1280]);
+  check((await reads(reader, list.replace(/#k=.*/, `#k=${'A'.repeat(22)}`))).line === FAILED, 'with a wrong key, a list that has issues does not open');
 
   // ---- c ----
   await step('c. unlist one, remove one short link', admin.tab, reader);
@@ -491,9 +495,21 @@ try {
   await S.pressPublish(admin.tab);
   await S.choosePublication(admin.tab, 'No publication');
   await S.publish(admin.tab);
+  const fromPublish = `${S.PUBLISH} [data-part="short-link-open"]`;
+  await admin.tab.until(q(fromPublish), '"Short link" on the published issue', 20_000);
+  await shots(admin.tab, 'published');
+  await pointerClick(admin.tab, q(fromPublish));
+  await admin.tab.until(q(`${DIALOG} [data-part="short-make"]`), 'the short link dialog over Publish', 20_000);
+  await still(admin.tab);
+  await press(admin.tab, `${DIALOG} [data-part="short-make"]`, q(`${DIALOG} [data-part="short-remove"]`), 'a short link straight after publishing');
+  const postcard = await shortUrlIn(admin.tab, DIALOG);
+  await shots(admin.tab, 'published-short-link');
+  await closeShort(admin.tab);
+  check(await admin.tab.evaluate<boolean>(`${q(S.PUBLISH)}.open && document.activeElement === ${q(fromPublish)}`), 'closing it goes back to the published issue, at the button that opened it');
   await S.closePublish(admin.tab);
   await home(admin.tab);
-  const postcard = await make(admin.tab, 'A Postcard');
+  await openShort(admin.tab, 'A Postcard');
+  check((await shortUrlIn(admin.tab, DIALOG)) === postcard, 'home shows the short link made on the published screen');
   check((await textOf(admin.tab, `${DIALOG} [data-part="short-issue"]`)) === 'A Postcard', 'its sheet names it by title, with no number');
   check(!(await admin.tab.evaluate<boolean>(`!!${q(`${DIALOG} :is([data-part="short-add"], [data-part="short-unlist"], [data-part="short-remake"])`)}`)), 'its sheet offers nothing about a list');
   await closeShort(admin.tab);

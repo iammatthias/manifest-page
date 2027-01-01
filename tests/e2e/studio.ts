@@ -224,7 +224,7 @@ export async function writeDraft(tab: Tab, { title, body }: { title: string; bod
 }
 
 const START = 'dialog[aria-labelledby="mp-start-title"]';
-const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
+export const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
 export const publishStatus = (tab: Tab) => textOf(tab, '[data-part="publish-status"]');
 export const startOpen = (tab: Tab) => tab.evaluate<boolean>(`!!${q(START)}?.open`);
 export const publishOpen = (tab: Tab) => tab.evaluate<boolean>(`!!${q(PUBLISH)}?.open`);

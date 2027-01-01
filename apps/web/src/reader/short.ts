@@ -22,6 +22,8 @@ const site = { origin: root.dataset['studioOrigin']!, rpId: root.dataset['rpId']
 const profile: VerifierProfile = site;
 const PAGE_TITLE = document.title;
 const FAILED = 'This short link does not open. Check that you copied all of it.';
+/** The Worker sent no issue, or each one sent has expired. Issues that did not check out are a failure instead: the key may be wrong. */
+const NONE_LISTED = 'No issues are listed here.';
 /** The row may be there: the request did not get an answer (offline, a rate limit, a server error). */
 const NOT_LOADED = 'This short link did not load. Wait a minute and try again.';
 /** Verifications of listed issues at once (34.5): each holds one issue of at most 1.1 MB. */
@@ -176,7 +178,7 @@ async function pooled<T, R>(items: readonly T[], limit: number, work: (item: T) 
 
 function renderList(listing: Listing, progress: 'loading' | 'done' | 'cut') {
   const entries = listing.live();
-  if (entries.length === 0 && progress !== 'loading') return void (progress === 'cut' ? siteView(NOT_LOADED) : failed());
+  if (entries.length === 0 && progress !== 'loading') return void (progress === 'cut' ? siteView(NOT_LOADED) : listing.served > 0 && listing.entries.size === 0 ? failed() : siteView(NONE_LISTED));
   const title = entries[0]?.publicationTitle ?? 'Checking';
   const rows = entries.map((entry) => h('li', {}, h('a', { class: 'mp-list-row', href: entry.href }, h('span', { class: 'mp-list-title mp-list-title-whole' }, `No. ${entry.sequence} · ${entry.title || 'Untitled'}`))));
   const heading = siteView(title, ...(rows.length ? [h('ul', { class: 'mp-list' }, ...rows.reverse())] : []), ...(progress === 'done' ? [] : [h('p', { role: 'status' }, progress === 'loading' ? 'Checking' : 'The rest of this list did not load.')]));
@@ -200,6 +202,7 @@ async function showList(slug: string, listKey: Uint8Array, signal: AbortSignal, 
     if (mine !== run) return;
     // The list was turned off while it was read.
     if (!page) return void failed();
+    listing.served += page.items.length;
     const checked = await pooled(page.items, AT_ONCE, (item) => checkItem(item, listKey, signal).catch(() => null));
     if (mine !== run) return;
     for (const entry of checked) if (entry) listing.add(entry);

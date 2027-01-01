@@ -70,6 +70,7 @@
   <label class="mp-switch">List of issues <input type="checkbox" checked={list?.state.on ?? false} disabled={!list || busy} onclick={change} data-part="short-list-switch" /></label>
   {#if list?.state.on && list.state.slug}
     <ShortUrl url={shortUrl(page.readerOrigin, list.state.slug, list.secrets.listKey)} label="Short link to the list" />
+    <p class="mp-hint">Lists only the issues you add. Choose Short link in an issue's menu to add it.</p>
   {/if}
   {#if why}<p class="mp-hint">{why}</p>{:else if !list && !problem}<p class="mp-hint" role="status">Checking…</p>{/if}
   {#if problem}<p class="mp-notice" data-tone="error" role="alert">{@html iconMarkup('warning')}<span>{problem}</span></p>{/if}
