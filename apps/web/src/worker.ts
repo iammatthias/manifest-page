@@ -1,6 +1,8 @@
 import { handle } from '@astrojs/cloudflare/handler';
 import { ASSET_PREFIX, SURFACE_ASSETS_PATH } from './sw/policy';
-import { hostProfile, httpsUpgrade, indexable, publicUrl, surfaceForUrl, type HostProfile, type Surface } from './surfaces';
+import { collectShort, handleShortApi } from './short/server';
+import { classifyShort, isShortPage, type ShortRoute } from './short/routes';
+import { hostProfile, httpsUpgrade, indexable, originFor, publicUrl, rpIdFor, surfaceForUrl, type HostProfile, type Surface } from './surfaces';
 import { USAGE_PATH } from './usage/shape';
 
 const policy = (connect: string) =>
@@ -26,7 +28,8 @@ const CONTENT_SECURITY_POLICY = policy("'self'");
  * from a verified blob: URL; img-src is unchanged. Every other reader page keeps connect-src 'self'.
  */
 const EXTERNAL_IMAGES_POLICY = policy("'self' https:");
-const fetchesExternalImages = (surface: Surface | undefined, pathname: string) => surface === 'studio' || (surface === 'reader' && (pathname === '/read' || pathname === '/read/'));
+const fetchesExternalImages = (surface: Surface | undefined, pathname: string) =>
+  surface === 'studio' || (surface === 'reader' && (pathname === '/read' || pathname === '/read/' || isShortPage('reader', pathname)));
 
 const PASSKEYS_ALLOWED = 'publickey-credentials-get=(self), publickey-credentials-create=(self)';
 const PASSKEYS_DENIED = 'publickey-credentials-get=(), publickey-credentials-create=()';
@@ -99,6 +102,22 @@ async function readerServes(pathname: string, request: Request, env: Env): Promi
   return !(await studioOnlyAssets(request, env)).has(pathname);
 }
 
+const noStore = { 'Cache-Control': 'no-store' };
+
+/** A short-link route the classifier answers before the page routes: its API, or its own 404, 400 and 405. */
+async function shortAnswer(route: Exclude<ShortRoute, { kind: 'page' | 'admin' }>, request: Request, env: Env, url: URL, profile: HostProfile): Promise<Response> {
+  switch (route.kind) {
+    case 'not-found':
+      return plain('Not found\n', { status: 404, headers: noStore });
+    case 'method':
+      return plain('Method not allowed\n', { status: 405, headers: { ...noStore, Allow: route.allow.join(', ') } });
+    case 'bad-request':
+      return new Response(JSON.stringify({ error: 'bad-request' }), { status: 400, headers: { ...noStore, 'Content-Type': 'application/json; charset=utf-8' } });
+    case 'api':
+      return handleShortApi(request, route, { env, environment: profile.environment, studioOrigin: originFor('studio', url, profile), rpId: rpIdFor(url, profile), now: Date.now() });
+  }
+}
+
 /** Paths the Astro dev server serves for itself: Vite's client, source modules and hot reload. */
 const isDevServerPath = (pathname: string) =>
   /^\/(@|node_modules\/|src\/|__)/.test(pathname) || pathname.startsWith('/Users/') || pathname.includes('/node_modules/');
@@ -112,11 +131,14 @@ export default {
     const surface = surfaceForUrl(url, profile);
     const secure = httpsUpgrade(url, profile);
     const notFound = () => refusal(url.pathname, 'Not found\n', { status: 404 });
+    const short = surface && !secure ? classifyShort(surface, url, request.method) : null;
     const response = secure
       ? new Response(null, { status: 308, headers: { Location: secure } })
       : !surface
         ? notFound()
-        : !allowedMethods(surface, url.pathname).includes(request.method)
+        : short && short.kind !== 'page' && short.kind !== 'admin'
+          ? await shortAnswer(short, request, env, url, profile)
+          : !short && !allowedMethods(surface, url.pathname).includes(request.method)
           ? methodNotAllowed(url.pathname, allowedMethods(surface, url.pathname))
           : url.pathname === SURFACE_ASSETS_PATH || (surface === 'reader' && (url.pathname === USAGE_PATH || !(await readerServes(url.pathname, request, env))))
             ? notFound()
@@ -124,5 +146,9 @@ export default {
               ? await serviceWorkerScript(request, env)
               : await handle(request, env, context);
     return withSecurityHeaders(response as unknown as Response, surface, url.pathname, profile);
+  },
+  /** The daily Cron Trigger: short-link rows past their expiry and expired nonces (DESIGN 34.7, 34.13). */
+  async scheduled(_controller, env) {
+    if (env.SHORT) await collectShort(env.SHORT, Date.now());
   },
 } satisfies ExportedHandler<Env>;

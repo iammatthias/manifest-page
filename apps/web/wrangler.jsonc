@@ -1,11 +1,15 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // One Worker per environment, each serving both surfaces with bundled Static Assets. There is no
-  // KV, R2, Images or session binding in any environment; the build fails if one appears. The one
-  // database is USAGE, counters for usage counts and nothing else, with USAGE_LIMIT, Cloudflare's
-  // per-address limiter for that endpoint (factory/amendments.md 2026-11-23, DESIGN.md section 30).
-  // The one secret is USAGE_HASH_KEY, which keys the hashes that table's rows are found by. It is
-  // set with `wrangler secret put`, never written here (factory/reference/deploy.md section 4.1).
+  // KV, R2, Images or session binding in any environment; the build fails if one appears. There are
+  // two databases. USAGE holds counters for usage counts and nothing else, with USAGE_LIMIT,
+  // Cloudflare's per-address limiter for that endpoint (factory/amendments.md 2026-11-23, DESIGN.md
+  // section 30). SHORT holds short links as ciphertext the Worker cannot read, with SHORT_LIMIT_WRITE
+  // and SHORT_LIMIT_READ, and one daily Cron Trigger collects its expired rows (amendment of
+  // 2026-12-31, DESIGN.md 34.13). The secrets are USAGE_HASH_KEY, which keys the usage hashes, and
+  // SHORT_NONCE_KEY, which keys short-link nonces. Both are set with `wrangler secret put`, never
+  // written here (factory/reference/deploy.md section 4.1). SHORT_LINK_ADMINS is the admins'
+  // publisher IDs and public keys, read from their own links: public values, as JSON text.
   // Bindings are not inherited, so each environment names its own database and limiter namespace.
   // No database id: wrangler finds or creates the database by name (factory/reference/deploy.md).
   // `bun run build` builds this top-level local profile; `build:staging` and `build:production`
@@ -25,11 +29,17 @@
     "READER_HOST": "manifest.localhost",
     "STUDIO_HOST": "studio.manifest.localhost",
     "PREVIEW_READER_ORIGIN": "",
-    "PREVIEW_STUDIO_ORIGIN": ""
+    "PREVIEW_STUDIO_ORIGIN": "",
+    "SHORT_LINK_ADMINS": ""
   },
-  "d1_databases": [{ "binding": "USAGE", "database_name": "manifest-usage-local" }],
-  "ratelimits": [{ "name": "USAGE_LIMIT", "namespace_id": "4201", "simple": { "limit": 10, "period": 60 } }],
-  "secrets": { "required": ["USAGE_HASH_KEY"] },
+  "d1_databases": [{ "binding": "USAGE", "database_name": "manifest-usage-local" }, { "binding": "SHORT", "database_name": "manifest-short-local" }],
+  "ratelimits": [
+    { "name": "USAGE_LIMIT", "namespace_id": "4201", "simple": { "limit": 10, "period": 60 } },
+    { "name": "SHORT_LIMIT_WRITE", "namespace_id": "4211", "simple": { "limit": 20, "period": 60 } },
+    { "name": "SHORT_LIMIT_READ", "namespace_id": "4221", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "secrets": { "required": ["USAGE_HASH_KEY", "SHORT_NONCE_KEY"] },
+  "triggers": { "crons": ["17 4 * * *"] },
   "dev": { "port": 8787 },
   "env": {
     // A test deployment on its own hostnames. Studio pages there say they are a test build, and
@@ -42,15 +52,21 @@
         { "pattern": "staging.manifest.page", "custom_domain": true },
         { "pattern": "studio.staging.manifest.page", "custom_domain": true }
       ],
-      "d1_databases": [{ "binding": "USAGE", "database_name": "manifest-usage-staging" }],
-      "ratelimits": [{ "name": "USAGE_LIMIT", "namespace_id": "4202", "simple": { "limit": 10, "period": 60 } }],
-      "secrets": { "required": ["USAGE_HASH_KEY"] },
+      "d1_databases": [{ "binding": "USAGE", "database_name": "manifest-usage-staging" }, { "binding": "SHORT", "database_name": "manifest-short-staging" }],
+      "ratelimits": [
+        { "name": "USAGE_LIMIT", "namespace_id": "4202", "simple": { "limit": 10, "period": 60 } },
+        { "name": "SHORT_LIMIT_WRITE", "namespace_id": "4212", "simple": { "limit": 20, "period": 60 } },
+        { "name": "SHORT_LIMIT_READ", "namespace_id": "4222", "simple": { "limit": 60, "period": 60 } }
+      ],
+      "secrets": { "required": ["USAGE_HASH_KEY", "SHORT_NONCE_KEY"] },
+      "triggers": { "crons": ["17 4 * * *"] },
       "vars": {
         "MANIFEST_ENV": "staging",
         "READER_HOST": "staging.manifest.page",
         "STUDIO_HOST": "studio.staging.manifest.page",
         "PREVIEW_READER_ORIGIN": "",
-        "PREVIEW_STUDIO_ORIGIN": ""
+        "PREVIEW_STUDIO_ORIGIN": "",
+        "SHORT_LINK_ADMINS": "[{\"publisher\":\"OlUNsKOu70c8KT0PkQM5yPqGMWGriROx8-p78ouV5U0\",\"keys\":[{\"keyId\":\"gM-4xZaGGlK0CE3Pm3e-1dWvxebfhwgmOyPbQSEuu88\",\"x\":\"W8rihoa8xGi5vQrEl7ziBosCLFT0HFtyPzwf9xOxw-I\",\"y\":\"Z4SDRZPEPmrye-cvNQtYLHkPkNyE2siYv3xP71IERSU\"}]}]"
       }
     },
     // The production profile accepts only manifest.page and studio.manifest.page (surfaces.ts
@@ -63,15 +79,21 @@
         { "pattern": "manifest.page", "custom_domain": true },
         { "pattern": "studio.manifest.page", "custom_domain": true }
       ],
-      "d1_databases": [{ "binding": "USAGE", "database_name": "manifest-usage" }],
-      "ratelimits": [{ "name": "USAGE_LIMIT", "namespace_id": "4203", "simple": { "limit": 10, "period": 60 } }],
-      "secrets": { "required": ["USAGE_HASH_KEY"] },
+      "d1_databases": [{ "binding": "USAGE", "database_name": "manifest-usage" }, { "binding": "SHORT", "database_name": "manifest-short" }],
+      "ratelimits": [
+        { "name": "USAGE_LIMIT", "namespace_id": "4203", "simple": { "limit": 10, "period": 60 } },
+        { "name": "SHORT_LIMIT_WRITE", "namespace_id": "4213", "simple": { "limit": 20, "period": 60 } },
+        { "name": "SHORT_LIMIT_READ", "namespace_id": "4223", "simple": { "limit": 60, "period": 60 } }
+      ],
+      "secrets": { "required": ["USAGE_HASH_KEY", "SHORT_NONCE_KEY"] },
+      "triggers": { "crons": ["17 4 * * *"] },
       "vars": {
         "MANIFEST_ENV": "production",
         "READER_HOST": "manifest.page",
         "STUDIO_HOST": "studio.manifest.page",
         "PREVIEW_READER_ORIGIN": "",
-        "PREVIEW_STUDIO_ORIGIN": ""
+        "PREVIEW_STUDIO_ORIGIN": "",
+        "SHORT_LINK_ADMINS": "[{\"publisher\":\"Xykut_VM3C6dUw1bH2xCo_eu8tcF9kHk4k-K30DwPn0\",\"keys\":[{\"keyId\":\"nJX0ZDJpm-JmvvEBmJ3UFYfgWuxx6jS5D0KkOBaxCXI\",\"x\":\"Qdpq0d3dhz4CbkPTLetp_uMjj_yOkwmFbg7aiCrBuxU\",\"y\":\"vYLmHFSv5EeVLrUxBacqk8uLKlVIC42hx4nedITibRE\"}]}]"
       }
     }
   }

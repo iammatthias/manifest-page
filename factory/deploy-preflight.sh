@@ -11,8 +11,8 @@
 set -u
 ENVIRONMENT=${1:?staging or production}
 case "$ENVIRONMENT" in
-  staging) WORKER=manifest-page-staging; HOSTS="staging.manifest.page studio.staging.manifest.page"; USAGE_DATABASE=manifest-usage-staging ;;
-  production) WORKER=manifest-page; HOSTS="manifest.page studio.manifest.page"; USAGE_DATABASE=manifest-usage ;;
+  staging) WORKER=manifest-page-staging; HOSTS="staging.manifest.page studio.staging.manifest.page"; DATABASES=manifest-usage-staging,manifest-short-staging ;;
+  production) WORKER=manifest-page; HOSTS="manifest.page studio.manifest.page"; DATABASES=manifest-usage,manifest-short ;;
   *) echo "unknown environment $ENVIRONMENT"; exit 2 ;;
 esac
 cd "$(dirname "$0")/.."
@@ -46,9 +46,11 @@ check "$(field $RECORD v.environment)" "$ENVIRONMENT" "the build carries the $EN
 check "$(field $RECORD 'v.routes.map((r) => r.pattern + (r.custom_domain ? "" : " (not a custom domain)")).join(" ")')" "$HOSTS" "the two custom domains"
 check "$(field $RECORD v.workersDev)" false "no workers.dev address"
 check "$(field $CONFIG v.preview_urls)" false "no preview addresses"
-check "$(field $RECORD v.storageBindings)" '["USAGE","USAGE_LIMIT"]' "no binding but the usage database and its limiter"
-check "$(field $CONFIG 'v.d1_databases.map((d) => d.database_name).join()')" "$USAGE_DATABASE" "the usage database is $USAGE_DATABASE"
-check "$(field $CONFIG 'v.secrets?.required ?? []')" '["USAGE_HASH_KEY"]' "the one secret the Worker needs is USAGE_HASH_KEY, and the configuration holds no value for it"
+check "$(field $RECORD v.storageBindings)" '["USAGE","SHORT","USAGE_LIMIT","SHORT_LIMIT_WRITE","SHORT_LIMIT_READ"]' "no binding but the usage and short-link databases and their limiters"
+check "$(field $CONFIG 'v.d1_databases.map((d) => d.database_name).join()')" "$DATABASES" "the databases are $DATABASES"
+check "$(field $CONFIG 'v.secrets?.required ?? []')" '["USAGE_HASH_KEY","SHORT_NONCE_KEY"]' "the secrets the Worker needs are USAGE_HASH_KEY and SHORT_NONCE_KEY, and the configuration holds no value for them"
+check "$(field $CONFIG 'v.triggers?.crons ?? []')" '["17 4 * * *"]' "one daily Cron Trigger"
+check "$(field $CONFIG 'JSON.parse(v.vars.SHORT_LINK_ADMINS).length')" 1 "SHORT_LINK_ADMINS names one admin"
 check "$(field $CONFIG '[v.observability?.enabled, v.observability?.logs?.enabled, v.observability?.traces?.enabled]')" "[false,false,false]" "no request log or trace leaves the Worker"
 check "$(field $CONFIG v.assets.run_worker_first)" true "the Worker runs before every static file"
 check "$(field $CONFIG 'v.vars.PREVIEW_READER_ORIGIN + v.vars.PREVIEW_STUDIO_ORIGIN')" "" "no preview origin in the variables"

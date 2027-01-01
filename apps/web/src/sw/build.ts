@@ -1,10 +1,10 @@
 // Build step for the service worker and the deployment record. After Astro writes the client and
 // server output, it lists the versioned files, derives the build id, bundles `sw.ts` with both, and
 // records the generated Worker configuration. It fails the build when that configuration carries any
-// key outside an allowlist, any resource binding but the two usage counts use, a static files binding
+// key outside an allowlist, any resource binding but those of usage counts and short links, a static files binding
 // other than ASSETS behind the Worker, a plaintext variable outside the five the Worker reads, a
 // limiter with other numbers, request logs or traces that are not off, or a workers.dev or preview
-// address (MP-ARC-006, MP-OPS-001, factory/amendments.md 2026-11-23).
+// address (MP-ARC-006, MP-OPS-001, factory/amendments.md 2026-11-23 and 2026-12-31).
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
@@ -47,7 +47,6 @@ export const SETTING_KEYS = [
 
 /** Keys wrangler writes for every Worker that would name a binding, a resource or a trigger. Each must be empty. */
 export const EMPTY_KEYS = [
-  'triggers',
   'durable_objects',
   'workflows',
   'migrations',
@@ -82,34 +81,54 @@ export const EMPTY_KEYS = [
 
 /**
  * The only resources this project binds: the usage counters and their rate limiter (amendment of
- * 2026-11-23, DESIGN.md section 30). Each key may be empty or hold exactly one entry with this name
- * and no member outside `members`, so a second database, another name or a remote binding is refused.
+ * 2026-11-23, DESIGN.md section 30), and the short-link database with its two limiters (amendment of
+ * 2026-12-31, DESIGN.md 34.13). Each key may hold these names, each at most once, with no member
+ * outside `members`, so a third database, another name or a remote binding is refused. A limiter's
+ * value is its exact numbers: any other pair is refused.
  */
-export const ONE_BINDING: Record<string, { nameKey: string; name: string; members: readonly string[] }> = {
-  d1_databases: { nameKey: 'binding', name: 'USAGE', members: ['binding', 'database_name', 'database_id', 'migrations_dir'] },
-  ratelimits: { nameKey: 'name', name: 'USAGE_LIMIT', members: ['name', 'namespace_id', 'simple'] },
+export const ALLOWED_BINDINGS: Record<string, { nameKey: string; members: readonly string[]; names: Record<string, { limit: number; period: number } | null> }> = {
+  d1_databases: { nameKey: 'binding', members: ['binding', 'database_name', 'database_id', 'migrations_dir'], names: { USAGE: null, SHORT: null } },
+  ratelimits: {
+    nameKey: 'name',
+    members: ['name', 'namespace_id', 'simple'],
+    names: { USAGE_LIMIT: { limit: 10, period: 60 }, SHORT_LIMIT_WRITE: { limit: 20, period: 60 }, SHORT_LIMIT_READ: { limit: 60, period: 60 } },
+  },
 };
 
-/** The limiter's numbers (DESIGN.md 30.2): 10 requests per 60 seconds for one address. Any other pair is refused. */
-export const USAGE_RATE = { limit: 10, period: 60 } as const;
+/** The usage limiter's numbers (DESIGN.md 30.2): 10 requests per 60 seconds for one address. */
+export const USAGE_RATE = ALLOWED_BINDINGS['ratelimits']!.names['USAGE_LIMIT']!;
 
-const isUsageRate = (simple: unknown): boolean =>
-  typeof simple === 'object' && simple !== null && Object.keys(simple).length === 2 && (simple as Record<string, unknown>)['limit'] === USAGE_RATE.limit && (simple as Record<string, unknown>)['period'] === USAGE_RATE.period;
+const isRate = (simple: unknown, rate: { limit: number; period: number }): boolean =>
+  typeof simple === 'object' && simple !== null && Object.keys(simple).length === 2 && (simple as Record<string, unknown>)['limit'] === rate.limit && (simple as Record<string, unknown>)['period'] === rate.period;
 
-function isTheOneBinding(key: string, value: unknown): boolean {
-  const { nameKey, name, members } = ONE_BINDING[key]!;
-  if (!Array.isArray(value) || value.length > 1) return false;
-  return value.every(
-    (entry) => typeof entry === 'object' && entry !== null && entry[nameKey] === name && Object.keys(entry).every((member) => members.includes(member)) && (key !== 'ratelimits' || isUsageRate(entry.simple)),
-  );
+function areAllowedBindings(key: string, value: unknown): boolean {
+  const { nameKey, members, names } = ALLOWED_BINDINGS[key]!;
+  if (!Array.isArray(value)) return false;
+  const seen = new Set<string>();
+  return value.every((entry) => {
+    if (typeof entry !== 'object' || entry === null) return false;
+    const name = entry[nameKey];
+    if (typeof name !== 'string' || !(name in names) || seen.has(name)) return false;
+    seen.add(name);
+    const rate = names[name] ?? null;
+    return Object.keys(entry).every((member) => members.includes(member)) && (rate === null || isRate(entry.simple, rate));
+  });
 }
 
+/** One daily Cron Trigger for short-link collection (DESIGN 34.7), or none. */
+const isTheOneTrigger = (value: unknown): boolean => {
+  if (isEmpty(value)) return true;
+  if (typeof value !== 'object' || value === null || Object.keys(value).some((member) => member !== 'crons')) return false;
+  const crons = (value as { crons?: unknown }).crons;
+  return Array.isArray(crons) && crons.length === 1 && typeof crons[0] === 'string';
+};
+
 /**
- * The plaintext variables the Worker reads (surfaces.ts `hostProfile`): the environment, the two
- * host names and the two preview origins. A variable is a binding, and its value is readable by
+ * The plaintext variables the Worker reads: the environment, the two host names and the two preview
+ * origins (surfaces.ts `hostProfile`), and the short-link admins' public keys as JSON text (DESIGN 34.2). A variable is a binding, and its value is readable by
  * anyone with the account, so any other name is refused, and each value is a string.
  */
-export const VARIABLES = ['MANIFEST_ENV', 'READER_HOST', 'STUDIO_HOST', 'PREVIEW_READER_ORIGIN', 'PREVIEW_STUDIO_ORIGIN'] as const;
+export const VARIABLES = ['MANIFEST_ENV', 'READER_HOST', 'STUDIO_HOST', 'PREVIEW_READER_ORIGIN', 'PREVIEW_STUDIO_ORIGIN', 'SHORT_LINK_ADMINS'] as const;
 
 const areTheVariables = (value: unknown): boolean =>
   value === undefined || (typeof value === 'object' && value !== null && !Array.isArray(value) && Object.entries(value).every(([name, text]) => (VARIABLES as readonly string[]).includes(name) && typeof text === 'string'));
@@ -131,15 +150,16 @@ const areTheAssets = (value: unknown): boolean => {
 };
 
 /**
- * The only secret this project names: the key of the hashes in the usage tables (DESIGN.md section
- * 30). `secrets` may be absent, or require exactly this name; its value is never in a configuration.
+ * The only secrets this project names: the key of the hashes in the usage tables (DESIGN.md section
+ * 30) and the key of short-link nonces (DESIGN 34.4). `secrets` may be absent, or require these
+ * names, each at most once; a value is never in a configuration.
  */
-export const ONE_SECRET = 'USAGE_HASH_KEY';
+export const SECRETS = ['USAGE_HASH_KEY', 'SHORT_NONCE_KEY'] as const;
 
-function isTheOneSecret(value: unknown): boolean {
+function areTheSecrets(value: unknown): boolean {
   if (typeof value !== 'object' || value === null || Object.keys(value).some((member) => member !== 'required')) return false;
   const required = (value as { required?: unknown }).required;
-  return required === undefined || (Array.isArray(required) && required.every((name) => name === ONE_SECRET) && required.length <= 1);
+  return required === undefined || (Array.isArray(required) && required.every((name) => (SECRETS as readonly string[]).includes(name)) && new Set(required).size === required.length);
 }
 
 /** Whether a value holds nothing: no entry in any list it contains. */
@@ -152,8 +172,8 @@ const isEmpty = (value: unknown): boolean => {
 
 /**
  * What the guard refuses in a generated configuration (MP-ARC-006, MP-OPS-001): a key outside both
- * lists, a binding key that is not empty (or, for the two usage bindings, not exactly that binding
- * with the limiter's numbers), a secret by any name but the usage one, a variable outside VARIABLES,
+ * lists, a binding key that is not empty (or, for the database and limiter keys, anything but the
+ * allowed names with their limiter numbers), a trigger other than one cron, a secret by another name, a variable outside VARIABLES,
  * static files not bound as ASSETS behind the Worker, observability that is not switched off in
  * every part, and a `workers_dev` or `preview_urls` that is not false (a workers.dev address or a
  * preview URL would serve the app on a host the passkey is not bound to). The last three are
@@ -164,10 +184,12 @@ export function configRefusals(config: Record<string, unknown>): string[] {
   const empty = new Set<string>(EMPTY_KEYS);
   const refused: string[] = [];
   for (const [key, value] of Object.entries(config)) {
-    if (key in ONE_BINDING) {
-      if (!isTheOneBinding(key, value)) refused.push(key);
+    if (key in ALLOWED_BINDINGS) {
+      if (!areAllowedBindings(key, value)) refused.push(key);
+    } else if (key === 'triggers') {
+      if (!isTheOneTrigger(value)) refused.push(key);
     } else if (key === 'secrets') {
-      if (!isTheOneSecret(value)) refused.push(key);
+      if (!areTheSecrets(value)) refused.push(key);
     } else if (key === 'vars') {
       if (!areTheVariables(value)) refused.push(key);
     } else if (empty.has(key)) {
@@ -188,7 +210,7 @@ export interface DeploymentRecord {
   routes: unknown[];
   workersDev: boolean | null;
   assets: { binding: string; runWorkerFirst: unknown };
-  /** The resource bindings in the configuration, by name: at most `USAGE` and `USAGE_LIMIT`. */
+  /** The resource bindings in the configuration, by name: at most the usage and short-link ones. */
   storageBindings: string[];
   refused: string[];
 }
@@ -203,7 +225,7 @@ export function deploymentRecord(config: Record<string, unknown>, buildId: strin
     routes: (config['routes'] ?? []) as unknown[],
     workersDev: typeof config['workers_dev'] === 'boolean' ? config['workers_dev'] : null,
     assets: { binding: String(assets['binding']), runWorkerFirst: assets['run_worker_first'] },
-    storageBindings: Object.entries(ONE_BINDING).flatMap(([key, { nameKey }]) => (Array.isArray(config[key]) ? (config[key] as Record<string, unknown>[]).map((entry) => String(entry?.[nameKey])) : [])),
+    storageBindings: Object.entries(ALLOWED_BINDINGS).flatMap(([key, { nameKey }]) => (Array.isArray(config[key]) ? (config[key] as Record<string, unknown>[]).map((entry) => String(entry?.[nameKey])) : [])),
     refused: configRefusals(config),
   };
 }

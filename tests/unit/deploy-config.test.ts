@@ -13,6 +13,7 @@ const REPO = join(import.meta.dir, '../..');
 const ENVIRONMENTS = ['local', 'staging', 'production'] as const;
 type Environment = (typeof ENVIRONMENTS)[number];
 const USAGE_DATABASES: Record<Environment, string> = { local: 'manifest-usage-local', staging: 'manifest-usage-staging', production: 'manifest-usage' };
+const SHORT_DATABASES: Record<Environment, string> = { local: 'manifest-short-local', staging: 'manifest-short-staging', production: 'manifest-short' };
 
 /** What a build writes or caches, and the folders too large to copy: the copy links the app's node_modules and makes its own output. */
 const NOT_COPIED = new Set(['dist', '.wrangler', '.astro', 'node_modules', 'screenshots']);
@@ -85,17 +86,25 @@ describe('generated Worker configuration', () => {
     expect(config['vars']['MANIFEST_ENV']).toBe('local');
   });
 
-  test.each(ENVIRONMENTS)('%s has static assets in front of the Worker and no binding but the usage database and its limiter', (environment) => {
+  test.each(ENVIRONMENTS)('%s has static assets in front of the Worker and no binding but the usage and short-link databases, their limiters and one cron', (environment) => {
     const { config, record, hasServiceWorker } = generated[environment];
     expect(config['assets']).toMatchObject({ binding: 'ASSETS', run_worker_first: true });
     expect(configRefusals(config)).toEqual([]);
     expect(record.refused).toEqual([]);
     expect(config['images']).toBeUndefined();
     expect(config['kv_namespaces'] ?? []).toEqual([]);
-    expect(config['d1_databases'].map((database: { binding: string; database_name: string }) => [database.binding, database.database_name])).toEqual([['USAGE', USAGE_DATABASES[environment]]]);
-    expect(config['ratelimits'].map((limiter: { name: string; simple: unknown }) => [limiter.name, limiter.simple])).toEqual([['USAGE_LIMIT', { limit: 10, period: 60 }]]);
-    expect(record.storageBindings).toEqual(['USAGE', 'USAGE_LIMIT']);
-    expect(config['secrets']).toEqual({ required: ['USAGE_HASH_KEY'] });
+    expect(config['d1_databases'].map((database: { binding: string; database_name: string }) => [database.binding, database.database_name])).toEqual([
+      ['USAGE', USAGE_DATABASES[environment]],
+      ['SHORT', SHORT_DATABASES[environment]],
+    ]);
+    expect(config['ratelimits'].map((limiter: { name: string; simple: unknown }) => [limiter.name, limiter.simple])).toEqual([
+      ['USAGE_LIMIT', { limit: 10, period: 60 }],
+      ['SHORT_LIMIT_WRITE', { limit: 20, period: 60 }],
+      ['SHORT_LIMIT_READ', { limit: 60, period: 60 }],
+    ]);
+    expect(record.storageBindings).toEqual(['USAGE', 'SHORT', 'USAGE_LIMIT', 'SHORT_LIMIT_WRITE', 'SHORT_LIMIT_READ']);
+    expect(config['secrets']).toEqual({ required: ['USAGE_HASH_KEY', 'SHORT_NONCE_KEY'] });
+    expect(config['triggers']).toEqual({ crons: ['17 4 * * *'] });
     expect(config['r2_buckets'] ?? []).toEqual([]);
     expect(hasServiceWorker).toBe(true);
   });
@@ -113,9 +122,19 @@ describe('generated Worker configuration', () => {
     expect(generated.local.probeFiles.length).toBeGreaterThan(0);
   });
 
-  test('each environment has its own usage database and its own limiter counters', () => {
-    expect(new Set(ENVIRONMENTS.map((environment) => generated[environment].config['ratelimits'][0].namespace_id)).size).toBe(ENVIRONMENTS.length);
-    expect(new Set(Object.values(USAGE_DATABASES)).size).toBe(ENVIRONMENTS.length);
+  test('each environment has its own databases and its own limiter counters', () => {
+    const namespaces = ENVIRONMENTS.flatMap((environment) => generated[environment].config['ratelimits'].map((limiter: { namespace_id: string }) => limiter.namespace_id));
+    expect(new Set(namespaces).size).toBe(namespaces.length);
+    expect(new Set([...Object.values(USAGE_DATABASES), ...Object.values(SHORT_DATABASES)]).size).toBe(2 * ENVIRONMENTS.length);
+  });
+
+  test('staging and production name their own admin by publisher and key; local names none', async () => {
+    const { adminsOf } = await import('../../apps/web/src/short/server');
+    expect(generated.local.config['vars']['SHORT_LINK_ADMINS']).toBe('');
+    const staging = await adminsOf(generated.staging.config['vars']['SHORT_LINK_ADMINS']);
+    const production = await adminsOf(generated.production.config['vars']['SHORT_LINK_ADMINS']);
+    expect(staging.ok && staging.entries.map((e) => [e.publisher, e.keys.map((k) => k.keyId)])).toEqual([['OlUNsKOu70c8KT0PkQM5yPqGMWGriROx8-p78ouV5U0', ['gM-4xZaGGlK0CE3Pm3e-1dWvxebfhwgmOyPbQSEuu88']]]);
+    expect(production.ok && production.entries.map((e) => [e.publisher, e.keys.map((k) => k.keyId)])).toEqual([['Xykut_VM3C6dUw1bH2xCo_eu8tcF9kHk4k-K30DwPn0', ['nJX0ZDJpm-JmvvEBmJ3UFYfgWuxx6jS5D0KkOBaxCXI']]]);
   });
 
   /** The closed settings every configuration must carry: no workers.dev or preview address, no log or trace, static files behind the Worker. */
@@ -155,8 +174,22 @@ describe('generated Worker configuration', () => {
     expect(configRefusals({ ...closed, kv_namespaces: [{ binding: 'SESSION' }], images: { binding: 'IMAGES' } })).toEqual(['kv_namespaces', 'images']);
     expect(configRefusals({ ...closed, d1_databases: [{}], r2_buckets: [{}], durable_objects: { bindings: [] } })).toEqual(['d1_databases', 'r2_buckets']);
   });
-  test('the binding check allows the usage secret by name, and no other secret or member', () => {
+  test('the binding check allows the short-link database, its two limiters at their numbers and one cron, and nothing more', () => {
+    const short = { binding: 'SHORT', database_name: 'manifest-short' };
+    const write = { name: 'SHORT_LIMIT_WRITE', namespace_id: '4213', simple: { limit: 20, period: 60 } };
+    const read = { name: 'SHORT_LIMIT_READ', namespace_id: '4223', simple: { limit: 60, period: 60 } };
+    expect(configRefusals({ ...closed, d1_databases: [short], ratelimits: [write, read], triggers: { crons: ['17 4 * * *'] } })).toEqual([]);
+    expect(configRefusals({ ...closed, d1_databases: [short, short] })).toEqual(['d1_databases']);
+    expect(configRefusals({ ...closed, ratelimits: [{ ...write, simple: { limit: 60, period: 60 } }] })).toEqual(['ratelimits']);
+    expect(configRefusals({ ...closed, triggers: { crons: ['17 4 * * *', '0 * * * *'] } })).toEqual(['triggers']);
+    expect(configRefusals({ ...closed, triggers: { crons: [] } })).toEqual([]);
+    expect(configRefusals({ ...closed, vars: { SHORT_LINK_ADMINS: '[]' } })).toEqual([]);
+  });
+
+  test('the binding check allows the usage and short-link secrets by name, and no other secret or member', () => {
     expect(configRefusals({ ...closed, secrets: { required: ['USAGE_HASH_KEY'] } })).toEqual([]);
+    expect(configRefusals({ ...closed, secrets: { required: ['USAGE_HASH_KEY', 'SHORT_NONCE_KEY'] } })).toEqual([]);
+    expect(configRefusals({ ...closed, secrets: { required: ['SHORT_NONCE_KEY', 'SHORT_NONCE_KEY'] } })).toEqual(['secrets']);
     expect(configRefusals({ ...closed, secrets: {} })).toEqual([]);
     expect(configRefusals({ ...closed, secrets: { required: ['USAGE_HASH_KEY', 'API_TOKEN'] } })).toEqual(['secrets']);
     expect(configRefusals({ ...closed, secrets: { required: ['API_TOKEN'] } })).toEqual(['secrets']);

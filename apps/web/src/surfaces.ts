@@ -1,4 +1,5 @@
 import { DOCUMENT_PATHS } from './docs/tree';
+import { isShortPage } from './short/routes';
 import { USAGE_PATH } from './usage/shape';
 
 export type Surface = 'reader' | 'studio';
@@ -100,6 +101,7 @@ const UNLISTED_READER_PATHS = ['/read', '/print', '/brand'];
 export const indexable = (surface: Surface | undefined, profile: HostProfile, pathname: string): boolean =>
   profile.environment === 'production' &&
   surface === 'reader' &&
+  !pathname.startsWith('/s/') &&
   !UNLISTED_READER_PATHS.includes(pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname);
 
 /**
@@ -110,6 +112,7 @@ export const indexable = (surface: Surface | undefined, profile: HostProfile, pa
 export type RouteVerdict = 'serve' | 'missing' | 'rejected';
 
 export function routeFor(surface: Surface, pathname: string, profile: HostProfile): RouteVerdict {
+  if (isShortPage(surface, pathname)) return 'serve';
   const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
   if (surface === 'studio') {
     if (profile.environment !== 'production' && NON_PRODUCTION_STUDIO_ROUTES.includes(path)) return 'serve';

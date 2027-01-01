@@ -1,0 +1,144 @@
+// Shared by the short-link tests: a real local D1 (wrangler's getPlatformProxy, the same workerd
+// SQLite the Worker uses), software P-256 keys that make WebAuthn assertions over a short-link
+// challenge, and a client that sends each op to the real handler through the real classifier. Every
+// signature here is made by a software key: synthetic, never a passkey ceremony.
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { encodeBase64Url, keyIdOf, sha256 } from '../../packages/protocol/src';
+import { rawSignatureToDer } from '../../packages/protocol/test/software-authenticator';
+import { getPlatformProxy } from '../../apps/web/node_modules/wrangler';
+import { digestOf } from '../../apps/web/src/short/crypto';
+import { classifyShort } from '../../apps/web/src/short/routes';
+import { handleShortApi, type ShortContext, type ShortEnv } from '../../apps/web/src/short/server';
+import { challengeJson, type Assertion, type Environment, type Op, type ShortKey } from '../../apps/web/src/short/shape';
+
+export const STUDIO = 'https://studio.manifest.page';
+export const READER = 'https://manifest.page';
+export const RP_ID = 'studio.manifest.page';
+export const ENVIRONMENT: Environment = 'production';
+
+/** A fresh local D1 database in a temporary folder, removed by `dispose`. */
+export async function localD1(): Promise<{ db: D1Database; dispose(): Promise<void> }> {
+  const dir = mkdtempSync(join(tmpdir(), 'manifest-short-d1-'));
+  writeFileSync(join(dir, 'wrangler.json'), JSON.stringify({ name: 'short-test', compatibility_date: '2026-11-01', d1_databases: [{ binding: 'SHORT', database_name: 'short', database_id: 'local' }] }));
+  const proxy = await getPlatformProxy<{ SHORT: D1Database }>({ configPath: join(dir, 'wrangler.json'), persist: { path: join(dir, 'state') } });
+  return {
+    db: proxy.env.SHORT,
+    async dispose() {
+      await proxy.dispose();
+      rmSync(dir, { recursive: true, force: true });
+    },
+  };
+}
+
+export interface Signer {
+  key: ShortKey;
+  /** An assertion over `challengeText` as a browser on `origin` returns it. */
+  assert(challengeText: string, overrides?: { origin?: string; rpId?: string; flags?: number; type?: string }): Promise<Assertion>;
+}
+
+export async function signer(): Promise<Signer> {
+  const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
+  const jwk = await crypto.subtle.exportKey('jwk', pair.publicKey);
+  const keyId = await keyIdOf({ alg: 'ES256', crv: 'P-256', x: jwk.x!, y: jwk.y! });
+  return {
+    key: { keyId, x: jwk.x!, y: jwk.y! },
+    async assert(challengeText, overrides = {}) {
+      const challenge = await sha256(new TextEncoder().encode(challengeText));
+      const clientDataJSON = new TextEncoder().encode(JSON.stringify({ type: overrides.type ?? 'webauthn.get', challenge: encodeBase64Url(challenge), origin: overrides.origin ?? STUDIO, crossOrigin: false }));
+      const authenticatorData = new Uint8Array([...(await sha256(new TextEncoder().encode(overrides.rpId ?? RP_ID))), overrides.flags ?? 0x05, 0, 0, 0, 1]);
+      const raw = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, pair.privateKey, new Uint8Array([...authenticatorData, ...(await sha256(clientDataJSON))])));
+      return { authenticatorData: encodeBase64Url(authenticatorData), clientDataJSON: encodeBase64Url(clientDataJSON), signature: encodeBase64Url(rawSignatureToDer(raw)) };
+    },
+  };
+}
+
+/** A publisher ID: any 32 bytes. The server never derives one. */
+export const anyId = () => encodeBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+
+export const adminsText = (entries: { publisher: string; keys: ShortKey[] }[]) => JSON.stringify(entries);
+
+/** Every request and response body one client saw, for the synthetic-marker scans. */
+export interface Traffic {
+  requests: string[];
+  responses: string[];
+}
+
+export interface Client {
+  env: ShortEnv;
+  traffic: Traffic;
+  /** The clock every request reads, epoch milliseconds. Tests move it. */
+  now: number;
+  call(method: string, host: 'reader' | 'studio', path: string, body?: unknown, headers?: Record<string, string>): Promise<{ status: number; body: any }>;
+  nonce(publisher: string): Promise<string>;
+  /** Signs and sends one op. `bytes` go beside it; `tamper` changes the request after signing. */
+  write(who: { publisher: string; signer: Signer }, op: Op, bytes?: { ciphertext?: Uint8Array; wrappedKey?: Uint8Array }, options?: { nonce?: string; origin?: string; tamper?: (request: Record<string, unknown>) => void; assertion?: Partial<Parameters<Signer['assert']>[1]> }): Promise<{ status: number; body: any }>;
+}
+
+export function client(env: ShortEnv, now = Date.parse('2026-12-31T12:00:00.000Z')): Client {
+  const traffic: Traffic = { requests: [], responses: [] };
+  const self: Client = {
+    env,
+    traffic,
+    now,
+    async call(method, host, path, body, headers = {}) {
+      const origin = host === 'reader' ? READER : STUDIO;
+      const url = new URL(path, origin);
+      const text = body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body);
+      if (text) traffic.requests.push(text);
+      const request = new Request(url, { method, body: text, headers: { 'Content-Type': 'application/json', Origin: STUDIO, ...headers } });
+      const route = classifyShort(host, url, method);
+      if (route?.kind !== 'api') throw new Error(`${method} ${path} on ${host} is not an API route: ${JSON.stringify(route)}`);
+      const context: ShortContext = { env: self.env, environment: ENVIRONMENT, studioOrigin: STUDIO, rpId: RP_ID, now: self.now };
+      const response = await handleShortApi(request, route, context);
+      const answer = await response.text();
+      traffic.responses.push(answer);
+      if (response.headers.get('Cache-Control') !== 'no-store') throw new Error(`${path} answered without no-store`);
+      return { status: response.status, body: answer ? JSON.parse(answer) : null };
+    },
+    async nonce(publisher) {
+      const { status, body } = await self.call('POST', 'studio', '/s/api/nonce', { publisher });
+      if (status !== 200) throw new Error(`the nonce was refused: ${status} ${JSON.stringify(body)}`);
+      return body.nonce;
+    },
+    async write(who, op, bytes = {}, options = {}) {
+      const nonce = options.nonce ?? (await self.nonce(who.publisher));
+      const challenge = challengeJson({ purpose: 'short-write', v: 1, environment: ENVIRONMENT, publisher: who.publisher, keyId: who.signer.key.keyId, nonce, op });
+      const request: Record<string, unknown> = {
+        publisher: who.publisher,
+        keyId: who.signer.key.keyId,
+        nonce,
+        op,
+        ...(bytes.ciphertext ? { ciphertext: encodeBase64Url(bytes.ciphertext) } : {}),
+        ...(bytes.wrappedKey ? { wrappedKey: encodeBase64Url(bytes.wrappedKey) } : {}),
+        assertion: await who.signer.assert(challenge, options.assertion ?? {}),
+      };
+      options.tamper?.(request);
+      return self.call('POST', 'studio', '/s/api/write', request, options.origin ? { Origin: options.origin } : {});
+    },
+  };
+  return self;
+}
+
+/** A limiter that always lets the request through, standing in for Cloudflare's binding. */
+export const openLimiter = { limit: async () => ({ success: true }) } as unknown as RateLimit;
+
+/** A put-issue op over some ciphertext. */
+export async function putOp(slug: string, ciphertext: Uint8Array, more: { expiresAt?: string | null; locator?: string; wrappedKey?: Uint8Array; listGeneration?: number } = {}): Promise<Extract<Op, { kind: 'put-issue' }>> {
+  return {
+    kind: 'put-issue',
+    slug,
+    ciphertext: await digestOf(ciphertext),
+    expiresAt: more.expiresAt ?? null,
+    locator: more.locator ?? null,
+    wrappedKey: more.wrappedKey ? await digestOf(more.wrappedKey) : null,
+    listGeneration: more.locator ? (more.listGeneration ?? 1) : null,
+  };
+}
+
+/** Every row of every short-link table, as text, for the marker scans. */
+export async function dumpTables(db: D1Database, tables = ['short', 'short_grant', 'short_key', 'short_list', 'short_member', 'short_nonce']): Promise<string> {
+  const rows = await Promise.all(tables.map(async (table) => JSON.stringify((await db.prepare(`SELECT * FROM ${table}`).all()).results)));
+  return rows.join('\n');
+}
