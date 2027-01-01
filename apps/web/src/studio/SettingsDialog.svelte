@@ -43,6 +43,7 @@
   import { counted } from './usage';
   import { listPublications, type SettingsContext as Context } from './shelf';
   import { updatePublication } from './assign';
+  import { markedStandalone, standaloneIds } from './standalone';
   import { DEFAULT_LOOK, brandingOf, lookChoiceOf, nameTaken, sameLook, type LookChoice } from './start';
   import { WITHDRAWN_TEXT, onWithdraw, withdrawn } from './withdraw';
 
@@ -236,7 +237,7 @@
       return;
     }
     if (!changesOver(opened, opened).changed) return void dialog?.close();
-    if (name.trim() !== opened.title && (await nameTaken(author, name, opened.publicationId).catch(() => false))) {
+    if (name.trim() !== opened.title && (await nameTaken(author, name, opened.publicationId, await standaloneIds(author, store).then((found) => found.apart, () => markedStandalone(author.projectId))).catch(() => false))) {
       if (nameField) fieldProblem(nameField, 'You already have a publication with this name.');
       return;
     }

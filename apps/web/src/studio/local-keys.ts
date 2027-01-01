@@ -8,6 +8,8 @@ import { USAGE_QUEUE_KEY, USAGE_QUEUE_PREFIX } from '../usage/report';
 export const LAST_DRAFT_PREFIX = 'manifest.studio.last-draft.';
 /** The publication the writer published to last in each account (per project id), preselected when a draft could go to several. */
 export const LAST_PUBLICATION_PREFIX = 'manifest.studio.last-publication.';
+/** The publications this account made for an issue without one (standalone.ts, DESIGN 34.8), per project id: public ids. */
+export const STANDALONE_PREFIX = 'manifest.studio.standalone.';
 /** An account's own key under `prefix`. */
 export const accountKey = (prefix: string, projectId: string): string => prefix + projectId;
 /** The builds before DESIGN 33 kept one of each per browser: the first load moves them to the one account, or drops them (accounts.ts `firstLoad`). */
@@ -85,7 +87,7 @@ export const LEGACY_KEYS = [LAST_DRAFT, LAST_PUBLICATION, SECOND_PASSKEY_DISMISS
 export const STUDIO_KEYS = [PERSISTENCE_ANSWER, ADOPT_WARNED, BLOB_WRITE_LIMIT, CREATION_KEY_DIFFERS, ...LEGACY_KEYS] as const;
 
 /** Keys of one account, each its prefix and the project id (DESIGN 33.1). Removing the account takes them (accounts.ts `sweepAccount`). */
-export const PROJECT_PREFIXES = [PENDING_START_PREFIX, ACCOUNT_PREFIX, LOCKS_PREFIX, LAST_DRAFT_PREFIX, LAST_PUBLICATION_PREFIX, USAGE_QUEUE_PREFIX] as const;
+export const PROJECT_PREFIXES = [PENDING_START_PREFIX, ACCOUNT_PREFIX, LOCKS_PREFIX, LAST_DRAFT_PREFIX, LAST_PUBLICATION_PREFIX, STANDALONE_PREFIX, USAGE_QUEUE_PREFIX] as const;
 /** Keys of one passkey, each its prefix and the credential id. A credential belongs to one account here (S1, DESIGN 33.9). */
 export const CREDENTIAL_PREFIXES = [LARGE_BLOB_PREFIX, CAPACITY_PREFIX, PIN_PREFIX, ROAMING_PREFIX, LAST_VALUE_PREFIX, REPLACED_PREFIX, PASSKEY_PREFIX] as const;
 /** The prefixes whose keys are found by listing: every one is Studio's own and goes with "Remove everything from this browser" (forget.ts). */

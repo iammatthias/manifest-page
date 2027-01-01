@@ -7,6 +7,7 @@ import { updatePublication } from './assign';
 import type { Author } from './author';
 import { listPublications, listTargets } from './shelf';
 import { pendingStartKey } from './local-keys';
+import type { Standalone } from './standalone';
 
 /** What the look chooser edits, and what a publication signs as its look: the ground (a name or its colour), the type, the layout and the accent. */
 export type LookChoice = Pick<Branding, 'palette' | 'typeface' | 'layout' | 'accent'>;
@@ -24,11 +25,13 @@ export const sameLook = (a: LookChoice, b: LookChoice) => a.palette === b.palett
 /** The first build named every publication this; it was never the writer's choice. */
 const PLACEHOLDER_TITLE = 'Untitled publication';
 export const isNamed = (publication: CurrentLocalPublication) => publication.title !== PLACEHOLDER_TITLE;
+/** No issue without a publication is given the placeholder's title (DESIGN 34.13). */
+export const isPlaceholderTitle = (title: string) => title.trim() === PLACEHOLDER_TITLE;
 
 export type PublishRoute =
   /** No named publication yet: start one. `rename` is a first-build publication to name instead of creating one. */
   | { kind: 'start'; hasPublisher: boolean; rename: CurrentLocalPublication | null }
-  /** Publish to `publication`; `choices` holds every named publication when there is more than one, and `notSigned` the ids among them that no signature here covers. */
+  /** Publish to `publication`; `choices` holds every named publication that may be picked instead, and `notSigned` the ids among them that no signature here covers. One made here for a single issue is never among them. */
   | { kind: 'publish'; publication: CurrentLocalPublication; choices: CurrentLocalPublication[]; notSigned: string[] }
   /** Every named publication is one no signature here covers: Publish asks which, and assumes none (DESIGN 29.3 item 10). */
   | { kind: 'choose'; choices: CurrentLocalPublication[]; notSigned: string[] };
@@ -62,24 +65,25 @@ export async function placeholderToName(author: Author): Promise<CurrentLocalPub
  * used (or the newest) that a signature here covers, else a choice among the ones none covers, else
  * starting a publication.
  */
-export async function routePublish(author: Author, draftId: string, lastUsed: string | null): Promise<PublishRoute> {
+export async function routePublish(author: Author, draftId: string, lastUsed: string | null, standalone: Standalone): Promise<PublishRoute> {
   const { projectId } = author;
   const { publisher } = await author.call('publisher.read', { projectId });
   const { publications, notSigned } = publisher ? await listTargets(author) : { publications: [], notSigned: new Set<string>() };
-  const named = publications.filter(isNamed);
+  // An issue without a publication is never assumed for a draft (DESIGN 34.8), and one made here for a single issue is not offered.
+  const named = publications.filter((publication) => isNamed(publication) && !standalone.marked.has(publication.publicationId));
   const { draft } = await author.call('draft.read', { projectId, draftId });
   const found = publications.find((publication) => publication.publicationId === draft.publicationId);
   // A draft in a placeholder no signature here covers was put there by an earlier first run, not by
   // the writer: it goes on as a draft with no publication, and Publish assigns it afresh.
   const own = found && (isNamed(found) || !notSigned.has(found.publicationId)) ? found : undefined;
   if (own && !isNamed(own)) return { kind: 'start', hasPublisher: true, rename: own };
-  if (own) return { kind: 'publish', publication: own, choices: [], notSigned: [] };
+  const marked = named.filter((publication) => notSigned.has(publication.publicationId)).map((publication) => publication.publicationId);
+  if (own) return { kind: 'publish', publication: own, choices: named, notSigned: marked };
   if (named.length === 0) return { kind: 'start', hasPublisher: !!publisher, rename: nameable(publications, notSigned) };
   // A draft with no publication yet goes to the last one used, with a choice when there are several.
-  const marked = named.filter((publication) => notSigned.has(publication.publicationId)).map((publication) => publication.publicationId);
-  const target = usualPublication(named, lastUsed, notSigned);
+  const target = usualPublication(named.filter((publication) => !standalone.apart.has(publication.publicationId)), lastUsed, notSigned);
   if (!target) return { kind: 'choose', choices: named, notSigned: marked };
-  return { kind: 'publish', publication: target, choices: named.length > 1 ? named : [], notSigned: marked };
+  return { kind: 'publish', publication: target, choices: named, notSigned: marked };
 }
 
 // ---- the writer's choices, kept across a reload until the publication exists ----
@@ -129,10 +133,15 @@ export async function hasNamedPublication(author: Author): Promise<boolean> {
   return false;
 }
 
-/** Whether another publication of the writer's already has this name (ignoring case and edges). `except` is the one being renamed. */
-export async function nameTaken(author: Author, name: string, except: string | null): Promise<boolean> {
+/**
+ * Whether another publication of the writer's already has this name (ignoring case and edges).
+ * `except` is the one being renamed. Issues without a publication (`standalone`) are outside the check
+ * both ways: their titles are issue titles, which may repeat.
+ */
+export async function nameTaken(author: Author, name: string, except: string | null, standalone: ReadonlySet<string>): Promise<boolean> {
+  if (except !== null && standalone.has(except)) return false;
   const wanted = name.trim().toLowerCase();
-  return (await listPublications(author)).some((publication) => publication.publicationId !== except && isNamed(publication) && publication.title.trim().toLowerCase() === wanted);
+  return (await listPublications(author)).some((publication) => publication.publicationId !== except && !standalone.has(publication.publicationId) && isNamed(publication) && publication.title.trim().toLowerCase() === wanted);
 }
 
 /**

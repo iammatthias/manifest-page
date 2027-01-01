@@ -6,7 +6,8 @@
   import { renderCard } from './render';
 
   interface Props {
-    name: string;
+    /** Null for an issue without a publication: no masthead. */
+    name: string | null;
     look: PublicationLook;
     /** Null before the publisher exists: no mark yet. */
     markSeed: number | null;
@@ -53,14 +54,16 @@
   data-mini={size === 'mini' ? '' : undefined}
   bind:this={sheet}
   aria-hidden={size === 'mini' ? 'true' : undefined}
-  aria-label={size === 'mini' ? undefined : `${title || 'Untitled'}, in ${name}`}
+  aria-label={size === 'mini' ? undefined : name === null ? title || 'Untitled' : `${title || 'Untitled'}, in ${name}`}
 >
   <div class="mp-pub-page">
-    <!-- A card always heads with the name, in every layout: it is how a writer tells publications apart. -->
+    <!-- A card heads with the name in every layout: it is how a writer tells publications apart. An issue without a publication has none. -->
     <header class="mp-pub-head">
-      <div class="mp-pub-masthead" bind:this={masthead}>
-        <p class="mp-pub-name">{name}</p>
-      </div>
+      {#if name !== null}
+        <div class="mp-pub-masthead" bind:this={masthead}>
+          <p class="mp-pub-name">{name}</p>
+        </div>
+      {/if}
       {#if size === 'card' && (number !== null || dateText || untilText)}
         <p class="mp-pub-dateline">
           {#if number !== null}<span class="mp-pub-number"><span>No.</span> <span>{number}</span></span>{/if}

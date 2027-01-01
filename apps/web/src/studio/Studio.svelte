@@ -30,6 +30,7 @@
   import type SettingsDialog from './SettingsDialog.svelte';
   import { latestEdition, listTargets, readShelf, settingsContext, type SettingsContext } from './shelf';
   import { FILE_NOTE } from './size';
+  import { markedStandalone, standaloneIds, type Standalone } from './standalone';
   import { isNamed, routePublish, usualPublication } from './start';
   import { reportUnsavedWork } from './update';
   import { routeNotices } from '../sw/notice';
@@ -72,7 +73,7 @@
   });
   const note = $derived<CornerNote | null>(shellNote ?? (publishNote ? { text: publishNote } : null));
   /** Starting a publication: on the way to publishing this draft, or a new one from home. */
-  let starting = $state.raw<{ purpose: 'publish' | 'new'; draft: SavedDraft; nodes: readonly InertNode[] | null; rename: CurrentLocalPublication | null } | null>(null);
+  let starting = $state.raw<{ purpose: 'publish' | 'new'; draft: SavedDraft; nodes: readonly InertNode[] | null; rename: CurrentLocalPublication | null; standalone: Standalone } | null>(null);
   let workspace = $state<ReturnType<typeof Workspace>>();
   /** Home loads when it is first shown: the writing page, where most visits start, never needs it. */
   let HomePage = $state.raw<typeof Home | null>(null);
@@ -162,10 +163,12 @@
       const own = draft.publicationId ? publications.find((p) => p.publicationId === draft.publicationId) : undefined;
       ownPublication = own ?? null;
       // With no publication a signature here covers, Look still opens on the usual one: there it offers nothing and says to change the look from home.
-      const named = publications.filter(isNamed);
+      const { marked, apart } = await standaloneIds(author, store);
+      const named = publications.filter((p) => isNamed(p) && !apart.has(p.publicationId));
       const usual = usualPublication(named, lastPublication(), notSigned) ?? usualPublication(named, lastPublication(), new Set());
       lookTarget = (own && isNamed(own) ? own : usual)?.publicationId ?? null;
-      if (!own || !isNamed(own)) {
+      // A draft made to stand alone is written under no publication's name or number.
+      if (!own || !isNamed(own) || marked.has(own.publicationId)) {
         publication = null;
         linkBefore = 0;
         return;
@@ -255,9 +258,10 @@
     // The card's sample compiles in the background, so a slow compile never holds the dialog back.
     const sample = firstBlocks(draft);
     try {
-      const route = await routePublish(author, draft.id, lastPublication());
+      const standalone = await standaloneIds(author, store);
+      const route = await routePublish(author, draft.id, lastPublication(), standalone);
       if (route.kind === 'start') {
-        starting = { purpose: 'publish', draft, nodes: null, rename: route.rename };
+        starting = { purpose: 'publish', draft, nodes: null, rename: route.rename, standalone };
         void sample.then((nodes) => {
           if (starting?.draft.id === draft.id) starting = { ...starting, nodes };
         });
@@ -266,7 +270,7 @@
       const card = await publishCard();
       void sample.then((nodes) => card?.setNodes(draft.id, nodes));
       if (route.kind === 'choose') card?.ask({ draft, choices: route.choices, notSigned: route.notSigned, nodes: null }, opener);
-      else await card?.open({ draft, publication: route.publication, choices: route.choices, notSigned: route.notSigned, nodes: null }, opener);
+      else await card?.open({ draft, publication: route.publication, alone: standalone.marked.has(route.publication.publicationId), choices: route.choices, notSigned: route.notSigned, nodes: null }, opener);
     } catch (error) {
       console.warn(error);
       announce('Publish could not open. Try again.');
@@ -285,7 +289,7 @@
   async function newPublication() {
     try {
       const draft = await sampleDraft(null);
-      starting = { purpose: 'new', draft, nodes: null, rename: null };
+      starting = { purpose: 'new', draft, nodes: null, rename: null, standalone: await standaloneIds(author, store) };
       void firstBlocks(draft).then((nodes) => {
         if (starting?.draft.id === draft.id) starting = { ...starting, nodes };
       });
@@ -307,6 +311,16 @@
     // The draft is saved and unchanged: go on to publish it.
     const saved = await workspace?.flush();
     if (saved ?? draft) void publish(saved ?? draft!);
+  }
+
+  /** "No publication" from the step that would have started one: the publish dialog, already on it. */
+  async function publishAlone() {
+    const draft = starting?.draft;
+    const nodes = starting?.nodes ?? null;
+    starting = null;
+    if (!draft) return;
+    const card = await publishCard();
+    card?.ask({ draft, choices: [], notSigned: [], nodes }, document.querySelector<HTMLElement>('.mp-corner-primary'), true);
   }
 
   async function openSettings(target: CurrentLocalPublication, context: SettingsContext, opener: HTMLElement) {
@@ -347,7 +361,8 @@
   }
 
   async function published(publicationId: string, editionId: string | null, publishedDraft: string) {
-    writeKey(accountKey(LAST_PUBLICATION_PREFIX, author.projectId), publicationId);
+    // An issue without a publication leaves the last one used as it was.
+    if (!markedStandalone(author.projectId).has(publicationId)) writeKey(accountKey(LAST_PUBLICATION_PREFIX, author.projectId), publicationId);
     void readContext();
     const { draft } = await author.call('draft.read', { projectId: author.projectId, draftId: publishedDraft }).catch(() => ({ draft: null }));
     if (draft && editionId) notePublished({ id: draft.id as DraftId, revision: draft.revision }, editionId);
@@ -440,6 +455,8 @@
       draft={starting.draft}
       nodes={starting.nodes}
       rename={starting.rename}
+      standalone={starting.standalone.apart}
+      onAlone={starting.purpose === 'publish' ? () => void publishAlone() : undefined}
       onDone={started}
       onCancel={() => (starting = null)}
     />

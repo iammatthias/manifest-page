@@ -22,9 +22,13 @@
     /** The publication exists; the caller assigns the draft and goes on to publish. */
     onDone: (publication: CurrentLocalPublication) => void;
     onCancel: () => void;
+    /** Issues without a publication, which the name check leaves out. */
+    standalone: ReadonlySet<string>;
+    /** "No publication": publish this draft on its own instead (DESIGN 34.8). Absent when no draft is being published. */
+    onAlone?: (() => void) | undefined;
   }
 
-  let { author, draft, nodes, rename, onDone, onCancel }: Props = $props();
+  let { author, draft, nodes, rename, onDone, onCancel, standalone, onAlone }: Props = $props();
 
   type Stage = { at: 'name'; problem: string | null } | { at: 'look' } | { at: 'making'; problem: string | null };
 
@@ -76,7 +80,7 @@
       nameField?.focus();
     };
     if (!name.trim()) return refuse('Enter a name.');
-    if (await nameTaken(author, name, rename?.publicationId ?? null).catch(() => false)) return refuse('You already have a publication with this name.');
+    if (await nameTaken(author, name, rename?.publicationId ?? null, standalone).catch(() => false)) return refuse('You already have a publication with this name.');
     remember('look');
     void go({ at: 'look' });
   }
@@ -134,6 +138,11 @@
           </div>
           {#if stage.problem}<p class="mp-field-error" id="mp-name-error" role="alert">{@html iconMarkup('warning')}<span>{stage.problem}</span></p>{/if}
         </div>
+        {#if onAlone}
+          <div class="mp-step-actions">
+            <button type="button" class="mp-button mp-button-text" onclick={() => (dialog?.close('done'), onAlone())} data-part="no-publication">No publication</button>
+          </div>
+        {/if}
       </form>
     {:else if stage.at === 'look'}
       <form onsubmit={submitLook} novalidate>

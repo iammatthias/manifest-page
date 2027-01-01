@@ -6,6 +6,7 @@
   import type { CurrentLocalPublication } from '@manifest/core';
   import { untrack } from 'svelte';
   import { errorMessage, type Author } from './author';
+  import { markedStandalone } from './standalone';
   import StudioFooter from './StudioFooter.svelte';
   import StudioHeader from './StudioHeader.svelte';
   import { DEFAULT_LOOK, makePublication, nameTaken } from './start';
@@ -41,7 +42,7 @@
     busy = true;
     problem = '';
     try {
-      if (!made && (await nameTaken(author, title, rename?.publicationId ?? null))) {
+      if (!made && (await nameTaken(author, title, rename?.publicationId ?? null, markedStandalone(author.projectId)))) {
         problem = 'You already have a publication with this name.';
         field?.focus();
         return;

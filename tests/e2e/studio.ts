@@ -325,8 +325,8 @@ export async function choosePublication(tab: Tab, option: string) {
 /**
  * Aims the open publish dialog at the publication named `to`, for a journey with several
  * publications that picks one by name each time: chooses it in "Publish to" unless it is already
- * chosen, whether or not the list marks it "Not signed here". Returns 'none' when the dialog shows no
- * choice (one publication, already assumed). Throws when the list has no such name. A list that is
+ * chosen, whether or not the list marks it "Not signed here". Returns 'none' when there is no
+ * "Publish to" field. Throws when the list has no such name. A list that is
  * disabled while the dialog gets ready is waited for, as a person waits.
  */
 export async function publishToNamed(tab: Tab, to: string): Promise<'none' | 'chosen'> {

@@ -117,7 +117,8 @@ try {
   check((await textOf(B.tab, `${PUBLISH} .mp-pub-name`)) === 'Field Notes', 'the card is headed "Field Notes"');
   check(/\bNo\. 1\b/.test(dialog) && !/\bNo\. 2\b/.test(dialog), 'the entry is No. 1 of a new publication, not No. 2 of the planted one');
   check((await textOf(B.tab, `${PUBLISH} [data-part="unsigned"]`)) === '' && !dialog.includes('Also signs'), 'no "Also signs" line: the prompt covers nothing that arrived');
-  check(!(await B.tab.evaluate<boolean>(`!!${q(`${PUBLISH} select[data-part="publish-to"]`)}`)), 'no "Publish to" field: the draft is in the publication the writer just named');
+  const to = await S.publishTo(B.tab);
+  check(to?.chosen === 'Field Notes' && to.options.join('|') === 'Field Notes|No publication', `"Publish to" is on the publication just named and offers nothing planted (${JSON.stringify(to)})`);
   await pointerClick(B.tab, sign);
   await B.tab.until(`${q(`${PUBLISH} [data-part="copy-status"]`)} || ${q(`${PUBLISH} [data-part="failure"]`)}`, 'publishing to finish', 30_000);
   check((await textOf(B.tab, `${PUBLISH} [data-part="failure"]`)) === '', 'the publish does not fail');

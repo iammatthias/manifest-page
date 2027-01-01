@@ -28,6 +28,8 @@
     signing: { ready: boolean; run: () => void } | null;
     /** No signature here covers this entry (DESIGN 29.11): its row carries the mark. */
     notSigned: boolean;
+    /** An issue without a publication has no number to go by: its title names it. */
+    alone?: boolean;
     /** What deleting it drops with it, said in the confirm: the entries after it no signature here covers (DESIGN 29.3 item 6). */
     alsoDeletes: string | null;
     onCopy: () => void;
@@ -49,7 +51,7 @@
     onWarm: () => void;
   }
 
-  let { edition, justPublished, link, canWriteFrom, signing, notSigned, alsoDeletes, deletion, onCopy, onDownload, onWriteFrom, onAsk, onDismiss, onDelete, onWarm }: Props = $props();
+  let { edition, justPublished, link, canWriteFrom, signing, notSigned, alone = false, alsoDeletes, deletion, onCopy, onDownload, onWriteFrom, onAsk, onDismiss, onDelete, onWarm }: Props = $props();
 
   let dialog = $state<HTMLDialogElement>();
   let phase = $state<'asking' | 'deleting' | { failed: string }>('asking');
@@ -95,12 +97,12 @@
     if (seen && shareable && link === undefined) onWarm();
   });
 
-  const label = $derived(`No. ${edition.number}`);
+  const label = $derived(alone ? title : `No. ${edition.number}`);
 </script>
 
 <li class="mp-list-item" data-part="edition" data-just-published={justPublished ? '' : undefined} data-link={link ?? undefined} {@attach warmWhenSeen}>
   <span class="mp-list-row" role="presentation">
-    <span class="mp-list-title">No. {edition.number} · {edition.title || 'Untitled'}</span>
+    <span class="mp-list-title">{alone ? title : `No. ${edition.number} · ${title}`}</span>
     <span class="mp-list-meta"
       >{#if justPublished}<span class="mp-chip" data-part="just-published">Just published</span> {/if}{whenText(edition.createdAt)}</span
     >

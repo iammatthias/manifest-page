@@ -31,6 +31,7 @@
   import { downloadBackup } from './backup';
   import type { PasskeyList, WatchedCredentials } from './credentials';
   import DraftRow from './DraftRow.svelte';
+  import { standaloneIds } from './standalone';
   import EditionRow from './EditionRow.svelte';
   import { readKey, studioStorage, writeKey } from './local-keys';
   import PasskeysDialog from './PasskeysDialog.svelte';
@@ -116,6 +117,11 @@
   let links = $state.raw<Record<string, string | null>>({});
   let excerpts = $state.raw<Record<string, string>>({});
   let loading = $state(true);
+  /** The publications that hold an issue without one (standalone.ts): listed apart, once published. */
+  let apart = $state.raw<ReadonlySet<string>>(new Set());
+  const zines = $derived(shelf?.publications.filter((item) => !apart.has(item.publicationId)) ?? []);
+  /** One never published was made for a publish that was not signed: its draft says all there is. */
+  const issues = $derived(shelf?.publications.filter((item) => apart.has(item.publicationId) && item.log !== null) ?? []);
   let storage = $state.raw<StorageNote[]>([]);
   let remove = $state<RemoveDialog>();
   let deleteAccount = $state<DeleteAccountDialog>();
@@ -234,6 +240,7 @@
       cannotCarry = identityIds[0] !== undefined && carryOf(identityIds[0]) === 'cannot';
       limited = identityIds[0] !== undefined && writesLimited(capacityOf(identityIds[0]));
       // The shelf, its marks among it, is on screen before any prompt is prepared over what it marks.
+      apart = (await standaloneIds(author, store)).apart;
       shelf = read;
       settled(read);
       await tick();
@@ -825,7 +832,7 @@
       </section>
     {/if}
 
-    {#each shelf.publications as item (item.publicationId)}
+    {#snippet group(item: ShelfPublication, alone: boolean)}
       {@const { publication, editions, log, source, publicationId } = item}
       {@const title = publication?.title ?? item.title}
       {@const headingId = `mp-pub-${publicationId}`}
@@ -833,15 +840,24 @@
       {@const missing = unstored(log, editions)}
       {@const action = actionOf(item)}
       {@const republished = forks.get(publicationId) ?? []}
-      <section class="mp-shelf-group" aria-labelledby={headingId} data-part="publication" data-size={log?.size ?? editions.length} data-signed={log ? String(log.signed) : undefined}>
-        <div class="mp-list-item">
-          <h2 class="mp-pub" data-size="strip" id={headingId} {@attach (element) => strip(element, item)}>
-            <span class="mp-pub-masthead"><span class="mp-pub-name">{title}</span></span>
-          </h2>
-          {#if publication}
-            <button type="button" class="mp-icon-button" aria-label={`Settings for ${title}`} data-tip="Settings" data-part="settings" onclick={(event) => onSettings(publication, settingsContext(item), event.currentTarget)}>{@html iconMarkup('settings')}</button>
-          {/if}
-        </div>
+      <section class="mp-shelf-group" aria-labelledby={headingId} data-part="publication" data-alone={alone ? '' : undefined} data-size={log?.size ?? editions.length} data-signed={log ? String(log.signed) : undefined}>
+        {#if alone && editions.length > 0}
+          <!-- Its one row says the title; the heading keeps the group named. -->
+          <h3 class="mp-visually-hidden" id={headingId}><span class="mp-pub-name">{title}</span></h3>
+        {:else}
+          <div class="mp-list-item">
+            {#if alone}
+              <h3 class="mp-list-title" id={headingId}>{title}</h3>
+            {:else}
+              <h2 class="mp-pub" data-size="strip" id={headingId} {@attach (element) => strip(element, item)}>
+                <span class="mp-pub-masthead"><span class="mp-pub-name">{title}</span></span>
+              </h2>
+            {/if}
+            {#if publication}
+              <button type="button" class="mp-icon-button" aria-label={`Settings for ${title}`} data-tip="Settings" data-part="settings" onclick={(event) => onSettings(publication, settingsContext(item), event.currentTarget)}>{@html iconMarkup('settings')}</button>
+            {/if}
+          </div>
+        {/if}
         {#if action || unproven || signs[publicationId] || needs.has(publicationId) || republished.length > 0 || lines[publicationId] || acting?.id === publicationId || continuing?.id === publicationId}
           <p class="mp-list-meta" data-part="publication-notes">
             {#if unproven}<span class="mp-chip" data-part="not-signed">{NOT_SIGNED_HERE}</span>{/if}
@@ -871,6 +887,7 @@
                 canWriteFrom={draft !== undefined}
                 signing={signingOf(item, edition)}
                 notSigned={markedRow(log, edition.number)}
+                {alone}
                 alsoDeletes={alsoDeletes(item, edition.number)}
                 onWarm={() => void linkFor(source, edition.editionId)}
                 onCopy={() => copy(source, edition.editionId)}
@@ -886,7 +903,17 @@
           {#if missing.length > 0}<p class="mp-hint" data-part="earlier">{numbersText(missing)} · in links already shared</p>{/if}
         {/if}
       </section>
+    {/snippet}
+
+    {#each zines as item (item.publicationId)}
+      {@render group(item, false)}
     {/each}
+    {#if issues.length > 0}
+      <h2 class="mp-section-label" data-part="issues-alone">No publication</h2>
+      {#each issues as item (item.publicationId)}
+        {@render group(item, true)}
+      {/each}
+    {/if}
 
     {#if shelf.publications.length > 0}
       <p class="mp-shelf-end"><button type="button" class="mp-button mp-button-text" onclick={onNewPublication} data-part="new-publication">New publication</button></p>

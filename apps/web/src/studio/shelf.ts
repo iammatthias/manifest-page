@@ -88,6 +88,11 @@ export async function listTargets(author: Author): Promise<{ publications: Curre
   return { publications: held.map(({ publication }) => publication), notSigned: new Set(held.filter(({ log }) => unsignedHere(log)).map(({ publication }) => publication.publicationId)) };
 }
 
+/** The publications nothing was ever published to. */
+export async function neverPublished(author: Author): Promise<ReadonlySet<string>> {
+  return new Set((await listSummaries(author)).filter(({ log }) => log === null).map(({ publicationId }) => publicationId));
+}
+
 /**
  * Whether no signature here covers `publicationId`, read now. A publication this browser does not
  * list answers true: nothing here says the writer made it.

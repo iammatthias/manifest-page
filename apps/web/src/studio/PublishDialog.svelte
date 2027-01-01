@@ -22,8 +22,10 @@
   import { FILE_NOTE, LONG_LINK_NOTE } from './size';
   import { CHECK_PASSKEY, NOT_CHOSEN, PUBLISHING_LINE, cancelledLine, blockersOf, reviewedOf, expiresAtOf, type BlockerPlace, specPhaseOf, bundleFileName, bytes, count, phaseStatus, recoveryFor, reviewOf2, statusOf, type PublishStates, type Blocker, type Prepared, type PublishView, type Published } from './publish';
   import { fingerprint } from './publisher';
-  import { editionFile, editionLink, latestEdition, readShelf, type EditionSource } from './shelf';
+  import { editionFile, editionLink, latestEdition, neverPublished, readShelf, type EditionSource } from './shelf';
   import { assignDraft, type PickedBy } from './assign';
+  import { standaloneFor } from './standalone-make';
+  import { isPlaceholderTitle } from './start';
   import { PasskeyError, READ_FIRST, REPLACED, TOO_LARGE, armCeremony, armRead, committing, refusedAfterPrompt, type ArmedRead, type ArmedSign, type Performed } from './passkey';
   import { act, readNeeded } from './act';
   import { stoppedLine } from './wrong-key';
@@ -66,18 +68,23 @@
   /** What the button's act publishes: the preparation and its review, from the ready view at the tap or after the act's read. */
   type Last = { prepared: Prepared; review: ReviewSummary };
 
-  /** `notSigned`: the ids among `choices` that no signature here covers, marked in "Publish to". */
-  type Opened = { draft: SavedDraft; publication: CurrentLocalPublication; choices: CurrentLocalPublication[]; notSigned: readonly string[]; nodes: readonly InertNode[] | null };
+  /**
+   * `notSigned`: the ids among `choices` that no signature here covers, marked in "Publish to".
+   * `alone`: the issue goes out without a publication (DESIGN 34.8), so `publication` is its own and is not named.
+   */
+  type Opened = { draft: SavedDraft; publication: CurrentLocalPublication; alone: boolean; choices: CurrentLocalPublication[]; notSigned: readonly string[]; nodes: readonly InertNode[] | null };
   /** Publish with no publication assumed (DESIGN 29.3 item 10): nothing is assigned or prepared until one is chosen by name. */
-  type Asking = Omit<Opened, 'publication'>;
+  type Asking = Omit<Opened, 'publication' | 'alone'>;
+  /** "No publication" in "Publish to". Never a publication id. */
+  const NONE = 'none';
 
   const fieldId = $props.id();
   let dialog = $state<HTMLDialogElement>();
   let view = $state.raw<PublishView>({ step: 'preparing' });
   let opened = $state.raw<Opened | null>(null);
   let asking = $state.raw<Asking | null>(null);
-  /** What "Publish to" lists: every choice while asking, and the choices of an open draft when there are several, or when one carries the mark (so the field keeps showing it once chosen). */
-  const offered = $derived(asking ?? (opened && opened.choices.length > (opened.notSigned.length > 0 ? 0 : 1) ? opened : null));
+  /** What "Publish to" lists: the publications to pick from, and "No publication". */
+  const offered = $derived(asking ?? opened);
   let copyNote = $state('');
   let manualLink = $state<HTMLInputElement>();
   let showManual = $state(false);
@@ -128,16 +135,49 @@
     expiry = next.publication.expiry ?? null;
     view = { step: 'preparing' };
     show(opener);
-    await bindThenPrepare(next.publication, 'studio');
+    if (next.alone) await bindAlone(next, next.publication);
+    else await bindThenPrepare(next.publication, 'studio');
   }
 
-  /** Opens for a draft with no publication to assume: "Publish to" with nothing chosen, and no prompt prepared. */
-  export function ask(next: Asking, opener: HTMLElement | null) {
+  /** Opens for a draft with no publication to assume: "Publish to" with nothing chosen, and no prompt prepared. `none`: "No publication" was already picked. */
+  export function ask(next: Asking, opener: HTMLElement | null, none = false) {
     opened = null;
     asking = next;
     ticket++;
     view = { step: 'choosing' };
     show(opener);
+    if (none) void bindAlone(next, null);
+  }
+
+  /**
+   * "No publication": the draft goes to a publication of its own, made now. `own` is the one it is in
+   * already, kept when the draft says exactly what was published there (it is then shown, not signed
+   * again); a changed draft is a new issue on its own.
+   */
+  async function bindAlone(from: Asking, own: CurrentLocalPublication | null) {
+    const mine = ++ticket;
+    view = { step: 'preparing' };
+    stage = null;
+    if (isPlaceholderTitle(from.draft.title)) {
+      view = { step: 'blocked', blockers: [{ message: 'Give this issue another title.', range: null, place: 'title' }] };
+      return;
+    }
+    try {
+      const again = own !== null && !(await neverPublished(author)).has(own.publicationId) && (await alreadyPublished(from.draft.id));
+      const publication = again ? own : await standaloneFor(author, from.draft, own?.publicationId ?? null);
+      if (mine !== ticket) return;
+      opened = { ...from, publication, alone: true };
+      asking = null;
+      expiry = publication.expiry ?? null;
+      await bindThenPrepare(publication, 'studio');
+    } catch (error) {
+      if (mine === ticket) view = { step: 'failed', message: errorMessage(error), retry: 'prepare' };
+    }
+  }
+
+  function chooseNone() {
+    const from = opened ?? asking;
+    if (from) void bindAlone(from, null);
   }
 
   function show(opener: HTMLElement | null) {
@@ -447,6 +487,8 @@
   function retry() {
     if (view.step === 'failed' && view.retry === 'publish' && resend) return resend();
     resend = null;
+    // "No publication" failed before there was one to prepare.
+    if (!opened) return chooseNone();
     void prepare();
   }
 
@@ -502,11 +544,12 @@
   }
 
   function choose(publicationId: string) {
+    if (publicationId === NONE) return chooseNone();
     const from = opened ?? asking;
     const target = from?.choices.find((choice) => choice.publicationId === publicationId);
     if (!target || !from) return;
     // The target is the publication from now on, so a change to Expires before the bind finishes compares against its default.
-    opened = { ...from, publication: target };
+    opened = { ...from, publication: target, alone: false };
     asking = null;
     expiry = target.expiry ?? null;
     void bindThenPrepare(target, 'writer');
@@ -529,7 +572,7 @@
     <h2 class="mp-dialog-title" id="mp-publish-title" tabindex="-1" bind:this={heading}>Published</h2>
     <div class="mp-dialog-body">
       {#if opened && look}
-        <EditionCard name={opened.publication.title} {look} markSeed={opened.publication.branding.publisherMark ? publicationSeed(opened.publication.publicationId) : null} title={published.title} nodes={opened.nodes} number={published.number} date={published.date} expiresAt={published.expiresAt} />
+        <EditionCard name={opened.alone ? null : opened.publication.title} {look} markSeed={!opened.alone && opened.publication.branding.publisherMark ? publicationSeed(opened.publication.publicationId) : null} title={published.title} nodes={opened.nodes} number={opened.alone ? null : published.number} date={published.date} expiresAt={published.expiresAt} />
       {/if}
       {#if published.waits}
         <p class="mp-notice" data-part="waits">{NOT_SIGNED_HERE}. Copy link on home signs it first.</p>
@@ -562,16 +605,17 @@
       {#if offered && view.step !== 'publishing'}
         <div class="mp-field">
           <label class="mp-label" for="{fieldId}-publish-to">Publish to</label>
-          <select class="mp-input" id="{fieldId}-publish-to" value={opened?.publication.publicationId ?? ''} disabled={busy} onchange={(event) => choose(event.currentTarget.value)} data-part="publish-to">
+          <select class="mp-input" id="{fieldId}-publish-to" value={opened ? (opened.alone ? NONE : opened.publication.publicationId) : ''} disabled={busy} onchange={(event) => choose(event.currentTarget.value)} data-part="publish-to">
             {#if asking}<option value="" disabled>{NOT_CHOSEN}</option>{/if}
             <!-- One no signature here covers carries home's mark beside its name, here and once it is chosen. -->
             {#each offered.choices as choice (choice.publicationId)}<option value={choice.publicationId}>{offered.notSigned.includes(choice.publicationId) ? `${choice.title} · ${NOT_SIGNED_HERE}` : choice.title}</option>{/each}
+            <option value={NONE}>No publication</option>
           </select>
         </div>
       {/if}
       {#if opened && look}
         {@const isNew = view.step === 'ready' || view.step === 'publishing' ? view.review.catalog.flatMap((entry) => entry.editions).find((edition) => edition.isNew) : undefined}
-        <EditionCard name={opened.publication.title} {look} markSeed={opened.publication.branding.publisherMark ? publicationSeed(opened.publication.publicationId) : null} title={opened.draft.title} nodes={opened.nodes} number={isNew?.sequence ?? (view.step === 'read-first' ? view.number : null)} />
+        <EditionCard name={opened.alone ? null : opened.publication.title} {look} markSeed={!opened.alone && opened.publication.branding.publisherMark ? publicationSeed(opened.publication.publicationId) : null} title={opened.draft.title} nodes={opened.nodes} number={opened.alone ? null : (isNew?.sequence ?? (view.step === 'read-first' ? view.number : null))} />
         {#if view.step === 'preparing' || view.step === 'ready' || view.step === 'read-first'}
           <p><button type="button" class="mp-button mp-button-text" disabled={busy} onclick={() => dialog?.close('look')} data-part="change-look">Change look</button></p>
         {/if}
@@ -579,6 +623,7 @@
 
       {#if opened && (view.step === 'preparing' || view.step === 'ready' || view.step === 'publishing' || view.step === 'read-first')}
         <ExpiryField value={expiry} disabled={view.step === 'publishing'} onChange={chooseExpiry} />
+        {#if opened.alone && expiry !== null}<p class="mp-hint" data-part="title-stays">The title stays in your account after the issue expires.</p>{/if}
       {/if}
 
       {#if view.step === 'blocked'}
@@ -622,11 +667,13 @@
             <dt>Fingerprint</dt>
             <dd><span class="mp-mono">{shortPrint(review.publisherFingerprint)}</span><br /><span class="mp-mono" data-part="publisher-id">{review.publisherFingerprint}</span></dd>
             <dt>Publication</dt>
-            <dd>{review.publication.title}</dd>
+            <dd>{opened.alone ? 'None' : review.publication.title}</dd>
             <dt>Issue</dt>
             <dd data-part="edition-title">{review.editionTitle}</dd>
-            <dt>Follows</dt>
-            <dd>{previous ? (previous.title ? `No. ${previous.sequence}, ${previous.title}` : `No. ${previous.sequence}`) : 'First issue'}</dd>
+            {#if !opened.alone}
+              <dt>Follows</dt>
+              <dd>{previous ? (previous.title ? `No. ${previous.sequence}, ${previous.title}` : `No. ${previous.sequence}`) : 'First issue'}</dd>
+            {/if}
             <dt>In this link</dt>
             <dd>
               {#each review.catalog as entry (entry.publicationId)}

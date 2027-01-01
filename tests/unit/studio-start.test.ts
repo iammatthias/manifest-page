@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { FoundedPublisher } from '../../packages/adapters-browser/src/index';
 import type { Author } from '../../apps/web/src/studio/author';
-import { placeholderToName, routePublish } from '../../apps/web/src/studio/start';
+import { nameTaken, placeholderToName, routePublish, usualPublication } from '../../apps/web/src/studio/start';
 import { commitPublisher, type FoundingStore } from '../../apps/web/src/studio/signin';
 
 const publication = (publicationId: string, title: string) => ({
@@ -16,6 +16,8 @@ const publication = (publicationId: string, title: string) => ({
   head: null,
   rssEnabled: false,
 });
+
+const NONE = { marked: new Set<string>(), apart: new Set<string>() };
 
 /** An author service answering from fixed data, recording each call. */
 /** `unsigned`: the ids of publications that have entries and no proven head in this browser. */
@@ -49,38 +51,39 @@ function fakeAuthor(world: { publisher: boolean; publications: ReturnType<typeof
 describe('Publish leads', () => {
   test('to starting a publication, with a passkey step, when the browser has no publisher', async () => {
     const { author } = fakeAuthor({ publisher: false, publications: [], draftPublication: null });
-    expect(await routePublish(author, 'd1', null)).toEqual({ kind: 'start', hasPublisher: false, rename: null });
+    expect(await routePublish(author, 'd1', null, NONE)).toEqual({ kind: 'start', hasPublisher: false, rename: null });
   });
 
   test('to starting a publication without a passkey step when there is a publisher but no publication', async () => {
     const { author } = fakeAuthor({ publisher: true, publications: [], draftPublication: null });
-    expect(await routePublish(author, 'd1', null)).toEqual({ kind: 'start', hasPublisher: true, rename: null });
+    expect(await routePublish(author, 'd1', null, NONE)).toEqual({ kind: 'start', hasPublisher: true, rename: null });
   });
 
   test('to naming a first-build placeholder publication instead of publishing under "Untitled publication"', async () => {
     const placeholder = publication('A', 'Untitled publication');
     const { author } = fakeAuthor({ publisher: true, publications: [placeholder], draftPublication: 'A' });
-    expect(await routePublish(author, 'd1', null)).toEqual({ kind: 'start', hasPublisher: true, rename: placeholder });
+    expect(await routePublish(author, 'd1', null, NONE)).toEqual({ kind: 'start', hasPublisher: true, rename: placeholder });
   });
 
-  test("to the draft's own publication, with no choice", async () => {
+  test("to the draft's own publication, with the others to pick instead", async () => {
     const own = publication('A', 'The River');
-    const { author } = fakeAuthor({ publisher: true, publications: [own, publication('B', 'Garden Letters')], draftPublication: 'A' });
-    expect(await routePublish(author, 'd1', 'B')).toEqual({ kind: 'publish', publication: own, choices: [], notSigned: [] });
+    const other = publication('B', 'Garden Letters');
+    const { author } = fakeAuthor({ publisher: true, publications: [own, other], draftPublication: 'A' });
+    expect(await routePublish(author, 'd1', 'B', NONE)).toEqual({ kind: 'publish', publication: own, choices: [own, other], notSigned: [] });
   });
 
   test('for a draft with no publication, to the last one used, with a choice when there are several', async () => {
     const a = publication('A', 'The River');
     const b = publication('B', 'Garden Letters');
     const { author } = fakeAuthor({ publisher: true, publications: [a, b], draftPublication: null });
-    expect(await routePublish(author, 'd1', 'A')).toEqual({ kind: 'publish', publication: a, choices: [a, b], notSigned: [] });
-    expect(await routePublish(author, 'd1', null)).toEqual({ kind: 'publish', publication: b, choices: [a, b], notSigned: [] });
+    expect(await routePublish(author, 'd1', 'A', NONE)).toEqual({ kind: 'publish', publication: a, choices: [a, b], notSigned: [] });
+    expect(await routePublish(author, 'd1', null, NONE)).toEqual({ kind: 'publish', publication: b, choices: [a, b], notSigned: [] });
   });
 
-  test('for a draft with no publication and one publication, straight to it with no choice', async () => {
+  test('for a draft with no publication and one publication, straight to it', async () => {
     const a = publication('A', 'The River');
     const { author } = fakeAuthor({ publisher: true, publications: [a], draftPublication: null });
-    expect(await routePublish(author, 'd1', null)).toEqual({ kind: 'publish', publication: a, choices: [], notSigned: [] });
+    expect(await routePublish(author, 'd1', null, NONE)).toEqual({ kind: 'publish', publication: a, choices: [a], notSigned: [] });
   });
 
   // DESIGN 29.3 item 10: a publication no signature here covers is never where a draft goes by default.
@@ -89,37 +92,37 @@ describe('Publish leads', () => {
     const planted = publication('B', 'The River');
     const { author } = fakeAuthor({ publisher: true, publications: [a, planted], draftPublication: null, unsigned: ['B'] });
     const route = { kind: 'publish', publication: a, choices: [a, planted], notSigned: ['B'] };
-    expect(await routePublish(author, 'd1', null)).toEqual(route);
-    expect(await routePublish(author, 'd1', 'B')).toEqual(route);
+    expect(await routePublish(author, 'd1', null, NONE)).toEqual(route);
+    expect(await routePublish(author, 'd1', 'B', NONE)).toEqual(route);
   });
 
   test('to a choice, with nothing assumed, when no signature here covers any publication', async () => {
     const one = publication('A', 'The River');
     const { author } = fakeAuthor({ publisher: true, publications: [one], draftPublication: null, unsigned: ['A'] });
-    expect(await routePublish(author, 'd1', 'A')).toEqual({ kind: 'choose', choices: [one], notSigned: ['A'] });
+    expect(await routePublish(author, 'd1', 'A', NONE)).toEqual({ kind: 'choose', choices: [one], notSigned: ['A'] });
     const two = publication('B', 'Garden Letters');
     const both = fakeAuthor({ publisher: true, publications: [one, two], draftPublication: null, unsigned: ['A', 'B'] });
-    expect(await routePublish(both.author, 'd1', null)).toEqual({ kind: 'choose', choices: [one, two], notSigned: ['A', 'B'] });
+    expect(await routePublish(both.author, 'd1', null, NONE)).toEqual({ kind: 'choose', choices: [one, two], notSigned: ['A', 'B'] });
   });
 
   // DESIGN 29.3 item 11 (fix review 4, R4-1): a placeholder no signature here covers is never named for the writer.
   test('to a new publication, never to naming a placeholder no signature here covers', async () => {
     const planted = publication('A', 'Untitled publication');
     const none = fakeAuthor({ publisher: true, publications: [planted], draftPublication: null, unsigned: ['A'] });
-    expect(await routePublish(none.author, 'd1', null)).toEqual({ kind: 'start', hasPublisher: true, rename: null });
+    expect(await routePublish(none.author, 'd1', null, NONE)).toEqual({ kind: 'start', hasPublisher: true, rename: null });
     // A draft an earlier first run put in it is treated as a draft with no publication, here and once one is named.
     const bound = fakeAuthor({ publisher: true, publications: [planted], draftPublication: 'A', unsigned: ['A'] });
-    expect(await routePublish(bound.author, 'd1', 'A')).toEqual({ kind: 'start', hasPublisher: true, rename: null });
+    expect(await routePublish(bound.author, 'd1', 'A', NONE)).toEqual({ kind: 'start', hasPublisher: true, rename: null });
     const own = publication('B', 'Field Notes');
     const after = fakeAuthor({ publisher: true, publications: [planted, own], draftPublication: 'A', unsigned: ['A'] });
-    expect(await routePublish(after.author, 'd1', 'A')).toEqual({ kind: 'publish', publication: own, choices: [], notSigned: [] });
+    expect(await routePublish(after.author, 'd1', 'A', NONE)).toEqual({ kind: 'publish', publication: own, choices: [own], notSigned: [] });
   });
 
   test('to naming the writer\'s own placeholder when another no signature here covers is listed first', async () => {
     const planted = publication('A', 'Untitled publication');
     const mine = publication('B', 'Untitled publication');
     const { author } = fakeAuthor({ publisher: true, publications: [planted, mine], draftPublication: null, unsigned: ['A'] });
-    expect(await routePublish(author, 'd1', null)).toEqual({ kind: 'start', hasPublisher: true, rename: mine });
+    expect(await routePublish(author, 'd1', null, NONE)).toEqual({ kind: 'start', hasPublisher: true, rename: mine });
     expect(await placeholderToName(author)).toEqual(mine);
     expect(await placeholderToName(fakeAuthor({ publisher: true, publications: [planted], draftPublication: null, unsigned: ['A'] }).author)).toBeNull();
   });
@@ -127,7 +130,40 @@ describe('Publish leads', () => {
   test('to a publication chosen by name before, though no signature here covers it', async () => {
     const chosen = publication('A', 'The River');
     const { author } = fakeAuthor({ publisher: true, publications: [chosen, publication('B', 'Garden Letters')], draftPublication: 'A', unsigned: ['A'] });
-    expect(await routePublish(author, 'd1', null)).toEqual({ kind: 'publish', publication: chosen, choices: [], notSigned: [] });
+    expect(await routePublish(author, 'd1', null, NONE)).toMatchObject({ kind: 'publish', publication: chosen, notSigned: ['A'] });
+  });
+});
+
+describe('issues without a publication (DESIGN 34.8)', () => {
+  const zine = publication('A', 'The River');
+  const single = publication('B', 'A Postcard');
+
+  test('one made here for a single issue is never assumed for a draft and is not offered, though used last and newest', async () => {
+    const { author } = fakeAuthor({ publisher: true, publications: [zine, single], draftPublication: null });
+    const standalone = { marked: new Set(['B']), apart: new Set(['B']) };
+    expect(await routePublish(author, 'd1', 'B', standalone)).toEqual({ kind: 'publish', publication: zine, choices: [zine], notSigned: [] });
+    // Without the mark and the rule it is the one a draft goes to.
+    expect(await routePublish(author, 'd1', 'B', NONE)).toMatchObject({ publication: single });
+    expect(usualPublication([zine, single], 'B', new Set())).toBe(single);
+  });
+
+  test('a writer whose only publications are single issues is asked to start one, or to publish on its own', async () => {
+    const { author } = fakeAuthor({ publisher: true, publications: [single], draftPublication: null });
+    expect(await routePublish(author, 'd1', null, { marked: new Set(['B']), apart: new Set(['B']) })).toEqual({ kind: 'start', hasPublisher: true, rename: null });
+  });
+
+  test('one only the rule finds is never assumed, and is still picked by name', async () => {
+    const { author } = fakeAuthor({ publisher: true, publications: [single], draftPublication: null });
+    expect(await routePublish(author, 'd1', 'B', { marked: new Set(), apart: new Set(['B']) })).toEqual({ kind: 'choose', choices: [single], notSigned: [] });
+  });
+
+  test('its title is outside the duplicate-name check, both ways', async () => {
+    const { author } = fakeAuthor({ publisher: true, publications: [zine, single], draftPublication: null });
+    expect(await nameTaken(author, ' a postcard ', null, new Set())).toBe(true);
+    expect(await nameTaken(author, ' a postcard ', null, new Set(['B']))).toBe(false);
+    // Renaming the single issue's publication to a zine's name is not refused either.
+    expect(await nameTaken(author, 'The River', 'B', new Set())).toBe(true);
+    expect(await nameTaken(author, 'The River', 'B', new Set(['B']))).toBe(false);
   });
 });
 
