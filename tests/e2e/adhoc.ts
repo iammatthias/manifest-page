@@ -208,6 +208,53 @@ try {
   await openLink(tab, leftAlone);
   check((await editionTitle(tab)) === 'Left alone' && (await publicationName(tab)) === '', 'and its page has no publication');
 
+  console.log('== The draft moves to a publication whose newest issue says the same, then is renamed');
+  await openStudio(tab, '/');
+  await newDraft(tab);
+  await writeDraft(tab, { title: 'Ebb', body: 'The water went out again.' });
+  await pressPublish(tab);
+  check((await publishTo(tab))?.chosen === 'Shore Notes', 'it starts in Shore Notes, which has an issue');
+  await tab.until(`${readFirst} && !${readFirst}.disabled`, '"Check passkey"', 20_000);
+  await pointerClick(tab, readFirst);
+  await tab.until(ready, 'the review', 20_000);
+  const before = (await prompts(tab)).length;
+  /** Another tab writes the newest draft; then the person taps the button, if the screen still offers it. */
+  const elsewhere = async (changes: string) => {
+    const other = await openFrom(9895, tab, `${STUDIO}/`, 'window.manifest');
+    await other.evaluate(`(async () => {
+      const call = async (operation, params) => {
+        const answer = await window.manifest.call({ apiVersion: 1, operation, requestId: crypto.randomUUID(), params });
+        if (!answer.ok) throw new Error(operation + ': ' + JSON.stringify(answer.error));
+        return answer.data;
+      };
+      const { projectId } = (await call('project.list', { cursor: null, limit: 1 })).items[0];
+      const alone = (await call('publication.list', { projectId, cursor: null, limit: 50 })).items.map(({ publication }) => publication).find((publication) => publication?.title === 'Left alone').publicationId;
+      const { items } = await call('draft.list', { projectId, publicationId: null, cursor: null, limit: 50 });
+      const { draft } = await call('draft.read', { projectId, draftId: items.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0].id });
+      await call('draft.write', { projectId, draftId: draft.id, expectedRevision: draft.revision, title: draft.title, markdown: draft.markdown, publicationId: draft.publicationId, ...(${changes}) });
+    })()`);
+    await Bun.sleep(1_500);
+    other.close();
+    if (await tab.evaluate<boolean>(ready)) {
+      await pointerClick(tab, byText(PUBLISH, 'Sign and publish'));
+      await Bun.sleep(3_000);
+    }
+  };
+  await elsewhere(`{ publicationId: alone, title: 'Left alone', markdown: 'For one reader.' }`);
+  check((await publishAsks(tab)) && (await publishTo(tab))?.chosen === '', `it asks again, and does not show the newest issue of Shore Notes as this one: ${await textOf(tab, PUBLISH)}`);
+  await choosePublication(tab, 'No publication');
+  await tab.until(`${ready} && !${q(`${PUBLISH} .mp-pub-name`)}`, 'the review without a publication again', 20_000);
+  await elsewhere(`{ title: 'Undertow' }`);
+  check((await publishAsks(tab)) && (await prompts(tab)).length === before, `renamed in another tab, it asks again, with no prompt: ${await textOf(tab, PUBLISH)}`);
+  await choosePublication(tab, 'No publication');
+  await tab.until(`${ready} || (${q('[data-part="publish-status"]')}?.dataset.phase === 'Choosing')`, 'the choice to settle', 20_000);
+  check(await tab.evaluate<boolean>(ready), 'chosen once more, it is ready under the new title');
+  await publish(tab);
+  await closePublish(tab);
+  await openStudio(tab, '/');
+  await tab.until(homeReady, 'home');
+  check((await groups(tab)).alone.includes('Undertow'), 'and is published on its own as "Undertow"');
+
   console.log('== With no publication at all');
   const other = await browser(9896);
   await openStudio(other, '/', { publication: 'Unused' });

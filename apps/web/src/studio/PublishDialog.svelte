@@ -7,7 +7,7 @@
   // publication with none), one "Also signs" line names it before the button is enabled (29.3 item 4).
   import type { StudioStore } from '@manifest/adapters-browser';
   import { applyFieldKind, iconMarkup, openDialog, showId } from '@manifest/brand';
-  import { coverLines, type Compile, type CurrentLocalPublication, type HeadCeremony, type PublishState, type ReviewSummary } from '@manifest/core';
+  import { coverLines, type Compile, type CurrentLocalPublication, type DataOf, type HeadCeremony, type PublishState, type ReviewSummary } from '@manifest/core';
   import { readPublishedDrafts } from './home';
   import type { InertNode, PreviewService, SavedDraft, SourceRange } from '@manifest/editor';
   import { decodeBase64Url, type VerifierProfile } from '@manifest/protocol';
@@ -255,6 +255,9 @@
     const { projectId } = author;
     try {
       const { draft: stored } = await author.call('draft.read', { projectId, draftId: draft.id });
+      if (mine !== ticket) return;
+      // Before anything else is asked about this draft: core prepares this revision or none, so the publication holds from here.
+      if (stored.publicationId !== opened.publication.publicationId) return chooseAgain(opened, stored);
       const prepared = await prepareEdition(stored.revision, outputFormat);
       if (mine !== ticket) return;
       if (prepared.state === 'blocked') {
@@ -272,7 +275,7 @@
       }
       // A reload after signing: this exact edition is already published, so show it instead of signing again.
       if (review.warnings.some((d) => d.code === 'repeats-latest-edition') && (await showLatest(mine))) return;
-      if (!prepared.chosen) return chooseAgain(opened);
+      if (!prepared.chosen) return chooseAgain(opened, stored);
       stage = { ceremony: prepared.ceremony, armed: armCeremony(profile, prepared.ceremony) };
       view = { step: 'ready', prepared: result, review, notice };
       if (notice) void focusSign();
@@ -297,8 +300,8 @@
   }
 
   /** The draft is not where it was chosen to go, as after another tab moved it: nothing is prepared until a publication is chosen again. */
-  function chooseAgain({ draft, choices, notSigned, nodes }: Opened) {
-    asking = { draft, choices, notSigned, nodes };
+  function chooseAgain({ draft, choices, notSigned, nodes }: Opened, stored: DataOf['draft.read']['draft']) {
+    asking = { draft: { ...draft, title: stored.title, markdown: stored.markdown, revision: stored.revision as SavedDraft['revision'] }, choices, notSigned, nodes };
     opened = null;
     view = { step: 'choosing' };
   }
@@ -313,7 +316,7 @@
 
   type Preparation =
     | { state: 'blocked'; diagnostics: import('@manifest/core').Diagnostic[] }
-    | { state: 'ready'; result: Prepared; review: ReviewSummary; ceremony: HeadCeremony; /** Whether its head goes where the screen says: the chosen publication, or for an issue alone, entry 1 under the issue's own title (DESIGN 34.8). */ chosen: boolean };
+    | { state: 'ready'; result: Prepared; review: ReviewSummary; ceremony: HeadCeremony; /** Whether an issue alone is entry 1 under its own title (DESIGN 34.8); always true for an issue of a publication. */ chosen: boolean };
 
   /** edition.prepare, with its review. A link carries the new edition alone; there is no catalog selection. */
   async function prepareEdition(expectedRevision: number, outputFormat: 'url' | 'file'): Promise<Preparation> {
@@ -335,7 +338,7 @@
       result: { preparationId: result.preparationId, expiresAt: expiresAtOf(result), reviewed: reviewedOf(result, lines) },
       review,
       ceremony: result.ceremony,
-      chosen: result.publicationId === publication.publicationId && (!alone || standsAlone(result.sequence, result.ceremony.covers.title, review.editionTitle)),
+      chosen: !alone || standsAlone(result.sequence, result.ceremony.covers.title, review.editionTitle),
     };
   }
 
