@@ -78,3 +78,39 @@ h1:not(.mp-pub *) {
   --mp-face-foot: var(--mp-paper);
   --mp-face-shadow: inset 0 0 0 2px var(--mp-focus);
 }
+
+/* Round 3 (rounds/round-3-astra.md): a pressed primary moves; a secondary stands a step above the sheet it is on in the dark; the chosen view survives its neighbour's hover; an off switch keeps its thumb. */
+&,
+& [data-theme] {
+  --l5-chosen: light-dark(#ffffff, #3b4148);
+  --l5-chosen-edge: light-dark(rgb(25 29 33 / 0.18), #737b83);
+}
+
+.mp-dialog,
+.mp-menu,
+.mp-popover,
+.mp-note,
+.mp-corner-note,
+.mp-pill,
+.mp-pill-note,
+.mp-pub-notes,
+.mp-shell-notice,
+.mp-shell-header[data-bare] :is(.mp-shell-start, .mp-shell-end) {
+  --mp-face: var(--mp-paper-sheet);
+  --mp-face-foot: var(--mp-paper-sheet);
+}
+
+:is(.mp-button-primary, .mp-corner-primary):is(:active, [data-pressed], [aria-expanded='true']) {
+  --mp-face: var(--mp-ink-flat-pressed);
+  --mp-face-foot: var(--mp-ink-flat-pressed);
+}
+
+.mp-segmented > label:has(> input:checked) {
+  --mp-held: var(--l5-chosen);
+  box-shadow: 0 0 0 1px var(--l5-chosen-edge);
+}
+
+.mp-switch > input:not(:checked)::before {
+  background: var(--mp-ink-muted);
+  box-shadow: none;
+}
