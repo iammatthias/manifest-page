@@ -174,7 +174,7 @@ try {
   check(!parts.includes('details') && !parts.includes('fingerprint') && !parts.includes('add-second'), 'the account menu has no fingerprint line and no "Only one passkey" item');
   // Less the notices, which come and go with this browser's storage.
   const owned = await a.tab.evaluate<string[]>(`[...document.querySelectorAll('#mp-account-menu [data-part="publisher-group"] > [data-part]')].map((e) => e.dataset.part).filter((part) => !['storage-note', 'passkey-unsupported', 'replace-unrelated'].includes(part))`);
-  check(JSON.stringify(owned) === JSON.stringify(['publisher', 'passkeys', 'back-up', 'restore', 'remove-from-browser', 'delete-account']), `the publisher's name heads what is the publisher's: ${owned.join(', ')}`);
+  check(JSON.stringify(owned) === JSON.stringify(['publisher', 'publisher-id', 'passkeys', 'back-up', 'restore', 'remove-from-browser', 'delete-account']), `the publisher's name heads what is the publisher's: ${owned.join(', ')}`);
   const at = (part: string) => parts.indexOf(part);
   check(at('publisher') < at('switch-account') && at('switch-account') < at('lock') && at('lock') < at('open-link-menu') && at('open-link-menu') < at('docs'), 'then Switch account and Lock, then Open a link and Docs');
   check(!parts.includes('publication-passkey'), 'the account menu has no Publications group');

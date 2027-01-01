@@ -17,7 +17,7 @@ const TAIL = 6;
  */
 export function copyOnPress(trigger: HTMLElement, word: HTMLElement, note: HTMLElement, value: string, copy?: CopyText): () => void {
   const view = trigger.ownerDocument.defaultView!;
-  const write: CopyText = copy ?? ((text) => Promise.resolve(view.navigator.clipboard?.writeText(text)).then(() => view.navigator.clipboard !== undefined, () => false));
+  const write: CopyText = copy ?? ((text) => (view.navigator.clipboard ? view.navigator.clipboard.writeText(text).then(() => true, () => false) : Promise.resolve(false)));
   const idle = word.textContent;
   let timer = 0;
   const say = (copied: boolean) => {

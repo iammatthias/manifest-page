@@ -745,6 +745,7 @@
         {:else if publisherName}
           <p class="mp-menu-note" role="presentation" data-part="publisher"><strong data-part="publisher-name">{publisherName}</strong></p>
         {/if}
+        <button type="button" class="mp-menu-item" role="menuitem" data-part="publisher-id" aria-label="Copy Publisher ID" {@attach (element) => showId(element, { label: 'Publisher ID', value: publisherId! })}></button>
         {#each alerts as alert (typeof alert === 'string' ? alert : alert.text)}
           {#if alert === 'unsupported'}
             <button type="button" class="mp-menu-item" role="menuitem" data-tone="warning" onclick={backUp} data-part="passkey-unsupported">{@html iconMarkup('warning')}<span>{readLarger || (!cannotCarry && (limited || (identityIds[0] !== undefined && !mayWrite(identityIds[0])))) ? NOTICE_TEXT.cannotSave : NOTICE_TEXT.unsupported}</span></button>
@@ -763,7 +764,6 @@
         <button type="button" class="mp-menu-item" role="menuitem" onclick={() => restore?.choose(accountButton ?? null)} data-part="restore">{@html iconMarkup('publish')}Restore</button>
         <button type="button" class="mp-menu-item" role="menuitem" data-tone="danger" onclick={() => remove?.open(accountButton ?? null)} data-part="remove-from-browser">{@html iconMarkup('trash')}Remove from this browser</button>
         <button type="button" class="mp-menu-item" role="menuitem" data-tone="danger" onclick={() => deleteAccount?.open(accountButton ?? null)} data-part="delete-account">{@html iconMarkup('trash')}Delete account</button>
-        <button type="button" class="mp-menu-item" role="menuitem" data-part="publisher-id" aria-label="Copy Publisher ID" {@attach (element) => showId(element, { label: 'Publisher ID', value: publisherId! })}></button>
       </div>
       <hr class="mp-menu-separator" />
       <button type="button" class="mp-menu-item" role="menuitem" disabled={withdrawnLine !== ''} onclick={switchAccount} data-part="switch-account">{@html iconMarkup('switch')}Switch account</button>
