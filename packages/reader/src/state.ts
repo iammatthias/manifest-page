@@ -15,6 +15,7 @@
 import { ProtocolError, type Digest, type EditionRecord, type VerifierProfile } from '@manifest/protocol';
 import { publicationEntry, type Configuration, type Listing, type Opened } from './opened';
 import type { VerifiedContent } from './policy';
+import { standsAlone } from './standalone';
 import { payloadOf, type ReaderSource } from './source';
 import { restore, verifyInWorker, type CreateVerifierWorker, type Outcome } from './verification';
 
@@ -99,6 +100,8 @@ export type EditionView = {
   /** The edition's own frozen configuration, when its record arrived; else the publication's current one. */
   publication: Configuration | undefined;
   record: EditionRecord | undefined;
+  /** Shown with no publication around it (DESIGN 34.8), by its own frozen record alone: never by the fallback above. */
+  alone: boolean;
 };
 
 export function editionView(opened: Opened, hash: Digest): EditionView | undefined {
@@ -108,5 +111,6 @@ export function editionView(opened: Opened, hash: Digest): EditionView | undefin
   const edition = record?.kind === 'edition' ? record : undefined;
   const own = edition ? opened.records.get(edition.publicationHash) : undefined;
   const config = own?.kind === 'publication' ? own : (publicationEntry(opened, listing.publicationId)?.configuration ?? undefined);
-  return { hash, listing, publication: config, record: edition };
+  const alone = standsAlone(publicationEntry(opened, listing.publicationId)?.editions, own?.kind === 'publication' ? own.title : undefined, listing.title);
+  return { hash, listing, publication: config, record: edition, alone };
 }

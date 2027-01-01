@@ -98,9 +98,9 @@ export function detailsDialog(doc: Document, opened: Opened, view: EditionView |
     showId(host, { label, value, copy: hooks.copy });
     return host;
   };
-  const name = view ? publicationName(view.publication?.title) : null;
+  const name = view && !view.alone ? publicationName(view.publication?.title) : null;
   const signed = view
-    ? h('p', { class: 'mr-details-signed' }, [name, `No. ${view.listing.sequence}`, view.listing.title, formatDate(view.listing.createdAt, hooks.dates)].filter((part): part is string => part !== null).join(' · '))
+    ? h('p', { class: 'mr-details-signed' }, [name, view.alone ? null : `No. ${view.listing.sequence}`, view.listing.title, formatDate(view.listing.createdAt, hooks.dates)].filter((part): part is string => part !== null).join(' · '))
     : null;
   const dialog = h(
     'dialog',

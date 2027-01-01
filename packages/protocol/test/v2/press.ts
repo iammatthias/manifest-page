@@ -42,7 +42,7 @@ export type Press = Awaited<ReturnType<typeof makePress>>;
 /** A key descriptor with the fixture key that signs for it. */
 export type FixtureDescriptor = KeyDescriptor & { fixture: unknown };
 
-export async function makePress(extra: Pick<Partial<PublicationRecord2>, 'expiry'> = {}) {
+export async function makePress(extra: Pick<Partial<PublicationRecord2>, 'expiry' | 'title'> = {}) {
   const { fixtureKey, prove } = await modelSigner();
   const key = await fixtureKey(1n);
   const publisher = vectorLink.records.find((r) => r.kind === 'publisher') as PublisherRecord;

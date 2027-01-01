@@ -62,8 +62,8 @@ function dateline(h: Build, view: EditionView, dates: DateFormat) {
     'p',
     { class: 'mp-pub-dateline' },
     // Two spans, so a layout that sets the number large gives it a word space of its own.
-    h('span', { class: 'mp-pub-number' }, h('span', {}, 'No.'), ' ', h('span', {}, String(view.listing.sequence))),
-    h('span', { class: 'mp-pub-dot', 'aria-hidden': 'true' }, '·'),
+    view.alone ? null : h('span', { class: 'mp-pub-number' }, h('span', {}, 'No.'), ' ', h('span', {}, String(view.listing.sequence))),
+    view.alone ? null : h('span', { class: 'mp-pub-dot', 'aria-hidden': 'true' }, '·'),
     timeElement(h, view.listing.createdAt, dates),
     until === null ? null : h('span', { class: 'mp-pub-until' }, 'Expires ', timeElement(h, until, dates)),
   );
@@ -90,8 +90,9 @@ function withoutRepeatedTitle(nodes: readonly InertNode[], title: string): { nod
 export function publicationFace(view: EditionView) {
   return {
     publicationId: view.listing.publicationId,
-    name: publicationName(view.publication?.title),
-    showMark: view.publication?.branding.publisherMark ?? true,
+    // An issue without a publication has no masthead and no signoff: its name would repeat the title.
+    name: view.alone ? null : publicationName(view.publication?.title),
+    showMark: !view.alone && (view.publication?.branding.publisherMark ?? true),
     description: view.publication?.description || null,
   };
 }

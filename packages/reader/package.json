@@ -9,6 +9,7 @@
     "./render": "./src/render.ts",
     "./treated": "./src/canvas.ts",
     "./external": "./src/external.ts",
+    "./standalone": "./src/standalone.ts",
     "./verify": "./src/verify.ts",
     "./worker": "./src/worker.ts",
     "./ops": "./src/ops.ts"
