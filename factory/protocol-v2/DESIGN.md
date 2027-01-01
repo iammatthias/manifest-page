@@ -5304,96 +5304,153 @@ A browser that holds one account keeps today's counts: every row of the one-acco
 
 Not changed: `addBackup`'s refusal keeps the empty gate's line (Note 6's second half), the account menu stays live during the 4 seconds, and the Codex review of unit 8 is still owed.
 
-## 34. Short links, invite only, and issues without a publication (2026-12-31, design before the build)
+## 34. Short links, invite only, and issues without a publication (2026-12-31, design before the build, revised after design review 34)
 
-**Status: design, awaiting independent review.** Nothing here is built.
+**Status: design, revised after design review 34 (`factory/reviews/design-review-34-2026-12-31.md`, Codex, changes requested: 2 critical, 12 high, 10 medium, 4 low). Awaiting review 34b.** Nothing here is built.
 
-**Why.** The owner, 2026-12-31: "it does need a link shortner feature… something like `what-three-words` for unique slugs. The shortened links need to be opt-in only for issues, should provide a way for a publication to list all of its issues, and should be invite only. Meaning specific passkey identities are allow-listed… since links are opt-in, we should be able to support existing issues and publications… I'd also like to have ad-hoc issues that do not have a parent zine." Rulings the same day: the server stores only ciphertext and the key rides in the fragment ("Encrypted copy"); whether a publication lists its issues "should be a user choice per publication"; the path is prefixed (`/s/…`); the Studio controls load on demand and the `/write` budget may rise ("both").
+**Why.** The owner, 2026-12-31: "it does need a link shortner feature… something like `what-three-words` for unique slugs. The shortened links need to be opt-in only for issues, should provide a way for a publication to list all of its issues, and should be invite only. Meaning specific passkey identities are allow-listed… since links are opt-in, we should be able to support existing issues and publications… I'd also like to have ad-hoc issues that do not have a parent zine." Rulings the same day: the server stores only ciphertext and the key rides in the fragment ("Encrypted copy"); listing "should be a user choice per publication"; the path is prefixed (`/s/…`); the Studio controls load on demand and the `/write` budget may rise ("both").
 
-This overrides the invariants "no content backend… link shortener" and "an issue lives only in the URL fragment", for opted-in issues only (factory/amendments.md, 2026-12-31). Every issue that is not shortened keeps today's rules.
+This overrides "no content backend… link shortener" and "an issue lives only in the URL fragment" for opted-in issues only (factory/amendments.md, 2026-12-31). Every issue that is not shortened keeps today's rules.
 
-### 34.1 What a short link is
+**Labels.** *Code*: read in the named file. *Argued*: reasoned here. *Cloudflare*: from Cloudflare's documentation as cited in review 34. Nothing here is measured.
 
-- An issue: `https://manifest.page/s/amber-river-stone#k=<22 base64url characters>`.
-- A publication's list: the same shape. The server row says which it is.
-- The three words come from the EFF large word list (7,776 words, CC BY 3.0 US, attribution in NOTICE and the docs), chosen by the server at random, retried on a clash. 4.7 × 10^11 slugs. Slugs are enumerable and are never described as secret. The key keeps the content private.
-- The key is 16 bytes. The server never sees it: it lives in the fragment.
+### 34.1 Slugs and links
 
-### 34.2 What the server holds
+- Short link: `https://manifest.page/s/<w>-<w>-<w>#k=<22 base64url characters>`, for an issue and for a list alike.
+- Words: a frozen vocabulary derived from the EFF large word list (CC BY 3.0 US; attribution in NOTICE and the docs), filtered to lowercase `a`–`z` only, with no word that is a prefix-plus-hyphen of another and no word from a short reserved set (`api` among them). The file is checked in with its SHA-256, and a test checks the rules over the whole list (L3).
+- Grammar: `^[a-z]{3,9}(-[a-z]{3,9}){2}$`, at most 29 bytes. Anything else is not a slug. No normalization: an uppercase or encoded path is a 404.
+- The client picks the words at random (34.4). About 4.7 × 10^11 slugs. Slugs are enumerable and never described as secret.
 
-One D1 database bound as `SHORT` (`manifest-short`, one per environment), one table:
+### 34.2 Keys (C1, M6)
 
-`short (slug TEXT PRIMARY KEY, lookup TEXT UNIQUE NOT NULL, kind TEXT NOT NULL /* issue | list */, publisher TEXT NOT NULL, ciphertext BLOB NOT NULL, expires_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`
+- **Issue key**: 16 random bytes, made when the issue is shortened. It is not derived from anything, so the edition hashes the usage endpoint receives (*Code*: `apps/web/src/studio/usage.ts:87–97`) and the `previous` hash in a later edition give nothing.
+- **List key and list locator**: HKDF-SHA-256 over `seed ‖ publicationId` of the publication's first `PublicationRecord2`, info `mp-short-list-key-v1` and `mp-short-list-locator-v1`. `seed` travels only inside links and passkey values. No request to the Worker holds it (*Code*: grep of `apps/web/src/usage` and `apps/web/src/studio/usage.ts`). Any device that holds the publication recomputes both, so a second device finds and updates the list with no new stored secret.
+- **Consequence, stated to the owner:** anyone holding any link of the publication can derive the list key. A list is readable by the publication's readers, permanently, if they learn the list's slug. Turning the list off deletes the row. Turning it on again makes a new slug, but the key is the same. Copies already taken stay readable. The words: "Anyone with a link to one of these issues can read the list if they have its short link."
+- Issue keys are recoverable on another device only through the list. An issue shortened but not listed keeps its key on the device that made it. Another device can make a new short link for the same issue.
 
-- `ciphertext` is AES-128-GCM of the plaintext under the fragment key, a random 12-byte nonce in front, with additional data `mp-short-v1|<kind>|<slug>`. The slug is bound in, so the server cannot move a ciphertext to another slug.
-- `lookup` is an opaque 32-byte HKDF output (34.3). It makes shortening idempotent without telling the server what was shortened.
-- `publisher` is the allow-listed publisher ID that wrote the row. Only that publisher may change or remove it.
-- `expires_at` is the issue's own `expiresAt`, in clear, so the server can stop serving an expired issue. The server answers 404 for a row past `expires_at` and deletes it on that read. There is no scheduled job.
-- No plaintext, no title, no publication ID, no edition hash, no key.
+### 34.3 What the server holds
 
-### 34.3 Keys, lookups and plaintexts
+A D1 database bound as `SHORT` (`manifest-short`, one per environment):
 
-HKDF-SHA-256 with an empty salt:
+```
+short_issue (slug TEXT PRIMARY KEY, publisher TEXT NOT NULL, ciphertext BLOB, expires_at TEXT, created_at TEXT NOT NULL, deleted_at TEXT)
+short_list  (slug TEXT PRIMARY KEY, publisher TEXT NOT NULL, locator TEXT NOT NULL, revision INTEGER NOT NULL,
+             ciphertext BLOB, proof BLOB, updated_at TEXT NOT NULL, deleted_at TEXT, UNIQUE (publisher, locator))
+short_publisher (publisher TEXT PRIMARY KEY, epoch_zero TEXT NOT NULL, tip TEXT NOT NULL, tip_epoch INTEGER NOT NULL)
+short_nonce (nonce TEXT PRIMARY KEY, expires_at TEXT NOT NULL)
+```
 
-| Value | Input | info |
+- Ciphertext: AES-128-GCM, a random 12-byte nonce in front, additional data `mp-short-v1|<issue|list>|<slug>`, so a row cannot be moved to another slug.
+- A deletion keeps the row as a tombstone (`ciphertext` and `proof` null, `deleted_at` set) so the slug is never reused and a stale device cannot recreate it (H9).
+- The server holds no plaintext, title, publication ID, edition hash, seed or key. It does hold, and the docs say so: the publisher ID of each row, sizes, times, `expires_at`, which slugs a list read fetches together, and each list's write proof (M5).
+- Plaintexts: an issue is the full link's fragment as `/read#…` takes it. A list is canonical JSON `{ "v": 1, "publication": <the section 31 publication identity>, "items": [{ "slug", "key", "edition": <edition record hash> }] }`, newest first, at most 500 items (M3: about 75 KB, well under D1's 2,000,000-byte row, *Cloudflare*). A publication with more lists its newest 500.
+
+### 34.4 Writing (C2, H1–H5, M4, M10)
+
+Studio host only, same origin, no CORS. Routes in 34.6.
+
+1. `POST /s/api/nonce` with `{ publisher }`. The server refuses a publisher not in `SHORT_LINK_PUBLISHERS` and answers a token: 16 random bytes, issue time, purpose `short-write`, environment, all under an HMAC with the secret `SHORT_NONCE_KEY`. Valid 5 minutes, refused if issued in the future.
+2. The client picks the slugs for new rows, encrypts, and asks the passkey to sign the challenge: SHA-256 of canonical JSON
+   `{ "purpose": "short-write", "v": 1, "environment", "publisher", "epochZero", "tip", "keyId", "nonce", "ops": [...] }`.
+   Each op is one of `put-issue { slug, sha256(ciphertext), expiresAt }`, `delete-issue { slug }`, `put-list { slug, locator, expectedRevision, sha256(ciphertext) }`, `delete-list { slug, expectedRevision }`. At most 100 ops.
+3. `POST /s/api/write` with the publisher record, the authority chain, the ops, the ciphertexts and the assertion. Body at most 2 MiB, counted as it streams. The authority chain keeps the protocol's own bounds.
+4. The server, in this order: checks the HTTP `Origin` equals the Studio origin. It checks the nonce's HMAC and time. It checks the publisher is allow-listed. It parses the publisher record and derives the publisher ID from it (H1), and verifies the chain to that ID. It compares the chain with `short_publisher`: the first write records epoch zero and the tip; later chains must equal or extend it, and a rolled-back or diverging chain is refused, the same comparison the passkey value uses (*Code*: `packages/protocol/src/v2/value-key.ts:131–139`) (C2). It rebuilds the challenge from the parsed request, never from client-supplied digests. It verifies the assertion with the strict checks (type, exact origin and RP ID, no cross-origin, UP and UV, flags) and then the signature under `keyId`, which must be active in the tip epoch (H5).
+5. One D1 batch: insert the nonce first, so a reused nonce fails the whole batch; advance `short_publisher`; apply each op with an ownership predicate (`publisher = ?`) and, for lists, `revision = expectedRevision`. A new issue whose slug exists, a wrong revision or a foreign row fails the whole batch with 409 and the op that failed. The client picks new words or re-reads the list and asks again, with a new passkey sheet (H2, H3, H9).
+6. Bounded cleanup in the same batch: delete up to 20 expired nonces and up to 20 issue rows past `expires_at + 300 s` (turned into tombstones).
+- Rate limits, with a second rate limiter bound as `SHORT_LIMIT`: 10 writes a minute and 60 reads a minute per client address (M10).
+- **Limits, stated:** the server cannot learn of a retired key until the publisher next writes with the longer chain. Until then, a retired key with the old chain can still write. Taking the publisher off the allow-list stops all writes at once (C2). The allow-list authorizes publisher identities through their accepted keys. It says nothing about the hardware (L2).
+
+### 34.5 Expiry and removal (H8)
+
+- `expires_at` is publisher-supplied metadata. The server cannot check it against the signed edition. The reader still applies the signed expiry, so an issue never shows after it expires, whatever the server returns.
+- The server serves an issue row until `expires_at + 300 s`, the reader's own grace (*Code*: `packages/protocol/src/v2/expiry.ts`), then answers 404 and tombstones it on that read or at the next write's cleanup.
+- The server cannot edit a list. Studio removes expired, deleted and unshortened items from the list the next time it writes that list. Until then, the reader drops those items itself (34.6).
+- D1 Time Travel keeps earlier database states for 7 days on Free and 30 on Paid (*Cloudflare*). Those copies hold ciphertext only.
+- Studio keeps a queue of pending removals apart from the content they name, retries it, and shows "Removing…" until the server confirms.
+
+### 34.6 Reading (H6, H7, M1, M2)
+
+Routes, by host and method, matched before any document route. No other `/s/` path exists, and the Studio host's internal rewrite is kept:
+
+| Host | Method and path | Answer |
 | --- | --- | --- |
-| Issue key | the edition record hash | `mp-short-issue-key-v1` |
-| Issue lookup | the edition record hash | `mp-short-issue-lookup-v1` |
-| List key | the publication ID | `mp-short-list-key-v1` |
-| List lookup | the publication ID | `mp-short-list-lookup-v1` |
+| Reader | `GET /s/<slug>` | The reader page, `noindex`, the `/read` CSP |
+| Reader | `GET /s/api/issue/<slug>` | `{ ciphertext }`, or 404 |
+| Reader | `POST /s/api/list` with `{ slug }` | `{ ciphertext, proof, revision }`, or 404 |
+| Reader | `POST /s/api/issues` with `{ slugs }`, at most 50 | `{ slug: ciphertext \| null }` |
+| Studio | `POST /s/api/nonce`, `POST /s/api/write`, `POST /s/api/resolve` | 34.4; `resolve` takes `{ publisher, locator }` and returns the list row, so a second device finds its list |
+| Either | any other `/s/…` | a plain 404, never a negotiated document |
 
-Deriving keys means any device holding the issue, or any link of the publication, recomputes them. Studio needs no new stored secret, and existing issues and publications work unchanged.
+API answers are JSON with `Cache-Control: no-store`.
 
-- Issue plaintext: the full link's fragment, exactly as `/read#…` takes it.
-- List plaintext: canonical JSON `{ "v": 1, "publication": <publication ID>, "items": [{ "slug": …, "key": … }] }`, newest first.
+The page reads `k`, fetches, decrypts and hands the recovered full reader URL to the existing reader pipeline in memory. The address bar keeps the short link.
 
-Consequence, argued: anyone holding any link of a publication can derive its list key and lookup, so a list is readable by the publication's readers. That is its purpose. A publication whose list is off has no list row.
+- **An issue** goes through `inspectLink` with the content policy and the current time, exactly as `/read`. It shows only `status === 'verified'`.
+- **A list.** The reader first verifies the list's proof: the publisher record, the chain and the assertion over the challenge whose `put-list` op names this slug, locator and the SHA-256 of this ciphertext. A list is then authenticated as written by the publisher's key, independently of the encryption (H6). Then each item, in pages of 50 with at most 4 verifications running and cancelled when the reader leaves:
+  - It shows only `verified` items whose computed publication identity equals the list's `publication`, whose edition hash equals the item's `edition`, and whose publisher equals the list's signer.
+  - A duplicate slug or edition drops the later one.
+  - Titles come from the verified issue only. No external image is fetched to build the list.
+- **Freshness, stated:** a reader takes the list the server returns. It cannot tell whether a validly signed older list was served in place of a newer one (received-snapshot semantics).
+- A missing row, a wrong key and a failed check show the same one line.
 
-### 34.4 Who may write
+### 34.7 Studio (H10)
 
-Write: `POST /s/api` on the Studio host, with a batch of operations (`put` or `delete`, each with kind, lookup, and ciphertext and expires_at where they apply), the identity's authority chain, and one proof.
+- The controls load on demand. Studio asks for them only when the open account's publisher ID is in the allow-list. It learns this from the nonce endpoint's refusal, which means membership is public to anyone who asks (M5, accepted: publisher IDs are public and the list is the owner's).
+- An issue's share sheet offers "Short link". Studio first builds the link through the existing export path (*Code*: `packages/core/src/v2/share.ts:67–123`). Only an issue that exports as a URL can be shortened. One that needs its signature, lacks its content, or exports only as a file says so in one line.
+- The first tap costs one passkey sheet and copies the link. Later taps copy it again.
+- A publication's settings offer "List of issues": Off, Issues I shorten, Every issue.
+  - "Every issue" shortens every issue that exports as a URL, as one prepared batch, with one sheet, and names the ones it could not.
+  - A new issue in an "Every issue" publication costs a second sheet after the publish sheet, because the short write signs the finished link (H10).
+- "Remove short link. The short link stops working. The full link still works." Never "revoke".
+- Slugs and keys go in the account's local store. The list rebuilds them on another device.
 
-- The proof is a WebAuthn assertion whose challenge is SHA-256 of canonical JSON `{ "purpose": "short-link", "nonce": …, "ops": [ { op, kind, lookup, sha256(ciphertext), expiresAt } … ] }`. One passkey sheet authorizes a batch, so backfilling a publication costs one sheet.
-- `nonce` comes from `GET /s/api/nonce`: a timestamp and an HMAC under a Worker secret, valid 5 minutes, single use enforced by a `used_nonce` row kept until it expires.
-- The server verifies the authority chain to a publisher ID, refuses one not in `SHORT_LINK_PUBLISHERS` (a Worker variable, comma separated), verifies the assertion by a key active in the chain's last epoch with the Studio origin and RP ID, and applies the batch in one D1 transaction.
-- This is an application request, not a link proof. The link protocol does not change for short links. It signs with the passkey, so it needs independent review.
-- Read: `GET /s/api/<slug>` on the reader host returns `{ kind, ciphertext }`, and `GET /s/api?slugs=a,b,c` returns several (at most 50) for a list.
+### 34.8 Issues without a publication (H11, H12, M8, M9, L1)
 
-### 34.5 Reading
+No protocol change. The review showed that a new `PublicationRecord2` member would break older passkey values, backups and CLIs (H11), and would need rules the protocol cannot enforce (H12, M8).
 
-`/s/<slug>` on the reader host serves the reader page. The page reads the key from the fragment, fetches the row and decrypts it.
+- Studio's "New issue" can pick "No publication". It makes an ordinary publication whose title is the issue's title, and publishes the issue into it as edition 1.
+- **The reader rule.** A verified link whose head has `size` 1, and whose publication title equals the entry's title, shows without the publication frame. Studio lists its issues by the same rule. An ordinary one-issue publication with a matching title also loses its frame, which is harmless. A second issue into such a publication turns it into an ordinary publication, and Studio says so first.
+- Deleting an issue without a publication in Studio also closes its publication. Its title stays in the account's data like any publication's title (M9, stated).
 
-- An issue goes through the reader's existing path, exactly as `/read#…`: the signature check, the content policy, the look. The server never vouches for anything.
-- A list: the reader checks that HKDF of the list's publication ID gives the key it used, fetches the items, decrypts and verifies each, and shows only items whose signature is valid for that publication. Each row's title comes from the verified issue.
-- A missing row, a wrong key or a failed check each show one plain line, with no detail about which.
+### 34.9 Outside the code
 
-### 34.6 Studio
+- The binding guards (`apps/web/src/sw/build.ts`, `factory/deploy-preflight.sh`) admit `SHORT`, `SHORT_LIMIT`, the secret `SHORT_NONCE_KEY` and the variable `SHORT_LINK_PUBLISHERS`, and nothing else. The preflight refuses an allow-list over 4 KB (M4).
+- The README and the docs' privacy page say what the server holds for a shortened issue (34.3) and that the key never reaches it.
+- Tests use known synthetic keys and plaintext markers, and inspect requests, responses and stored rows for them (L4). `deploy-check.sh` only checks non-mutating answers: a 404 for an unknown slug, a refusal for an unlisted publisher, and `no-store`.
 
-- The controls load only for an allow-listed publisher: `GET /s/api/allowed/<publisher ID>` answers yes or no (publisher IDs are public).
-- An issue's share sheet offers "Short link". The first tap shortens it, with one passkey sheet, and copies the short link. Later taps copy the same link.
-- The publication settings offer "List of issues": Off, Issues I shorten, Every issue. Turning it on writes the list row. "Every issue" also shortens every live issue of the publication in the same batch, and each new issue as it is published.
-- Removing an issue's short link, deleting an entry, or an entry expiring in Studio removes its row and its list item. The words: "Remove short link. The short link stops working. The full link still works." Never "revoke".
-- Studio records the slugs it made in the account's local store.
+### 34.10 Units
 
-### 34.7 Issues without a publication
+1. Issues without a publication (34.8). Independent.
+2. The server (34.3 to 34.5): bindings, tables, API, verification, tests with real assertions from the virtual authenticator. Needs independent review (signing, storage).
+3. The reader's `/s/` pages (34.6). Needs independent review (untrusted rendering).
+4. Studio (34.7), loaded on demand.
+5. Guards, docs, staging, the owner's test. Production waits for the owner's go, as does creating `manifest-short` and the secret in production.
 
-`PublicationRecord2` gains an optional member `form?: 'single'`, absent by default, so every existing publication keeps its hash (the same pattern as `externalImages`).
+### 34.11 Review 34 dispositions
 
-- Studio's "New issue" can pick "No publication". Publishing it makes a hidden publication with `form: 'single'`, the issue's title as its title, and exactly one edition. Studio lists such issues apart and never offers a second edition into it.
-- The reader shows a single-form issue without the publication's frame: no publication title over the entry, no list of entries.
-- A reader whose service worker predates the change refuses the unknown member until it updates. This is a protocol change and needs independent review.
-- A single-form issue can be shortened. It has no list.
-
-### 34.8 What changes outside the code
-
-- The binding guards (`apps/web/src/sw/build.ts`, `factory/deploy-preflight.sh`) admit `SHORT` and the new variables, and nothing else.
-- The docs' privacy page and the README say that a shortened issue is stored on the server encrypted, under a key the server never receives.
-- `deploy-check.sh` checks `/s/api/nonce`, a 404 for an unknown slug, and that no response body holds a key.
-
-### 34.9 Units
-
-1. Issues without a publication (34.7): protocol, reader, Studio. Independent of the rest.
-2. The server (34.2 to 34.4): binding, table, API, verification, unit tests with a real assertion from the virtual authenticator.
-3. The reader's `/s/` page (34.5).
-4. Studio (34.6), loaded on demand.
-5. Docs and guards (34.8), staging, the owner's test. Production waits for the owner's go, as does creating `manifest-short` in production.
+| Finding | Where | In one line |
+| --- | --- | --- |
+| C1 | 34.2 | Random issue keys. The list key is derived from `seed`, which never reaches the Worker |
+| C2 | 34.4 | A per-publisher authority anchor. Rollback and divergence are refused. The remaining limit is stated |
+| H1 | 34.4 | The challenge binds the publisher, epoch zero, tip, key, environment and ops. The publisher record is parsed |
+| H2 | 34.1, 34.4 | The client picks the slugs. A clash is a 409 and a new sheet |
+| H3 | 34.3 | Ownership predicates. No global lookup. Issues need none |
+| H4 | 34.3, 34.4 | A random, authenticated nonce. A nonce table whose insert aborts the batch. Bounded cleanup |
+| H5 | 34.4 | A dedicated verifier with the strict checks, then the signature. HTTP `Origin` is checked |
+| H6 | 34.6 | A list carries its write proof, and the reader verifies it. Freshness limit stated |
+| H7 | 34.6 | `inspectLink`, verified only |
+| H8 | 34.5 | Each guarantee separated. The server deadline is publisher metadata |
+| H9 | 34.3, 34.5 | Tombstones, list revisions, a pending-removal queue |
+| H10 | 34.7 | Export preflight per issue. A second sheet after publish |
+| H11, H12, M8, L1 | 34.8 | No protocol change |
+| M1, M2 | 34.6 | A route table. The loader feeds the reader pipeline in memory. CSP and `noindex` |
+| M3 | 34.3 | A list holds at most 500 items |
+| M4 | 34.4, 34.9 | Body, op and allow-list bounds |
+| M5 | 34.3, 34.7 | What the server learns is stated. List reads are POST bodies |
+| M6 | 34.2 | Listing is readable by the publication's readers, permanently. Stated in the control's words |
+| M7 | 34.6 | `resolve` returns a list row by publisher and locator |
+| M9 | 34.8 | Stated |
+| M10 | 34.4, 34.6 | Rate limits, reader work bounds |
+| L2 | 34.4 | Described as identity authorization |
+| L3 | 34.1 | A frozen vocabulary, a checksum and a grammar |
+| L4 | 34.9 | Synthetic markers in tests. deploy-check stays non-mutating |
