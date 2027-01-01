@@ -113,7 +113,7 @@ async function shortAnswer(route: Exclude<ShortRoute, { kind: 'page' | 'admin' }
     case 'bad-request':
       return new Response(JSON.stringify({ error: 'bad-request' }), { status: 400, headers: { ...noStore, 'Content-Type': 'application/json; charset=utf-8' } });
     case 'api':
-      return handleShortApi(request, route, { env, environment: profile.environment, studioOrigin: originFor('studio', url, profile), rpId: rpIdFor(url, profile), now: Date.now() });
+      return handleShortApi(request, route, { env, environment: profile.environment, studioOrigin: originFor('studio', url, profile), rpId: rpIdFor(url, profile), now: Date.now });
   }
 }
 
@@ -144,7 +144,9 @@ export default {
             : url.pathname === SERVICE_WORKER_PATH
               ? await serviceWorkerScript(request, env)
               : await handle(request, env, context);
-    return withSecurityHeaders(response as unknown as Response, surface, url.pathname, profile);
+    const secured = withSecurityHeaders(response as unknown as Response, surface, url.pathname, profile);
+    if (short) secured.headers.set('Cache-Control', 'no-store');
+    return secured;
   },
   /** The daily Cron Trigger: short-link rows past their expiry and expired nonces (DESIGN 34.7, 34.13). */
   async scheduled(_controller, env) {

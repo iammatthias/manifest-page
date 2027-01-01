@@ -27,7 +27,7 @@ function decodes(value: string, bytes: number): boolean {
 
 export type Environment = 'local' | 'staging' | 'production';
 
-/** Sizes (DESIGN 34.4, 34.13): a request body, an issue ciphertext, a wrapped key, a listing proof. */
+/** Sizes (DESIGN 34.4, 34.13): a request body, an issue ciphertext, a wrapped key, a whole listing proof as JSON. */
 export const MAX_BODY_BYTES = 1_500_000;
 export const MAX_CIPHERTEXT_BYTES = 1_100_000;
 export const WRAPPED_KEY_BYTES = 44;
@@ -40,6 +40,10 @@ export const QUOTA_ROWS = 2_000;
 export const QUOTA_BYTES = 200_000_000;
 /** How long a nonce token lives. */
 export const NONCE_SECONDS = 300;
+/** How long past its expiry a spent nonce is remembered (34.16 item 5). */
+export const SPENT_NONCE_SECONDS = 3_600;
+/** A nonce token's form: 24 bytes and a 32-byte HMAC. */
+const NONCE_TOKEN = /^[A-Za-z0-9_-]{32}\.[A-Za-z0-9_-]{43}$/;
 /** Keys one grant may enrol. An authority epoch holds few; this only bounds the request. */
 export const MAX_GRANT_KEYS = 16;
 
@@ -89,6 +93,22 @@ export interface Challenge {
 }
 
 export const challengeJson = (challenge: Challenge): string => canonicalize(challenge as unknown as JsonValue);
+
+/** The challenge `text` is, when it is exactly one this site's own Worker would build in `environment`; else null. */
+export function parseChallenge(text: string, environment: Environment): Challenge | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+    if (!isObject(value) || canonicalize(value as JsonValue) !== text) return null;
+  } catch {
+    return null;
+  }
+  if (!exactly(value, ['purpose', 'v', 'environment', 'publisher', 'keyId', 'nonce', 'op'])) return null;
+  const op = parseOp(value['op']);
+  if (value['purpose'] !== 'short-write' || value['v'] !== 1 || value['environment'] !== environment || !op) return null;
+  if (!isDigest(value['publisher']) || !isDigest(value['keyId']) || typeof value['nonce'] !== 'string' || !NONCE_TOKEN.test(value['nonce'])) return null;
+  return { purpose: 'short-write', v: 1, environment, publisher: value['publisher'], keyId: value['keyId'], nonce: value['nonce'], op };
+}
 
 /** An assertion as a write and a listing proof carry it: never the credential ID or `rawId`. */
 export interface Assertion {
@@ -144,6 +164,7 @@ export type ErrorCode =
   | 'nonce'
   | 'signature'
   | 'not-found'
+  | 'expired'
   | 'slug-taken'
   | 'not-yours'
   | 'quota'

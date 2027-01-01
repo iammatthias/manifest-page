@@ -10,13 +10,14 @@
 // refuses the request; nothing here fails open.
 import { canonicalize, decodeBase64Url, encodeBase64Url, isValidPublicKey, sha256, type JsonValue } from '@manifest/protocol';
 import { invitedTag } from './invited';
-import { verifyAssertion } from './proof';
+import { proofFits, verifyAssertion } from './proof';
 import {
   ITEMS_PAGE_BYTES,
   ITEMS_PAGE_ROWS,
   MAX_BODY_BYTES,
   MAX_CIPHERTEXT_BYTES,
   NONCE_SECONDS,
+  SPENT_NONCE_SECONDS,
   QUOTA_BYTES,
   QUOTA_ROWS,
   WRAPPED_KEY_BYTES,
@@ -53,7 +54,8 @@ export interface ShortContext {
   /** The Studio origin of the address the browser used: the only origin a write may come from and be signed on. */
   studioOrigin: string;
   rpId: string;
-  now: number;
+  /** The clock, epoch milliseconds. A write reads it after its body has arrived (34.16 item 5). */
+  now(): number;
 }
 
 /** The tables, created on first use in each isolate as the usage tables are, so no environment needs a migration step. */
@@ -97,6 +99,7 @@ const STATUS: Record<ErrorCode, number> = {
   nonce: 401,
   signature: 401,
   'not-found': 404,
+  expired: 410,
   'slug-taken': 409,
   'not-yours': 409,
   quota: 409,
@@ -183,11 +186,9 @@ export function adminsOf(text: string | undefined): Promise<Admins> {
     checked = (async (): Promise<Admins> => {
       const entries = parseAdminsShape(text);
       if (!entries) return { ok: false };
-      if (new Set(entries.map((entry) => entry.publisher)).size !== entries.length) return { ok: false };
-      for (const entry of entries) {
-        if (new Set(entry.keys.map((k) => k.keyId)).size !== entry.keys.length) return { ok: false };
-        for (const k of entry.keys) if (!(await isValidPublicKey({ alg: 'ES256', crv: 'P-256', x: k.x, y: k.y }, k.keyId))) return { ok: false };
-      }
+      const keys = entries.flatMap((entry) => entry.keys);
+      if (new Set(entries.map((entry) => entry.publisher)).size !== entries.length || new Set(keys.map((k) => k.keyId)).size !== keys.length) return { ok: false };
+      for (const k of keys) if (!(await isValidPublicKey({ alg: 'ES256', crv: 'P-256', x: k.x, y: k.y }, k.keyId))) return { ok: false };
       return { ok: true, entries };
     })();
     admins.set(key, checked);
@@ -249,7 +250,12 @@ function prepare(db: D1Database, { sql, params }: Bound): D1PreparedStatement {
   return db.prepare(numbered).bind(...names.map((name) => params[name] ?? null));
 }
 
-const TOMBSTONE = `locator = NULL, ciphertext = NULL, digest = NULL, bytes = 0, commitment = NULL, expires_at = NULL, deleted_at = ?N`;
+/**
+ * An ended row stays for good, so its words are never used again (34.16 item 3). It keeps its expiry
+ * only when it ended by expiring: an ended row with an expiry answers "expired", one without "not found".
+ */
+const TOMBSTONE = `locator = NULL, ciphertext = NULL, digest = NULL, bytes = 0, commitment = NULL, deleted_at = ?N`;
+const REMOVED = `${TOMBSTONE}, expires_at = NULL`;
 /** Up to `limit` issue rows past their expiry and grace, oldest first. */
 const EXPIRED = (limit: number) => `SELECT slug FROM short WHERE kind = 'issue' AND deleted_at IS NULL AND expires_at IS NOT NULL AND expires_at < ?C ORDER BY expires_at, slug LIMIT ${limit}`;
 const collect = (limit: number, params: { C: string; N: string }): Bound[] => [
@@ -335,17 +341,17 @@ async function planOp(db: D1Database, signed: Signed): Promise<Plan> {
       if (row) {
         if (!(row.live && row.publisher === publisher && row.commitment === M)) stop('slug-taken');
       } else {
-        const usage = await prepare(db, run(`SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS b FROM short WHERE publisher = ?P AND kind = 'issue' AND deleted_at IS NULL`, { P })).first<{ n: number; b: number }>();
+        const usage = await prepare(db, run(`SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS b FROM short WHERE publisher = ?P AND kind = 'issue' AND ${LIVE()}`, { P, C })).first<{ n: number; b: number }>();
         if (usage!.n >= QUOTA_ROWS || usage!.b + signed.ciphertext!.length > QUOTA_BYTES) stop('quota');
         if (op.locator !== null) await requireListAt(db, publisher, op.locator, op.listGeneration!);
       }
-      const p = { S: op.slug, P, M, C, N, L: op.locator, G: op.listGeneration, T: encodeBase64Url(signed.ciphertext!), D: op.ciphertext, B: signed.ciphertext!.length, E: op.expiresAt, W: signed.wrappedKey ? encodeBase64Url(signed.wrappedKey) : null, R: proofOf(signed), Q: QUOTA_ROWS, Z: QUOTA_BYTES };
+      const p = { S: op.slug, P, M, C, N, L: op.locator, G: op.listGeneration, T: encodeBase64Url(signed.ciphertext!), D: op.ciphertext, B: signed.ciphertext!.length, E: op.expiresAt, W: signed.wrappedKey ? encodeBase64Url(signed.wrappedKey) : null, R: op.locator === null ? null : proofOf(signed), Q: QUOTA_ROWS, Z: QUOTA_BYTES };
       const exists = 'EXISTS (SELECT 1 FROM short WHERE slug = ?S)';
       return {
         statements: [
           guard(`(NOT ${exists} OR EXISTS (SELECT 1 FROM short WHERE slug = ?S AND publisher = ?P AND commitment = ?M AND ${LIVE()}))`, p),
-          guard(`(${exists} OR ((SELECT COUNT(*) FROM short WHERE publisher = ?P AND kind = 'issue' AND deleted_at IS NULL) < ?Q
-            AND (SELECT COALESCE(SUM(bytes), 0) FROM short WHERE publisher = ?P AND kind = 'issue' AND deleted_at IS NULL) + ?B <= ?Z))`, p),
+          guard(`(${exists} OR ((SELECT COUNT(*) FROM short WHERE publisher = ?P AND kind = 'issue' AND ${LIVE()}) < ?Q
+            AND (SELECT COALESCE(SUM(bytes), 0) FROM short WHERE publisher = ?P AND kind = 'issue' AND ${LIVE()}) + ?B <= ?Z))`, p),
           ...(op.locator === null
             ? []
             : [
@@ -380,12 +386,12 @@ async function planOp(db: D1Database, signed: Signed): Promise<Plan> {
       const row = await rowOf(db, op.slug, C);
       if (!row || row.kind !== 'issue' || row.live === 0) stop('not-found');
       if (row!.publisher !== publisher) stop('not-yours');
-      const p = { S: op.slug, P, N };
+      const p = { S: op.slug, P, C, N };
       return {
         statements: [
-          guard(`EXISTS (SELECT 1 FROM short WHERE slug = ?S AND kind = 'issue' AND publisher = ?P AND deleted_at IS NULL)`, p),
+          guard(`EXISTS (SELECT 1 FROM short WHERE slug = ?S AND kind = 'issue' AND publisher = ?P AND ${LIVE()})`, p),
           run('DELETE FROM short_member WHERE slug = ?S', p),
-          run(`UPDATE short SET ${TOMBSTONE} WHERE slug = ?S`, p),
+          run(`UPDATE short SET ${REMOVED} WHERE slug = ?S`, p),
         ],
       };
     }
@@ -413,7 +419,7 @@ async function planOp(db: D1Database, signed: Signed): Promise<Plan> {
       return {
         statements: [
           guard('EXISTS (SELECT 1 FROM short_list WHERE publisher = ?P AND locator = ?L AND enabled = 1 AND generation = ?E)', p),
-          run(`UPDATE short SET ${TOMBSTONE} WHERE slug = (SELECT slug FROM short_list WHERE publisher = ?P AND locator = ?L)`, p),
+          run(`UPDATE short SET ${REMOVED} WHERE slug = (SELECT slug FROM short_list WHERE publisher = ?P AND locator = ?L)`, p),
           // A stale device's listing can no longer land, and old memberships do not come back (34.13).
           run('DELETE FROM short_member WHERE publisher = ?P AND locator = ?L', p),
           run('UPDATE short_list SET generation = generation + 1, enabled = 0, slug = NULL WHERE publisher = ?P AND locator = ?L', p),
@@ -453,13 +459,15 @@ async function planOp(db: D1Database, signed: Signed): Promise<Plan> {
       // The epoch floor goes too: after a purge an admin may grant keys from an older link (34.13).
       const grant = await grantOf(db, op.publisher);
       if ((grant?.generation ?? 0) !== op.expectedGeneration) stop('generation');
-      const p = { T: op.publisher, E: op.expectedGeneration, N };
+      const p = { T: op.publisher, E: op.expectedGeneration, C, N };
       return {
         statements: [
           guard('COALESCE((SELECT generation FROM short_grant WHERE publisher = ?T), 0) = ?E', p),
           run(`INSERT INTO short_grant (publisher, generation, epoch, revoked, granted_by, granted_at, revoked_at) VALUES (?T, ?E + 1, 0, 1, NULL, NULL, ?N)
             ON CONFLICT (publisher) DO UPDATE SET generation = short_grant.generation + 1, epoch = 0, revoked = 1, revoked_at = COALESCE(short_grant.revoked_at, excluded.revoked_at)`, p),
           run('DELETE FROM short_member WHERE publisher = ?T', p),
+          run(`UPDATE short SET ${REMOVED} WHERE publisher = ?T AND ${LIVE()}`, p),
+          // What is left had expired before the purge, so it still answers "expired".
           run(`UPDATE short SET ${TOMBSTONE} WHERE publisher = ?T AND deleted_at IS NULL`, p),
           // Every list of the publisher goes off with its generation moved on (34.14 item 3).
           run('UPDATE short_list SET generation = generation + 1, enabled = 0, slug = NULL WHERE publisher = ?T', p),
@@ -471,9 +479,11 @@ async function planOp(db: D1Database, signed: Signed): Promise<Plan> {
   }
 }
 
-/** What a listing stores as its proof: the request's own canonical challenge and assertion. */
+/** What a listing stores as its proof: the request's own canonical challenge and assertion, within the bound the reader checks too. */
 function proofOf(signed: Signed): string {
-  return JSON.stringify({ challenge: challengeOf(signed.request, signed.environment), ...signed.request.assertion });
+  const proof = { challenge: challengeOf(signed.request, signed.environment), ...signed.request.assertion };
+  if (!proofFits(proof)) stop('too-large');
+  return JSON.stringify(proof);
 }
 
 const challengeOf = (request: WriteRequest, environment: Environment) =>
@@ -532,7 +542,7 @@ async function handleNonce(request: Request, context: ShortContext, db: D1Databa
   const admin = isAdmin(config, publisher);
   const keys = [...new Set([...(await enrolledKeys(db, publisher)).map((k) => k.keyId), ...(admin && config.ok ? config.entries.find((entry) => entry.publisher === publisher)!.keys.map((k) => k.keyId) : [])])];
   if (keys.length === 0) return refuse('not-allowed');
-  return json(200, { nonce: await issueNonce(secret, context.environment, context.now), keyIds: keys, admin });
+  return json(200, { nonce: await issueNonce(secret, context.environment, context.now()), keyIds: keys, admin });
 }
 
 /** The tags of every admin and every publisher with a grant, sorted so their order says nothing. It takes no publisher. */
@@ -548,9 +558,9 @@ async function handleWrite(request: Request, context: ShortContext, db: D1Databa
   if (text === null) return refuse('too-large');
   const parsed = parseWriteRequest(text);
   if (!parsed) return refuse('bad-request');
-  const nonce = await checkNonce(secret, context.environment, parsed.nonce, context.now);
+  const now = context.now();
+  const nonce = await checkNonce(secret, context.environment, parsed.nonce, now);
   if (!nonce) return refuse('nonce');
-  const { now } = context;
   const { ciphertext, wrappedKey } = await bytesOf(parsed, now);
 
   // Two authorization branches, never mixed (34.13).
@@ -598,34 +608,41 @@ async function handleListState(request: Request, db: D1Database): Promise<Respon
 }
 
 async function handleRead(request: Request, slug: string, context: ShortContext, db: D1Database): Promise<Response> {
-  const row = await prepare(db, run(`SELECT kind, ciphertext FROM short WHERE slug = ?S AND ${LIVE()}`, { S: slug, C: cutoffOf(context.now) })).first<{ kind: 'issue' | 'list'; ciphertext: string | null }>();
-  if (!row) return refuse('not-found', request.method);
+  const row = await prepare(db, run(`SELECT kind, ciphertext, expires_at AS expiresAt, (${LIVE()}) AS live FROM short WHERE slug = ?S`, { S: slug, C: cutoffOf(context.now()) })).first<{
+    kind: 'issue' | 'list';
+    ciphertext: string | null;
+    expiresAt: string | null;
+    live: number;
+  }>();
+  if (row && !row.live && row.expiresAt !== null) return json(STATUS.expired, { error: 'expired', expiresAt: row.expiresAt }, request.method);
+  if (!row?.live) return refuse('not-found', request.method);
   return json(200, row.kind === 'issue' ? { kind: 'issue', ciphertext: row.ciphertext } : { kind: 'list' }, request.method);
 }
 
+/**
+ * One page of a list. The list and its rows are read in one batch, which D1 runs as one transaction,
+ * so a row listed elsewhere meanwhile is never answered here with its other listing's key and proof.
+ */
 async function handleItems(request: Request, slug: string, after: string | null, context: ShortContext, db: D1Database): Promise<Response> {
-  const C = cutoffOf(context.now);
-  const list = await prepare(db, run(`SELECT l.publisher AS publisher, l.locator AS locator, l.generation AS generation FROM short s JOIN short_list l ON l.slug = s.slug AND l.enabled = 1
-    WHERE s.slug = ?S AND s.kind = 'list' AND s.deleted_at IS NULL`, { S: slug })).first<{ publisher: string; locator: string; generation: number }>();
-  if (!list) return refuse('not-found', request.method);
-  const p = { P: list.publisher, L: list.locator, G: list.generation, C, A: after ?? '' };
-  const candidates = (
-    await prepare(db, run(`SELECT m.slug AS slug, s.bytes AS bytes FROM short_member m JOIN short s ON s.slug = m.slug
-      WHERE m.publisher = ?P AND m.locator = ?L AND m.generation = ?G AND s.kind = 'issue' AND s.publisher = ?P AND ${LIVE('s.')} AND m.slug > ?A
-      ORDER BY m.slug LIMIT ${ITEMS_PAGE_ROWS + 1}`, p)).all<{ slug: string; bytes: number }>()
-  ).results;
-  // At most 50 rows or 1 MB, whichever comes first, and always one row, or a list of large issues would never move.
-  const page: string[] = [];
-  let total = 0;
-  for (const candidate of candidates.slice(0, ITEMS_PAGE_ROWS)) {
-    if (page.length > 0 && total + candidate.bytes > ITEMS_PAGE_BYTES) break;
-    page.push(candidate.slug);
-    total += candidate.bytes;
-  }
-  const rows = page.length === 0 ? [] : (await db.prepare(`SELECT m.slug AS slug, s.ciphertext AS ciphertext, m.wrapped_key AS wrappedKey, m.proof AS proof FROM short_member m JOIN short s ON s.slug = m.slug WHERE m.slug IN (${page.map((_, i) => `?${i + 1}`).join(', ')}) ORDER BY m.slug`).bind(...page).all<{ slug: string; ciphertext: string; wrappedKey: string; proof: string }>()).results;
+  const p = { S: slug, C: cutoffOf(context.now()), A: after ?? '' };
+  const list = `FROM short l JOIN short_list g ON g.slug = l.slug AND g.enabled = 1 WHERE l.slug = ?S AND l.kind = 'list' AND l.deleted_at IS NULL`;
+  // At most 50 rows or 1 MB, whichever comes first, and always one row, or a list with a larger issue would never move on.
+  const [found, page] = await db.batch<Record<string, string | number>>(
+    [
+      run(`SELECT 1 ${list}`, p),
+      run(`WITH member AS (SELECT m.slug, m.wrapped_key, m.proof, s.bytes FROM short_member m JOIN short s ON s.slug = m.slug
+          JOIN (SELECT g.publisher, g.locator, g.generation ${list}) n ON n.publisher = m.publisher AND n.locator = m.locator AND n.generation = m.generation
+          WHERE s.kind = 'issue' AND s.publisher = m.publisher AND ${LIVE('s.')} AND m.slug > ?A ORDER BY m.slug LIMIT ${ITEMS_PAGE_ROWS + 1}),
+        sized AS (SELECT *, ROW_NUMBER() OVER (ORDER BY slug) AS place, SUM(bytes) OVER (ORDER BY slug) AS total, COUNT(*) OVER () AS found FROM member)
+        SELECT sized.slug, s.ciphertext, sized.wrapped_key AS wrappedKey, sized.proof, sized.found FROM sized JOIN short s ON s.slug = sized.slug
+        WHERE place = 1 OR (place <= ${ITEMS_PAGE_ROWS} AND total <= ${ITEMS_PAGE_BYTES}) ORDER BY sized.slug`, p),
+    ].map((statement) => prepare(db, statement)),
+  );
+  if (found!.results.length === 0) return refuse('not-found', request.method);
+  const rows = page!.results as { slug: string; ciphertext: string; wrappedKey: string; proof: string; found: number }[];
   const items: ListItem[] = rows.map((row) => ({ slug: row.slug, ciphertext: row.ciphertext, wrappedKey: row.wrappedKey, proof: JSON.parse(row.proof) }));
-  const more = candidates.length > page.length;
-  return json(200, { items, next: more ? page.at(-1)! : null }, request.method);
+  const more = rows.length > 0 && rows[0]!.found > rows.length;
+  return json(200, { items, next: more ? rows.at(-1)!.slug : null }, request.method);
 }
 
 /** One `/s/api/` request the classifier (routes.ts) named. */
@@ -661,7 +678,8 @@ export async function handleShortApi(request: Request, route: Extract<ShortRoute
 
 /**
  * The daily Cron Trigger (34.7, 34.13): tombstones every issue row past its expiry and grace, and
- * deletes expired nonces, in bounded pages, so collection does not wait for writes.
+ * deletes nonces an hour past their expiry (34.16 item 5), in bounded pages, so collection does not
+ * wait for writes.
  */
 export async function collectShort(db: D1Database, now: number): Promise<{ rows: number; nonces: number }> {
   await schemaReady(db);
@@ -675,7 +693,7 @@ export async function collectShort(db: D1Database, now: number): Promise<{ rows:
     if (changed === 0) break;
   }
   for (let page = 0; page < 200; page++) {
-    const result = await prepare(db, run('DELETE FROM short_nonce WHERE nonce IN (SELECT nonce FROM short_nonce WHERE expires_at < ?N LIMIT 1000)', params)).run();
+    const result = await prepare(db, run('DELETE FROM short_nonce WHERE nonce IN (SELECT nonce FROM short_nonce WHERE expires_at < ?H LIMIT 1000)', { H: iso(now - SPENT_NONCE_SECONDS * 1000) })).run();
     nonces += result.meta.changes;
     if (result.meta.changes === 0) break;
   }

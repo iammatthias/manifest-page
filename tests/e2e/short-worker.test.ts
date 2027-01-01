@@ -11,6 +11,7 @@ import { encodeBase64Url } from '../../packages/protocol/src';
 import { invitedTag } from '../../apps/web/src/short/invited';
 import { decryptIssue, encryptIssue, newKey, randomSlug } from '../../apps/web/src/short/crypto';
 import { challengeJson } from '../../apps/web/src/short/shape';
+import { shorten, type PutStore, type ShortDeps } from '../../apps/web/src/short/client';
 import { putOp, signer, type Signer } from '../unit/short-fixtures';
 
 const PORT = Number(process.env['SHORT_PORT'] ?? 8881);
@@ -61,6 +62,7 @@ describe('the /s/ page', () => {
     expect(await page.text()).toContain('data-short');
     expect(page.headers.get('Content-Security-Policy')).toBe(read.headers.get('Content-Security-Policy'));
     expect(page.headers.get('X-Robots-Tag')).toBe('noindex');
+    expect(page.headers.get('Cache-Control')).toBe('no-store');
     expect((await get(`${reader}/s/${slug}`, { method: 'HEAD' })).status).toBe(200);
     expect((await get(`${reader}/s/${slug}`, { method: 'POST' })).status).toBe(405);
   });
@@ -117,12 +119,38 @@ describe('the API', () => {
   });
 });
 
+test("Studio's own client shortens a link the reader host gives back, and no request it makes holds the key, the link or what it links to", async () => {
+  const sent: string[] = [];
+  const fragment = 'v=2&p=synthetic-secret-fragment';
+  const deps: ShortDeps = {
+    fetch: (async (path: string, init: RequestInit) => {
+      const request = new Request(studio + path, { ...init, headers: { ...(init.headers as Record<string, string>), Origin: studio } });
+      sent.push(`${request.method} ${request.url}\n${[...request.headers].map((pair) => pair.join(': ')).join('\n')}\n${await request.clone().text()}`);
+      return fetch(request);
+    }) as unknown as typeof fetch,
+    environment: 'local',
+    readerOrigin: reader,
+    keys: [admin.key.keyId],
+    sign: (challenge) => admin.assertHashed(challenge),
+  };
+  const store: PutStore = { keep: () => {}, drop: () => {} };
+  const { link } = await shorten(deps, { publisher: ADMIN, link: `${reader}/read#${fragment}`, publicationId: 'local-publication', editionId: 'local-edition', expiresAt: null, linkKeys: [admin.key.keyId], list: null }, store);
+  const url = new URL(link.url);
+  expect(`${url.origin}${url.pathname}`).toBe(`${reader}/s/${link.slug}`);
+  const row = await (await get(`${reader}/s/api/${link.slug}`)).json();
+  const key = new Uint8Array(Buffer.from(url.hash.slice('#k='.length), 'base64url'));
+  expect(await decryptIssue(key, link.slug, new Uint8Array(Buffer.from(row.ciphertext, 'base64url')))).toBe(fragment);
+  expect(sent.map((request) => request.split('\n')[0])).toEqual([`POST ${studio}/s/api/nonce`, `POST ${studio}/s/api/write`]);
+  for (const secret of [link.key, Buffer.from(key).toString('hex'), Buffer.from(key).toString('base64'), fragment, encodeBase64Url(new TextEncoder().encode(fragment)), 'local-publication', 'local-edition']) expect(sent.join('\n')).not.toContain(secret);
+});
+
 describe('/admin', () => {
   test('is a Studio page, noindex, with no trailing slash and nothing on the reader host', async () => {
     const page = await get(`${studio}/admin`);
     expect(page.status).toBe(200);
     expect(page.headers.get('Content-Type')).toStartWith('text/html');
     expect(page.headers.get('X-Robots-Tag')).toBe('noindex');
+    expect(page.headers.get('Cache-Control')).toBe('no-store');
     expect((await get(`${studio}/admin/`)).status).toBe(404);
     expect((await get(`${reader}/admin`)).status).toBe(404);
   });

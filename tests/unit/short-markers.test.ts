@@ -3,11 +3,9 @@
 // link text, an issue key, the list key or the publication's seed, in base64url or in hex.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { encodeBase64Url } from '../../packages/protocol/src';
-import { classifyShort } from '../../apps/web/src/short/routes';
-import { handleShortApi } from '../../apps/web/src/short/server';
-import { addToList, adminRead, grant, listOff, listOn, listState, purge, removeShortLink, revoke, shorten, unlist, type ShortDeps } from '../../apps/web/src/short/client';
+import { addToList, adminRead, grant, listOff, listOn, listState, purge, removeShortLink, revoke, shorten, unlist, type PutStore, type ShortDeps } from '../../apps/web/src/short/client';
 import { listSecrets } from '../../apps/web/src/short/crypto';
-import { adminsText, anyId, dumpTables, ENVIRONMENT, localD1, openLimiter, READER, RP_ID, signer, STUDIO, type Signer } from './short-fixtures';
+import { adminsText, anyId, client, dumpTables, ENVIRONMENT, localD1, openLimiter, READER, signer, studioFetch, type Signer } from './short-fixtures';
 
 let d1: Awaited<ReturnType<typeof localD1>>;
 beforeAll(async () => {
@@ -22,19 +20,8 @@ test('no link text, issue key, list key or seed reaches a request, a response or
   const admin = { publisher: anyId(), signer: await signer() };
   const writer = { publisher: anyId(), signer: await signer() };
   const env = { SHORT: d1.db, SHORT_LIMIT_WRITE: openLimiter, SHORT_LIMIT_READ: openLimiter, SHORT_NONCE_KEY: 'nonce key for tests', SHORT_LINK_ADMINS: adminsText([{ publisher: admin.publisher, keys: [admin.signer.key] }]) };
-  const wire: string[] = [];
-  const studioFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = new URL(String(input), STUDIO);
-    const method = init?.method ?? 'GET';
-    if (typeof init?.body === 'string') wire.push(init.body);
-    const route = classifyShort('studio', url, method);
-    if (route?.kind !== 'api') throw new Error(`${method} ${url.pathname} is not an API route`);
-    const response = await handleShortApi(new Request(url, { ...init, headers: { ...(init?.headers as Record<string, string>), Origin: STUDIO } }), route, { env, environment: ENVIRONMENT, studioOrigin: STUDIO, rpId: RP_ID, now: Date.now() });
-    const text = await response.text();
-    wire.push(text);
-    return new Response(text, { status: response.status, headers: response.headers });
-  }) as typeof fetch;
-  const depsOf = (who: { signer: Signer }): ShortDeps => ({ fetch: studioFetch, environment: ENVIRONMENT, readerOrigin: READER, keys: [who.signer.key.keyId], sign: (challenge) => who.signer.assertHashed(challenge) });
+  const c = client(env, Date.now());
+  const depsOf = (who: { signer: Signer }): ShortDeps => ({ fetch: studioFetch(c), environment: ENVIRONMENT, readerOrigin: READER, keys: [who.signer.key.keyId], sign: (challenge) => who.signer.assertHashed(challenge) });
   const asAdmin = depsOf(admin);
   const asWriter = depsOf(writer);
 
@@ -45,9 +32,15 @@ test('no link text, issue key, list key or seed reaches a request, a response or
   await grant(asAdmin, admin.publisher, { publisher: writer.publisher, keys: [writer.signer.key], epoch: 0 }, 0);
   const on = await listOn(asWriter, writer.publisher, list, 0);
   const issue = (n: number) => ({ publisher: writer.publisher, link: `${READER}/read#v=2&p=${marker}${n}`, publicationId: anyId(), editionId: anyId(), expiresAt: null, linkKeys: [writer.signer.key.keyId] });
-  const listed = await shorten(asWriter, { ...issue(1), list: { ...list, generation: on.generation } });
-  const unlisted = await shorten(asWriter, { ...issue(2), list: null });
+  // Each state of the tables is read while its rows are live: an ended row no longer holds what it held.
+  const rows: string[] = [];
+  const store: PutStore = { keep: () => {}, drop: () => {} };
+  const { link: listed } = await shorten(asWriter, { ...issue(1), list: { ...list, generation: on.generation } }, store);
+  rows.push(await dumpTables(d1.db));
+  const { link: unlisted } = await shorten(asWriter, { ...issue(2), list: null }, store);
+  rows.push(await dumpTables(d1.db));
   await addToList(asWriter, writer.publisher, unlisted, { ...list, generation: on.generation }, decodeKey(unlisted.key));
+  rows.push(await dumpTables(d1.db));
   await unlist(asWriter, writer.publisher, listed.slug);
   expect((await listState(asWriter, writer.publisher, list.locator)).on).toBe(true);
   await removeShortLink(asWriter, writer.publisher, listed.slug);
@@ -59,7 +52,10 @@ test('no link text, issue key, list key or seed reaches a request, a response or
 
   const secrets = { marker, seed: encodeBase64Url(seed), listKey: encodeBase64Url(list.listKey), issueKeys: [listed.key, unlisted.key] };
   const forbidden = [secrets.marker, secrets.seed, hex(seed), secrets.listKey, hex(list.listKey), ...secrets.issueKeys, ...secrets.issueKeys.map((key) => hex(decodeKey(key)))];
-  const text = [...wire, await dumpTables(d1.db)].join('\n');
+  rows.push(await dumpTables(d1.db));
+  const wire = [...c.traffic.requests, ...c.traffic.responses];
+  const text = [...wire, ...rows].join('\n');
+  expect(rows.slice(0, 3).every((state) => state.includes(unlisted.ciphertext) || state.includes(listed.ciphertext))).toBe(true);
   // Bytes travel and rest in base64url, so every token is also read decoded, at each of its alignments.
   const decoded = [...text.matchAll(/[A-Za-z0-9_-]{8,}/g)].flatMap(([token]) => [0, 1, 2, 3].map((skip) => Buffer.from(token.slice(skip), 'base64url').toString('latin1')));
   const raw = [seed, list.listKey, ...secrets.issueKeys.map(decodeKey)].map((bytes) => Buffer.from(bytes).toString('latin1'));

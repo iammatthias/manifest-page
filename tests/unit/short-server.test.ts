@@ -5,9 +5,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:tes
 import { encodeBase64Url } from '../../packages/protocol/src';
 import { digestOf, encryptIssue, newKey, randomSlug, wrapKey } from '../../apps/web/src/short/crypto';
 import { invitedTag } from '../../apps/web/src/short/invited';
-import { collectShort, SHORT_SCHEMA } from '../../apps/web/src/short/server';
-import { adminsText, anyId, client, dumpTables, localD1, openLimiter, putOp, signer, STUDIO, type Client, type Signer } from './short-fixtures';
+import { collectShort, issueNonce, SHORT_SCHEMA } from '../../apps/web/src/short/server';
+import { challengeJson, type Op } from '../../apps/web/src/short/shape';
+import { adminsText, anyId, client, dumpTables, ENVIRONMENT, interleaved, localD1, openLimiter, putOp, signer, STUDIO, type Client, type Signer } from './short-fixtures';
 
+const NONCE_SECRET = 'nonce key for tests';
 let d1: Awaited<ReturnType<typeof localD1>>;
 let admin: { publisher: string; signer: Signer };
 let writer: { publisher: string; signer: Signer };
@@ -23,7 +25,7 @@ beforeAll(async () => {
 });
 afterAll(() => d1.dispose());
 
-const baseEnv = () => ({ SHORT: d1.db, SHORT_LIMIT_WRITE: openLimiter, SHORT_LIMIT_READ: openLimiter, SHORT_NONCE_KEY: 'nonce key for tests', SHORT_LINK_ADMINS: adminsText([{ publisher: admin.publisher, keys: [admin.signer.key] }]) });
+const baseEnv = () => ({ SHORT: d1.db, SHORT_LIMIT_WRITE: openLimiter, SHORT_LIMIT_READ: openLimiter, SHORT_NONCE_KEY: NONCE_SECRET, SHORT_LINK_ADMINS: adminsText([{ publisher: admin.publisher, keys: [admin.signer.key] }]) });
 
 beforeEach(() => {
   c = client(baseEnv());
@@ -32,6 +34,9 @@ beforeEach(() => {
 async function generationOf(publisher: string): Promise<number> {
   return ((await d1.db.prepare('SELECT generation FROM short_grant WHERE publisher = ?').bind(publisher).first<{ generation: number }>())?.generation ?? 0);
 }
+
+/** The whole stored row of a slug. */
+const rowAt = (s: string) => d1.db.prepare('SELECT * FROM short WHERE slug = ?').bind(s).first<Record<string, unknown>>();
 
 const bytes = (n: number) => crypto.getRandomValues(new Uint8Array(n));
 
@@ -108,9 +113,47 @@ describe('who may write', () => {
     c.now -= 302_000;
     expect((await c.write(writer, await putOp(slug(), ciphertext), { ciphertext }, { nonce: future })).body).toEqual({ error: 'nonce' });
     c.now += 1_000;
-    const other = client({ ...baseEnv(), SHORT_NONCE_KEY: 'another key' });
-    const foreign = await other.nonce(writer.publisher);
-    expect((await c.write(writer, await putOp(slug(), ciphertext), { ciphertext }, { nonce: foreign })).body).toEqual({ error: 'nonce' });
+    // The same secret on both sides: each of these differs from a good nonce in one thing.
+    for (const foreign of [await issueNonce(NONCE_SECRET, 'staging', c.now), await issueNonce('another key', ENVIRONMENT, c.now)])
+      expect((await c.write(writer, await putOp(slug(), ciphertext), { ciphertext }, { nonce: foreign })).body).toEqual({ error: 'nonce' });
+    expect((await c.write(writer, await putOp(slug(), ciphertext), { ciphertext }, { nonce: await issueNonce(NONCE_SECRET, ENVIRONMENT, c.now) })).status).toBe(200);
+  });
+
+  test('a nonce that expires while the body arrives is refused, and a spent one is remembered an hour past its expiry', async () => {
+    const ciphertext = bytes(64);
+    const s = slug();
+    const op = await putOp(s, ciphertext);
+    const nonce = await c.nonce(writer.publisher);
+    const body = JSON.stringify({
+      publisher: writer.publisher,
+      keyId: writer.signer.key.keyId,
+      nonce,
+      op,
+      ciphertext: encodeBase64Url(ciphertext),
+      assertion: await writer.signer.assert(challengeJson({ purpose: 'short-write', v: 1, environment: ENVIRONMENT, publisher: writer.publisher, keyId: writer.signer.key.keyId, nonce, op })),
+    });
+    const slow = (ms: number) =>
+      new ReadableStream<Uint8Array>(
+        {
+          pull(controller) {
+            c.now += ms;
+            controller.enqueue(new TextEncoder().encode(body));
+            controller.close();
+          },
+        },
+        { highWaterMark: 0 },
+      );
+    const post = async (ms: number) => (await (await c.handle('studio', new Request(`${STUDIO}/s/api/write`, { method: 'POST', body: slow(ms), headers: { Origin: STUDIO } }))).json()) as unknown;
+    const issued = c.now;
+    expect(await post(301_000)).toEqual({ error: 'nonce' });
+    c.now = issued;
+    expect(await post(299_000)).toEqual({ ok: true });
+    const spent = () => d1.db.prepare('SELECT COUNT(*) AS n FROM short_nonce WHERE nonce = ?').bind(nonce.split('.')[0]).first<{ n: number }>();
+    const expiry = issued + 300_000;
+    await collectShort(d1.db, expiry + 3_600_000);
+    expect((await spent())!.n).toBe(1);
+    await collectShort(d1.db, expiry + 3_600_001);
+    expect((await spent())!.n).toBe(0);
   });
 
   test('a missing database, nonce key or limiter refuses; a limiter that says no is a 429', async () => {
@@ -133,6 +176,7 @@ describe('a malformed admin configuration refuses every admin op', () => {
     ['a point off the curve', (key, publisher) => adminsText([{ publisher, keys: [{ ...key, y: encodeBase64Url(new Uint8Array(32).fill(7)) }] }])],
     ['the same publisher twice', (key, publisher) => adminsText([{ publisher, keys: [key] }, { publisher, keys: [key] }])],
     ['the same key twice', (key, publisher) => adminsText([{ publisher, keys: [key, key] }])],
+    ['the same key under two publishers', (key, publisher) => adminsText([{ publisher, keys: [key] }, { publisher: anyId(), keys: [key] }])],
     ['an extra member', (key, publisher) => JSON.stringify([{ publisher, keys: [key], note: 'x' }])],
   ];
   test.each(configs)('%s', async (_, make) => {
@@ -262,11 +306,16 @@ describe('puts and exact retries (34.13, 34.14 item 4)', () => {
     const s = slug();
     const ciphertext = bytes(80);
     const op = await putOp(s, ciphertext);
-    const results = await Promise.all([c.write(writer, op, { ciphertext }), c.write(writer, op, { ciphertext })]);
-    // The first to commit creates the row; the other either sees it as an exact retry or lost the race inside the batch.
-    expect(results.some((r) => r.status === 200)).toBe(true);
-    expect(results.every((r) => r.status === 200 || r.body.error === 'changed')).toBe(true);
-    expect((await c.write(writer, op, { ciphertext })).status).toBe(200);
+    const loc = anyId();
+    await c.write(writer, { kind: 'list-on', locator: loc, slug: slug(), expectedGeneration: 0 });
+    const s2 = slug();
+    const wrappedKey = bytes(44);
+    const listed = await putOp(s2, ciphertext, { locator: loc, wrappedKey, listGeneration: 1 });
+    const twice = (one: Op, sent: { ciphertext: Uint8Array; wrappedKey?: Uint8Array }) => Promise.all([c.write(writer, one, sent), c.write(writer, one, sent)]);
+    expect((await twice(op, { ciphertext })).map((r) => r.status)).toEqual([200, 200]);
+    expect((await twice(listed, { ciphertext, wrappedKey })).map((r) => r.status)).toEqual([200, 200]);
+    const count = async (table: string, of: string) => (await d1.db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE slug = ?`).bind(of).first<{ n: number }>())!.n;
+    expect([await count('short', s), await count('short_member', s), await count('short', s2), await count('short_member', s2)]).toEqual([1, 0, 1, 1]);
   });
 
   test('at the quota, a new slug is refused but an exact retry of the last put still succeeds', async () => {
@@ -281,6 +330,111 @@ describe('puts and exact retries (34.13, 34.14 item 4)', () => {
     expect((await c.write(quotaWriter, op, { ciphertext })).status).toBe(200);
     expect((await c.write(quotaWriter, await putOp(slug(), ciphertext), { ciphertext })).body).toEqual({ error: 'quota' });
     expect((await c.write(quotaWriter, op, { ciphertext })).status).toBe(200);
+  });
+
+  test('an expired row no write has collected yet does not count against the quota, in rows or bytes', async () => {
+    const quotaWriter = { publisher: anyId(), signer: await signer() };
+    await c.write(admin, { kind: 'grant', publisher: quotaWriter.publisher, keys: [quotaWriter.signer.key], epoch: 0, expectedGeneration: 0 });
+    const insert = d1.db.prepare(`INSERT INTO short (slug, kind, publisher, bytes, expires_at, created_at) VALUES (?, 'issue', ?, ?, ?, '2026-12-31T00:00:00.000Z')`);
+    for (let i = 0; i < 1_999; i += 100) await d1.db.batch(Array.from({ length: Math.min(100, 1_999 - i) }, (_, j) => insert.bind(`fill-row-e${i + j}`, quotaWriter.publisher, 10, null)));
+    await insert.bind('fill-row-expired', quotaWriter.publisher, 200_000_000, new Date(c.now - 301_000).toISOString()).run();
+    const ciphertext = bytes(80);
+    expect((await c.write(quotaWriter, await putOp(slug(), ciphertext), { ciphertext })).status).toBe(200);
+    expect((await c.write(quotaWriter, await putOp(slug(), ciphertext), { ciphertext })).body).toEqual({ error: 'quota' });
+  });
+});
+
+describe('words are never used again (34.16 items 3 and 4)', () => {
+  type Who = { publisher: string; signer: Signer };
+  /** Ends a new address of `owner` in one way and returns its words, with the put that made it when it was an issue. */
+  const endings: [string, (owner: Who) => Promise<{ s: string; put?: { op: Op; ciphertext: Uint8Array }; collected: boolean }>][] = [
+    ['expired, not collected', async (owner) => ({ ...(await expiring(owner)), collected: false })],
+    [
+      'expired, collected',
+      async (owner) => {
+        const made = await expiring(owner);
+        await collectShort(d1.db, c.now);
+        return { ...made, collected: true };
+      },
+    ],
+    [
+      'removed',
+      async (owner) => {
+        const made = await issue(owner);
+        expect((await c.write(owner, { kind: 'delete', slug: made.s })).status).toBe(200);
+        return { ...made, collected: true };
+      },
+    ],
+    [
+      'purged',
+      async (owner) => {
+        const made = await issue(owner);
+        expect((await c.write(admin, { kind: 'purge', publisher: owner.publisher, expectedGeneration: 1 })).status).toBe(200);
+        // Granted again: what refuses the words is the row, not the missing grant.
+        expect((await c.write(admin, { kind: 'grant', publisher: owner.publisher, keys: [owner.signer.key], epoch: 0, expectedGeneration: 2 })).status).toBe(200);
+        return { ...made, collected: true };
+      },
+    ],
+    [
+      'a list turned off',
+      async (owner) => {
+        const s = slug();
+        const locator = anyId();
+        expect((await c.write(owner, { kind: 'list-on', locator, slug: s, expectedGeneration: 0 })).status).toBe(200);
+        expect((await c.write(owner, { kind: 'list-off', locator, expectedGeneration: 1 })).status).toBe(200);
+        return { s, collected: true };
+      },
+    ],
+  ];
+
+  async function issue(owner: Who, expiresAt: string | null = null) {
+    const s = slug();
+    const ciphertext = bytes(64);
+    const op = await putOp(s, ciphertext, { expiresAt });
+    expect((await c.write(owner, op, { ciphertext })).status).toBe(200);
+    return { s, put: { op, ciphertext } };
+  }
+  async function expiring(owner: Who) {
+    const made = await issue(owner, new Date(c.now + 60_000).toISOString());
+    c.now += 361_000;
+    return made;
+  }
+  async function granted(): Promise<Who> {
+    const who = { publisher: anyId(), signer: await signer() };
+    expect((await c.write(admin, { kind: 'grant', publisher: who.publisher, keys: [who.signer.key], epoch: 0, expectedGeneration: 0 })).status).toBe(200);
+    return who;
+  }
+
+  test.each(endings)('%s: its own publisher and another are refused the words, for an issue and for a list, and the row stays as it was', async (_, end) => {
+    const [owner, other] = [await granted(), await granted()];
+    const { s, put, collected } = await end(owner);
+    const before = await rowAt(s);
+    expect(before!['deleted_at'] !== null).toBe(collected);
+    const fresh = bytes(64);
+    const taken = { status: 409, body: { error: 'slug-taken' } };
+    for (const who of [owner, other]) {
+      expect(await c.write(who, await putOp(s, fresh), { ciphertext: fresh })).toEqual(taken);
+      expect(await c.write(who, { kind: 'list-on', locator: anyId(), slug: s, expectedGeneration: 0 })).toEqual(taken);
+      if (put) expect((await c.write(who, put.op, { ciphertext: put.ciphertext })).status).toBeGreaterThanOrEqual(400);
+      expect(await rowAt(s)).toEqual(before);
+    }
+  });
+
+  test('words that were used and ended while a put or a list-on was on its way are refused by the batch itself', async () => {
+    const owner = await granted();
+    const ciphertext = bytes(64);
+    const ops = [async (s: string) => ({ op: (await putOp(s, ciphertext)) as Op, sent: { ciphertext } }), async (s: string) => ({ op: { kind: 'list-on', locator: anyId(), slug: s, expectedGeneration: 0 } as Op, sent: {} })];
+    for (const make of ops) {
+      const s = slug();
+      const use = async () => {
+        expect((await c.write(owner, await putOp(s, ciphertext), { ciphertext })).status).toBe(200);
+        expect((await c.write(owner, { kind: 'delete', slug: s })).status).toBe(200);
+      };
+      const { op, sent } = await make(s);
+      const late = client({ ...baseEnv(), SHORT: interleaved(d1.db, /FROM short WHERE slug = /, use) });
+      expect((await late.write(writer, op, sent)).body).toEqual({ error: 'changed' });
+      expect(await rowAt(s)).toMatchObject({ publisher: owner.publisher, ciphertext: null });
+    }
   });
 });
 
@@ -390,6 +544,12 @@ describe('lists', () => {
       const wrapped = bytes(44);
       expect((await c.write(writer, await putOp(s, ciphertext, { locator: loc, wrappedKey: wrapped, listGeneration: 1 }), { ciphertext, wrappedKey: wrapped })).status).toBe(200);
     }
+    // One issue larger than a page is a page of its own.
+    const large = slug();
+    listed.push(large);
+    const ciphertext = bytes(1_050_000);
+    const wrappedKey = bytes(44);
+    expect((await c.write(writer, await putOp(large, ciphertext, { locator: loc, wrappedKey, listGeneration: 1 }), { ciphertext, wrappedKey })).status).toBe(200);
     listed.sort();
     const seen: string[] = [];
     let after: string | null = null;
@@ -401,6 +561,57 @@ describe('lists', () => {
       if (!after) break;
     }
     expect(seen).toEqual(listed);
+  });
+
+  test('a page ends at 1 MB and carries every row that fits', async () => {
+    const loc = anyId();
+    const ls = slug();
+    await c.write(writer, { kind: 'list-on', locator: loc, slug: ls, expectedGeneration: 0 });
+    const sizes = [400_000, 400_000, 200_000, 1];
+    const slugs = sizes.map(() => slug()).sort();
+    for (const [i, s] of slugs.entries()) {
+      const ciphertext = bytes(Math.max(sizes[i]!, 28));
+      const wrappedKey = bytes(44);
+      await c.write(writer, await putOp(s, ciphertext, { locator: loc, wrappedKey, listGeneration: 1 }), { ciphertext, wrappedKey });
+    }
+    const page = (await c.call('GET', 'reader', `/s/api/${ls}/items`)).body;
+    expect([page.items.map((i: { slug: string }) => i.slug), page.next]).toEqual([slugs.slice(0, 3), slugs[2]]);
+    const last = (await c.call('GET', 'reader', `/s/api/${ls}/items?after=${slugs[2]}`)).body;
+    expect([last.items.map((i: { slug: string }) => i.slug), last.next]).toEqual([slugs.slice(3), null]);
+  });
+
+  test('an issue moved to another list while a page is read is not answered with the other listing', async () => {
+    const [here, there] = [anyId(), anyId()];
+    const ls = slug();
+    await c.write(writer, { kind: 'list-on', locator: here, slug: ls, expectedGeneration: 0 });
+    await c.write(writer, { kind: 'list-on', locator: there, slug: slug(), expectedGeneration: 0 });
+    const s = slug();
+    const ciphertext = bytes(64);
+    const wrappedKey = bytes(44);
+    await c.write(writer, await putOp(s, ciphertext, { locator: here, wrappedKey, listGeneration: 1 }), { ciphertext, wrappedKey });
+    let moved = 0;
+    const move = async () => {
+      const other = bytes(44);
+      moved = (await c.write(writer, { kind: 'list-issue', slug: s, locator: there, ciphertext: await digestOf(ciphertext), wrappedKey: await digestOf(other), listGeneration: 1 }, { wrappedKey: other })).status;
+    };
+    const reading = client({ ...baseEnv(), SHORT: interleaved(d1.db, /SELECT[^]*FROM short_member m/, move) });
+    const { items } = (await reading.call('GET', 'reader', `/s/api/${ls}/items`)).body as { items: { wrappedKey: string; proof: { challenge: string } }[] };
+    expect(moved).toBe(200);
+    expect(items.map((item) => [item.wrappedKey, JSON.parse(item.proof.challenge).op.locator])).toEqual([[encodeBase64Url(wrappedKey), here]]);
+    expect((await c.call('GET', 'reader', `/s/api/${ls}/items`)).body.items).toEqual([]);
+  });
+
+  test('a listing whose whole proof is over 4,096 bytes is refused and not stored; the same assertion may make an unlisted link', async () => {
+    const loc = anyId();
+    await c.write(writer, { kind: 'list-on', locator: loc, slug: slug(), expectedGeneration: 0 });
+    const ciphertext = bytes(64);
+    const wrappedKey = bytes(44);
+    const s = slug();
+    const assertion = { pad: 2_500 };
+    expect((await c.write(writer, await putOp(s, ciphertext, { locator: loc, wrappedKey, listGeneration: 1 }), { ciphertext, wrappedKey }, { assertion })).body).toEqual({ error: 'too-large' });
+    expect((await c.write(writer, await putOp(s, ciphertext), { ciphertext }, { assertion })).status).toBe(200);
+    expect((await c.write(writer, { kind: 'list-issue', slug: s, locator: loc, ciphertext: await digestOf(ciphertext), wrappedKey: await digestOf(wrappedKey), listGeneration: 1 }, { wrappedKey }, { assertion })).body).toEqual({ error: 'too-large' });
+    expect(await d1.db.prepare('SELECT 1 FROM short_member WHERE slug = ?').bind(s).first()).toBeNull();
   });
 });
 
@@ -435,8 +646,8 @@ describe('purge (34.14 items 3 and 5)', () => {
   });
 });
 
-describe('expiry (34.7)', () => {
-  test('a row is served until its expiry plus 300 seconds, then 404; the next write and the Cron Trigger tombstone expired rows and nonces', async () => {
+describe('expiry (34.7, 34.16)', () => {
+  test('a row is served until its expiry plus 300 seconds, then 410 with the day it expired, collected or not; the next write and the Cron Trigger tombstone expired rows and nonces', async () => {
     const s = slug();
     const ciphertext = bytes(64);
     const expiresAt = new Date(c.now + 60_000).toISOString();
@@ -444,17 +655,40 @@ describe('expiry (34.7)', () => {
     c.now += 60_000 + 300_000;
     expect((await c.call('GET', 'reader', `/s/api/${s}`)).status).toBe(200);
     c.now += 1;
-    expect((await c.call('GET', 'reader', `/s/api/${s}`)).status).toBe(404);
+    const gone = { status: 410, body: { error: 'expired', expiresAt } };
+    expect(await rowAt(s)).toMatchObject({ deleted_at: null });
+    expect(await c.call('GET', 'reader', `/s/api/${s}`)).toEqual(gone);
     const other = bytes(64);
     await c.write(writer, await putOp(slug(), other), { ciphertext: other });
-    expect(await d1.db.prepare('SELECT ciphertext, deleted_at FROM short WHERE slug = ?').bind(s).first()).toMatchObject({ ciphertext: null });
+    expect(await rowAt(s)).toMatchObject({ kind: 'issue', publisher: writer.publisher, locator: null, ciphertext: null, digest: null, bytes: 0, commitment: null, expires_at: expiresAt, deleted_at: new Date(c.now).toISOString() });
+    expect(await c.call('GET', 'reader', `/s/api/${s}`)).toEqual(gone);
     const s2 = slug();
     await c.write(writer, await putOp(s2, ciphertext, { expiresAt: new Date(c.now + 1_000).toISOString() }), { ciphertext });
-    const collected = await collectShort(d1.db, c.now + 86_400_000);
+    const collected = await collectShort(d1.db, c.now + 2 * 86_400_000);
     expect(collected.rows).toBeGreaterThanOrEqual(1);
     expect(collected.nonces).toBeGreaterThan(0);
     expect((await d1.db.prepare('SELECT deleted_at FROM short WHERE slug = ?').bind(s2).first<{ deleted_at: string | null }>())!.deleted_at).not.toBeNull();
     expect((await d1.db.prepare('SELECT COUNT(*) AS n FROM short_nonce').first<{ n: number }>())!.n).toBe(0);
+  });
+
+  test('a removed or purged link is not found, even after the day it would have expired; one that expired before the purge stays expired', async () => {
+    const leaver = { publisher: anyId(), signer: await signer() };
+    await c.write(admin, { kind: 'grant', publisher: leaver.publisher, keys: [leaver.signer.key], epoch: 0, expectedGeneration: 0 });
+    const ciphertext = bytes(64);
+    const made = async (seconds: number) => {
+      const s = slug();
+      expect((await c.write(leaver, await putOp(s, ciphertext, { expiresAt: new Date(c.now + seconds * 1000).toISOString() }), { ciphertext })).status).toBe(200);
+      return s;
+    };
+    const [expired, removed, purged] = [await made(60), await made(7_200), await made(7_200)];
+    expect((await c.write(leaver, { kind: 'delete', slug: removed })).status).toBe(200);
+    c.now += 3_600_000;
+    expect(await rowAt(expired)).toMatchObject({ deleted_at: null });
+    expect((await c.write(admin, { kind: 'purge', publisher: leaver.publisher, expectedGeneration: 1 })).status).toBe(200);
+    c.now += 86_400_000;
+    const answers = await Promise.all([expired, removed, purged].map(async (s) => (await c.call('GET', 'reader', `/s/api/${s}`)).status));
+    expect(answers).toEqual([410, 404, 404]);
+    expect((await rowAt(expired))!['ciphertext']).toBeNull();
   });
 
   test('a put already past its expiry is refused', async () => {
@@ -467,9 +701,23 @@ test('the schema has no column named on (a keyword D1 refuses)', () => {
   expect(SHORT_SCHEMA.join(' ')).not.toMatch(/[(,]\s*on\s+INTEGER/i);
 });
 
-test('every refusal is JSON with no-store, and the write endpoint refuses another origin before reading the body', async () => {
-  const result = await c.call('POST', 'studio', '/s/api/write', '{', { Origin: STUDIO });
-  expect(result).toEqual({ status: 400, body: { error: 'bad-request' } });
+test('every refusal is JSON with no-store, and another origin is refused before the body is read', async () => {
+  expect(await c.call('POST', 'studio', '/s/api/write', '{', { Origin: STUDIO })).toEqual({ status: 400, body: { error: 'bad-request' } });
+  for (const path of ['/s/api/write', '/s/api/nonce']) {
+    let read = false;
+    const body = new ReadableStream<Uint8Array>(
+      {
+        pull(controller) {
+          read = true;
+          controller.enqueue(new TextEncoder().encode('{'));
+          controller.close();
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const response = await c.handle('studio', new Request(STUDIO + path, { method: 'POST', body, headers: { Origin: 'https://evil.example' } }));
+    expect([path, response.status, await response.json(), read]).toEqual([path, 403, { error: 'origin' }, false]);
+  }
 });
 
 test('the daily collection runs on a database no request has touched', async () => {

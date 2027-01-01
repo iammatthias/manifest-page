@@ -34,10 +34,10 @@ export async function localD1(): Promise<{ db: D1Database; dispose(): Promise<vo
 
 export interface Signer {
   key: ShortKey;
-  /** An assertion over `challengeText` as a browser on `origin` returns it. */
-  assert(challengeText: string, overrides?: { origin?: string; rpId?: string; flags?: number; type?: string }): Promise<Assertion>;
+  /** An assertion over `challengeText` as a browser on `origin` returns it. `pad`: spaces added to the client data's JSON. */
+  assert(challengeText: string, overrides?: { origin?: string; rpId?: string; flags?: number; type?: string; pad?: number }): Promise<Assertion>;
   /** An assertion over a challenge already hashed, as a browser's get() takes it. */
-  assertHashed(challenge: Uint8Array, overrides?: { origin?: string; rpId?: string; flags?: number; type?: string }): Promise<Assertion>;
+  assertHashed(challenge: Uint8Array, overrides?: { origin?: string; rpId?: string; flags?: number; type?: string; pad?: number }): Promise<Assertion>;
 }
 
 /** A new software key, or the one `fixed` names. `origin` and `rpId` are the defaults its assertions claim. */
@@ -52,7 +52,7 @@ export async function signer(fixed?: { d: string; x: string; y: string }, where:
     key: { keyId, x: jwk.x!, y: jwk.y! },
     assert: async (challengeText, overrides = {}) => self.assertHashed(await sha256(new TextEncoder().encode(challengeText)), overrides),
     async assertHashed(challenge, overrides = {}) {
-      const clientDataJSON = new TextEncoder().encode(JSON.stringify({ type: overrides.type ?? 'webauthn.get', challenge: encodeBase64Url(challenge), origin: overrides.origin ?? where.origin, crossOrigin: false }));
+      const clientDataJSON = new TextEncoder().encode(JSON.stringify({ type: overrides.type ?? 'webauthn.get', challenge: encodeBase64Url(challenge), origin: overrides.origin ?? where.origin, crossOrigin: false }).replace('{', `{${' '.repeat(overrides.pad ?? 0)}`));
       const authenticatorData = new Uint8Array([...(await sha256(new TextEncoder().encode(overrides.rpId ?? where.rpId))), overrides.flags ?? 0x05, 0, 0, 0, 1]);
       const raw = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, pair.privateKey, new Uint8Array([...authenticatorData, ...(await sha256(clientDataJSON))])));
       return { authenticatorData: encodeBase64Url(authenticatorData), clientDataJSON: encodeBase64Url(clientDataJSON), signature: encodeBase64Url(rawSignatureToDer(raw)) };
@@ -77,6 +77,8 @@ export interface Client {
   traffic: Traffic;
   /** The clock every request reads, epoch milliseconds. Tests move it. */
   now: number;
+  /** Sends any request through the real classifier and handler. */
+  handle(host: 'reader' | 'studio', request: Request): Promise<Response>;
   call(method: string, host: 'reader' | 'studio', path: string, body?: unknown, headers?: Record<string, string>): Promise<{ status: number; body: any }>;
   nonce(publisher: string): Promise<string>;
   /** Signs and sends one op. `bytes` go beside it; `tamper` changes the request after signing. */
@@ -89,16 +91,18 @@ export function client(env: ShortEnv, now = Date.parse('2026-12-31T12:00:00.000Z
     env,
     traffic,
     now,
+    async handle(host, request) {
+      const route = classifyShort(host, new URL(request.url), request.method);
+      if (route?.kind !== 'api') throw new Error(`${request.method} ${request.url} on ${host} is not an API route: ${JSON.stringify(route)}`);
+      const context: ShortContext = { env: self.env, environment: ENVIRONMENT, studioOrigin: STUDIO, rpId: RP_ID, now: () => self.now };
+      return handleShortApi(request, route, context);
+    },
     async call(method, host, path, body, headers = {}) {
       const origin = host === 'reader' ? READER : STUDIO;
-      const url = new URL(path, origin);
       const text = body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body);
       if (text) traffic.requests.push(text);
-      const request = new Request(url, { method, body: text, headers: { 'Content-Type': 'application/json', Origin: STUDIO, ...headers } });
-      const route = classifyShort(host, url, method);
-      if (route?.kind !== 'api') throw new Error(`${method} ${path} on ${host} is not an API route: ${JSON.stringify(route)}`);
-      const context: ShortContext = { env: self.env, environment: ENVIRONMENT, studioOrigin: STUDIO, rpId: RP_ID, now: self.now };
-      const response = await handleShortApi(request, route, context);
+      const request = new Request(new URL(path, origin), { method, body: text, headers: { 'Content-Type': 'application/json', Origin: STUDIO, ...headers } });
+      const response = await self.handle(host, request);
       const answer = await response.text();
       traffic.responses.push(answer);
       if (response.headers.get('Cache-Control') !== 'no-store') throw new Error(`${path} answered without no-store`);
@@ -126,6 +130,44 @@ export function client(env: ShortEnv, now = Date.parse('2026-12-31T12:00:00.000Z
     },
   };
   return self;
+}
+
+/** Studio's own fetch, answered by the real handler. */
+export const studioFetch = (c: Client): typeof fetch =>
+  (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const { status, body } = await c.call(init?.method ?? 'GET', 'studio', String(input), init?.body ?? undefined);
+    return new Response(JSON.stringify(body), { status });
+  }) as typeof fetch;
+
+/** `db`, calling `then` once, right after the first round trip whose SQL matches `after`: what another request did in between. */
+export function interleaved(db: D1Database, after: RegExp, then: () => Promise<unknown>): D1Database {
+  let waiting = true;
+  const real = new WeakMap<object, { statement: D1PreparedStatement; sql: string }>();
+  const trip = async <T>(sql: string, answer: Promise<T>): Promise<T> => {
+    const result = await answer;
+    if (waiting && after.test(sql)) {
+      waiting = false;
+      await then();
+    }
+    return result;
+  };
+  const wrap = (statement: D1PreparedStatement, sql: string): D1PreparedStatement => {
+    const wrapped = {
+      bind: (...values: unknown[]) => wrap(statement.bind(...values), sql),
+      first: (...column: [string]) => trip(sql, statement.first(...column)),
+      all: () => trip(sql, statement.all()),
+      run: () => trip(sql, statement.run()),
+    } as unknown as D1PreparedStatement;
+    real.set(wrapped, { statement, sql });
+    return wrapped;
+  };
+  return {
+    prepare: (sql: string) => wrap(db.prepare(sql), sql),
+    batch: (statements: D1PreparedStatement[]) => {
+      const inner = statements.map((statement) => real.get(statement)!);
+      return trip(inner.map(({ sql }) => sql).join(';'), db.batch(inner.map(({ statement }) => statement)));
+    },
+  } as unknown as D1Database;
 }
 
 /** A limiter that always lets the request through, standing in for Cloudflare's binding. */

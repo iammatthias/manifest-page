@@ -93,7 +93,8 @@ describe('slugs (34.1)', () => {
 });
 
 describe('listing proofs: the reader checks the whole assertion and both digests (34.13, 34.14 item 1)', () => {
-  const profile = { origin: 'https://studio.manifest.page', rpId: 'studio.manifest.page' };
+  const profile = { origin: 'https://studio.manifest.page', rpId: 'studio.manifest.page', environment: ENVIRONMENT };
+  const NONCE_TOKEN = `${'n'.repeat(32)}.${'m'.repeat(43)}`;
   const locator = anyId();
 
   async function listed(who: Signer, publisher: string, slug = randomSlug(), kind: 'list-issue' | 'put-issue' = 'list-issue') {
@@ -103,7 +104,7 @@ describe('listing proofs: the reader checks the whole assertion and both digests
       kind === 'list-issue'
         ? { kind, slug, locator, ciphertext: await digestOf(ciphertext), wrappedKey: await digestOf(wrappedKey), listGeneration: 1 }
         : { kind, slug, ciphertext: await digestOf(ciphertext), expiresAt: null, locator, wrappedKey: await digestOf(wrappedKey), listGeneration: 1 };
-    const challenge = challengeJson({ purpose: 'short-write', v: 1, environment: ENVIRONMENT, publisher, keyId: who.key.keyId, nonce: 'n', op });
+    const challenge = challengeJson({ purpose: 'short-write', v: 1, environment: ENVIRONMENT, publisher, keyId: who.key.keyId, nonce: NONCE_TOKEN, op });
     const proof: ListingProof = { challenge, ...(await who.assert(challenge)) };
     return { item: { slug, locator, ciphertext, wrappedKey }, proof };
   }
@@ -149,16 +150,37 @@ describe('listing proofs: the reader checks the whole assertion and both digests
     const who = await signer();
     const publisher = anyId();
     const { item, proof } = await listed(who, publisher);
-    const spaced = { ...proof, challenge: proof.challenge.replace('{', '{ ') };
-    expect(await verifyListing(spaced, item, child(publisher, [who]), profile)).toBe(false);
+    // Signed as it stands: only its form is wrong.
+    const spaced = proof.challenge.replace('{', '{ ');
+    expect(await verifyListing({ challenge: spaced, ...(await who.assert(spaced)) }, item, child(publisher, [who]), profile)).toBe(false);
     const signature = proof.signature.slice(0, -2) + (proof.signature.endsWith('AA') ? 'AB' : 'AA');
     expect(await verifyListing({ ...proof, signature }, item, child(publisher, [who]), profile)).toBe(false);
     const elsewhere = { challenge: proof.challenge, ...(await who.assert(proof.challenge, { origin: 'https://studio.staging.manifest.page' })) };
     expect(await verifyListing(elsewhere, item, child(publisher, [who]), profile)).toBe(false);
   });
 
-  test('a proof with an extra member, or a challenge over 4,096 bytes, is not a proof', () => {
+  test("a signed challenge the environment's own Worker would not have built fails: another environment, no nonce, a nonce of another form, an extra member", async () => {
+    const who = await signer();
+    const publisher = anyId();
+    const { item, proof } = await listed(who, publisher);
+    const genuine = JSON.parse(proof.challenge) as Record<string, unknown>;
+    const { nonce: _, ...bare } = genuine;
+    for (const changed of [{ ...genuine, environment: 'staging' }, bare, { ...genuine, nonce: 'n' }, { ...genuine, note: 'x' }]) {
+      const challenge = challengeJson(changed as never);
+      expect([changed, await verifyListing({ challenge, ...(await who.assert(challenge)) }, item, child(publisher, [who]), profile)]).toEqual([changed, false]);
+    }
+    expect(await verifyListing(proof, item, child(publisher, [who]), { ...profile, environment: 'staging' })).toBe(false);
+  });
+
+  test('a proof with an extra member, or one over 4,096 bytes as a whole, is not a proof', () => {
     expect(parseListingProof({ challenge: '{}', authenticatorData: 'a', clientDataJSON: 'b', signature: 'c', credentialId: 'd' })).toBeNull();
-    expect(parseListingProof({ challenge: 'x'.repeat(4_097), authenticatorData: 'a', clientDataJSON: 'b', signature: 'c' })).toBeNull();
+    const sized = (bytes: number) => {
+      const proof = { challenge: '{}', authenticatorData: 'a', clientDataJSON: 'b', signature: 'c' };
+      return { ...proof, clientDataJSON: 'b'.repeat(1 + bytes - JSON.stringify(proof).length) };
+    };
+    expect(parseListingProof(sized(4_096))).not.toBeNull();
+    expect(parseListingProof(sized(4_097))).toBeNull();
+    // Counted in UTF-8: 1,500 characters of three bytes each are over.
+    expect(parseListingProof({ challenge: '語'.repeat(1_500), authenticatorData: 'a', clientDataJSON: 'b', signature: 'c' })).toBeNull();
   });
 });

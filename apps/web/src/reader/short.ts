@@ -2,21 +2,25 @@
 // issue's row is decrypted with `k`, and the link inside goes through the reader exactly as /read
 // opens it. A list's `k` is the list key: each listed issue is unwrapped, decrypted and verified, and
 // kept only when its own seed and identity give this `k` and its own publisher signed its listing.
-// A missing row, a wrong key and a failed check all show the same one line.
+// A missing row, a wrong key and a failed check all show the same one line; an expired issue shows the
+// line its full link shows (34.16).
 import { showPress } from '@manifest/brand';
 import { decodeBase64Url, encodeBase64Url, type VerifierProfile } from '@manifest/protocol';
 import { EXPIRY_ALLOWANCE_SECONDS } from '@manifest/protocol/v2';
 import { localPreferences, mountReader, verifiedLinkOf, type ReaderHandle, type ReaderSource } from '@manifest/reader';
+import { expiredLine } from '@manifest/reader/verify';
 import Verifier from '@manifest/reader/worker?worker';
 import { decryptIssue, listSecretsOf, unwrapKey } from '../short/crypto';
 import { parseListingProof, verifyListing } from '../short/proof';
-import { isFragmentKey, isSlug, type ListItem } from '../short/shape';
+import { isFragmentKey, isSlug, type Environment, type ListItem } from '../short/shape';
 import { Listing, type Entry } from './short-listing';
 
 showPress(document);
 
 const root = document.querySelector<HTMLElement>('[data-short]')!;
-const profile: VerifierProfile = { origin: root.dataset['studioOrigin']!, rpId: root.dataset['rpId']! };
+const site = { origin: root.dataset['studioOrigin']!, rpId: root.dataset['rpId']!, environment: root.dataset['environment'] as Environment };
+const profile: VerifierProfile = site;
+const PAGE_TITLE = document.title;
 const FAILED = 'This short link does not open. Check that you copied all of it.';
 /** The row may be there: the request did not get an answer (offline, a rate limit, a server error). */
 const NOT_LOADED = 'This short link did not load. Wait a minute and try again.';
@@ -51,11 +55,21 @@ const h = <K extends keyof HTMLElementTagNameMap>(tag: K, attributes: Record<str
   return element;
 };
 
+/** Nothing of what the last address showed stays while this one is read. */
+function checking() {
+  reader?.destroy();
+  reader = null;
+  root.removeAttribute('data-reader-look');
+  root.setAttribute('data-reader-state', 'verifying');
+  root.replaceChildren(h('section', { class: 'mr-checking mr-verifying', 'aria-busy': 'true' }, h('p', {}, 'Checking')));
+  document.title = PAGE_TITLE;
+}
+
 /** The site's own view: a title line, and whatever follows it. */
 function siteView(title: string, ...rest: Node[]) {
   reader?.destroy();
   reader = null;
-  root.removeAttribute('data-reader');
+  root.removeAttribute('data-reader-state');
   root.setAttribute('data-reader-look', 'site');
   const heading = h('h1', { id: 'mr-view-title', class: 'mr-site-title', tabindex: '-1' }, title);
   root.replaceChildren(h('section', { class: 'mr-site', 'aria-labelledby': 'mr-view-title' }, heading, ...rest));
@@ -65,11 +79,11 @@ function siteView(title: string, ...rest: Node[]) {
 
 const failed = () => siteView(FAILED);
 
-/** The answer, or null for a 404. Anything else throws: it says nothing about the row. */
+/** The answer, or null for a 404. A 410 carries an answer too: the day the issue expired. Anything else throws: it says nothing about the row. */
 async function fetchJson<T>(path: string, signal: AbortSignal): Promise<T | null> {
   const response = await fetch(path, { signal, cache: 'no-store' });
   if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`${response.status}`);
+  if (!response.ok && response.status !== 410) throw new Error(`${response.status}`);
   return (await response.json()) as T;
 }
 
@@ -79,7 +93,6 @@ function showIssue(fragment: string) {
   reader?.destroy();
   root.replaceChildren();
   root.removeAttribute('data-reader-look');
-  root.setAttribute('data-reader', '');
   let spare: Worker | null = new Verifier();
   const source: ReaderSource = { kind: 'url', url: `${location.origin}/read#${fragment}` };
   reader = mountReader(root, {
@@ -131,7 +144,7 @@ async function checkItem(item: ListItem, listKey: Uint8Array, signal: AbortSigna
   if (!verified) return null;
   const secrets = await listSecretsOf(verified);
   if (encodeBase64Url(secrets.listKey) !== encodeBase64Url(listKey)) return null;
-  if (!(await verifyListing(proof, { slug: item.slug, locator: secrets.locator, ciphertext, wrappedKey: wrapped }, verified, profile))) return null;
+  if (!(await verifyListing(proof, { slug: item.slug, locator: secrets.locator, ciphertext, wrappedKey: wrapped }, verified, site))) return null;
   const { entry } = verified;
   return {
     slug: item.slug,
@@ -197,6 +210,7 @@ async function showList(slug: string, listKey: Uint8Array, signal: AbortSignal, 
 
 async function resolve() {
   const mine = ++run;
+  checking();
   controller?.abort();
   clearTimeout(timer);
   controller = new AbortController();
@@ -206,8 +220,9 @@ async function resolve() {
   if (!isSlug(slug) || !/^#k=[^&]*$/.test(location.hash) || !isFragmentKey(k)) return failed();
   const key = decodeBase64Url(k);
   try {
-    const row = await fetchJson<{ kind: 'issue' | 'list'; ciphertext?: string }>(`/s/api/${slug}`, signal);
+    const row = await fetchJson<{ kind: 'issue' | 'list'; ciphertext?: string } | { error: 'expired'; expiresAt: string }>(`/s/api/${slug}`, signal);
     if (mine !== run) return;
+    if (row && 'error' in row) return siteView(expiredLine(row.expiresAt));
     if (row?.kind === 'list') return await showList(slug, key, signal, mine);
     const fragment = row?.kind === 'issue' && row.ciphertext ? await decryptIssue(key, slug, decodeBase64Url(row.ciphertext)) : null;
     if (mine !== run) return;
@@ -220,11 +235,8 @@ async function resolve() {
 addEventListener('hashchange', () => void resolve());
 addEventListener('popstate', () => void resolve());
 addEventListener('pagehide', () => controller?.abort());
-// A page restored from the back-forward cache is checked again: an issue or a list entry past its expiry goes.
+// A page restored from the back-forward cache asks for its row again: the short link may have been removed since.
 addEventListener('pageshow', (event) => {
-  if (!(event as PageTransitionEvent).persisted) return;
-  const state = reader?.state;
-  if (reader && state?.kind === 'verified') void recheck(reader, state.session.source);
-  else void resolve();
+  if ((event as PageTransitionEvent).persisted) void resolve();
 });
 void resolve();

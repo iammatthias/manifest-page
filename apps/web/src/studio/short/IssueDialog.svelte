@@ -11,7 +11,7 @@
   import type { Author } from '../author';
   import type { EditionSource } from '../shelf';
   import ShortUrl from './ShortUrl.svelte';
-  import { dropLink, keepLink, keptLinks, type Kept } from './kept';
+  import { dropLink, keepLink, keptLinks, putStore, unansweredPut, type Kept } from './kept';
   import { exportedLink, type Exported } from './link';
   import { shortDeps, shortPage } from './signer';
   import { failureText } from './words';
@@ -43,6 +43,8 @@
 
   async function load() {
     links = here();
+    // A link made before can be removed whatever the issue's state is now, so its nonce does not wait for an export.
+    void recheck(null).catch(() => {});
     const exported = await exportedLink(author, source, edition.editionId, page);
     if ('why' in exported) return void (why = exported.why);
     const deps = await shortDeps(store, author.projectId, page);
@@ -52,9 +54,9 @@
 
   /** The next tap's nonce, and which links the keys it accepts can list. */
   async function recheck(current: Omit<Ready, 'listable'> | null = ready) {
-    if (!current) return;
     const deps = await shortDeps(store, author.projectId, page);
     const granted = await warm(deps, publisher);
+    if (!current) return;
     ready = { ...current, listable: new Set(granted ? here().filter((link) => canList(deps, granted, link)).map((link) => link.slug) : []) };
   }
 
@@ -83,17 +85,17 @@
     act(async () => {
       const deps = await shortDeps(store, author.projectId, page);
       const { verified, link, list, state } = current;
-      const listed = state.on ? state.generation : null;
-      const kept = await shorten(deps, {
+      const input = {
         publisher,
         link,
         publicationId: source.publicationId,
         editionId: edition.editionId,
         expiresAt: verified.expiresAt === null ? null : new Date(verified.expiresAt).toISOString(),
         linkKeys: [...verified.authority.keys.keys()],
-        list: listed === null ? null : { ...list, generation: listed },
-      });
-      keepLink(author.projectId, { ...kept, listed });
+        list: state.on ? { ...list, generation: state.generation } : null,
+      };
+      const { link: kept, op } = await shorten(deps, input, putStore(author.projectId), unansweredPut(author.projectId, edition.editionId));
+      keepLink(author.projectId, { ...kept, listed: op.listGeneration });
     });
 
   const add = (current: Ready, kept: Kept) =>
@@ -141,7 +143,10 @@
           {#if ready}
             {@const current = ready}
             {#if listedNow(current, kept)}<p class="mp-hint">In the list of issues.</p>{/if}
-            <div class="mp-step-actions">
+          {/if}
+          <div class="mp-step-actions">
+            {#if ready}
+              {@const current = ready}
               {#if listedNow(current, kept)}
                 <button type="button" class="mp-button mp-button-text" disabled={busy} onclick={() => takeOff(kept)} data-part="short-unlist">Remove from list</button>
               {:else if current.state.on && current.listable.has(kept.slug)}
@@ -149,9 +154,9 @@
               {:else if current.state.on}
                 <button type="button" class="mp-button mp-button-text" disabled={busy} onclick={() => make(current)} data-part="short-remake">Make a new short link</button>
               {/if}
-              <button type="button" class="mp-button mp-button-text mp-button-danger" disabled={busy} onclick={() => ((problem = ''), (removing = kept))} data-part="short-remove">Remove short link</button>
-            </div>
-          {/if}
+            {/if}
+            <button type="button" class="mp-button mp-button-text mp-button-danger" disabled={busy} onclick={() => ((problem = ''), (removing = kept))} data-part="short-remove">Remove short link</button>
+          </div>
         </div>
       {/each}
       {#if !ready && !why && !problem}<p class="mp-hint" role="status">Checking…</p>{/if}

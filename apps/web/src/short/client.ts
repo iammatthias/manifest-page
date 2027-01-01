@@ -2,7 +2,7 @@
 // passkey sheet and is sent to the Worker on Studio's own origin. Keys are made and kept here: the
 // request carries ciphertext and digests, never an issue key, a list key, a seed or a credential ID.
 // `sign` is the browser's WebAuthn get(), or a software key in tests.
-import { encodeBase64Url, sha256 } from '@manifest/protocol';
+import { decodeBase64Url, encodeBase64Url, sha256 } from '@manifest/protocol';
 import { digestOf, encryptIssue, newKey, randomSlug, wrapKey } from './crypto';
 import { challengeJson, type Assertion, type Environment, type ErrorCode, type GrantRow, type ListState, type Op, type ShortKey } from './shape';
 
@@ -17,10 +17,10 @@ export interface ShortDeps {
   sign(challenge: Uint8Array<ArrayBuffer>, keyId: string): Promise<Assertion>;
 }
 
-/** A refusal from the Worker, by its code. */
+/** A refusal from the Worker by its code, no answer from it, or a browser that could not save a short link. */
 export class ShortError extends Error {
   constructor(
-    readonly code: ErrorCode | 'network',
+    readonly code: ErrorCode | 'network' | 'not-kept',
     readonly status: number,
   ) {
     super(code);
@@ -46,13 +46,18 @@ export interface Access {
   nonce: string;
 }
 
+/** Publishers the Worker has refused since this page loaded. None asks for a nonce again until the next load reads who is invited (34.15). */
+const refused = new Set<string>();
+
 /** Whether this publisher may make short links, and with which keys. Null when it may not; throws on any other failure. */
-export async function access(deps: ShortDeps, publisher: string): Promise<Access | null> {
+async function access(deps: ShortDeps, publisher: string): Promise<Access | null> {
+  if (refused.has(publisher)) return null;
   try {
     return await post<Access>(deps, '/s/api/nonce', { publisher });
   } catch (error) {
-    if (error instanceof ShortError && error.code === 'not-allowed') return null;
-    throw error;
+    if (!(error instanceof ShortError && error.code === 'not-allowed')) throw error;
+    refused.add(publisher);
+    return null;
   }
 }
 
@@ -101,6 +106,9 @@ async function write<T = Record<string, unknown>>(deps: ShortDeps, publisher: st
     ...(bytes.ciphertext ? { ciphertext: encodeBase64Url(bytes.ciphertext) } : {}),
     ...(bytes.wrappedKey ? { wrappedKey: encodeBase64Url(bytes.wrappedKey) } : {}),
     assertion,
+  }).catch((error: unknown) => {
+    if (error instanceof ShortError && error.code === 'not-allowed') refused.add(publisher);
+    throw error;
   });
 }
 
@@ -131,37 +139,71 @@ export const shortUrl = (readerOrigin: string, slug: string, key: Uint8Array) =>
 const SLUG_TRIES = 3;
 
 /**
- * Shortens one issue link (34.6): a new issue key, the link's fragment under it, one sheet. When the
- * publication's list is on at `list.generation`, the same op lists it. A slug someone already has
- * answers 409, and new words are tried with a new sheet.
+ * A put as it is kept before it is sent: the short link it makes, and the exact op and bytes. An
+ * answer can be lost after the row was made, and only the same bytes are an exact retry (34.14 item 4).
  */
-export async function shorten(
-  deps: ShortDeps,
-  input: { publisher: string; link: string; publicationId: string; editionId: string; expiresAt: string | null; linkKeys: string[]; list: (ListSecrets & { generation: number }) | null },
-  now = new Date(),
-): Promise<KeptShortLink> {
-  const fragment = input.link.slice(input.link.indexOf('#') + 1);
+export interface Put {
+  link: KeptShortLink;
+  op: Extract<Op, { kind: 'put-issue' }>;
+  ciphertext: string;
+  wrappedKey: string | null;
+}
+
+/** Where the device keeps a put that has not been answered. */
+export interface PutStore {
+  /** Throws when the put cannot be kept: then nothing is sent. */
+  keep(put: Put): void;
+  drop(put: Put): void;
+}
+
+/** Refusals that show the put has no live row, so its words and bytes are of no more use. After any other failure it may have one. */
+const NO_ROW: ReadonlySet<string> = new Set<ErrorCode>(['slug-taken', 'quota', 'list-changed', 'bad-request']);
+
+export interface ShortenInput {
+  publisher: string;
+  link: string;
+  publicationId: string;
+  editionId: string;
+  expiresAt: string | null;
+  linkKeys: string[];
+  list: (ListSecrets & { generation: number }) | null;
+}
+
+async function newPut(deps: ShortDeps, input: ShortenInput, now: Date): Promise<Put> {
+  const slug = randomSlug();
+  const issueKey = newKey();
+  const ciphertext = await encryptIssue(issueKey, slug, input.link.slice(input.link.indexOf('#') + 1));
+  const wrapped = input.list ? await wrapKey(input.list.listKey, slug, issueKey) : null;
+  const digest = await digestOf(ciphertext);
+  return {
+    link: { slug, key: encodeBase64Url(issueKey), url: shortUrl(deps.readerOrigin, slug, issueKey), publicationId: input.publicationId, editionId: input.editionId, ciphertext: digest, linkKeys: input.linkKeys, createdAt: now.toISOString() },
+    op: { kind: 'put-issue', slug, ciphertext: digest, expiresAt: input.expiresAt, locator: input.list?.locator ?? null, wrappedKey: wrapped ? await digestOf(wrapped) : null, listGeneration: input.list?.generation ?? null },
+    ciphertext: encodeBase64Url(ciphertext),
+    wrappedKey: wrapped ? encodeBase64Url(wrapped) : null,
+  };
+}
+
+/**
+ * Shortens one issue link (34.6): a new issue key, the link's fragment under it, one sheet. When the
+ * publication's list is on at `list.generation`, the same op lists it. Words already used answer 409,
+ * and new ones are tried with a new sheet. `unanswered` is a put of this issue that was sent before
+ * and never answered: it is sent again as it was, under any key the Worker accepts. `store` holds the
+ * put it returns until the caller has kept the link.
+ */
+export async function shorten(deps: ShortDeps, input: ShortenInput, store: PutStore, unanswered: Put | null = null, now = new Date()): Promise<Put> {
+  let put = unanswered ?? (await newPut(deps, input, now));
   for (let attempt = 1; ; attempt++) {
-    const slug = randomSlug();
-    const issueKey = newKey();
-    const ciphertext = await encryptIssue(issueKey, slug, fragment);
-    const wrapped = input.list ? await wrapKey(input.list.listKey, slug, issueKey) : null;
-    const op: Op = {
-      kind: 'put-issue',
-      slug,
-      ciphertext: await digestOf(ciphertext),
-      expiresAt: input.expiresAt,
-      locator: input.list?.locator ?? null,
-      wrappedKey: wrapped ? await digestOf(wrapped) : null,
-      listGeneration: input.list?.generation ?? null,
-    };
+    store.keep(put);
     try {
-      await write(deps, input.publisher, op, { ciphertext, ...(wrapped ? { wrappedKey: wrapped } : {}) }, input.list ? input.linkKeys : undefined);
+      const { op, ciphertext, wrappedKey } = put;
+      await write(deps, input.publisher, op, { ciphertext: decodeBase64Url(ciphertext), ...(wrappedKey ? { wrappedKey: decodeBase64Url(wrappedKey) } : {}) }, op.locator && put !== unanswered ? put.link.linkKeys : undefined);
+      return put;
     } catch (error) {
-      if (error instanceof ShortError && error.code === 'slug-taken' && attempt < SLUG_TRIES) continue;
-      throw error;
+      // Any other error is the passkey sheet's: a put made here was not sent.
+      if (error instanceof ShortError ? NO_ROW.has(error.code) : put !== unanswered) store.drop(put);
+      if (!(error instanceof ShortError && error.code === 'slug-taken' && attempt < SLUG_TRIES)) throw error;
+      put = await newPut(deps, input, now);
     }
-    return { slug, key: encodeBase64Url(issueKey), url: shortUrl(deps.readerOrigin, slug, issueKey), publicationId: input.publicationId, editionId: input.editionId, ciphertext: op.ciphertext, linkKeys: input.linkKeys, createdAt: now.toISOString() };
   }
 }
 
@@ -227,6 +269,8 @@ export function refusalText(error: unknown): string {
       return 'Those words were taken. Try again.';
     case 'epoch':
       return 'This link is older than the grant. Use a newer link.';
+    case 'not-kept':
+      return 'This browser could not save the short link. Free some space and try again.';
     case 'network':
       return 'Studio could not reach manifest.page. Check your connection and try again.';
     default:
