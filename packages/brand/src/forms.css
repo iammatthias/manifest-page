@@ -178,8 +178,9 @@ select.mp-input {
   cursor: pointer;
 }
 
-/* A readonly field keeps its text at full strength and takes the sunken ground. */
-.mp-input[readonly] {
+/* A readonly field keeps its text at full strength and takes the sunken ground; in a bar, the bar takes it. */
+.mp-input[readonly]:not(.mp-inline-form > *),
+.mp-inline-form:has(> .mp-input[readonly]) {
   background-color: var(--mp-sunken);
 }
 

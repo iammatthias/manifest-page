@@ -4,7 +4,7 @@
   // "Remove their short links" tombstones everything the publisher shortened. Each is one passkey prompt.
   import { untrack } from 'svelte';
   import type { LocalId, StudioStore } from '@manifest/adapters-browser';
-  import { iconMarkup } from '@manifest/brand';
+  import { iconMarkup, showId } from '@manifest/brand';
   import { inspectLink } from '@manifest/protocol/v2';
   import { ShortError, adminRead, grant, purge, revoke, warm } from '../../short/client';
   import type { GrantRow, ShortKey } from '../../short/shape';
@@ -41,6 +41,9 @@
           }),
     ),
   );
+
+  /** An identifier in a list of facts: the shared control, which the term beside it labels. */
+  const id = (label: string, value: string) => (host: HTMLElement) => showId(host, { label, value });
 
   const generationOf = (publisher: string) => grants?.find((row) => row.publisher === publisher)?.generation ?? 0;
   const replace = (row: GrantRow) => (grants = [row, ...(grants ?? []).filter((other) => other.publisher !== row.publisher)]);
@@ -129,11 +132,11 @@
       {@const target = checked}
       <dl class="mp-facts" data-part="admin-checked">
         <dt>Publisher ID</dt>
-        <dd>{target.publisher}</dd>
+        <dd {@attach id('Publisher ID', target.publisher)}></dd>
         <dt>Key set</dt>
         <dd>{target.epoch}, made {whenText(target.createdAt)}</dd>
         <dt>Key IDs</dt>
-        <dd>{#each target.keys as key (key.keyId)}<div>{key.keyId}</div>{/each}</dd>
+        <dd>{#each target.keys as key (key.keyId)}<div {@attach id('Key ID', key.keyId)}></div>{/each}</dd>
       </dl>
       <p class="mp-hint">These are the keys in this link. If the link is old, they may be retired.</p>
       <p><button type="button" class="mp-button mp-button-primary" disabled={busy} onclick={() => give(target)} data-part="admin-grant">{@html iconMarkup('passkey')}Grant</button></p>
@@ -148,12 +151,16 @@
             <div class="mp-list-row">
               <dl class="mp-facts">
                 <dt>Publisher ID</dt>
-                <dd>{row.publisher}</dd>
+                <dd {@attach id('Publisher ID', row.publisher)}></dd>
                 <dt>Key IDs</dt>
-                <dd>{#each row.keys as key (key.keyId)}<div>{key.keyId}</div>{:else}None{/each}</dd>
+                <dd>{#each row.keys as key (key.keyId)}<div {@attach id('Key ID', key.keyId)}></div>{:else}None{/each}</dd>
                 {#if row.grantedAt}
                   <dt>Granted</dt>
-                  <dd>{whenText(row.grantedAt)} by {row.grantedBy}</dd>
+                  <dd>{whenText(row.grantedAt)}</dd>
+                  {#if row.grantedBy}
+                    <dt>Granted by</dt>
+                    <dd {@attach id('Granted by', row.grantedBy)}></dd>
+                  {/if}
                 {/if}
                 {#if row.revokedAt}
                   <dt>Revoked</dt>

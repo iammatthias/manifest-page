@@ -3,11 +3,10 @@
  * /admin on the Studio host (DESIGN 34.6): who may make short links. The shell says nothing about
  * anyone; the grant list is drawn only after the admin's passkey signs `admin-read`. Not indexed.
  */
-import '@fontsource-variable/fraunces/opsz.css';
 import '@manifest/brand/kit.css';
 import '../../../../../packages/brand/src/studio.css';
 import '@manifest/brand/shell.css';
-import { SHELL } from '@manifest/brand';
+import { SHELL, wordmarkMarkup } from '@manifest/brand';
 import Head from '../../components/Head.astro';
 import Mark from '../../components/Mark.astro';
 import { originFor, rpIdFor } from '../../surfaces';
@@ -27,7 +26,7 @@ const { profile, url } = Astro.locals;
           <div class={SHELL.start}>
             <a class="mp-lockup" href={originFor('reader', url, profile) + '/'} aria-label="manifest.page">
               <Mark size={24} />
-              <span class="mp-wordmark" translate="no">manifest<span>.page</span><span class="mp-surface">Studio</span></span>
+              <span class="mp-wordmark" translate="no" set:html={wordmarkMarkup('Studio')} />
             </a>
           </div>
           <div class={SHELL.end}><nav class="mp-shell-nav"><a href="/">Studio</a></nav></div>

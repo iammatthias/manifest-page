@@ -565,6 +565,20 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   padding-inline-start: var(--mp-space-5);
 }
 
+/* An identifier among facts (.mp-id): its term is its label, so the control's own is not drawn twice,
+   and the term sits on the value's line. */
+.mp-facts:has(.mp-id) {
+  align-items: baseline;
+}
+
+.mp-facts .mp-id {
+  margin: 0;
+}
+
+.mp-facts .mp-id-label {
+  display: none;
+}
+
 @media (max-width: 399px) {
   .mp-facts {
     grid-template-columns: minmax(0, 1fr);
@@ -629,6 +643,11 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   align-items: center;
   gap: var(--mp-space-2);
   margin-top: var(--mp-space-6);
+}
+
+/* Text actions alone belong to what is above them: their own height is space enough. */
+.mp-step-actions:not(:has(> .mp-button:not(.mp-button-text))) {
+  margin-top: 0;
 }
 
 /* Parts stacked with even space between them, such as the fieldsets of a form. */

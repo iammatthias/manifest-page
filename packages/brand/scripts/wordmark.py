@@ -14,6 +14,7 @@ under which a browser sets no ligatures) and writes src/wordmark.ts. Run from th
 The face is read from the @fontsource-variable/fraunces package (OFL), a development dependency of this
 package alone: nothing imports it, so no build carries it.
 """
+import re
 from pathlib import Path
 
 import uharfbuzz as hb
@@ -46,6 +47,38 @@ upem = face.upem
 # Outlines are written at 400 units to the em: a twentieth of a pixel at the lockup's size, in a fifth fewer bytes.
 UNITS = 400
 SCALE = UNITS / upem
+
+
+ARITY = {"M": 2, "L": 2, "H": 1, "V": 1, "Q": 4, "C": 6}
+
+
+def relative(d: str) -> str:
+    """The same path in relative commands, which are shorter: every page's HTML carries these."""
+    out: list[str] = []
+    x = y = start_x = start_y = 0
+    for command, numbers in re.findall(r"([MLHVQCZ])([^MLHVQCZ]*)", d):
+        if command == "Z":
+            out.append("z")
+            x, y = start_x, start_y
+            continue
+        values = [int(v) for v in re.findall(r"-?\d+", numbers)]
+        size = ARITY[command]
+        assert values and len(values) % size == 0, (command, numbers)
+        for at in range(0, len(values), size):
+            segment = values[at : at + size]
+            if command == "H":
+                moved, x = [segment[0] - x], segment[0]
+            elif command == "V":
+                moved, y = [segment[0] - y], segment[0]
+            else:
+                moved = [v - (x, y)[i % 2] for i, v in enumerate(segment)]
+                x, y = segment[-2:]
+                if command == "M" and at == 0:
+                    start_x, start_y = x, y
+            # Pairs after a move are lines, in SVG as here.
+            letter = "l" if command == "M" and at > 0 else command.lower()
+            out.append(letter + "".join(str(v) if v < 0 or i == 0 else f" {v}" for i, v in enumerate(moved)))
+    return "".join(out)
 
 
 def word(text: str, weight: int, start: float = 0) -> tuple[str, float]:
@@ -81,11 +114,11 @@ lines = [
     f"export const WORDMARK_SMOOTHING = {SMOOTHING};",
     "",
     '/** "manifest" and ".page" as outlines on one baseline at y = 0, and the width of both. */',
-    f"export const WORDMARK = {{ width: {round(whole_end * SCALE, 2)}, manifest: '{head}', page: '{tail}' }} as const;",
+    f"export const WORDMARK = {{ width: {round(whole_end * SCALE, 2)}, manifest: '{relative(head)}', page: '{relative(tail)}' }} as const;",
     "",
     "/** A surface's label after the wordmark. */",
     "export const SURFACE_LABELS = {",
-    *[f"  {name}: {{ width: {round(end * SCALE, 2)}, d: '{d}' }}," for name, (d, end) in labels.items()],
+    *[f"  {name}: {{ width: {round(end * SCALE, 2)}, d: '{relative(d)}' }}," for name, (d, end) in labels.items()],
     "} as const;",
     "",
 ]
