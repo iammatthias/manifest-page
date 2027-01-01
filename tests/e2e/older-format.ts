@@ -24,7 +24,7 @@ import * as S from './studio';
 
 const { check, q, pointerClick } = S;
 const opened: Browser[] = [];
-const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
+const SETTINGS = '[data-part="settings-page"]';
 const OLDER = 'An older Studio saved to this passkey. Reload Studio on your other devices.';
 const NOTHING_HELD = 'An older Studio saved to this passkey. Open Studio on a device that has your publications.';
 

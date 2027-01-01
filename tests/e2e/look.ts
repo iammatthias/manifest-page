@@ -41,7 +41,7 @@ const OUT = resolve(process.env['OUT'] ?? 'tests/e2e/out/look');
 mkdirSync(OUT, { recursive: true });
 const WIDTHS = [320, 390, 768, 1280] as const;
 const START = 'dialog[aria-labelledby="mp-start-title"]';
-const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
+const SETTINGS = '[data-part="settings-page"]';
 const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
 const SHEET = 'article.mr-sheet';
 const LABEL = 'virtual authenticator in headless Chromium, synthetic large blob';
@@ -540,8 +540,7 @@ try {
       await pointerClick(tab, `${sectionOf(TINTED)}.querySelector('[data-part="settings"]')`);
       const saveStep = q(`${SETTINGS} [data-part="settings-save"]`);
       const signStep = q(`${SETTINGS} [data-part="settings-sign"]`);
-      await tab.until(`${q(SETTINGS)}?.open && ${saveStep} && !${saveStep}.disabled && ${q(c.preview)}`, 'settings with the read prepared', 20_000);
-      await pointerClick(tab, q(`${SETTINGS} .mp-dialog-views input[value="look"]`));
+      await tab.until(`${q(SETTINGS)} && ${saveStep} && !${saveStep}.disabled && ${q(c.preview)}`, 'settings with the read prepared', 20_000);
       await Bun.sleep(400);
       const shown = { accent: await value(tab, c.accent), ground: await value(tab, c.ground), groundColour: await value(tab, c.groundColour), layout: await value(tab, c.layout), type: await value(tab, c.type) };
       check(shown.accent === ACCENT && shown.ground === 'own' && shown.groundColour === stored && shown.layout === 'margin' && shown.type === 'sans', 'settings show the stored accent and own ground', { selector: `${c.accent}, ${c.ground}, ${c.groundColour}`, measured: shown, expected: { accent: ACCENT, ground: 'own', groundColour: stored, layout: 'margin', type: 'sans' } });
@@ -561,7 +560,7 @@ try {
       await pointerClick(tab, saveStep);
       await tab.until(`${signStep} && !${signStep}.disabled`, '"Sign" after the read', 20_000);
       await pointerClick(tab, signStep);
-      await tab.until(`!${q(SETTINGS)}.open`, 'the settings to close after signing', 20_000);
+      await tab.until(`!${q(SETTINGS)}`, 'the settings to close after signing', 20_000);
       check(true, 'the new look is saved and signed');
 
       await S.newDraft(tab);
@@ -628,24 +627,22 @@ try {
   } else {
     await night.until(`${q('[data-part="home"]')}?.getAttribute('aria-busy') === 'false' && ${sectionOf('Night press')}`, 'home', 20_000);
     await pointerClick(night, `${sectionOf('Night press')}.querySelector('[data-part="settings"]')`);
-    await night.until(`${q(SETTINGS)}?.open && ${q(C(SETTINGS).accent)}`, 'settings', 20_000);
-    await pointerClick(night, q(`${SETTINGS} .mp-dialog-views input[value="look"]`));
+    await night.until(`${q(SETTINGS)} && ${q(C(SETTINGS).accent)}`, 'settings', 20_000);
     note(`the publication Enter made has accent ${await value(night, C(SETTINGS).accent)}`);
     await typeField(night, C(SETTINGS).accent, '#D4A012');
     await pointerClick(night, q(`${SETTINGS} [data-part="settings-save"]`));
-    await night.until(`!${q(SETTINGS)}.open`, 'settings closed', 20_000);
+    await night.until(`!${q(SETTINGS)}`, 'settings closed', 20_000);
     // Read the saved accent back.
     await night.until(`${q('[data-part="home"]')}?.getAttribute('aria-busy') === 'false' && ${sectionOf('Night press')}`, 'home', 20_000);
     await pointerClick(night, `${sectionOf('Night press')}.querySelector('[data-part="settings"]')`);
-    await night.until(`${q(SETTINGS)}?.open && ${q(C(SETTINGS).accent)}`, 'settings again', 20_000);
-    await pointerClick(night, q(`${SETTINGS} .mp-dialog-views input[value="look"]`));
+    await night.until(`${q(SETTINGS)} && ${q(C(SETTINGS).accent)}`, 'settings again', 20_000);
     await Bun.sleep(300);
     const kept = await value(night, C(SETTINGS).accent);
     lastShot = `${OUT}/settings-accent-kept-1280.png`;
     await night.screenshot(lastShot);
     check(kept === '#D4A012', 'an accent typed in Settings and saved (unpublished publication) is kept', { selector: C(SETTINGS).accent, measured: kept, expected: '#D4A012' });
     await pointerClick(night, byText(SETTINGS, 'Cancel'));
-    await night.until(`!${q(SETTINGS)}.open`, 'settings closed', 20_000);
+    await night.until(`!${q(SETTINGS)}`, 'settings closed', 20_000);
   }
   await night.until(`${q('[data-part="home"]')}?.getAttribute('aria-busy') === 'false' && ${sectionOf('Night press')}`, 'home', 20_000);
   await S.newDraft(night);
@@ -699,12 +696,12 @@ try {
   await S.openStudio(solo, '/write', { publication: 'Solo' });
   await S.goHome(solo);
   await pointerClick(solo, `${sectionOf('Solo')}.querySelector('[data-part="settings"]')`);
-  await solo.until(`${q(SETTINGS)}?.open`, 'settings', 20_000);
+  await solo.until(`${q(SETTINGS)}`, 'settings', 20_000);
   await pointerClick(solo, q('[data-part="delete-publication"]'));
   const confirm = q('[data-part="delete-publication-confirm"]');
   await solo.until(`${confirm} && !${confirm}.disabled`, 'the delete confirm', 20_000);
   await pointerClick(solo, confirm);
-  await solo.until(`!${q(SETTINGS)}?.open`, 'the publication deleted', 20_000);
+  await solo.until(`!${q(SETTINGS)}`, 'the publication deleted', 20_000);
   const where = await S.studioPage(solo);
   note(`after deleting the only publication Studio shows: ${where}`);
   if (where === 'home') await S.newDraft(solo);

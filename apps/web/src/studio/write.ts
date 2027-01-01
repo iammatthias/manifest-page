@@ -291,12 +291,12 @@ if (opened.kind !== 'ok' || gate.kind === 'unavailable') {
       const first = (await hasNamedPublication(author)) ? null : await firstDraft(author, (await nameFirst(author, await placeholderToName(author))).publicationId);
       const view: View = first
         ? { kind: 'write', draftId: first }
-        : asked?.kind === 'home' && !(await landsOnWriting(author))
+        : asked?.kind === 'settings' || (asked?.kind === 'home' && !(await landsOnWriting(author)))
           ? asked
           : { kind: 'write', draftId: await openDraft(author, asked?.kind === 'write' ? asked.draftId : null) };
       history.replaceState(history.state, '', pathOf(view));
       // Home is its own file, so it is fetched before the page is cleared and does not flash empty.
-      if (view.kind === 'home') await import('./Home.svelte');
+      if (view.kind !== 'write') await import('./Home.svelte');
       root.replaceChildren();
       const shown = mount(Studio, { target: root, props: { author, store, compile, states, readerOrigin, view, buildNote, credentials, profile, onSwitch: (reading: Promise<Assertion>) => void switchAccount(shown, reading) } });
       studio = shown;

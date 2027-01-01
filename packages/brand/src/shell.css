@@ -356,6 +356,10 @@ html[data-settling~='corners'] .mp-shell-header[data-bare] > .mp-shell-inner {
   min-height: 100dvh;
 }
 
+.mp-shell-page[hidden] {
+  display: none;
+}
+
 .mp-shell-main {
   flex: 1 0 auto;
   padding-block: var(--mp-space-8);

@@ -128,12 +128,12 @@ describe('the source', () => {
   });
 
   test('claims the writer\'s choice in two places: "Publish to", and settings opened from home', () => {
-    // Publish's chooser, and SettingsDialog when it shows all of a publication's settings (home's button).
-    expect(filesWith(/'writer'/)).toEqual(['studio/PublishDialog.svelte', 'studio/SettingsDialog.svelte', 'studio/assign.ts']);
+    // Publish's chooser, and SettingsPage when it shows all of a publication's settings (home's button).
+    expect(filesWith(/'writer'/)).toEqual(['studio/PublishDialog.svelte', 'studio/SettingsPage.svelte', 'studio/assign.ts']);
     const publish = code(join(STUDIO, 'studio/PublishDialog.svelte'));
     expect(publish.match(/'writer'/g)?.length).toBe(1);
     expect(/function choose\(publicationId: string\) \{[^}]*\{[^}]*\}[^}]*bindThenPrepare\(target, 'writer'\)/.test(publish)).toBe(true);
-    const settings = code(join(STUDIO, 'studio/SettingsDialog.svelte'));
+    const settings = code(join(STUDIO, 'studio/SettingsPage.svelte'));
     expect(settings.match(/'writer'/g)?.length).toBe(1);
     expect(settings).toContain("showing === 'all' ? 'writer' : 'studio'");
   });

@@ -98,14 +98,14 @@ try {
   await S.newDraft(early.tab);
   await S.writeDraft(early.tab, { title: 'C1', body: 'From the second device.' });
   // Look from this draft opens, on the one publication there is, with no note about a signature.
-  const LOOK = 'dialog[aria-labelledby="mp-settings-title"]';
+  const LOOK = '[data-part="settings-page"]';
   await S.click(early.tab, '.mp-corner-end .mp-corner-control:not(.mp-corner-primary)');
   await early.tab.until(`${q('#mp-mode-menu')}?.matches(':popover-open')`, 'the mode menu');
   await pointerClick(early.tab, byText('#mp-mode-menu', 'Look'));
-  await early.tab.until(`${q(LOOK)}?.open && ${q(`${LOOK} .mp-look-preview .mp-pub`)}`, 'the look dialog', 15_000);
+  await early.tab.until(`${q(LOOK)} && ${q(`${LOOK} .mp-look-preview .mp-pub`)}`, 'the look dialog', 15_000);
   check((await textOf(early.tab, '#mp-settings-title')) === 'Zine' && !(await early.tab.evaluate<boolean>(`!!${q(`${LOOK} [data-part="look-not-signed"]`)}`)), 'after one entry: Look names the publication and carries no "Not signed here" note');
   await pointerClick(early.tab, byText(LOOK, 'Cancel'));
-  await early.tab.until(`!${q(LOOK)}.open`, 'the look dialog to close');
+  await early.tab.until(`!${q(LOOK)}`, 'the look dialog to close');
   check((await S.pressPublish(early.tab)) === 'publish', 'after one entry: Publish opens (tap 1)');
   await early.tab.until(`${SIGN} && !${SIGN}.disabled`, '"Sign and publish"', 30_000);
   const first = { chosen: (await S.publishTo(early.tab))?.chosen, name: await textOf(early.tab, `${PUBLISH} .mp-pub-name`), also: await textOf(early.tab, `${PUBLISH} [data-part="unsigned"]`), text: await early.tab.evaluate<string>(`${q(PUBLISH)}.innerText.replace(/\\s+/g, ' ')`) };

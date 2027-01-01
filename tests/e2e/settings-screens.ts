@@ -13,7 +13,7 @@ import * as S from './studio';
 
 const { q, check, pointerClick, byText } = S;
 const OUT = process.env['OUT'] ?? 'tests/e2e/out/settings-screens';
-const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
+const SETTINGS = '[data-part="settings-page"]';
 const WIDTHS = [320, 390, 768, 1280];
 const homeReady = `${q('[data-part="home"]')}?.getAttribute('aria-busy') === 'false'`;
 const saveStep = q(`${SETTINGS} [data-part="settings-save"]`);
@@ -47,22 +47,21 @@ try {
 
   // Settings of a published publication: "Save" with its passkey icon.
   await pointerClick(tab, q('[data-part="publication"] [data-part="settings"]'));
-  await tab.until(`${q(SETTINGS)}.open && ${saveStep} && !${saveStep}.disabled`, 'settings with its read prepared', 20_000);
+  await tab.until(`${q(SETTINGS)} && ${saveStep} && !${saveStep}.disabled`, 'settings with its read prepared', 20_000);
   await shots(tab, 'settings-save');
-  // The title, the views and the actions stay in sight in every view, and the sheet keeps its height.
-  const at = () => tab.evaluate<number[]>(`[${q(SETTINGS)}.getBoundingClientRect().height, ${q('#mp-settings-title')}.getBoundingClientRect().top, ${saveStep}.getBoundingClientRect().bottom, innerHeight].map(Math.round)`);
-  const details = await at();
-  await pointerClick(tab, q(`${SETTINGS} .mp-dialog-views input[value="look"]`));
-  await tab.evaluate(`${q(`${SETTINGS} .mp-look-fields`)}.scrollIntoView({ block: 'end' })`);
-  const look = await at();
-  check(look.join() === details.join() && details[1]! > 0 && details[2]! <= details[3]!, `choosing Look and scrolling it moves neither the title nor Save (${details.join()} and ${look.join()})`);
-  await tab.evaluate(`${q(`${SETTINGS} .mp-dialog-body`)}.scrollTo(0, 0)`);
-  await shots(tab, 'settings-look');
+  // One page, which scrolls as a page: nothing inside it scrolls, and Save stays in the window.
+  const inner = await tab.evaluate<string[]>(`[...${q(SETTINGS)}.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(e).overflowY)).map((e) => e.className)`);
+  check(inner.length === 0, `nothing in the settings scrolls on its own (${inner.join()})`);
+  const saveSeen = () => tab.evaluate<boolean>(`(() => { const r = ${saveStep}.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()`);
+  check(await saveSeen(), 'Save is in the window at the top of the page');
+  await tab.evaluate(`window.scrollTo(0, 400)`);
+  check(await saveSeen(), 'and further down it');
+  await tab.evaluate(`window.scrollTo(0, 0)`);
   await shots(tab, 'settings-look-fields', `${q(`${SETTINGS} .mp-look-fields`)}.scrollIntoView({ block: 'end' })`);
   // A name that is refused is shown where it can be mended.
   await tab.evaluate(`(() => { const f = ${q(`${SETTINGS} [data-part="name"]`)}; f.value = ''; f.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await pointerClick(tab, saveStep);
-  await tab.until(`document.activeElement === ${q(`${SETTINGS} [data-part="name"]`)}`, 'an empty name to bring its field back from Look');
+  await tab.until(`document.activeElement === ${q(`${SETTINGS} [data-part="name"]`)}`, 'an empty name to take focus back to its field');
   await shots(tab, 'settings-name-problem');
   await tab.evaluate(`(() => { const f = ${q(`${SETTINGS} [data-part="name"]`)}; f.value = 'A fairly long publication name'; f.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   // The delete confirm, its button prepared.
@@ -70,8 +69,8 @@ try {
   const confirmDelete = q('[data-part="delete-publication-confirm"]');
   await tab.until(`${confirmDelete} && !${confirmDelete}.disabled`, 'the delete prompt prepared', 20_000);
   await shots(tab, 'delete-confirm');
-  await pointerClick(tab, byText(SETTINGS, 'Cancel'));
-  // A rename, read: the dialog's "Sign".
+  await pointerClick(tab, byText('dialog[open]', 'Cancel'));
+  // A rename, read: the page's "Sign".
   await tab.evaluate(`(() => { const f = ${q(`${SETTINGS} [data-part="name"]`)}; f.focus(); f.select(); })()`);
   await tab.type('Renamed here');
   await pointerClick(tab, saveStep);
@@ -79,7 +78,7 @@ try {
   await shots(tab, 'settings-sign');
   await pointerClick(tab, byText(SETTINGS, 'Cancel'));
   const sign = q('[data-part="passkey-action"]');
-  await tab.until(`!${q(SETTINGS)}.open && ${sign} && !${sign}.disabled`, 'home\'s "Sign"', 20_000);
+  await tab.until(`!${q(SETTINGS)} && ${sign} && !${sign}.disabled`, 'home\'s "Sign"', 20_000);
   await shots(tab, 'home-sign');
   // "Sign again": the note a read leaves for this session, written here and home opened again.
   const publicationId = await tab.evaluate<string>(`${q('[data-part="publication"]')}.getAttribute('aria-labelledby').slice('mp-pub-'.length)`);
@@ -93,13 +92,13 @@ try {
   await pointerClick(tab, sign);
   await tab.until(`!${sign} && ${homeReady}`, 'signed again', 20_000);
   await pointerClick(tab, q('[data-part="publication"] [data-part="settings"]'));
-  await tab.until(`${q(SETTINGS)}.open && ${saveStep} && !${saveStep}.disabled`, 'settings again', 20_000);
+  await tab.until(`${q(SETTINGS)} && ${saveStep} && !${saveStep}.disabled`, 'settings again', 20_000);
   await tab.evaluate(`(() => { const f = ${q(`${SETTINGS} [data-part="name"]`)}; f.focus(); f.select(); })()`);
   await tab.type('Renamed twice');
   await pointerClick(tab, saveStep);
   await tab.until(`${signStep} && !${signStep}.disabled`, '"Sign" after the second read', 20_000);
   await pointerClick(tab, byText(SETTINGS, 'Cancel'));
-  await tab.until(`!${q(SETTINGS)}.open && ${sign} && !${sign}.disabled`, 'home\'s "Sign" for the second rename', 20_000);
+  await tab.until(`!${q(SETTINGS)} && ${sign} && !${sign}.disabled`, 'home\'s "Sign" for the second rename', 20_000);
   check((await S.textOf(tab, '[data-part="passkey-action"]')) === 'Sign', 'after the kept settings are signed, a later rename reads "Sign", not "Sign again"');
 
   // Two tabs of one browser: a second tab in the same profile, unlocked as the first is.

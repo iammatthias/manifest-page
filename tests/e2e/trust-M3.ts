@@ -35,7 +35,7 @@ import { passkeyTitles, prove, setup } from './trust-support';
 
 const { q, pointerClick, textOf, byText } = S;
 const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
-const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
+const SETTINGS = '[data-part="settings-page"]';
 const homeReady = `${q('[data-part="home"]')}?.getAttribute('aria-busy') === 'false'`;
 const SHOWN = '__shown';
 
@@ -286,13 +286,13 @@ await prove('M3', async () => {
     await pointerClick(A.tab, `${section('Zine')}.querySelector('[data-part="settings"]')`);
     const save = q(`${SETTINGS} [data-part="settings-save"]`);
     const sign = q(`${SETTINGS} [data-part="settings-sign"]`);
-    await A.tab.until(`${q(SETTINGS)}.open && ${save} && !${save}.disabled`, 'A: settings with its read prepared', 20_000);
+    await A.tab.until(`${q(SETTINGS)} && ${save} && !${save}.disabled`, 'A: settings with its read prepared', 20_000);
     await A.tab.evaluate(`(() => { const f = ${q(`${SETTINGS} [data-part="name"]`)}; f.focus(); f.select(); })()`);
     await A.tab.type('Zine renamed');
     await pointerClick(A.tab, save);
     await A.tab.until(`${sign} && !${sign}.disabled`, 'A: "Sign"', 20_000);
     await pointerClick(A.tab, sign);
-    await A.tab.until(`!${q(SETTINGS)}.open && ${section('Zine renamed')} && ${homeReady}`, 'A: renamed', 20_000);
+    await A.tab.until(`!${q(SETTINGS)} && ${section('Zine renamed')} && ${homeReady}`, 'A: renamed', 20_000);
     await counted(A);
     await putSyntheticValues(B.tab, await syntheticValues(A.tab));
     await relock(B);

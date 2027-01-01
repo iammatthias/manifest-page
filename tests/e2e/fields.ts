@@ -135,7 +135,7 @@ try {
   await tab.until(`!${q(START)}?.open`, 'the start to close');
 
   await pointerClick(tab, q('[data-part="publication"] [data-part="settings"]'));
-  await tab.until(`${q('dialog[aria-labelledby="mp-settings-title"]')}?.open && ${q('[data-part="name"]')}`, 'settings');
+  await tab.until(`${q('[data-part="settings-page"]')} && ${q('[data-part="name"]')}`, 'settings');
   await expectFields(tab, 'settings', ['[data-part=name]', '[data-part=description]']);
 
   // The table has no row nobody checked on a screen above (the ground colour and the published link need a published look).

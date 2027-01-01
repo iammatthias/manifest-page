@@ -1,15 +1,15 @@
 <script lang="ts">
-  // A publication's settings (flow.md, screen 6): name, look and description. Changing the look
-  // affects new editions only; published editions keep the look they were signed with. Opened from
-  // the writing page it shows the look alone, with the same Save and Sign. The title is always the
-  // publication's name, so no path signs a publication this dialog does not name (fix review 3, R3-1).
-  // From the writing page a publication with no signature here is not changed at all: the dialog says
-  // so and sends the person home, where it is marked.
+  // A publication's settings (flow.md, screen 6), a page of their own: name, description, look and
+  // short link. Changing the look affects new editions only; published editions keep the look they were
+  // signed with. Opened from the writing page it shows the look alone, with the same Save and Sign. The
+  // title is always the publication's name, so no path signs a publication this page does not name (fix
+  // review 3, R3-1). From the writing page a publication with no signature here is not changed at all:
+  // the page says so, and home marks it.
   //
   // A published publication's settings are signed (DESIGN 27.16). "Save" first reads the passkey (one
   // prompt), so a change another browser signed is merged before this one is made; then "Sign" signs
-  // the new settings (one prompt). Each prompt is prepared before its button is enabled. Closing the
-  // dialog between the two leaves the change on home's "Sign".
+  // the new settings (one prompt). Each prompt is prepared before its button is enabled. Leaving the
+  // page between the two leaves the change on home's "Sign".
   //
   // Settings that arrived with no signature here are named above the fields ("Not signed here"); a
   // field changed back is signed as this browser's own. What "Sign" also signs that no signature here
@@ -19,7 +19,7 @@
   // "Delete publication" asks once, naming it and its entry count. For a published one the confirm's
   // button makes one prompt that signs its closing and writes the passkey (publication.prepareClose);
   // one never published is deleted with no prompt.
-  import { tick } from 'svelte';
+  import { onDestroy, onMount, untrack } from 'svelte';
   import type { StudioStore } from '@manifest/adapters-browser';
   import { applyFieldKind, clearFieldError, iconMarkup, openDialog, setFieldError, showId } from '@manifest/brand';
   import type { CurrentLocalPublication } from '@manifest/core';
@@ -31,6 +31,8 @@
   import type { Act } from './act';
   import { armSlot, commitTap, slotAct, slotCeremony, type Slot } from './slot';
   import { publicationSeed } from './look';
+  import StudioHeader from './StudioHeader.svelte';
+  import StudioFooter from './StudioFooter.svelte';
   import type { Expiry } from './expiry';
   import ExpiryField from './ExpiryField.svelte';
   import LookChooser from './LookChooser.svelte';
@@ -44,10 +46,16 @@
   import { listPublications, type SettingsContext as Context } from './shelf';
   import { updatePublication } from './assign';
   import { markedStandalone, standaloneIds } from './standalone';
-  import { DEFAULT_LOOK, brandingOf, lookChoiceOf, nameTaken, sameLook, type LookChoice } from './start';
+  import { brandingOf, lookChoiceOf, nameTaken, sameLook, type LookChoice } from './start';
   import { WITHDRAWN_TEXT, onWithdraw, withdrawn } from './withdraw';
 
   interface Props {
+    target: CurrentLocalPublication;
+    context: Context;
+    /** What the look is shown on: a draft's title and first blocks. */
+    sample: { title: string; nodes: readonly InertNode[] | null };
+    /** Every setting, or the look alone. */
+    showing: 'all' | 'look';
     author: Author;
     store: StudioStore;
     /** For the passkey prompts a published publication's settings make. */
@@ -58,33 +66,28 @@
     onDeleted: (publicationId: string) => void;
     /** What the read before a signed change brought, for home's notes. */
     onRead: (read: Read) => void;
-    /** The dialog closed, however it closed, after any save was listed. */
-    onClosed?: () => void;
+    /** Back to the page this one was opened from. */
+    onLeave: () => void;
   }
 
-  let { author, store, profile, onSaved, onDeleted, onRead, onClosed }: Props = $props();
+  let { target, context, sample, showing, author, store, profile, onSaved, onDeleted, onRead, onLeave }: Props = $props();
 
-  let dialog = $state<HTMLDialogElement>();
-  let publication = $state.raw<CurrentLocalPublication | null>(null);
-  let context = $state.raw<Context>({ entries: 0, published: false, size: 0, unproven: false, notSigned: [] });
-  /** The dialog's title: the publication's name, which is what names the publication "Sign" signs. */
+  const opening = untrack(() => target);
+  let publication = $state.raw<CurrentLocalPublication>(opening);
+  /** The page's title: the publication's name, which is what names the publication "Sign" signs. */
   let titleElement = $state<HTMLElement>();
-  let name = $state('');
-  let description = $state('');
-  let expiry = $state<Expiry>(null);
-  let look = $state<LookChoice>(DEFAULT_LOOK);
-  /** The look the dialog opened with: a look left alone is not a change. */
-  let openedLook = $state.raw<LookChoice>(DEFAULT_LOOK);
-  let sample = $state.raw<{ title: string; nodes: readonly InertNode[] | null }>({ title: '', nodes: null });
-  /** What the form shows: every setting, or the look alone. */
-  let showing = $state<'all' | 'look'>('all');
-  /** The settings' views. Each stays in the page while another shows, so what was typed or read in it is kept. */
-  let view = $state<'details' | 'look' | 'link'>('details');
-  /** Whether this account may list the publication under a short link; its view is offered then. */
+  let confirm = $state<HTMLDialogElement>();
+  let name = $state(opening.title);
+  let description = $state(opening.description);
+  let expiry = $state<Expiry>(opening.expiry ?? null);
+  /** The look the page opened with: a look left alone is not a change. */
+  const openedLook: LookChoice = lookChoiceOf(opening.branding);
+  let look = $state<LookChoice>(openedLook);
+  /** Whether this account may list the publication under a short link; its section has a heading then. */
   let listed = $state(false);
   let saving = $state(false);
   let problem = $state('');
-  /** The read "Save" makes for a published publication, prepared when the dialog opens. */
+  /** The read "Save" makes for a published publication, prepared when the page opens. */
   let reading = $state.raw<ArmedRead | null>(null);
   /** The signature over the saved settings, prepared after the read: the form's button is then "Sign". */
   let signing = $state.raw<Slot | null>(null);
@@ -96,14 +99,13 @@
   /** Deleting: the confirm, then the delete itself. */
   let deleting = $state(false);
   let closing = $state(false);
-  let cancelDelete = $state<HTMLButtonElement>();
   let deleteTrigger = $state<HTMLButtonElement>();
   let nameField = $state<HTMLInputElement>();
   const fieldId = $props.id();
   /** The prompt that deletes a published publication, prepared when the confirm opens. */
   let closeReady = $state.raw<Slot | null>(null);
   /** A published publication that no signature here covers is deleted with no prompt (DESIGN 29.3 item 6): prepareClose answers no ceremony. */
-  let closeFree = $state(false);
+  let closeFree = $state(untrack(() => context.unproven));
   /**
    * True while "Sign" or the delete's prompt is withdrawn: another tab committed a change, or a
    * script's prepare replaced the ceremony (release review S3). They are prepared again first.
@@ -112,13 +114,13 @@
 
   /** Prepares "Sign" and the delete's prompt again, whichever is showing, on the ground as it is now. */
   async function rearm() {
-    if (!publication || withdrawn()) return;
+    if (withdrawn()) return;
     const { publicationId } = publication;
     disarmed = true;
     if (signing) {
       const again = await prepareSign(publicationId);
       if (withdrawn()) return;
-      if (!again) return void dialog?.close('saved');
+      if (!again) return onLeave();
       signing = again;
     }
     if (deleting && context.published) await prepareClose(publicationId);
@@ -153,15 +155,13 @@
     }),
   );
 
-  /** Ends this dialog's hold on the publication's "Sign" (held.ts `claim`), taken once "Save" has read and saved. */
+  /** Ends this page's hold on the publication's "Sign" (held.ts `claim`), taken once "Save" has read and saved. */
   let release = () => {};
 
-  /** Counts openings: "List of issues" reads the server again each time. */
-  let opens = $state(0);
   /** "List of issues" (DESIGN 34.6), for an account that may make short links: its code loads then. An issue
    * without a publication has no list (DESIGN 34.8): what home lists apart gets none. */
   const shortList = (element: HTMLElement) => {
-    const publicationId = publication!.publicationId;
+    const publicationId = publication.publicationId;
     let stop: (() => void) | undefined;
     let gone = false;
     void import('./short-gate')
@@ -178,30 +178,10 @@
     };
   };
 
-  export function open(target: CurrentLocalPublication, about: Context, draft: { title: string; nodes: readonly InertNode[] | null }, opener: HTMLElement | null, show: 'all' | 'look' = 'all') {
-    if (!dialog) return;
-    release();
-    opens++;
-    showing = show;
-    view = show === 'look' ? 'look' : 'details';
-    publication = target;
-    context = about;
-    name = target.title;
-    description = target.description;
-    expiry = target.expiry ?? null;
-    look = openedLook = lookChoiceOf(target.branding);
-    sample = draft;
-    problem = '';
-    if (nameField) clearFieldError(nameField);
-    deleting = false;
-    disarmed = false;
-    signing = null;
-    closeReady = null;
-    closeFree = about.unproven;
-    reading = null;
-    if (about.published) void armReading();
-    void openDialog(dialog, { opener });
-  }
+  onMount(() => {
+    titleElement?.focus();
+    if (context.published) void armReading();
+  });
 
   async function armReading() {
     const keys = await identityKeys(author).catch(() => []);
@@ -218,7 +198,7 @@
 
   const acts = $derived({ profile, author, store });
   const commitCounted = (ready: ArmedCeremony, performed: Performed) => commitTap(acts, ready, performed);
-  /** One of the dialog's acts (slot.ts): the tap is its one prompt, or the read and then the prompt. */
+  /** One of the page's acts (slot.ts): the tap is its one prompt, or the read and then the prompt. */
   function runAct(slot: Slot, again: () => Promise<Slot | null>, finish: Act<void>['finish'], actLine: string) {
     acting = '';
     continuing = null;
@@ -232,10 +212,6 @@
    */
   const unsignedLook = $derived(showing === 'look' && context.unproven);
   const editing = $derived(!signing && !unsignedLook);
-  const views = $derived(showing === 'all' && !signing && !deleting);
-  /** The list changes at once, each with a prompt of its own, so its view has nothing to save. What was changed in another view still has. */
-  const savable = $derived(view !== 'link' || (publication !== null && changesOver(publication, publication).changed));
-
   /** The fields the person changed, laid over `current`: a field left alone keeps what `current` holds. */
   function changesOver(current: CurrentLocalPublication, opened: CurrentLocalPublication) {
     const title = name.trim();
@@ -253,10 +229,8 @@
   }
 
   /** A refusal under its field, tied to it, with focus back on the field. */
-  async function fieldProblem(field: HTMLInputElement, message: string) {
+  function fieldProblem(field: HTMLInputElement, message: string) {
     problem = '';
-    view = 'details';
-    await tick();
     setFieldError(field, message).dataset.part = 'name-problem';
   }
 
@@ -264,15 +238,15 @@
   async function save(event: SubmitEvent) {
     event.preventDefault();
     const opened = publication;
-    if (!opened || saving) return;
+    if (saving) return;
     if (signing) return void sign(signing);
     if (!name.trim()) {
-      if (nameField) void fieldProblem(nameField, 'Enter a name.');
+      if (nameField) fieldProblem(nameField, 'Enter a name.');
       return;
     }
-    if (!changesOver(opened, opened).changed) return void dialog?.close();
+    if (!changesOver(opened, opened).changed) return onLeave();
     if (name.trim() !== opened.title && (await nameTaken(author, name, opened.publicationId, await standaloneIds(author, store).then((found) => found.apart, () => markedStandalone(author.projectId))).catch(() => false))) {
-      if (nameField) void fieldProblem(nameField, 'You already have a publication with this name.');
+      if (nameField) fieldProblem(nameField, 'You already have a publication with this name.');
       return;
     }
     const answered = context.published && reading ? read(reading) : null;
@@ -284,21 +258,18 @@
         onRead(await readOwn(profile, author, store, await answered));
         const found = (await listPublications(author)).find((item) => item.publicationId === opened.publicationId);
         // Another browser deleted it, and the read brought that.
-        if (!found) {
-          dialog?.close('deleted');
-          return onDeleted(opened.publicationId);
-        }
+        if (!found) return gone(opened.publicationId);
         current = found;
       }
       // Opened from home, the writer picked this publication by its name; a look opened from the writing page is Studio's pick.
       const saved = await updatePublication(author, current, changesOver(current, opened).fields, showing === 'all' ? 'writer' : 'studio');
       publication = saved;
       await onSaved(saved);
-      if (!context.published) return void dialog?.close('saved');
-      // From here the dialog holds the publication's "Sign": home prepares nothing in its slot until it closes.
+      if (!context.published) return onLeave();
+      // From here the page holds the publication's "Sign": home prepares nothing in its slot until it closes.
       release = claim(saved.publicationId);
       const slot = await prepareSign(saved.publicationId);
-      if (!slot) return void dialog?.close('saved');
+      if (!slot) return onLeave();
       if (!withdrawn()) signing = slot;
     } catch (error) {
       problem = prompted(error, PASSKEY_CANCELLED);
@@ -310,7 +281,7 @@
 
   /** "Sign": one prompt that signs the saved settings and writes the passkey, or the read and then that prompt (act.ts). */
   function sign(slot: Slot) {
-    if (disarmed || !publication) return;
+    if (disarmed) return;
     const { publicationId } = publication;
     let wrote: boolean | null = false;
     const tapped = runAct(
@@ -347,8 +318,8 @@
     function signed() {
       release();
       signing = null;
-      if (publication) void onSaved(publication);
-      dialog?.close('saved');
+      void onSaved(publication);
+      onLeave();
     }
     async function failed(error: unknown) {
       problem = refusedAfterPrompt(wrote, 'Not signed', stale(error) ? CHANGED : prompted(error, NOT_SIGNED));
@@ -356,21 +327,18 @@
       const again = await prepareSign(publicationId);
       if (withdrawn()) return;
       signing = again;
-      if (!signing) dialog?.close('saved');
+      if (!signing) onLeave();
     }
   }
 
   const SIGNING_LINE = 'Signing…';
   const DELETING_LINE = 'Deleting…';
 
-  /** Closed with the signature still waiting: home prepares its own "Sign" for it (the one prepared here took its place in core). */
-  function closed() {
+  /** Left with the signature still waiting, however it was left: home prepares its own "Sign" for it (the one prepared here took its place in core). */
+  onDestroy(() => {
     release();
-    continuing = null;
-    if (signing && publication) void onSaved(publication);
-    signing = null;
-    onClosed?.();
-  }
+    if (signing) void onSaved(publication);
+  });
 
   async function prepareClose(publicationId: string): Promise<Slot | null> {
     closeReady = null;
@@ -387,32 +355,33 @@
 
   /** "Delete publication": the confirm. A published one's prompt is prepared before its button is enabled. */
   function askDelete() {
-    if (!publication) return;
     deleting = true;
     problem = '';
-    // The confirm takes focus on Cancel, so the button that opened it going away does not drop focus to the page.
-    void tick().then(() => cancelDelete?.focus());
+    void openDialog(confirm!, { opener: deleteTrigger ?? null });
     if (context.published) void prepareClose(publication.publicationId);
   }
 
-  /** Cancel in the confirm: back to the form, focus on the button that asked. */
+  /** The confirm closed with nothing deleted. */
   function cancelDeleting() {
     deleting = false;
     continuing = null;
     problem = '';
-    void tick().then(() => deleteTrigger?.focus());
+  }
+
+  function gone(publicationId: string) {
+    onDeleted(publicationId);
+    onLeave();
   }
 
   function deleted(publicationId: string) {
     const last = accountKey(LAST_PUBLICATION_PREFIX, author.projectId);
     if (readKey(last) === publicationId) removeKey(last);
-    dialog?.close('deleted');
-    onDeleted(publicationId);
+    gone(publicationId);
   }
 
   /** "Delete": a published publication's closing is signed with one prompt, the first thing the tap does; one never published is deleted here. */
   function deleteNow() {
-    if (!publication || closing) return;
+    if (closing) return;
     const { publicationId } = publication;
     const ready = closeReady;
     if (context.published && !closeFree && (!ready || disarmed)) return;
@@ -464,37 +433,16 @@
   const FIELD = { title: 'Name', description: 'Description', branding: 'Look', expiry: EXPIRES } as const;
 </script>
 
-<dialog class="mp-dialog" data-views={views ? '' : undefined} aria-labelledby="mp-settings-title" bind:this={dialog} onclose={closed}>
-  <button type="button" class="mp-icon-button mp-dialog-close" aria-label="Close" data-tip="Close" disabled={closing} onclick={() => dialog?.close()}>{@html iconMarkup('close')}</button>
-  {#if deleting && publication}
-    <h2 class="mp-dialog-title" id="mp-settings-title">Delete “{publication.title}”?</h2>
-    <div class="mp-dialog-body" data-part="delete-publication-dialog">
-      <p data-part="entry-count">{entries(context.entries)}</p>
-      {#if withdrawnLine || problem}<p class="mp-notice" data-tone="error" role="alert">{@html iconMarkup('warning')}<span>{withdrawnLine || problem}</span></p>{/if}
-    </div>
-    <div class="mp-dialog-actions">
-      <button type="button" class="mp-button" bind:this={cancelDelete} disabled={closing} onclick={cancelDeleting}>Cancel</button>
-      {#if acting}<p class="mp-hint" role="status" data-part="act-status">{acting}</p>{/if}
-      {#if continuing}{@const go = continuing}<button type="button" class="mp-button mp-button-danger" onclick={go} data-part="continue">Continue</button>{/if}
-      <button type="button" class="mp-button mp-button-danger" disabled={closing || (context.published && !closeFree && (!closeReady || disarmed || (closeReady.kind === 'read-first' && !actRead)))} onclick={deleteNow} data-part="delete-publication-confirm">{#if context.published && !closeFree}{@html iconMarkup('passkey')}{/if}Delete</button>
-    </div>
-  {:else}
-    <form onsubmit={save} novalidate>
-      <h2 class="mp-dialog-title" id="mp-settings-title" bind:this={titleElement}>{publication?.title ?? 'Publication'}</h2>
-      {#if views}
-        <div class="mp-segmented mp-dialog-views" role="radiogroup" aria-label="Settings">
-          <label><input type="radio" name="{fieldId}-view" value="details" bind:group={view} />Details</label>
-          <label><input type="radio" name="{fieldId}-view" value="look" bind:group={view} />Look</label>
-          {#if listed}<label><input type="radio" name="{fieldId}-view" value="link" bind:group={view} data-part="view-link" />Short link</label>{/if}
-        </div>
-      {/if}
-      <div class="mp-dialog-body">
-        {#if unsignedLook}<p class="mp-notice" data-part="look-not-signed">{NOT_SIGNED_HERE}. Change the look from home.</p>{/if}
-        {#if editing}
-        {#if context.notSigned.length > 0}<p class="mp-notice" data-part="not-signed-settings">{NOT_SIGNED_HERE}: {context.notSigned.map((member) => FIELD[member]).join(', ')}</p>{/if}
-        {#if showing === 'all' && publication}
-        {@const id = publication.publicationId}
-        <div class="mp-dialog-view" hidden={view !== 'details'}>
+<StudioHeader onBack={onLeave} />
+
+<main class="mp-page mp-settings" data-part="settings-page" data-show={showing}>
+  <h1 class="mp-page-title" id="mp-settings-title" tabindex="-1" bind:this={titleElement}>{publication.title}</h1>
+  <form onsubmit={save} novalidate>
+    {#if unsignedLook}<p class="mp-notice" data-part="look-not-signed">{NOT_SIGNED_HERE}. Change the look from home.</p>{/if}
+    {#if editing}
+      {#if context.notSigned.length > 0}<p class="mp-notice" data-part="not-signed-settings">{NOT_SIGNED_HERE}: {context.notSigned.map((member) => FIELD[member]).join(', ')}</p>{/if}
+      {#if showing === 'all'}
+        <section class="mp-settings-group" aria-label="Details">
           <div class="mp-field">
             <label class="mp-label" for="{fieldId}-name">Name</label>
             <input class="mp-input" id="{fieldId}-name" bind:this={nameField} bind:value={name} maxlength="160" oninput={(event) => clearFieldError(event.currentTarget)} {@attach (element) => applyFieldKind(element, 'name')} data-part="name" />
@@ -504,37 +452,52 @@
             <textarea class="mp-input" id="{fieldId}-description" rows="2" maxlength="1024" bind:value={description} {@attach (element) => { applyFieldKind(element, 'sentence'); element.setAttribute('enterkeyhint', 'enter'); }} data-part="description"></textarea>
           </div>
           <ExpiryField label={EXPIRES} value={expiry} onChange={(next) => (expiry = next)} />
-          <div data-part="publication-id" {@attach (element) => showId(element, { label: 'Publication ID', value: id })}></div>
-          <p>
-            <button type="button" class="mp-button mp-button-text mp-button-danger" bind:this={deleteTrigger} onclick={askDelete} data-part="delete-publication">Delete publication</button>
-          </p>
-        </div>
+        </section>
+      {/if}
+      <section class="mp-settings-look" aria-labelledby="{fieldId}-look">
+        <h2 class="mp-section-label" id="{fieldId}-look">Look</h2>
+        <LookChooser {look} name={name.trim() || publication.title} title={sample.title} nodes={sample.nodes} markSeed={publication.branding.publisherMark ? publicationSeed(publication.publicationId) : null} number={context.size + 1} onChange={(next) => (look = next)} />
+        {#if context.published}<p class="mp-hint">Applies to new issues.</p>{/if}
+      </section>
+      {#if showing === 'all'}
+        {#if context.published}
+          <section class="mp-settings-group" aria-label="Short link" hidden={!listed} data-part="short-list" {@attach shortList}></section>
         {/if}
-        <div class="mp-dialog-view" hidden={view !== 'look'}>
-          <LookChooser {look} name={name.trim() || (publication?.title ?? '')} title={sample.title} nodes={sample.nodes} markSeed={publication?.branding.publisherMark ? publicationSeed(publication.publicationId) : null} number={context.size + 1} onChange={(next) => (look = next)} />
-          {#if context.published}<p class="mp-hint">Applies to new issues.</p>{/if}
-        </div>
-        {#if showing === 'all' && context.published && publication}
-        <div class="mp-dialog-view" hidden={view !== 'link'}>
-          {#key opens}<div data-part="short-list" {@attach shortList}></div>{/key}
-        </div>
-        {/if}
-        {/if}
-        <Covers ceremony={slotCeremony(signing)} named={() => titleElement} block />
-        {#if acting}<p class="mp-hint" role="status" data-part="act-status">{acting}</p>{/if}
-        {#if withdrawnLine || problem}<p class="mp-notice" data-tone="error" role="alert">{@html iconMarkup('warning')}<span>{withdrawnLine || problem}</span></p>{/if}
-      </div>
-      {#if savable}<div class="mp-dialog-actions">
-        <button type="button" class="mp-button" onclick={() => dialog?.close()}>{unsignedLook ? 'Close' : 'Cancel'}</button>
-        {#if unsignedLook}
-          <!-- Nothing to save or sign here. -->
-        {:else if signing}
-          {#if continuing}{@const go = continuing}<button type="button" class="mp-button mp-button-primary" onclick={go} data-part="continue">Continue</button>
-          {:else}<button type="submit" class="mp-button mp-button-primary" disabled={saving || disarmed || (signing.kind === 'read-first' && !actRead)} data-part="settings-sign">{@html iconMarkup('check')}{NOTICE_TEXT.sign}</button>{/if}
-        {:else}
-          <button type="submit" class="mp-button mp-button-primary" disabled={saving || (context.published && !reading)} data-part="settings-save">{#if context.published}{@html iconMarkup('passkey')}{/if}Save</button>
-        {/if}
-      </div>{/if}
-    </form>
-  {/if}
+        <section class="mp-settings-group" aria-label="Publication">
+          <div data-part="publication-id" {@attach (element) => showId(element, { label: 'Publication ID', value: publication.publicationId })}></div>
+          <p><button type="button" class="mp-button mp-button-text mp-button-danger" bind:this={deleteTrigger} onclick={askDelete} data-part="delete-publication">Delete publication</button></p>
+        </section>
+      {/if}
+    {/if}
+    <Covers ceremony={slotCeremony(signing)} named={() => titleElement} block />
+    <div class="mp-page-actions">
+      {#if acting && !deleting}<p class="mp-hint" role="status" data-part="act-status">{acting}</p>{/if}
+      {#if !deleting}{#if withdrawnLine || problem}<p class="mp-notice" data-tone="error" role="alert">{@html iconMarkup('warning')}<span>{withdrawnLine || problem}</span></p>{/if}{/if}
+      <button type="button" class="mp-button" onclick={onLeave} data-part="settings-cancel">{unsignedLook ? 'Back' : 'Cancel'}</button>
+      {#if unsignedLook}
+        <!-- Nothing to save or sign here. -->
+      {:else if signing}
+        {#if continuing}{@const go = continuing}<button type="button" class="mp-button mp-button-primary" onclick={go} data-part="continue">Continue</button>
+        {:else}<button type="submit" class="mp-button mp-button-primary" disabled={saving || disarmed || (signing.kind === 'read-first' && !actRead)} data-part="settings-sign">{@html iconMarkup('check')}{NOTICE_TEXT.sign}</button>{/if}
+      {:else}
+        <button type="submit" class="mp-button mp-button-primary" disabled={saving || (context.published && !reading)} data-part="settings-save">{#if context.published}{@html iconMarkup('passkey')}{/if}Save</button>
+      {/if}
+    </div>
+  </form>
+</main>
+<StudioFooter />
+
+<dialog class="mp-dialog" aria-labelledby="mp-delete-publication-title" bind:this={confirm} onclose={cancelDeleting}>
+  <h2 class="mp-dialog-title" id="mp-delete-publication-title">Delete “{publication.title}”?</h2>
+  <div class="mp-dialog-body" data-part="delete-publication-dialog">
+    <p data-part="entry-count">{entries(context.entries)}</p>
+    {#if deleting}{#if withdrawnLine || problem}<p class="mp-notice" data-tone="error" role="alert">{@html iconMarkup('warning')}<span>{withdrawnLine || problem}</span></p>{/if}{/if}
+  </div>
+  <div class="mp-dialog-actions">
+    <!-- svelte-ignore a11y_autofocus -->
+    <button type="button" class="mp-button" autofocus disabled={closing} onclick={() => confirm?.close()}>Cancel</button>
+    {#if acting && deleting}<p class="mp-hint" role="status" data-part="act-status">{acting}</p>{/if}
+    {#if continuing && deleting}{@const go = continuing}<button type="button" class="mp-button mp-button-danger" onclick={go} data-part="continue">Continue</button>{/if}
+    <button type="button" class="mp-button mp-button-danger" disabled={closing || (context.published && !closeFree && (!closeReady || disarmed || (closeReady.kind === 'read-first' && !actRead)))} onclick={deleteNow} data-part="delete-publication-confirm">{#if context.published && !closeFree}{@html iconMarkup('passkey')}{/if}Delete</button>
+  </div>
 </dialog>

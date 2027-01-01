@@ -990,18 +990,111 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   height: 12rem;
 }
 
-/* What takes focus or is scrolled to comes to rest under the page that stays, not behind it. */
-.mp-dialog-body:has(.mp-dialog-view:not([hidden]) .mp-look-preview) {
-  scroll-padding-top: 13.5rem;
+/*
+ * A page of settings: groups down one column, the page itself scrolling, and its actions always in
+ * sight at the foot of the window. The live page stays beside what changes it, or above it where the
+ * window has one column.
+ */
+.mp-settings .mp-section-label {
+  margin: 0 0 var(--mp-space-3);
+  padding: 0;
 }
 
-/* In a sheet it stays over the presets and the fields, so every choice is seen as it is made. */
-.mp-dialog-body .mp-look-preview {
+.mp-settings > form {
+  margin-top: var(--mp-space-5);
+}
+
+.mp-settings-group:not([hidden]) {
+  display: grid;
+  gap: var(--mp-space-4);
+}
+
+.mp-settings-group > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.mp-settings-group,
+.mp-settings-look > :last-child {
+  margin-bottom: var(--mp-space-6);
+}
+
+.mp-settings-look > .mp-hint {
+  margin-top: var(--mp-space-3);
+}
+
+.mp-settings .mp-look-preview {
   position: sticky;
   z-index: 1;
-  top: calc(-1 * var(--mp-space-1));
-  padding-block: var(--mp-space-1) var(--mp-space-3);
-  background: var(--mp-raised);
+  top: 0;
+  padding-block: var(--mp-space-3);
+  background: var(--mp-ground);
+}
+
+.mp-page-actions {
+  display: flex;
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--mp-space-2);
+  padding-block: var(--mp-space-3) calc(var(--mp-safe-bottom) + var(--mp-space-3));
+  background: var(--mp-ground);
+}
+
+.mp-page-actions > .mp-notice {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+html:has(.mp-settings) {
+  scroll-padding-block: 15rem 6rem;
+}
+
+@media (min-width: 60rem) {
+  html:has(.mp-settings) {
+    --mp-shell-width: 72rem;
+    --mp-shell-column-end: max(var(--mp-gutter), var(--mp-safe-right));
+    scroll-padding-top: var(--mp-space-5);
+  }
+
+  .mp-settings > form {
+    display: grid;
+    grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
+    column-gap: var(--mp-space-8);
+  }
+
+  .mp-settings > form > *,
+  .mp-settings .mp-settings-look > *,
+  .mp-settings .mp-look > * {
+    grid-column: 1;
+  }
+
+  .mp-settings :is(.mp-settings-look, .mp-look) {
+    display: contents;
+  }
+
+  .mp-settings .mp-look-presets {
+    margin-bottom: var(--mp-space-4);
+  }
+
+  .mp-settings .mp-look > .mp-look-preview {
+    grid-column: 2;
+    grid-row: 1 / span 20;
+    align-self: start;
+    top: var(--mp-space-5);
+    padding: 0;
+  }
+
+  .mp-settings .mp-look-preview > .mp-pub {
+    height: min(40rem, calc(100dvh - 2 * var(--mp-space-5)));
+  }
+
+  .mp-settings .mp-page-actions {
+    justify-content: flex-start;
+  }
 }
 
 .mp-look-fields {

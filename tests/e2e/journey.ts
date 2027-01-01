@@ -377,16 +377,21 @@ try {
   // queued must not take it away. Its tap makes the prompt.
   if ((await closePublish(tab)) === 'writing') await goHome(tab);
   await pointerClick(tab, q('[data-part="publication"] [data-part="settings"]'));
-  await tab.until(`${q('dialog[aria-labelledby="mp-settings-title"]')}?.open`, 'the settings dialog');
+  await tab.until(q('[data-part="settings-page"]'), 'the settings');
+  await tab.send('Page.reload');
+  await tab.until(`document.readyState === 'complete' && performance.getEntriesByType('navigation')[0].type === 'reload' && ${q('[data-part="settings-page"]')}`, 'a reload to open the same settings', 20_000);
   await js(`(() => { const t = ${q('[data-part="description"]')}; t.focus(); t.select(); })()`);
   await tab.type('Walks and weather.');
-  const describe = q('dialog[aria-labelledby="mp-settings-title"] [data-part="settings-save"]');
+  const describe = q('[data-part="settings-page"] [data-part="settings-save"]');
   await tab.until(`!${describe}.disabled`, 'the settings read prepared', 20_000);
   await pointerClick(tab, describe);
-  await tab.until(`${q('dialog[aria-labelledby="mp-settings-title"] [data-part="settings-sign"]')}`, '"Sign" after the read', 20_000);
-  await pointerClick(tab, byText('dialog[aria-labelledby="mp-settings-title"]', 'Cancel'));
-  await openStudio(tab, '/');
+  await tab.until(`${q('[data-part="settings-page"] [data-part="settings-sign"]')}`, '"Sign" after the read', 20_000);
   const homeSign = q('[data-part="publication"] [data-part="passkey-action"]');
+  await js('history.back()');
+  await tab.until(`!${q('[data-part="settings-page"]')} && ${homeSign} && !${homeSign}.disabled`, 'the browser\'s Back to leave the signature with home', 20_000);
+  await openStudio(tab, '/settings?publication=none-of-mine');
+  await tab.until(`location.pathname === '/' && ${q('[data-part="home"]')}`, 'the settings of a publication this account does not hold to go home', 20_000);
+  await openStudio(tab, '/');
   await tab.until(`${homeSign} && !${homeSign}.disabled`, 'home\'s "Sign" for the waiting description', 20_000);
   await js(`(window.__gets = 0, window.__refuse = [2, 3], window.__prompts = 0, document.hasFocus = () => false)`);
   await pointerClick(tab, homeSign);
@@ -422,17 +427,17 @@ try {
   await goHome(tab);
   check(!(await js<boolean>(`[...document.querySelectorAll('[data-part="home"] h2')].some((h) => h.textContent.trim() === 'Publication')`)), 'each publication is headed by its own name, with no repeated "Publication" label');
   await pointerClick(tab, q('[data-part="publication"] [data-part="settings"]'));
-  await tab.until(`${q('dialog[aria-labelledby="mp-settings-title"]')}?.open`, 'the settings dialog');
+  await tab.until(`${q('[data-part="settings-page"]')}`, 'the settings dialog');
   await js(`(() => { const t = ${q('[data-part="name"]')}; t.focus(); t.select(); })()`);
   await tab.type('The Valley Almanac');
   // A published publication: "Save" reads the passkey, then "Sign" signs the new name (DESIGN 27.16).
-  const saveStep = q('dialog[aria-labelledby="mp-settings-title"] [data-part="settings-save"]');
-  const signStep = q('dialog[aria-labelledby="mp-settings-title"] [data-part="settings-sign"]');
+  const saveStep = q('[data-part="settings-page"] [data-part="settings-save"]');
+  const signStep = q('[data-part="settings-page"] [data-part="settings-sign"]');
   await tab.until(`!${saveStep}.disabled`, 'the settings read prepared', 20_000);
   await pointerClick(tab, saveStep);
   await tab.until(`${signStep} && !${signStep}.disabled`, '"Sign" after the read', 20_000);
   await pointerClick(tab, signStep);
-  await tab.until(`!${q('dialog[aria-labelledby="mp-settings-title"]')}.open`, 'settings to save');
+  await tab.until(`!${q('[data-part="settings-page"]')}`, 'settings to save');
   await back(tab);
   await chooseMode(tab, 'Preview');
   await tab.until(`${q(`${PREVIEW} .mp-pub-name`)}?.textContent === 'The Valley Almanac'`, 'Preview to wear the new name');

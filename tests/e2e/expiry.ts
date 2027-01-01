@@ -44,7 +44,7 @@ const { READER, byText, check, closePublish, enter, newDraft, openGate, pointerC
 const log = (line: string) => console.log(`     ${line}`);
 const DAY = 86_400_000;
 const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
-const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
+const SETTINGS = '[data-part="settings-page"]';
 
 const size = (tab: Tab, width: number, height: number) => tab.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: width < 768 ? 2 : 1, mobile: width < 768 });
 
@@ -145,7 +145,7 @@ try {
   console.log('== 2. Settings default, then the reader');
   await tab.until(`${q('[data-part="home"]')}?.getAttribute('aria-busy') === 'false' && ${q('[data-part="settings"]')}`, 'home to list the publication');
   await pointerClick(tab, q('[data-part="settings"]'));
-  await tab.until(`${q(SETTINGS)}?.open`, 'Settings to open', 15_000);
+  await tab.until(`${q(SETTINGS)}`, 'Settings to open', 15_000);
   check((await expiresChoice(tab, SETTINGS)) === 'Never', 'Settings shows the default, Never');
   await chooseExpires(tab, SETTINGS, 'After 1 week');
   await shoot(tab, 'settings');
@@ -156,7 +156,7 @@ try {
   await pointerClick(tab, saveStep);
   await tab.until(`${signStep} && !${signStep}.disabled`, '"Sign" after the read', 15_000);
   await pointerClick(tab, signStep);
-  await tab.until(`!${q(SETTINGS)}.open`, 'Settings to close', 15_000);
+  await tab.until(`!${q(SETTINGS)}`, 'Settings to close', 15_000);
   const settings = (await bridge(tab, 'publication.list', { projectId: (await bridge(tab, 'project.list', { cursor: null, limit: 10 })).items[0].projectId, cursor: null, limit: 10 })).items[0];
   check(settings.publication.expiry === 604800, `the publication's default is a week: ${settings.publication.expiry}`);
 

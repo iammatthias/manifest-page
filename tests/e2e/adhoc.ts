@@ -20,7 +20,7 @@ import { byText, check, choosePublication, closePublish, enter, newDraft, newPub
 const SHOTS = process.env['SHOTS'] ?? join(tmpdir(), 'adhoc-shots');
 mkdirSync(SHOTS, { recursive: true });
 const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
-const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
+const SETTINGS = '[data-part="settings-page"]';
 const homeReady = `${q('[data-part="home"]')}?.getAttribute('aria-busy') === 'false'`;
 const ready = `!!${byText(PUBLISH, 'Sign and publish')} && !${byText(PUBLISH, 'Sign and publish')}.disabled`;
 
@@ -129,7 +129,7 @@ try {
   console.log('== Its settings are reachable while it holds its issue');
   await pointerClick(tab, q('[data-part="publication"][data-alone] [data-part="edition-more"]'));
   await pointerClick(tab, q('[data-part="publication"][data-alone] [data-part="settings"]'));
-  await tab.until(`${q(SETTINGS)}?.open`, 'its settings');
+  await tab.until(`${q(SETTINGS)}`, 'its settings');
   check((await tab.evaluate<string>(`${q(`${SETTINGS} [data-part="name"]`)}.value`)) === 'A Postcard', 'the row\'s menu opens its publication\'s settings');
   await openStudio(tab, '/');
   await tab.until(homeReady, 'home');
@@ -262,7 +262,7 @@ try {
   if (!(await other.evaluate<boolean>(homeReady))) await pointerClick(other, q('.mp-corner-start .mp-corner-button'));
   await other.until(homeReady, 'home', 15_000);
   await pointerClick(other, q('[data-part="publication"] [data-part="settings"]'));
-  await other.until(`${q(SETTINGS)}?.open`, 'the settings');
+  await other.until(`${q(SETTINGS)}`, 'the settings');
   await pointerClick(other, q('[data-part="delete-publication"]'));
   await other.until(`${q('[data-part="delete-publication-confirm"]')} && !${q('[data-part="delete-publication-confirm"]')}.disabled`, 'the confirm');
   await pointerClick(other, q('[data-part="delete-publication-confirm"]'));

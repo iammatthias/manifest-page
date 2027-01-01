@@ -424,7 +424,7 @@ try {
   // ---- Settings and preview in the publication's look; removal dialog ----
   await openStudio(tab, '/');
   await pointerClick(tab, q('[data-part="settings"]'));
-  await tab.until(`${q('dialog[aria-labelledby="mp-settings-title"]')}?.open`, 'settings');
+  await tab.until(`${q('[data-part="settings-page"]')}`, 'settings');
   await shoot('19-settings');
   await tab.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await tab.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });

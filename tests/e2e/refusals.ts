@@ -30,7 +30,7 @@ import * as S from './studio';
 
 const { q, check, pointerClick, byText, textOf } = S;
 const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
-const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
+const SETTINGS = '[data-part="settings-page"]';
 const PASSKEYS = 'dialog[data-part="passkeys"]';
 const GATE = '[data-part="gate"]';
 
@@ -129,13 +129,14 @@ try {
   // 3. "Delete publication" asks once and makes no prompt before its button is tapped; Cancel keeps the publication.
   await clearPrompts(tab);
   await pointerClick(tab, q('[data-part="settings"]'));
-  // The button stays mounted while the dialog is closed, so the wait is for the dialog it sits in to be open.
-  await tab.until(`${q('[data-part="delete-publication"]')}?.closest('dialog')?.open === true`, 'settings open');
+  await tab.until(q('[data-part="delete-publication"]'), 'settings open');
   await pointerClick(tab, q('[data-part="delete-publication"]'));
-  await ready(SETTINGS, 'Delete');
-  check(!(await textOf(tab, SETTINGS)).includes('passkey'), `the delete confirm says nothing of a passkey: "${await textOf(tab, SETTINGS)}"`);
-  await pointerClick(tab, byText(SETTINGS, 'Cancel'));
-  await tab.evaluate(`${q(SETTINGS)}.close()`);
+  const confirm = 'dialog[aria-labelledby="mp-delete-publication-title"]';
+  await ready(confirm, 'Delete');
+  check(!(await textOf(tab, confirm)).includes('passkey'), `the delete confirm says nothing of a passkey: "${await textOf(tab, confirm)}"`);
+  await pointerClick(tab, byText(confirm, 'Cancel'));
+  await pointerClick(tab, q('[data-part="settings-cancel"]'));
+  await tab.until(`!${q(SETTINGS)}`, 'the settings left');
   check((await tab.evaluate<number>(`document.querySelectorAll('[data-part="publication"]').length`)) === 1 && (await prompts(tab)).length === 0, 'Cancel keeps the publication, with no prompt');
 
   // 4. Adding an identity passkey, made on a second device.

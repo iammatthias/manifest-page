@@ -24,7 +24,7 @@ import * as S from './studio';
 
 const { check, q, pointerClick } = S;
 const opened: Browser[] = [];
-const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
+const SETTINGS = '[data-part="settings-page"]';
 const KEY_CHANGED = 'This device no longer gets the key it used for your passkey’s saved copy. Nothing in this browser is lost.';
 const OTHER_KEY_HELD = 'Studio cannot check this passkey’s saved copy on this device. Nothing in this browser is lost.';
 const OTHER_KEY_NOTHING = 'Studio cannot check this passkey’s saved copy on this device. Open Studio on a device you have used before.';

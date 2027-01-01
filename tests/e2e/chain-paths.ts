@@ -29,7 +29,7 @@ import * as S from './studio';
 
 const { check, q, byText, pointerClick, textOf } = S;
 const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
-const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
+const SETTINGS = '[data-part="settings-page"]';
 /** `Date.now` plus `window.__skew`, from before any page script. */
 const SKEW = `(() => { const real = Date.now.bind(Date); Date.now = () => real() + (globalThis.__skew || 0); })();`;
 /** Once `__failCommit` is set, the next put into the publish receipts' store throws a quota error. */
@@ -150,7 +150,7 @@ try {
   await pointerClick(C.tab, `[...document.querySelectorAll('[data-part="publication"]')][0].querySelector('[data-part="settings"]')`);
   const save = q(`${SETTINGS} [data-part="settings-save"]`);
   const signStep = q(`${SETTINGS} [data-part="settings-sign"]`);
-  await C.tab.until(`${q(SETTINGS)}.open && ${save} && !${save}.disabled`, 'settings, with its read prepared', 20_000);
+  await C.tab.until(`${q(SETTINGS)} && ${save} && !${save}.disabled`, 'settings, with its read prepared', 20_000);
   await C.tab.evaluate(`(() => { const f = ${q(`${SETTINGS} [data-part="name"]`)}; f.focus(); f.select(); })()`);
   await C.tab.type('Zine renamed');
   await pointerClick(C.tab, save);
@@ -164,7 +164,7 @@ try {
   const before = await counted(C);
   check(before.length === 1 && isRead(before[0]) && (await C.tab.evaluate<number>('globalThis.__refuseWrites')) === 0, `C: "Sign" read the passkey; its write was refused twice before any sheet, and settings shows "Continue" (${describe(before)})`);
   await pointerClick(C.tab, go);
-  await C.tab.until(`!${q(SETTINGS)}.open && [...document.querySelectorAll('[data-part="publication"] .mp-pub-name')].some((e) => e.textContent.trim() === 'Zine renamed') && ${homeReady}`, 'the rename signed', 20_000);
+  await C.tab.until(`!${q(SETTINGS)} && [...document.querySelectorAll('[data-part="publication"] .mp-pub-name')].some((e) => e.textContent.trim() === 'Zine renamed') && ${homeReady}`, 'the rename signed', 20_000);
   const after = await counted(C);
   check(after.length === 1 && isWrite(after[0]) && taps(after) === 1, `C: "Continue" is one tap, the write (${describe(after)})`);
 
@@ -193,7 +193,7 @@ try {
   await pointerClick(R.tab, `${section('Zine')}.querySelector('[data-part="settings"]')`);
   const saveR = q(`${SETTINGS} [data-part="settings-save"]`);
   const signR = q(`${SETTINGS} [data-part="settings-sign"]`);
-  await R.tab.until(`${q(SETTINGS)}.open && ${saveR} && !${saveR}.disabled`, 'settings, with its read prepared', 20_000);
+  await R.tab.until(`${q(SETTINGS)} && ${saveR} && !${saveR}.disabled`, 'settings, with its read prepared', 20_000);
   await R.tab.evaluate(`(() => { const f = ${q(`${SETTINGS} [data-part="name"]`)}; f.focus(); f.select(); })()`);
   await R.tab.type('Hill Notes');
   await counted(R);
@@ -203,7 +203,7 @@ try {
   const after1s = await textOf(R.tab, SETTINGS);
   check(!(await R.tab.evaluate<boolean>(`${signR}.disabled`)) && !after1s.includes('A script on this page'), `R: a second and a half after "Save", "Sign" is still enabled: "${after1s}"`);
   await pointerClick(R.tab, signR);
-  await R.tab.until(`!${q(SETTINGS)}.open && ${section('Hill Notes')} && ${homeReady}`, 'the rename signed', 20_000);
+  await R.tab.until(`!${q(SETTINGS)} && ${section('Hill Notes')} && ${homeReady}`, 'the rename signed', 20_000);
   const renamed = await counted(R);
   check(renamed.length === 2 && isRead(renamed[0]) && isWrite(renamed[1]) && taps(renamed) === 2, `R: "Save" read, "Sign" signed and wrote (${describe(renamed)})`);
 

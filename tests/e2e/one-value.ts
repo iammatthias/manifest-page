@@ -38,7 +38,7 @@ import * as S from './studio';
 
 const { q, check, pointerClick, byText, textOf } = S;
 const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
-const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
+const SETTINGS = '[data-part="settings-page"]';
 const GATE = '[data-part="gate"]';
 const homeReady = `${q('[data-part="home"]')}?.getAttribute('aria-busy') === 'false'`;
 
@@ -398,7 +398,7 @@ try {
   /** Opens `from`'s settings in `b`, types `to` and taps "Save": the read. Ends on the dialog's "Sign". */
   const renameRead = async (b: Browser, from: string, to: string) => {
     await pointerClick(b.tab, `${section(from)}.querySelector('[data-part="settings"]')`);
-    await b.tab.until(`${q(SETTINGS)}.open && ${q(`${SETTINGS} [data-part="name"]`)} && ${saveStep} && !${saveStep}.disabled`, 'settings, with its read prepared', 20_000);
+    await b.tab.until(`${q(SETTINGS)} && ${q(`${SETTINGS} [data-part="name"]`)} && ${saveStep} && !${saveStep}.disabled`, 'settings, with its read prepared', 20_000);
     await b.tab.evaluate(`(() => { const f = ${q(`${SETTINGS} [data-part="name"]`)}; f.focus(); f.select(); })()`);
     await b.tab.type(to);
     await counted(b);
@@ -412,7 +412,7 @@ try {
   const rename = async (b: Browser, from: string, to: string) => {
     await renameRead(b, from, to);
     await pointerClick(b.tab, signStep);
-    await b.tab.until(`!${q(SETTINGS)}.open && ${section(to)} && ${homeReady}`, `${b.name}: the rename to ${to}`, 20_000);
+    await b.tab.until(`!${q(SETTINGS)} && ${section(to)} && ${homeReady}`, `${b.name}: the rename to ${to}`, 20_000);
     const signed = await counted(b);
     check(isWrite(signed), `${b.name}: "Sign" on a rename is one prompt that signs and writes (${describe(signed)})`);
     assertTapped(signed);
@@ -423,7 +423,7 @@ try {
   // Closing the dialog after the read leaves the rename on home's "Sign". Deleting an entry then signs both: its one prompt signs the head, which names the rename too.
   await renameRead(P, 'Zine renamed', 'Zine');
   await pointerClick(P.tab, byText(SETTINGS, 'Cancel'));
-  await P.tab.until(`!${q(SETTINGS)}.open && ${section('Zine')} && ${sign} && !${sign}.disabled`, '"Sign" on home after the dialog is closed', 20_000);
+  await P.tab.until(`!${q(SETTINGS)} && ${section('Zine')} && ${sign} && !${sign}.disabled`, '"Sign" on home after the dialog is closed', 20_000);
   check((await textOf(P.tab, '[data-part="passkey-action"]')) === 'Sign', 'a rename left unsigned shows "Sign" on home');
   await P.tab.evaluate(`${row('A3')}.scrollIntoView({ block: 'center' })`);
   await counted(P);

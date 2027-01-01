@@ -43,7 +43,7 @@
   import StudioFooter from './StudioFooter.svelte';
   import StudioHeader from './StudioHeader.svelte';
   import RestoreDialog from './RestoreDialog.svelte';
-  import { draftExcerpt, editionFile, editionLink, numbersText, readShelf, unstored, whenText, settingsContext, type EditionSource, type SettingsContext, type Shelf, type ShelfDraft, type ShelfPublication } from './shelf';
+  import { draftExcerpt, editionFile, editionLink, numbersText, readShelf, unstored, whenText, settingsContext, type EditionSource, type Shelf, type ShelfDraft, type ShelfPublication } from './shelf';
   import AdoptDialog from './AdoptDialog.svelte';
   import { ADOPT_WARNED, GATE_NOTE, PASSKEY_VALUE, PASSKEY_VALUE_SHOWN } from './local-keys';
   import { LINE_TEXT, NOTICE_TEXT, actionOf, homeLines } from './notices';
@@ -76,7 +76,7 @@
     justPublished: string | null;
     onOpenDraft: (id: DraftId) => void;
     onNewDraft: () => void;
-    onSettings: (publication: CurrentLocalPublication, context: SettingsContext, opener: HTMLElement) => void;
+    onSettings: (publication: CurrentLocalPublication, opener: HTMLElement) => void;
     onNewPublication: () => void;
     /** "Switch account": the read the tap started; the account is locked and the gate takes the read (DESIGN 33.6). */
     onSwitch: (reading: Promise<Assertion>) => void;
@@ -861,7 +861,7 @@
               </h2>
             {/if}
             {#if publication}
-              <button type="button" class="mp-icon-button" aria-label={`Settings for ${title}`} data-tip="Settings" data-part="settings" onclick={(event) => onSettings(publication, settingsContext(item), event.currentTarget)}>{@html iconMarkup('settings')}</button>
+              <button type="button" class="mp-icon-button" aria-label={`Settings for ${title}`} data-tip="Settings" data-part="settings" onclick={(event) => onSettings(publication, event.currentTarget)}>{@html iconMarkup('settings')}</button>
             {/if}
           </div>
         {/if}
@@ -895,7 +895,7 @@
                 signing={signingOf(item, edition)}
                 notSigned={markedRow(log, edition.number)}
                 {alone}
-                onSettings={alone && publication ? (opener) => onSettings(publication, settingsContext(item), opener) : undefined}
+                onSettings={alone && publication ? (opener) => onSettings(publication, opener) : undefined}
                 alsoDeletes={alsoDeletes(item, edition.number)}
                 onWarm={() => void linkFor(source, edition.editionId)}
                 onCopy={() => copy(source, edition.editionId)}

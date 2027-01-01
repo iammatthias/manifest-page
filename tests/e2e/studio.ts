@@ -277,11 +277,10 @@ export async function newPublication(tab: Tab, { name, palette, until = 'done' }
 export async function setLook(tab: Tab, palette: 'paper' | 'night' | 'newsprint') {
   await goHome(tab);
   await pointerClick(tab, q('[data-part="settings"]'));
-  await tab.until(`${q('dialog[aria-labelledby="mp-settings-title"]')}?.open`, 'the settings');
-  await pointerClick(tab, q('.mp-dialog-views input[value="look"]'));
-  await pointerClick(tab, q(`dialog[aria-labelledby="mp-settings-title"] input[value="${palette}"]`));
+  await tab.until(`${q('[data-part="settings-page"]')}`, 'the settings');
+  await pointerClick(tab, q(`[data-part="settings-page"] input[value="${palette}"]`));
   await pointerClick(tab, q('[data-part="settings-save"]'));
-  await tab.until(`!${q('dialog[aria-labelledby="mp-settings-title"]')}?.open`, 'the settings to close', 15_000);
+  await tab.until(`!${q('[data-part="settings-page"]')}`, 'the settings to close', 15_000);
   await back(tab);
 }
 
@@ -525,7 +524,7 @@ export async function openLook(tab: Tab) {
   await click(tab, '.mp-corner-end .mp-corner-control:not(.mp-corner-primary)');
   await tab.until(`${q('#mp-mode-menu')}?.matches(':popover-open')`, 'the mode menu');
   await pointerClick(tab, byText('#mp-mode-menu', 'Look'));
-  await tab.until(`${q('dialog[aria-labelledby="mp-settings-title"]')}?.open && ${q('dialog[aria-labelledby="mp-settings-title"] .mp-look-preview .mp-pub')}`, 'the look', 15_000);
+  await tab.until(`${q('[data-part="settings-page"]')} && ${q('[data-part="settings-page"] .mp-look-preview .mp-pub')}`, 'the look', 15_000);
 }
 
 /**

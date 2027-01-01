@@ -77,8 +77,8 @@ try {
     await measure('home / shelf', '[data-part="home"]');
     await pointerClick(tab, q('[data-part="publication"] [data-part="settings"]'));
   }
-  await tab.until(`${q('dialog[aria-labelledby="mp-settings-title"]')}?.open`, 'settings');
-  await measure('settings (without look samples)', 'dialog[aria-labelledby="mp-settings-title"] :is(.mp-dialog-title, .mp-field, .mp-hint, .mp-dialog-actions, legend, p)');
+  await tab.until(`${q('[data-part="settings-page"]')}`, 'settings');
+  await measure('settings (without look samples)', '[data-part="settings-page"] :is(.mp-dialog-title, .mp-field, .mp-hint, .mp-dialog-actions, legend, p)');
   await tab.press('Escape');
   if (home && (await tab.evaluate<boolean>(`!!${q('#mp-account-menu [data-part="passkeys"]')}`))) {
     await pointerClick(tab, q('#mp-account-menu [data-part="passkeys"]'));

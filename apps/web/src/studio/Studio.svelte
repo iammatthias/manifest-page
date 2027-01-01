@@ -1,7 +1,8 @@
 <script lang="ts">
-  // Studio's one document. Two pages inside it: home (`/`) and the writing page (`/write?draft=…`),
-  // switched with the History API so Back, reload and bookmarks work. Starting a publication,
-  // publishing and a publication's settings open over either. The editor owns the writing page; this
+  // Studio's one document. Three pages inside it: home (`/`), the writing page (`/write?draft=…`) and a
+  // publication's settings (`/settings?publication=…`), switched with the History API so Back, reload
+  // and bookmarks work. Settings is opened from one of the other two, which stays as it was, out of
+  // sight, until the writer is back on it. Starting a publication and publishing open over either. The editor owns the writing page; this
   // file owns everything that touches publishers, publications and editions.
   import type { StudioStore } from '@manifest/adapters-browser';
   import { htmlToMarkdown, keepAsLiteral } from '@manifest/content';
@@ -26,8 +27,9 @@
   import { StudioImages } from './images';
   import { learnedBudget } from './capacity';
   import { renderEdition, useAssets } from './render';
-  import { pathOf, viewOf, type View } from './route';
-  import type SettingsDialog from './SettingsDialog.svelte';
+  import { pathOf, viewOf, type SettingsView, type View } from './route';
+  import { SHELL } from '@manifest/brand';
+  import type SettingsPage from './SettingsPage.svelte';
   import { latestEdition, listTargets, readShelf, settingsContext, type SettingsContext } from './shelf';
   import { FILE_NOTE } from './size';
   import { markedStandalone, standaloneIds, type Standalone } from './standalone';
@@ -54,10 +56,20 @@
 
   /** Saves the open draft, before the page leaves for the gate (watch.ts). True when nothing is left unsaved. */
   export async function flush(): Promise<boolean> {
-    return view.kind === 'write' ? !!(await workspace?.flush()) : true;
+    return under.kind === 'write' ? !!(await workspace?.flush()) : true;
   }
 
   let view = $state.raw<View>(untrack(() => initialView));
+  /** The page settings was opened from, or the page itself. */
+  let under = $state.raw<Exclude<View, SettingsView>>(untrack(() => (initialView.kind === 'settings' ? { kind: 'home' } : initialView)));
+  function show(next: View) {
+    if (next.kind === 'settings') underScroll = window.scrollY;
+    else under = next;
+    view = next;
+  }
+  /** Where the page under settings was scrolled to, and what opened settings there. */
+  let underScroll = 0;
+  let settingsOpener: HTMLElement | null = null;
   /** The edition just published, marked on home until the writer moves on. */
   let justPublished = $state<string | null>(null);
   let publication = $state.raw<DraftPublication | null>(null);
@@ -79,22 +91,23 @@
   let HomePage = $state.raw<typeof Home | null>(null);
   let home = $state<ReturnType<typeof Home>>();
   $effect(() => {
-    if (view.kind !== 'home' || HomePage) return;
+    if (under.kind !== 'home' || HomePage) return;
     import('./Home.svelte').then(
       (loaded) => (HomePage = loaded.default),
       (error) => (console.warn(error), announce('Home could not open. Reload Studio.')),
     );
   });
-  /** The publish and settings dialogs load when first asked for, not with the page. */
+  /** The publish dialog and the settings page load when first asked for, not with the page. */
   let PublishCard = $state.raw<typeof PublishDialog | null>(null);
   let publishDialog = $state<ReturnType<typeof PublishDialog>>();
-  let SettingsCard = $state.raw<typeof SettingsDialog | null>(null);
-  let settings = $state<ReturnType<typeof SettingsDialog>>();
+  let Settings = $state.raw<typeof SettingsPage | null>(null);
+  /** What the settings page shows, once read. */
+  let settings = $state.raw<{ target: CurrentLocalPublication; context: SettingsContext; sample: { title: string; nodes: readonly InertNode[] | null }; showing: SettingsView['show'] } | null>(null);
   let announcement = $state('');
   /** The measured length of a link to the latest catalog; the next edition's link adds to it. */
   let linkBefore = 0;
 
-  const draftId = $derived(view.kind === 'write' ? view.draftId : null);
+  const draftId = $derived(under.kind === 'write' ? under.draftId : null);
   /** The publication this account published to last (per account, DESIGN 33.1). */
   const lastPublication = () => readKey(accountKey(LAST_PUBLICATION_PREFIX, author.projectId));
   /** Images on this page: optimized on this device, carried by the draft's saves, drawn from Blob URLs. */
@@ -119,12 +132,16 @@
   function go(next: View, how: 'push' | 'replace') {
     if (how === 'push') history.pushState({ fromHome: view.kind === 'home' }, '', pathOf(next));
     else history.replaceState(history.state, '', pathOf(next));
-    view = next;
+    show(next);
     window.scrollTo(0, 0);
   }
 
   $effect(() => {
-    const onPop = () => (view = viewOf(new URL(location.href)) ?? { kind: 'home' });
+    const onPop = () => {
+      const left = view.kind === 'settings';
+      show(viewOf(new URL(location.href)) ?? { kind: 'home' });
+      if (left && view.kind !== 'settings') void settingsLeft();
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   });
@@ -238,19 +255,6 @@
     return publishDialog;
   }
 
-  async function settingsCard() {
-    try {
-      if (!SettingsCard) {
-        SettingsCard = (await import('./SettingsDialog.svelte')).default;
-        await tick();
-      }
-    } catch (error) {
-      console.warn(error);
-      announce('Settings could not open. Try again.');
-    }
-    return settings;
-  }
-
   async function publish(draft: SavedDraft) {
     const opener = document.querySelector<HTMLElement>('.mp-corner-primary');
     const empty = emptyDraftBlocker(draft);
@@ -282,7 +286,11 @@
     const { items } = await author.call('draft.list', { projectId: author.projectId, publicationId: null, cursor: null, limit: 50 });
     const pick = items.find((item) => publicationId === null || item.publicationId === publicationId);
     if (!pick) return { id: '' as DraftId, title: '', markdown: '', revision: 0 as SavedDraft['revision'] };
-    const { draft } = await author.call('draft.read', { projectId: author.projectId, draftId: pick.id });
+    return readDraft(pick.id);
+  }
+
+  async function readDraft(id: string): Promise<SavedDraft> {
+    const { draft } = await author.call('draft.read', { projectId: author.projectId, draftId: id });
     return { id: draft.id as DraftId, title: draft.title, markdown: draft.markdown, revision: draft.revision as SavedDraft['revision'] };
   }
 
@@ -323,37 +331,54 @@
     card?.ask({ draft, choices: [], notSigned: [], nodes }, document.querySelector<HTMLElement>('.mp-corner-primary'), true);
   }
 
-  async function openSettings(target: CurrentLocalPublication, context: SettingsContext, opener: HTMLElement) {
-    const draft = await sampleDraft(target.publicationId).catch(() => null);
-    const nodes = await firstBlocks(draft);
-    (await settingsCard())?.open(target, context, { title: draft?.title ?? '', nodes }, opener);
+  /** A publication's settings, from home; or its look alone, from the writing page, Preview or Publish, with the open draft as its sample. */
+  async function openSettings(publicationId: string, show: SettingsView['show'], opener: HTMLElement | null) {
+    if (under.kind === 'write' && !(await workspace?.flush())) return;
+    settingsOpener = opener;
+    go({ kind: 'settings', publicationId, show }, 'push');
   }
 
-  /** Publish waits behind the look it opened: it opens again when the look closes, saved or not. */
-  let publishAfterLook = false;
-
   /**
-   * A publication's look, from the writing page, Preview or Publish, with the open draft as its
-   * sample. What the settings need is read as home reads it, so a publication with no
-   * entry saves with no prompt and a published one keeps Save, then Sign.
+   * Reads what the settings page shows from the address alone, so a reload or Forward opens it too. It is
+   * read as home reads it, so a publication with no entry saves with no prompt and a published one
+   * keeps Save, then Sign. An address of a publication this account does not hold goes home.
    */
-  async function openLook(publicationId: string | null, opener: HTMLElement | null, thenPublish = false) {
-    const draft = await workspace?.flush();
-    if (!draft || !publicationId) return;
+  async function readSettings(asked: SettingsView) {
     try {
-      const item = (await readShelf(author, store)).publications.find((candidate) => candidate.publicationId === publicationId);
-      if (!item?.publication) return;
+      const item = (await readShelf(author, store)).publications.find((candidate) => candidate.publicationId === asked.publicationId);
+      if (!item?.publication) return go({ kind: 'home' }, 'replace');
+      const draft = under.kind === 'write' ? await readDraft(under.draftId) : await sampleDraft(asked.publicationId).catch(() => null);
       const nodes = await firstBlocks(draft);
-      const card = await settingsCard();
-      publishAfterLook = thenPublish && !!card;
-      card?.open(item.publication, settingsContext(item), { title: draft.title, nodes }, opener, 'look');
+      Settings ??= (await import('./SettingsPage.svelte')).default;
+      if (view === asked) settings = { target: item.publication, context: settingsContext(item), sample: { title: draft?.title ?? '', nodes }, showing: asked.show };
     } catch (error) {
       console.warn(error);
+      leaveSettings();
       announce('Settings could not open. Try again.');
     }
   }
+  $effect(() => {
+    const asked = view;
+    if (asked.kind !== 'settings') return;
+    void untrack(() => readSettings(asked));
+    return () => (settings = null);
+  });
 
-  async function lookClosed() {
+  /** Back to the page settings was opened from. */
+  function leaveSettings() {
+    if (view.kind !== 'settings') return;
+    if (history.state && 'fromHome' in history.state) history.back();
+    else go(under, 'replace');
+  }
+
+  /** Publish waits behind the look it opened: it opens again when the look is left, saved or not. */
+  let publishAfterLook = false;
+
+  async function settingsLeft() {
+    await tick();
+    window.scrollTo(0, underScroll);
+    settingsOpener?.focus({ preventScroll: true });
+    settingsOpener = null;
     if (!publishAfterLook) return;
     publishAfterLook = false;
     const draft = await workspace?.flush();
@@ -369,10 +394,11 @@
   }
 </script>
 
-{#if view.kind === 'write'}
+<div class={SHELL.page} hidden={view.kind === 'settings'}>
+{#if under.kind === 'write'}
   <Workspace
     bind:this={workspace}
-    draftId={view.draftId}
+    draftId={under.draftId}
     {drafts}
     {analysis}
     {preview}
@@ -384,7 +410,7 @@
     {note}
     onOpenShelf={() => void goHome()}
     onPublish={publish}
-    onLook={lookTarget ? (opener) => void openLook(lookTarget, opener) : undefined}
+    onLook={lookTarget ? (opener) => void openSettings(lookTarget!, 'look', opener) : undefined}
     {onSaveState}
     onDraftChange={(id) => go({ kind: 'write', draftId: id }, 'replace')}
   />
@@ -402,11 +428,12 @@
     {justPublished}
     onOpenDraft={openDraft}
     onNewDraft={newDraft}
-    onSettings={openSettings}
+    onSettings={(publication, opener) => void openSettings(publication.publicationId, 'all', opener)}
     onNewPublication={newPublication}
     {onSwitch}
   />
 {/if}
+</div>
 
 {#if PublishCard}
 <PublishCard
@@ -424,13 +451,17 @@
   onReveal={(place, range) => (place === 'title' ? workspace?.focusTitle() : place === 'image' ? void workspace?.describeImage() : void workspace?.reveal(range))}
   onPublished={published}
   onDone={(editionId) => void goHome(editionId)}
-  onLook={(publicationId) => void openLook(publicationId, document.querySelector<HTMLElement>('.mp-corner-primary'), true)}
+  onLook={(publicationId) => {
+    publishAfterLook = true;
+    void openSettings(publicationId, 'look', document.querySelector<HTMLElement>('.mp-corner-primary'));
+  }}
 />
 {/if}
 
-{#if SettingsCard}
-<SettingsCard
-  bind:this={settings}
+{#if Settings && settings}
+<div class={SHELL.page}>
+<Settings
+  {...settings}
   {author}
   {store}
   {profile}
@@ -444,8 +475,9 @@
     announce('Deleted.');
     void home?.refresh();
   }}
-  onClosed={() => void lookClosed()}
+  onLeave={leaveSettings}
 />
+</div>
 {/if}
 
 {#if starting}

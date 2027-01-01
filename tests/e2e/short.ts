@@ -111,9 +111,8 @@ async function shots(tab: Tab, name: string, widths = [320, 390, 768, 1280], rev
 /** An issue's row on home: "No. 2 · Title", or the title alone for an issue without a publication. */
 const row = (title: string) => `[...document.querySelectorAll('[data-part="edition"]')].find((r) => r.querySelector('.mp-list-title').textContent.split(' · ').at(-1) === ${JSON.stringify(title)})`;
 const DIALOG = '[data-part="short-dialog"]';
-const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
+const SETTINGS = '[data-part="settings-page"]';
 const SWITCH = '[data-part="short-list-switch"]';
-const VIEW = `${SETTINGS} [data-part="view-link"]`;
 /** An issue on the list's public page, and how a test reads it: "No. 2 · Title". */
 const ISSUE = '.mp-pub-index a';
 const issuesShown = `[...document.querySelectorAll('${ISSUE}')].map((a) => a.querySelector('.mp-pub-index-number').textContent + ' · ' + a.querySelector('.mp-pub-index-title').textContent)`;
@@ -182,15 +181,13 @@ async function make(tab: Tab, title: string): Promise<string> {
 
 async function openSettings(tab: Tab) {
   await pointerClick(tab, q('[data-part="settings"]'));
-  await tab.until(`${q(SETTINGS)}?.open && ${q(VIEW)}`, 'the "Short link" view', 20_000);
-  await still(tab);
-  await pointerClick(tab, q(VIEW));
+  await tab.until(q(SETTINGS), 'the settings', 20_000);
   await tab.until(`${q(`${SETTINGS} ${SWITCH}`)} && !${q(`${SETTINGS} ${SWITCH}`)}.disabled`, '"List of issues"', 20_000);
   await still(tab);
 }
 async function closeSettings(tab: Tab) {
-  await pointerClick(tab, q(`${SETTINGS} .mp-dialog-close`));
-  await tab.until(`!${q(SETTINGS)}.open`, 'the settings to close');
+  await pointerClick(tab, q(`${SETTINGS} [data-part="settings-cancel"]`));
+  await tab.until(`!${q(SETTINGS)}`, 'the settings to close');
 }
 
 /** The reader's /s/ page once it has settled: the issue's title, the list's rows, or the one line. */
@@ -626,9 +623,9 @@ try {
   await closeShort(admin.tab);
   await pointerClick(admin.tab, `${row('A Postcard')}.querySelector('[data-part="edition-more"]')`);
   await pointerClick(admin.tab, `${row('A Postcard')}.querySelector('[data-part="settings"]')`);
-  await admin.tab.until(`${q(SETTINGS)}?.open && ${q(`${SETTINGS} [data-part="publication-id"]`)}`, 'its settings', 20_000);
+  await admin.tab.until(`${q(SETTINGS)} && ${q(`${SETTINGS} [data-part="publication-id"]`)}`, 'its settings', 20_000);
   await Bun.sleep(2000);
-  check(!(await admin.tab.evaluate<boolean>(`!!${q(SWITCH)} || !!${q(VIEW)}`)), 'its settings have no "Short link" view');
+  check(!(await admin.tab.evaluate<boolean>(`!!${q(SWITCH)}`)), 'its settings have no list of issues');
   await closeSettings(admin.tab);
   await reads(reader, tide);
   check((await notice()) === shortNotice, 'after later writes collected it, the short link still shows that notice');

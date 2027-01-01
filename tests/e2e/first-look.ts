@@ -30,7 +30,7 @@ const { q, byText, pointerClick, check } = S;
 const OUT = resolve(process.env['OUT'] ?? 'tests/e2e/out/first-look');
 mkdirSync(OUT, { recursive: true });
 const WIDTHS = [320, 390, 768, 1280] as const;
-const LOOK = 'dialog[aria-labelledby="mp-settings-title"]';
+const LOOK = '[data-part="settings-page"]';
 const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
 const PREVIEW = 'dialog[aria-label="Preview"]';
 const SHEET = 'article.mr-sheet';
@@ -68,7 +68,7 @@ async function setSelect(tab: Tab, selector: string, to: string) {
   await Bun.sleep(150);
 }
 
-const lookOpen = `${q(LOOK)}?.open && ${q(`${LOOK} .mp-look-preview .mp-pub`)}`;
+const lookOpen = `${q(LOOK)} && ${q(`${LOOK} .mp-look-preview .mp-pub`)}`;
 const save = q(`${LOOK} [data-part="settings-save"]`);
 const count = async (tab: Tab) => (await prompts(tab)).length;
 
@@ -112,7 +112,7 @@ try {
   await tab.evaluate(`${q(`${LOOK} .mp-look-fields`)}.scrollIntoView({ block: 'end' })`);
   await shots(tab, 'look-fields');
   await pointerClick(tab, save);
-  await tab.until(`!${q(LOOK)}.open`, 'the look to save and close', 15_000);
+  await tab.until(`!${q(LOOK)}`, 'the look to save and close', 15_000);
   check((await count(tab)) === 1, 'saving the look of a publication with no entry makes no prompt');
 
   await S.chooseMode(tab, 'Preview');
@@ -162,7 +162,7 @@ try {
   await tab.until(`${sign} && !${sign}.disabled`, '"Sign" after the read', 20_000);
   check((await count(tab)) === before + 1, '"Save" on a published publication is 1 prompt');
   await pointerClick(tab, sign);
-  await tab.until(`!${q(LOOK)}.open`, 'the look to close after signing', 20_000);
+  await tab.until(`!${q(LOOK)}`, 'the look to close after signing', 20_000);
   check((await count(tab)) === before + 2, '"Sign" is 1 prompt');
 
   check(tab.problems.length === 0, `no console errors, exceptions or CSP violations: ${JSON.stringify(tab.problems.slice(0, 4))}`);

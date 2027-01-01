@@ -22,7 +22,7 @@ import * as S from './studio';
 
 const { q, pointerClick, textOf, byText, check } = S;
 const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
-const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
+const SETTINGS = '[data-part="settings-page"]';
 const SIGN = byText(PUBLISH, 'Sign and publish');
 const homeReady = `${q('[data-part="home"]')}?.getAttribute('aria-busy') === 'false'`;
 const section = (name: string) => `[...document.querySelectorAll('[data-part="publication"]')].find((p) => p.querySelector('.mp-pub-name').textContent.trim() === ${JSON.stringify(name)})`;
@@ -105,13 +105,13 @@ try {
   const saveStep = q(`${SETTINGS} [data-part="settings-save"]`);
   const signStep = q(`${SETTINGS} [data-part="settings-sign"]`);
   await pointerClick(A.tab, `${section('Zine')}.querySelector('[data-part="settings"]')`);
-  await A.tab.until(`${q(SETTINGS)}.open && ${q(`${SETTINGS} [data-part="name"]`)} && ${saveStep} && !${saveStep}.disabled`, 'settings, with its read prepared', 20_000);
+  await A.tab.until(`${q(SETTINGS)} && ${q(`${SETTINGS} [data-part="name"]`)} && ${saveStep} && !${saveStep}.disabled`, 'settings, with its read prepared', 20_000);
   await A.tab.evaluate(`(() => { const f = ${q(`${SETTINGS} [data-part="name"]`)}; f.focus(); f.select(); })()`);
   await A.tab.type('Zine Two');
   await pointerClick(A.tab, saveStep);
   await A.tab.until(`${signStep} && !${signStep}.disabled`, '"Sign" after the read', 20_000);
   await pointerClick(A.tab, signStep);
-  await A.tab.until(`!${q(SETTINGS)}.open && ${section('Zine Two')} && ${homeReady}`, 'the rename', 20_000);
+  await A.tab.until(`!${q(SETTINGS)} && ${section('Zine Two')} && ${homeReady}`, 'the rename', 20_000);
   const C = await signIn(9898, A, await syntheticValues(A.tab));
   const c = await homeOf(C.tab);
   check(c.names.join() === 'Zine Two', `a rename: the new name is followed: ${JSON.stringify(c.names)}`);

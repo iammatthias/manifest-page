@@ -34,7 +34,7 @@ const { q, byText, pointerClick, check } = S;
 const OUT = resolve(process.env['OUT'] ?? 'tests/e2e/out/look-planted');
 mkdirSync(OUT, { recursive: true });
 
-const LOOK = 'dialog[aria-labelledby="mp-settings-title"]';
+const LOOK = '[data-part="settings-page"]';
 const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
 const homeReady = `${q('[data-part="home"]')}?.getAttribute('aria-busy') === 'false'`;
 const sections = `[...document.querySelectorAll('[data-part="publication"]')]`;
@@ -81,7 +81,7 @@ async function pressLook(tab: Tab) {
   await S.click(tab, '.mp-corner-end .mp-corner-control:not(.mp-corner-primary)');
   await tab.until(`${q('#mp-mode-menu')}?.matches(':popover-open')`, 'the mode menu');
   await pointerClick(tab, byText('#mp-mode-menu', 'Look'));
-  await tab.until(`${q(LOOK)}?.open`, 'the look dialog', 15_000);
+  await tab.until(`${q(LOOK)}`, 'the look dialog', 15_000);
 }
 
 async function shots(tab: Tab, name: string, box = q(LOOK)) {
@@ -149,7 +149,7 @@ try {
   check(await tab.evaluate<boolean>(`!${q(`${LOOK} [data-part="look-not-signed"]`)} && !!${q(`${LOOK} [data-part="settings-save"]`)}`), "Look from a new draft opens the writer's own publication");
   await shots(tab, 'own-look');
   await pointerClick(tab, byText(LOOK, 'Cancel'));
-  await tab.until(`!${q(LOOK)}.open`, 'the look dialog to close');
+  await tab.until(`!${q(LOOK)}`, 'the look dialog to close');
   check((await count(tab)) === before, 'opening and closing it makes no passkey prompt');
 
   // Publish goes to the writer's own, and offers nothing planted.
@@ -159,7 +159,7 @@ try {
   const options = await tab.evaluate<string[]>(`[...(${q(`${PUBLISH} [data-part="publish-to"]`)}?.options ?? [])].map((o) => o.value)`);
   check(!options.includes(plantedId), `"Publish to" does not offer the planted publication (${options.length} choices)`);
   check(!(await tab.evaluate<string>(`${q(PUBLISH)}.innerText`)).includes('Not signed here') && (await S.textOf(tab, `${PUBLISH} [data-part="unsigned"]`)) === '', 'Publish draws no "Not signed here" and no "Also signs" line');
-  await shots(tab, 'publish-own');
+  await shots(tab, 'publish-own', q(PUBLISH));
   await S.closePublish(tab);
   check((await count(tab)) === before, 'none of this made a passkey prompt');
   check((await heldBytes(tab)) === refusedA, 'and nothing was written over the planted bytes');
@@ -203,7 +203,7 @@ try {
   check(palettes.own && !palettes.planted, `Look shows the writer's own palette "${own.palette}", not the planted "${PLANTED_LOOK.palette}" (${JSON.stringify(palettes)})`);
   await shots(tab, 'planted-look-open');
   await pointerClick(tab, byText(LOOK, 'Cancel'));
-  await tab.until(`!${q(LOOK)}.open`, 'the look to close');
+  await tab.until(`!${q(LOOK)}`, 'the look to close');
   await S.goHome(tab);
   check(!(await tab.evaluate<boolean>(`!!${sectionOf(zineId)}.querySelector('[data-part="passkey-action"]')`)), 'home offers no "Sign" for a look nobody signed here');
   const row = `${sectionOf(zineId)}.querySelector('[data-part="edition"]')`;

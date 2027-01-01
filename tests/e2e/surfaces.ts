@@ -356,7 +356,7 @@ try {
   // The look: shown in the default look, then made dark with a cover in a saturated accent, which /read and /print show.
   await S.openLook(tab);
   await shoot(tab, 'settings');
-  const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
+  const SETTINGS = '[data-part="settings-page"]';
   const select = async (part: string, to: string) => {
     await tab.evaluate(`(() => { const s = ${S.q(`${SETTINGS} select[data-part="${part}"]`)}; s.value = ${JSON.stringify(to)}; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     await Bun.sleep(200);
@@ -368,7 +368,7 @@ try {
   await tab.press('Tab');
   await Bun.sleep(200);
   await S.pointerClick(tab, S.q(`${SETTINGS} [data-part="settings-save"]`));
-  await tab.until(`!${S.q(SETTINGS)}?.open`, 'the settings to close', 15_000);
+  await tab.until(`!${S.q(SETTINGS)}`, 'the settings to close', 15_000);
 
   const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
   await S.pressPublish(tab);

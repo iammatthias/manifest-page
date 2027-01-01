@@ -49,7 +49,7 @@ const SURFACES: Record<SurfaceName, (title: string, layout: string) => Host> = {
     host.props.named = host.named;
     return host;
   },
-  // SettingsDialog.svelte: the dialog's title is the publication's name.
+  // SettingsPage.svelte: the page's title is the publication's name.
   settings(title) {
     const heading = document.createTextNode(title);
     const body = h('div', { class: 'mp-dialog-body' }, h('div', { class: 'mp-field' }, h('label', { class: 'mp-label' }, 'Name'), h('input', { class: 'mp-input', value: title })), h('p', { class: 'mp-hint' }, 'Applies to new issues.'));

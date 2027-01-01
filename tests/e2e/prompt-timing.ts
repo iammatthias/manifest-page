@@ -41,7 +41,7 @@ import { CAPACITY_PREFIX } from '../../apps/web/src/studio/local-keys';
 
 const { q, check, pointerClick, byText, textOf } = S;
 const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
-const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
+const SETTINGS = '[data-part="settings-page"]';
 const SIGN = `${q(`${PUBLISH} [data-part="sign"]`)}`;
 const homeReady = `${q('[data-part="home"]')}?.getAttribute('aria-busy') === 'false'`;
 const SAMPLES = Number(process.env['SAMPLES'] ?? 5);
@@ -326,7 +326,7 @@ try {
   // The settings dialog's "Sign" after a rename (its "Save" first reads the passkey, DESIGN 27.16), then an entry's "Delete": each one get() that writes the whole value.
   await T.until(`${homeReady} && ${section(NAME)}`, 'home', 30_000);
   await pointerClick(T, `${section(NAME)}.querySelector('[data-part="settings"]')`);
-  await T.until(`${q(SETTINGS)}.open && ${q(`${SETTINGS} [data-part="name"]`)}`, 'settings');
+  await T.until(`${q(SETTINGS)} && ${q(`${SETTINGS} [data-part="name"]`)}`, 'settings');
   await T.evaluate(`(() => { const f = ${q(`${SETTINGS} [data-part="name"]`)}; f.focus(); f.select(); })()`);
   await T.type(`${NAME} renamed`);
   const saveStep = q(`${SETTINGS} [data-part="settings-save"]`);
@@ -336,7 +336,7 @@ try {
   await T.until(`${signButton} && !${signButton}.disabled`, '"Sign" after the read', 180_000);
   const sign = await tap(T, signButton, 'Sign', RATE);
   writes.push({ at: 'sign', writeBytes: sign.writeBytes });
-  await T.until(`!${q(SETTINGS)}.open && ${section(`${NAME} renamed`)} && ${homeReady}`, 'signed', 60_000);
+  await T.until(`!${q(SETTINGS)} && ${section(`${NAME} renamed`)} && ${homeReady}`, 'signed', 60_000);
   await T.evaluate(`${row('Step 1')}.scrollIntoView({ block: 'center' })`);
   await S.editionAction(T, 'Delete', row('Step 1'));
   const deleteButton = S.deleteConfirm(row('Step 1'));

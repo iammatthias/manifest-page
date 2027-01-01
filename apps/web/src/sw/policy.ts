@@ -8,7 +8,7 @@ import { DOCUMENT_PATHS } from '../docs/tree';
  * its own origin and keeps only the pages that origin serves, so the reader stores reader pages,
  * Studio stores Studio pages, and a route the host gate rejects is never stored.
  */
-export const SHELL_PATHS: readonly string[] = ['/', '/read', '/print', '/write', ...DOCUMENT_PATHS.filter((path) => path !== '/')];
+export const SHELL_PATHS: readonly string[] = ['/', '/read', '/print', '/write', '/settings', ...DOCUMENT_PATHS.filter((path) => path !== '/')];
 
 export const ASSET_PREFIX = '/_astro/';
 /** Where the build lists the files only Studio loads; the Worker reads it from Static Assets and serves it to no one. */

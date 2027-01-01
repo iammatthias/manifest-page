@@ -41,7 +41,7 @@ import * as S from './studio';
 process.env['CDP_PORT_OFFSET'] ??= '733';
 const { q, check, pointerClick, byText, textOf } = S;
 const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
-const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
+const SETTINGS = '[data-part="settings-page"]';
 const RESTORE = 'dialog[aria-labelledby="mp-restore-title"]';
 const DELETE_ACCOUNT = 'dialog[aria-labelledby="mp-delete-account-title"]';
 const GATE = '[data-part="gate"]';
@@ -194,7 +194,7 @@ const signStep = q(`${SETTINGS} [data-part="settings-sign"]`);
 /** Opens `from`'s settings, types `to` and taps "Save" (the read of the passkey). Ends on the dialog's "Sign". */
 async function renameRead(b: Browser, from: string, to: string) {
   await pointerClick(b.tab, `${section(from)}.querySelector('[data-part="settings"]')`);
-  await b.tab.until(`${q(SETTINGS)}.open && ${q(`${SETTINGS} [data-part="name"]`)} && ${saveStep} && !${saveStep}.disabled`, 'settings, with its read prepared', 20_000);
+  await b.tab.until(`${q(SETTINGS)} && ${q(`${SETTINGS} [data-part="name"]`)} && ${saveStep} && !${saveStep}.disabled`, 'settings, with its read prepared', 20_000);
   await b.tab.evaluate(`(() => { const f = ${q(`${SETTINGS} [data-part="name"]`)}; f.focus(); f.select(); })()`);
   await b.tab.type(to);
   await pointerClick(b.tab, saveStep);
@@ -202,7 +202,7 @@ async function renameRead(b: Browser, from: string, to: string) {
 }
 async function renameSign(b: Browser, to: string) {
   await pointerClick(b.tab, signStep);
-  await b.tab.until(`!${q(SETTINGS)}.open && ${section(to)} && ${homeReady}`, `${b.name}: the rename to ${to}`, 20_000);
+  await b.tab.until(`!${q(SETTINGS)} && ${section(to)} && ${homeReady}`, `${b.name}: the rename to ${to}`, 20_000);
 }
 
 async function syncPasskeys(from: Browser, to: Browser) {
@@ -357,7 +357,7 @@ try {
   const saveOnHome = q('[data-part="save"]');
   await renameRead(A, title!, 'Signed on home');
   await pointerClick(A.tab, byText(SETTINGS, 'Cancel'));
-  await A.tab.until(`!${q(SETTINGS)}.open && ${signOnHome} && !${signOnHome}.disabled`, '"Sign" on home', 20_000);
+  await A.tab.until(`!${q(SETTINGS)} && ${signOnHome} && !${signOnHome}.disabled`, '"Sign" on home', 20_000);
   check((await textOf(A.tab, '[data-part="passkey-action"]')) === 'Sign', 'A: home shows "Sign" for the rename left unsigned');
   const onHome = await sendsOne(A, `home's "Sign"`, 'head', async () => {
     await pointerClick(A.tab, signOnHome);

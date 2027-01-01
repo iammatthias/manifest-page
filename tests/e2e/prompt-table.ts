@@ -24,7 +24,7 @@ import * as S from './studio';
 
 const { check, q, byText, pointerClick, textOf } = S;
 const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
-const SETTINGS = 'dialog[aria-labelledby="mp-settings-title"]';
+const SETTINGS = '[data-part="settings-page"]';
 const PASSKEYS = 'dialog[data-part="passkeys"]';
 const REMOVE = 'dialog[aria-labelledby="mp-remove-title"]';
 const OUT = join(dirname(import.meta.path), 'out', 'prompt-table.md');
@@ -292,14 +292,14 @@ try {
   const saveStep = q(`${SETTINGS} [data-part="settings-save"]`);
   const signStep = q(`${SETTINGS} [data-part="settings-sign"]`);
   await pointerClick(A.tab, `${section('Notes')}.querySelector('[data-part="settings"]')`);
-  await A.tab.until(`${q(SETTINGS)}.open && ${q(`${SETTINGS} [data-part="name"]`)} && ${saveStep} && !${saveStep}.disabled`, 'settings, with its read prepared', 20_000);
+  await A.tab.until(`${q(SETTINGS)} && ${q(`${SETTINGS} [data-part="name"]`)} && ${saveStep} && !${saveStep}.disabled`, 'settings, with its read prepared', 20_000);
   await A.tab.evaluate(`(() => { const f = ${q(`${SETTINGS} [data-part="name"]`)}; f.focus(); f.select(); })()`);
   await A.tab.type('Notes renamed');
   await counted(A);
   await pointerClick(A.tab, saveStep);
   await A.tab.until(`${signStep} && !${signStep}.disabled`, '"Sign" after the read', 20_000);
   await pointerClick(A.tab, signStep);
-  await A.tab.until(`!${q(SETTINGS)}.open && ${section('Notes renamed')} && ${homeReady}`, 'the rename', 20_000);
+  await A.tab.until(`!${q(SETTINGS)} && ${section('Notes renamed')} && ${homeReady}`, 'the rename', 20_000);
   await record(A, 'Rename', 'two taps: "Save" reads, "Sign" signs and writes', (l) => l.length === 2 && isRead([l[0]!]) && isWrite([l[1]!]) && taps(l) === 2);
 
   await A.tab.evaluate(`${row('Z2')}.scrollIntoView({ block: 'center' })`);
