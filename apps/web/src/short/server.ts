@@ -9,6 +9,7 @@
 // rolls back whole, nonce included, and answers 409 "changed". A missing binding or a database error
 // refuses the request; nothing here fails open.
 import { canonicalize, decodeBase64Url, encodeBase64Url, isValidPublicKey, sha256, type JsonValue } from '@manifest/protocol';
+import { invitedTag } from './invited';
 import { verifyAssertion } from './proof';
 import {
   ITEMS_PAGE_BYTES,
@@ -534,6 +535,14 @@ async function handleNonce(request: Request, context: ShortContext, db: D1Databa
   return json(200, { nonce: await issueNonce(secret, context.environment, context.now), keyIds: keys, admin });
 }
 
+/** The tags of every admin and every publisher with a grant, sorted so their order says nothing. It takes no publisher. */
+async function handleInvited(context: ShortContext, db: D1Database): Promise<Response> {
+  const config = await adminsOf(context.env.SHORT_LINK_ADMINS);
+  const { results } = await db.prepare('SELECT publisher FROM short_grant WHERE revoked = 0').all<{ publisher: string }>();
+  const publishers = new Set([...results.map((row) => row.publisher), ...(config.ok ? config.entries.map((entry) => entry.publisher) : [])]);
+  return json(200, { invited: (await Promise.all([...publishers].map(invitedTag))).sort() });
+}
+
 async function handleWrite(request: Request, context: ShortContext, db: D1Database, secret: string): Promise<Response> {
   const text = await bodyText(request, MAX_BODY_BYTES);
   if (text === null) return refuse('too-large');
@@ -631,6 +640,8 @@ export async function handleShortApi(request: Request, route: Extract<ShortRoute
   try {
     await schemaReady(db);
     switch (route.endpoint) {
+      case 'invited':
+        return await handleInvited(context, db);
       case 'nonce':
         return await handleNonce(request, context, db, secret!);
       case 'write':

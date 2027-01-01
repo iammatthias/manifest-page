@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Subprocess } from 'bun';
 import { encodeBase64Url } from '../../packages/protocol/src';
+import { invitedTag } from '../../apps/web/src/short/invited';
 import { decryptIssue, encryptIssue, newKey, randomSlug } from '../../apps/web/src/short/crypto';
 import { challengeJson } from '../../apps/web/src/short/shape';
 import { putOp, signer, type Signer } from '../unit/short-fixtures';
@@ -81,6 +82,11 @@ describe('the API', () => {
     expect(missing.headers.get('Content-Type')).toStartWith('application/json');
     expect(await missing.json()).toEqual({ error: 'not-found' });
     expect((await get(`${reader}/s/api/${randomSlug()}?x=1`, { headers: MARKDOWN })).status).toBe(400);
+  });
+
+  test('the list of who is invited is on Studio alone', async () => {
+    expect((await get(`${reader}/s/api/invited`)).status).toBe(404);
+    expect(await (await get(`${studio}/s/api/invited`)).json()).toEqual({ invited: [await invitedTag(ADMIN)] });
   });
 
   test('takes nonces and writes on Studio alone, from its own origin, for a publisher it knows', async () => {

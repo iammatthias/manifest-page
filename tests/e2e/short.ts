@@ -253,6 +253,7 @@ try {
   await S.openStudio(admin.tab, '/', { publication: 'Field Notes' });
   const firstLink = await publishIssue(admin.tab, 'First walk', true);
   check(!(await admin.tab.evaluate<boolean>(`!!${row('First walk')}.querySelector('[data-part="short-link-open"]')`)), 'an account with no grant sees no "Short link"');
+  check((await admin.tab.evaluate<string>(`localStorage.getItem('e2e.sent') ?? ''`)) === '', 'an account that is not invited sends nothing about itself');
   const inspected = await inspectLink({ form: 'url', url: firstLink }, { profile: { origin: STUDIO, rpId: new URL(STUDIO).hostname }, readerOrigin: READER, now: Date.now() });
   if (!('verified' in inspected)) throw new Error(`FAIL the admin's link did not verify: ${inspected.status}`);
   const keys = [...inspected.verified.authority.keys.values()].map(({ keyId, publicKey }) => ({ keyId, x: publicKey.x, y: publicKey.y }));

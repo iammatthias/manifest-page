@@ -33,7 +33,7 @@ Cloudflare runs the server.
 
 ## Short links
 
-Short links are invite-only. When Studio opens an account, it sends the account's publisher ID to the site to ask whether the account may make them. The server answers and does not store the question.
+Short links are invite-only. When Studio opens an account, it downloads a list of hashed publisher IDs that may make them and looks for the account's own on your device. An account that is not on the list sends nothing about itself.
 
 A short link such as `manifest.page/s/apple-brick-cloud#k=…` stands for an issue's full link.
 

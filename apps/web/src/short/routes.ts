@@ -9,6 +9,7 @@ export type ApiEndpoint =
   | { endpoint: 'read'; slug: string }
   | { endpoint: 'items'; slug: string; after: string | null }
   | { endpoint: 'list-state' }
+  | { endpoint: 'invited' }
   | { endpoint: 'nonce' }
   | { endpoint: 'write' };
 
@@ -52,6 +53,7 @@ export function classifyShort(surface: Surface, url: URL, method: string): Short
     if (endpoint !== 'list-state' && surface !== 'studio') return { kind: 'not-found' };
     return withMethod(method, WRITE, noQuery({ kind: 'api', endpoint }));
   }
+  if (pathname === '/s/api/invited') return surface === 'studio' ? withMethod(method, ['GET'], noQuery({ kind: 'api', endpoint: 'invited' })) : { kind: 'not-found' };
   if (surface !== 'reader') return { kind: 'not-found' };
 
   const items = ITEMS_API.exec(pathname);

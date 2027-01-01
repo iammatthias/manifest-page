@@ -4,6 +4,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 import { encodeBase64Url } from '../../packages/protocol/src';
 import { digestOf, encryptIssue, newKey, randomSlug, wrapKey } from '../../apps/web/src/short/crypto';
+import { invitedTag } from '../../apps/web/src/short/invited';
 import { collectShort, SHORT_SCHEMA } from '../../apps/web/src/short/server';
 import { adminsText, anyId, client, dumpTables, localD1, openLimiter, putOp, signer, STUDIO, type Client, type Signer } from './short-fixtures';
 
@@ -33,6 +34,21 @@ async function generationOf(publisher: string): Promise<number> {
 }
 
 const bytes = (n: number) => crypto.getRandomValues(new Uint8Array(n));
+
+describe('who is invited', () => {
+  test('one list for everyone: the admins and the granted, as tags, and no one revoked', async () => {
+    const guest = { publisher: anyId(), signer: await signer() };
+    expect((await c.write(admin, { kind: 'grant', publisher: guest.publisher, keys: [guest.signer.key], epoch: 0, expectedGeneration: 0 })).status).toBe(200);
+    const invited = async () => (await c.call('GET', 'studio', '/s/api/invited')).body.invited as string[];
+    const listed = await invited();
+    expect(listed).toContain(await invitedTag(admin.publisher));
+    expect(listed).toContain(await invitedTag(guest.publisher));
+    expect(listed).not.toContain(await invitedTag(anyId()));
+    expect(JSON.stringify(listed)).not.toContain(guest.publisher);
+    expect((await c.write(admin, { kind: 'revoke', publisher: guest.publisher, expectedGeneration: 1 })).status).toBe(200);
+    expect(await invited()).not.toContain(await invitedTag(guest.publisher));
+  });
+});
 
 describe('who may write', () => {
   test('the nonce endpoint refuses a publisher with no grant, and accepts an admin and a granted writer', async () => {

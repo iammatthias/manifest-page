@@ -78,14 +78,13 @@ async function connect(url: string, quit: () => void): Promise<Tab> {
     // The usage endpoint limits requests by address (DESIGN 30.2), and every journey on one machine shares an
     // address. Studio keeps a limited report and sends it again, so the browser's line about that 429 is no problem.
     const limited = method === 'Log.entryAdded' && params.entry.source === 'network' && /\/usage$/.test(params.entry.url ?? '') && /\b429\b/.test(params.entry.text);
-    // Home asks once whether this account may make short links (DESIGN 34.6). For most accounts the answer is a
-    // refusal (403), journeys on one machine share the limit (429), and a Worker run without SHORT_NONCE_KEY
-    // cannot answer (503): Studio then shows nothing of short links.
-    const notGranted = method === 'Log.entryAdded' && params.entry.source === 'network' && /\/s\/api\/nonce$/.test(params.entry.url ?? '') && /\b(403|429|503)\b/.test(params.entry.text);
+    // Home reads the list of who may make short links (DESIGN 34.15). Journeys on one machine share its limit
+    // (429), and Studio then shows nothing of short links.
+    const inviteLimited = method === 'Log.entryAdded' && params.entry.source === 'network' && /\/s\/api\/invited$/.test(params.entry.url ?? '') && /\b429\b/.test(params.entry.text);
     // Behind Access the service worker's script fetch cannot carry the token's headers, so Access redirects it to
     // its login. A person with Access's cookie is not redirected; only this one line is excused, and only with a token.
     const accessRedirect = Boolean(process.env.CF_ACCESS_CLIENT_ID) && params.entry?.text === 'The script resource is behind a redirect, which is disallowed.';
-    if (method === 'Log.entryAdded' && params.entry.level === 'error' && !limited && !notGranted && !accessRedirect) problems.push(`${location} ${params.entry.source}: ${params.entry.text} ${params.entry.url ?? ''}`);
+    if (method === 'Log.entryAdded' && params.entry.level === 'error' && !limited && !inviteLimited && !accessRedirect) problems.push(`${location} ${params.entry.source}: ${params.entry.text} ${params.entry.url ?? ''}`);
     if (method === 'Runtime.exceptionThrown') {
       problems.push(`${location} exception: ${params.exceptionDetails.exception?.description ?? params.exceptionDetails.text}`);
     }
