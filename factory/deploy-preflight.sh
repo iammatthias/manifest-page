@@ -70,7 +70,7 @@ check "$leaks" "" "no tailnet name or home path in the Worker"
 
 DRY=$( (cd $WEB && bunx wrangler deploy --dry-run) 2>&1)
 bindings=$(echo "$DRY" | grep -E '^env\.' | awk '{print $1}' | tr '\n' ' ')
-check "$bindings" "env.USAGE env.USAGE_LIMIT env.ASSETS env.MANIFEST_ENV env.READER_HOST env.STUDIO_HOST env.PREVIEW_READER_ORIGIN env.PREVIEW_STUDIO_ORIGIN " "the dry run lists only the usage database, its limiter, static files and the five variables"
+check "$bindings" "env.USAGE env.SHORT env.USAGE_LIMIT env.SHORT_LIMIT_WRITE env.SHORT_LIMIT_READ env.ASSETS env.MANIFEST_ENV env.READER_HOST env.STUDIO_HOST env.PREVIEW_READER_ORIGIN env.PREVIEW_STUDIO_ORIGIN env.SHORT_LINK_ADMINS " "the dry run lists only the two databases, their three limiters, static files and the six variables"
 size=$(echo "$DRY" | grep 'Total Upload')
 total=$(echo "$size" | sed -E 's/.*Total Upload: ([0-9]+).*/\1/')
 echo "     $size"
