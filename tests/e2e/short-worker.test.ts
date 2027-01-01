@@ -133,7 +133,7 @@ test("Studio's own client shortens a link the reader host gives back, and no req
     keys: [admin.key.keyId],
     sign: (challenge) => admin.assertHashed(challenge),
   };
-  const store: LinkStore = { keep: () => {}, drop: () => {} };
+  const store: LinkStore = { keep: () => {}, drop: () => {}, has: () => false };
   const link = await shorten(deps, { publisher: ADMIN, link: `${reader}/read#${fragment}`, publicationId: 'local-publication', editionId: 'local-edition', expiresAt: null, linkKeys: [admin.key.keyId], list: null }, store);
   const url = new URL(link.url);
   expect(`${url.origin}${url.pathname}`).toBe(`${reader}/s/${link.slug}`);
