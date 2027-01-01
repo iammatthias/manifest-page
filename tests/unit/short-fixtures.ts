@@ -40,16 +40,20 @@ export interface Signer {
   assertHashed(challenge: Uint8Array, overrides?: { origin?: string; rpId?: string; flags?: number; type?: string }): Promise<Assertion>;
 }
 
-export async function signer(): Promise<Signer> {
-  const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
-  const jwk = await crypto.subtle.exportKey('jwk', pair.publicKey);
+/** A new software key, or the one `fixed` names. `origin` and `rpId` are the defaults its assertions claim. */
+export async function signer(fixed?: { d: string; x: string; y: string }, where: { origin: string; rpId: string } = { origin: STUDIO, rpId: RP_ID }): Promise<Signer> {
+  const privateKey = fixed
+    ? await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', ...fixed }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign'])
+    : (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'])).privateKey;
+  const jwk = fixed ?? (await crypto.subtle.exportKey('jwk', privateKey));
+  const pair = { privateKey };
   const keyId = await keyIdOf({ alg: 'ES256', crv: 'P-256', x: jwk.x!, y: jwk.y! });
   const self: Signer = {
     key: { keyId, x: jwk.x!, y: jwk.y! },
     assert: async (challengeText, overrides = {}) => self.assertHashed(await sha256(new TextEncoder().encode(challengeText)), overrides),
     async assertHashed(challenge, overrides = {}) {
-      const clientDataJSON = new TextEncoder().encode(JSON.stringify({ type: overrides.type ?? 'webauthn.get', challenge: encodeBase64Url(challenge), origin: overrides.origin ?? STUDIO, crossOrigin: false }));
-      const authenticatorData = new Uint8Array([...(await sha256(new TextEncoder().encode(overrides.rpId ?? RP_ID))), overrides.flags ?? 0x05, 0, 0, 0, 1]);
+      const clientDataJSON = new TextEncoder().encode(JSON.stringify({ type: overrides.type ?? 'webauthn.get', challenge: encodeBase64Url(challenge), origin: overrides.origin ?? where.origin, crossOrigin: false }));
+      const authenticatorData = new Uint8Array([...(await sha256(new TextEncoder().encode(overrides.rpId ?? where.rpId))), overrides.flags ?? 0x05, 0, 0, 0, 1]);
       const raw = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, pair.privateKey, new Uint8Array([...authenticatorData, ...(await sha256(clientDataJSON))])));
       return { authenticatorData: encodeBase64Url(authenticatorData), clientDataJSON: encodeBase64Url(clientDataJSON), signature: encodeBase64Url(rawSignatureToDer(raw)) };
     },
