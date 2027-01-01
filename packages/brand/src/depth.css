@@ -1,21 +1,16 @@
 /*
- * manifest.page paper: how a part stands on the page, design language 4 (owner, 2026-11-28). buttons.css
- * imports this, so every page on both origins has it. README.md ("Paper") holds the table.
+ * manifest.page surfaces and states: how a part stands on the page, design language 5, "Daylight"
+ * (owner, 2026-12-31). buttons.css imports this, so every page on both origins has it. README.md
+ * ("States") holds the table.
  *
- * A part that stands is paper: a vertical gradient from --mp-face to --mp-face-foot, under one shadow,
- * --mp-face-shadow (a highlight inside its top, a hairline of contact, a small fall). The primary is ink.
- * A state sets those three and nothing else. Inside a bar nothing is paper: what a bar holds is a flat
- * fill, --mp-held (clear, a tint under the pointer and pressed, ink when chosen or on), so no part in a
- * bar draws its own edge. The same state rules set both, and each part reads only its own.
+ * A part that stands is a plate: one flat fill, --mp-face, a tint of ink with no edge and no shadow.
+ * The primary is the sun's gold. What floats over content it does not know is a raised surface under
+ * the one shadow there is, --mp-lift-float. Inside a bar nothing stands: what a bar holds is a flat
+ * fill, --mp-held (clear, a tint under the pointer and pressed, ink when chosen or on). A state sets
+ * --mp-face and --mp-held and nothing else, and each part reads only its own.
  * This file draws every shadow there is.
  */
 @property --mp-face {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-
-@property --mp-face-foot {
   syntax: '<color>';
   inherits: true;
   initial-value: transparent;
@@ -31,17 +26,11 @@
 
 .mp-button,
 .mp-choice,
-.mp-corner-button,
-.mp-corner-control,
-.mp-shell-header :is(.mp-shell-start, .mp-shell-end),
-.mp-shell-footer > .mp-shell-inner,
 .mp-segmented {
-  --mp-face: var(--mp-paper);
-  --mp-face-foot: var(--mp-paper-foot);
-  --mp-face-shadow: var(--mp-lift);
+  --mp-face: var(--mp-plate);
 }
 
-/* What floats over content it does not know: a sheet (flatter paper), the bare header's bars, a corner control on its own. */
+/* What floats over content it does not know: a sheet, the writing page's bars, a corner control on its own. A tint would let the writing show through, so it is a surface. */
 .mp-dialog,
 .mp-menu,
 .mp-popover,
@@ -50,23 +39,16 @@
 .mp-pill,
 .mp-pill-note,
 .mp-pub-notes,
-.mp-shell-notice {
-  --mp-face: var(--mp-paper);
-  --mp-face-foot: var(--mp-paper-sheet);
-  --mp-face-shadow: var(--mp-lift-float);
-}
-
+.mp-shell-notice,
 .mp-shell-header[data-bare] :is(.mp-shell-start, .mp-shell-end),
 .mp-corner-button,
 .mp-corner-control {
-  --mp-face-shadow: var(--mp-lift-float);
+  --mp-face: var(--mp-raised);
 }
 
 /* Preview's takeover is the window itself. */
 .mp-dialog[data-size='full'] {
   --mp-face: var(--mp-ground);
-  --mp-face-foot: var(--mp-ground);
-  --mp-face-shadow: none;
 }
 
 .mp-button,
@@ -81,20 +63,25 @@
 
 .mp-button-primary,
 .mp-corner-primary {
-  --mp-face: var(--mp-ink-paper);
-  --mp-face-foot: var(--mp-ink-paper-foot);
-  --mp-face-shadow: var(--mp-lift-ink);
-  --mp-held: var(--mp-ink-paper-foot);
+  --mp-face: var(--mp-primary);
+  --mp-held: var(--mp-primary);
 }
 
-/* Paper: every part that stands, and no part a bar holds. */
+/* A plate: every part that stands on the page, and no part a bar holds. */
 .mp-button:not(.mp-button-text, .mp-inline-form > *),
 .mp-choice,
-:is(.mp-corner-button, .mp-corner-control):not(:is(.mp-shell-start, .mp-shell-end) *)::before,
-.mp-shell-header :is(.mp-shell-start, .mp-shell-end),
-.mp-shell-footer > .mp-shell-inner,
-.mp-segmented,
-.mp-dialog,
+.mp-segmented {
+  background-color: var(--mp-face);
+}
+
+/* The primary's edge: a deeper gold, 3:1 where the gold alone is not. */
+.mp-button-primary:not(.mp-inline-form > *, :disabled, [aria-disabled='true']) {
+  box-shadow: inset 0 0 0 1px var(--mp-primary-edge);
+}
+
+/* A raised surface. */
+.mp-shell-header[data-bare] :is(.mp-shell-start, .mp-shell-end),
+.mp-dialog:not([data-size='full']),
 .mp-menu,
 .mp-popover,
 .mp-note,
@@ -103,8 +90,20 @@
 .mp-pill-note,
 .mp-pub-notes,
 .mp-shell-notice {
-  background: linear-gradient(to bottom var(--mp-in-oklab), var(--mp-face), var(--mp-face-foot));
-  box-shadow: var(--mp-face-shadow);
+  background-color: var(--mp-face);
+  box-shadow: var(--mp-lift-float);
+}
+
+.mp-dialog[data-size='full'] {
+  background-color: var(--mp-face);
+}
+
+/* A corner control on its own floats too: its state is a tint laid over the surface. */
+:is(.mp-corner-button, .mp-corner-control):not(:is(.mp-shell-start, .mp-shell-end) *)::before {
+  background:
+    linear-gradient(var(--mp-held), var(--mp-held)),
+    var(--mp-face);
+  box-shadow: var(--mp-lift-float);
 }
 
 /* What a bar holds, and every icon control: flat. */
@@ -113,6 +112,12 @@
 .mp-segmented > label,
 :is(.mp-tool, .mp-icon-button, .mp-pill-button)::before {
   background-color: var(--mp-held);
+}
+
+/* The primary in a bar keeps its edge. */
+:is(.mp-shell-start, .mp-shell-end) .mp-corner-primary:not(:disabled, [aria-disabled='true'])::before,
+.mp-inline-form > .mp-button-primary:not(:disabled, [aria-disabled='true']) {
+  box-shadow: inset 0 0 0 1px var(--mp-primary-edge);
 }
 
 /* A sheet of paper drawn on the page (the print page's sheet) keeps its own white. */
@@ -130,58 +135,54 @@
 .mp-segmented > label {
   transition:
     --mp-face var(--mp-quick) var(--mp-ease),
-    --mp-face-foot var(--mp-quick) var(--mp-ease),
     --mp-held var(--mp-quick) var(--mp-ease),
     box-shadow var(--mp-quick) var(--mp-ease),
     color var(--mp-quick) var(--mp-ease);
 }
 
-:is(.mp-corner-button, .mp-corner-control)::before {
-  transition: box-shadow var(--mp-quick) var(--mp-ease);
-}
-
-/* ---------- hover: paper brightens, a flat part takes a tint, ink lightens ---------- */
+/* ---------- hover: a plate's tint deepens, a flat part takes a tint, gold brightens ---------- */
 
 @media (hover: hover) {
-  :is(.mp-button, .mp-choice, .mp-corner-button, .mp-corner-control, .mp-tool, .mp-icon-button, .mp-pill-button):hover,
+  :is(.mp-button, .mp-choice, .mp-tool, .mp-icon-button, .mp-pill-button):hover,
+  :is(.mp-corner-button, .mp-corner-control):hover,
   .mp-segmented > label:hover {
-    --mp-face: var(--mp-paper-hover);
-    --mp-face-foot: var(--mp-paper-hover-foot);
     --mp-held: var(--mp-tint);
   }
 
+  :is(.mp-button, .mp-choice):hover {
+    --mp-face: var(--mp-plate-hover);
+  }
+
   :is(.mp-button-primary, .mp-corner-primary):hover {
-    --mp-face: var(--mp-ink-paper-hover);
-    --mp-face-foot: var(--mp-ink-paper-hover-foot);
-    --mp-held: var(--mp-ink-flat-hover);
+    --mp-face: var(--mp-primary-hover);
+    --mp-held: var(--mp-primary-hover);
   }
 }
 
-/* ---------- pressed or open: paper turns over and shows a dent; a flat part's tint deepens ---------- */
+/* ---------- pressed or open: one step further the same way; gold deepens ---------- */
 
 :is(.mp-button, .mp-corner-button, .mp-corner-control, .mp-tool, .mp-icon-button, .mp-pill-button):is(:active, [data-pressed], [aria-expanded='true']),
 .mp-choice:is(:active, [data-pressed]),
 .mp-segmented > label:active {
-  --mp-face: var(--mp-paper-pressed);
-  --mp-face-foot: var(--mp-paper-pressed-foot);
-  --mp-face-shadow: var(--mp-dent-shadow);
   --mp-held: var(--mp-tint-strong);
 }
 
+.mp-button:is(:active, [data-pressed], [aria-expanded='true']),
+.mp-choice:is(:active, [data-pressed]) {
+  --mp-face: var(--mp-plate-pressed);
+}
+
 :is(.mp-button-primary, .mp-corner-primary):is(:active, [data-pressed], [aria-expanded='true']) {
-  --mp-face: var(--mp-ink-paper-foot);
-  --mp-face-foot: var(--mp-ink-paper-foot);
-  --mp-face-shadow: var(--mp-ink-dent);
-  --mp-held: var(--mp-ink-flat-pressed);
+  --mp-face: var(--mp-primary-pressed);
+  --mp-held: var(--mp-primary-pressed);
 }
 
 /* ---------- chosen or on ---------- */
 
-/* A chosen card is pressed paper with a 2px ink edge and the check icon (forms.css). */
+/* A chosen card is the pressed plate with a 2px ink edge and the check icon (forms.css). */
 .mp-choice:is(:has(> input:checked), [aria-pressed='true']) {
-  --mp-face: var(--mp-paper-pressed);
-  --mp-face-foot: var(--mp-paper-pressed-foot);
-  --mp-face-shadow: inset 0 0 0 2px var(--mp-ink);
+  --mp-face: var(--mp-plate-pressed);
+  box-shadow: inset 0 0 0 2px var(--mp-ink);
 }
 
 /* A chosen view and a tool that is on are ink. */
@@ -191,12 +192,11 @@
   color: var(--mp-ground);
 }
 
-/* ---------- field: lighter paper set into the page, its edge 3:1; hover darkens it, focus turns it ink ---------- */
+/* ---------- field: set into the page, its edge 3:1; hover darkens it, focus turns it ink ---------- */
 
 .mp-input,
 .mp-inline-form,
 .mp-switch > input {
-  box-shadow: inset 0 1px 2px var(--mp-dent);
   transition:
     border-color var(--mp-quick) var(--mp-ease),
     background-color var(--mp-quick) var(--mp-ease);
@@ -204,12 +204,11 @@
 
 .mp-inline-form > .mp-input {
   border-color: transparent;
-  box-shadow: none;
 }
 
 @media (hover: hover) {
   .mp-input:not(.mp-inline-form > *):hover:not(:disabled, :focus),
-  .mp-inline-form:hover:not(:focus-within) {
+  .mp-inline-form:hover:not(:focus-within, :has(> .mp-input:disabled)) {
     border-color: var(--mp-ink-muted);
   }
 }
@@ -225,39 +224,35 @@
   border-color: var(--mp-danger);
 }
 
-/* A switch's knob is paper on its slot. */
-.mp-switch > input::before {
-  background: linear-gradient(to bottom var(--mp-in-oklab), var(--mp-paper), var(--mp-paper-foot));
-  box-shadow: var(--mp-lift);
-}
-
-/* ---------- disabled: no paper, no shadow, a dashed edge ---------- */
+/* ---------- disabled: no fill, a dashed edge ---------- */
 
 :is(.mp-button, .mp-choice, .mp-corner-button, .mp-corner-control, .mp-tool, .mp-icon-button, .mp-pill-button):is(:disabled, [aria-disabled='true']),
-.mp-choice:has(> input:disabled) {
+.mp-choice:has(> input:disabled),
+.mp-segmented > label:has(> input:disabled) {
   --mp-face: transparent;
-  --mp-face-foot: transparent;
-  --mp-face-shadow: none;
   --mp-held: transparent;
 }
 
-.mp-input:disabled {
-  box-shadow: none;
-}
-
-.mp-button:is(:disabled, [aria-disabled='true']):not(.mp-button-text),
-.mp-input:disabled,
+.mp-button:is(:disabled, [aria-disabled='true']):not(.mp-button-text, .mp-inline-form > *),
+.mp-input:disabled:not(.mp-inline-form > *),
+.mp-inline-form:has(> .mp-input:disabled),
 .mp-choice:disabled,
+.mp-segmented > label:has(> input:disabled:checked),
 :is(.mp-corner-button, .mp-corner-control):is(:disabled, [aria-disabled='true'])::before {
   border-style: dashed;
   border-color: var(--mp-edge);
+}
+
+/* A disabled field's bar is one dashed box: nothing in it draws an edge of its own. */
+.mp-inline-form:has(> .mp-input:disabled) {
+  background-color: transparent;
 }
 
 :is(.mp-tool, .mp-icon-button, .mp-pill-button):is(:disabled, [aria-disabled='true'])::before {
   border: 1px dashed var(--mp-edge);
 }
 
-/* ---------- forced colors: paper and shadows go, so every part draws a real border ---------- */
+/* ---------- forced colors: fills and shadows go, so every part draws a real border ---------- */
 
 @media (forced-colors: active) {
   .mp-button,

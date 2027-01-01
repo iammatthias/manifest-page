@@ -125,10 +125,10 @@
 .pp-title {
   max-width: 36rem;
   margin: 0;
-  font-family: var(--mp-font-display);
   font-size: var(--mp-text-heading);
-  font-weight: 400;
+  font-weight: 600;
   line-height: var(--mp-leading-tight);
+  letter-spacing: var(--mp-tracking-heading);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -296,11 +296,11 @@
 }
 
 .pp-figure-paper {
-  fill: var(--mp-paper);
+  fill: var(--mp-raised);
 }
 
 .pp-figure-hollow {
-  stroke: var(--mp-paper);
+  stroke: var(--mp-raised);
 }
 
 .pp-figure-swatch {

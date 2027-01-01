@@ -15,10 +15,12 @@ import { openLink } from '../../../tests/e2e/reader';
 import { COLUMNS, type Column } from './directions';
 import { fontCss, overlayCss } from './overlay';
 
-const OUT = join(import.meta.dir, 'shots');
+// The study shot six columns from the language 4 build. After language 5 landed, the same journey checks the build itself: L5_COLUMNS=now L5_WIDTHS=320,390,768,1280 L5_OUT=<folder>.
+const OUT = process.env['L5_OUT'] ?? join(import.meta.dir, 'shots');
 mkdirSync(OUT, { recursive: true });
-const WIDTHS = [390, 1280] as const;
-const HEIGHT: Record<number, number> = { 390: 844, 1280: 900 };
+const WIDTHS = (process.env['L5_WIDTHS'] ?? '390,1280').split(',').map(Number);
+const HEIGHT: Record<number, number> = { 320: 700, 390: 844, 768: 1024, 1280: 900 };
+const SHOT_COLUMNS = (process.env['L5_COLUMNS']?.split(',') as Column[] | undefined) ?? COLUMNS;
 const SCHEMES = ['light', 'dark'] as const;
 const css = await overlayCss();
 const fonts = await fontCss();
@@ -36,7 +38,11 @@ const ADOPT = (text: string, id: string) => `(() => {
   window['${id}'] = sheet;
 })()`;
 
+const BUILD_ONLY = SHOT_COLUMNS.length === 1 && SHOT_COLUMNS[0] === 'now';
+
 async function column(tab: Tab, key: Column) {
+  // The build alone: nothing is adopted, so a face the build fails to serve shows as a fallback.
+  if (BUILD_ONLY) return void (await tab.evaluate(`document.fonts.ready.then(() => true)`));
   await tab.evaluate(ADOPT(fonts, '__l5fonts'));
   await tab.evaluate(ADOPT(css, '__l5'));
   await tab.evaluate(key === 'now' ? `document.documentElement.removeAttribute('data-l5')` : `document.documentElement.setAttribute('data-l5', '${key}')`);
@@ -55,7 +61,7 @@ async function shoot(tab: Tab, name: string, before?: () => Promise<void>) {
     for (const width of WIDTHS) {
       await tab.send('Emulation.setDeviceMetricsOverride', { width, height: HEIGHT[width], deviceScaleFactor: 2, mobile: width < 600 });
       await Bun.sleep(400);
-      for (const key of COLUMNS) {
+      for (const key of SHOT_COLUMNS) {
         await column(tab, key);
         await before?.();
         await Bun.sleep(300);
@@ -118,7 +124,7 @@ async function strips(tab: Tab) {
   await tab.evaluate(`document.querySelectorAll('#sx-strip [data-state="press"] .sx-target').forEach((e) => e.setAttribute('data-pressed', ''))`);
   for (const scheme of SCHEMES) {
     await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
-    for (const key of COLUMNS) {
+    for (const key of SHOT_COLUMNS) {
       await column(tab, key);
       await Bun.sleep(300);
       const r = await tab.evaluate<{ x: number; y: number; width: number; height: number }>(`(() => { const r = document.getElementById('sx-strip').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })()`);
@@ -133,7 +139,7 @@ async function strips(tab: Tab) {
 
 const tab = await launch(9000);
 try {
-  await tab.send('Page.setBypassCSP', { enabled: true });
+  await tab.send('Page.setBypassCSP', { enabled: !BUILD_ONLY });
   await tab.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 2, mobile: false });
 
   await tab.send('Page.navigate', { url: S.READER + '/docs/publish' });

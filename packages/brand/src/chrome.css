@@ -18,7 +18,7 @@
   /* The arch is taller than the words, so it sets the row's height and the words sit low in a bar.
      Lifting the row puts the words' x-height middle on the bar's middle, level with a label in the
      next bar (measured: 5.5px at 20px). */
-  translate: 0 calc(-0.275 * var(--mp-text-heading));
+  translate: 0 calc(-0.275 * var(--mp-text-mark));
 }
 
 .mp-mark {
@@ -46,8 +46,8 @@
 }
 
 .mp-wordmark {
-  font-family: var(--mp-font-display);
-  font-size: var(--mp-text-heading);
+  font-family: var(--mp-font-mark);
+  font-size: var(--mp-text-mark);
   font-weight: 500;
   letter-spacing: -0.01em;
 }

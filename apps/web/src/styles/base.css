@@ -1,4 +1,6 @@
 @import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/figtree/wght.css';
+@import '@fontsource-variable/figtree/wght-italic.css';
 @import '@manifest/brand/tokens.css';
 @import '@manifest/brand/chrome.css';
 
@@ -20,9 +22,9 @@ body {
 
 h1,
 h2 {
-  font-family: var(--mp-font-display);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.15;
+  letter-spacing: var(--mp-tracking-heading);
   text-wrap: balance;
   margin: 0;
 }

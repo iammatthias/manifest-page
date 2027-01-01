@@ -28,7 +28,7 @@
 
 .bp-nav [aria-current='page'] {
   text-decoration-thickness: 2px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .bp-section {
@@ -43,7 +43,7 @@
   margin: 0;
   color: var(--mp-ink-muted);
   font-size: var(--mp-text-small);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .bp-caption {
@@ -125,15 +125,14 @@
 .bp-swatch[data-token='mp-success'] { background: var(--mp-success); }
 .bp-swatch[data-token='mp-danger'] { background: var(--mp-danger); }
 .bp-swatch[data-token='mp-scrim'] { background: var(--mp-scrim); }
-.bp-swatch[data-token='mp-paper'] { background: var(--mp-paper); }
-.bp-swatch[data-token='mp-paper-foot'] { background: var(--mp-paper-foot); }
-.bp-swatch[data-token='mp-paper-sheet'] { background: var(--mp-paper-sheet); }
-.bp-swatch[data-token='mp-paper-hover'] { background: var(--mp-paper-hover); }
-.bp-swatch[data-token='mp-paper-hover-foot'] { background: var(--mp-paper-hover-foot); }
-.bp-swatch[data-token='mp-paper-pressed'] { background: var(--mp-paper-pressed); }
-.bp-swatch[data-token='mp-paper-pressed-foot'] { background: var(--mp-paper-pressed-foot); }
-.bp-swatch[data-token='mp-ink-paper'] { background: var(--mp-ink-paper); }
-.bp-swatch[data-token='mp-ink-paper-foot'] { background: var(--mp-ink-paper-foot); }
+.bp-swatch[data-token='mp-raised'] { background: var(--mp-raised); }
+.bp-swatch[data-token='mp-plate'] { background: var(--mp-plate); }
+.bp-swatch[data-token='mp-plate-hover'] { background: var(--mp-plate-hover); }
+.bp-swatch[data-token='mp-plate-pressed'] { background: var(--mp-plate-pressed); }
+.bp-swatch[data-token='mp-primary'] { background: var(--mp-primary); }
+.bp-swatch[data-token='mp-primary-hover'] { background: var(--mp-primary-hover); }
+.bp-swatch[data-token='mp-primary-pressed'] { background: var(--mp-primary-pressed); }
+.bp-swatch[data-token='mp-primary-edge'] { background: var(--mp-primary-edge); }
 .bp-swatch[data-token='mp-field'] { background: var(--mp-field); }
 .bp-swatch[data-token='mp-field-edge'] { background: var(--mp-field-edge); }
 .bp-swatch[data-token='mp-tint'] { background: var(--mp-tint); }
@@ -149,10 +148,11 @@
 }
 
 .bp-type { min-width: 0; overflow-wrap: anywhere; }
-.bp-type[data-token='mp-text-title'] { font-family: var(--mp-font-display); font-size: var(--mp-text-title); line-height: var(--mp-leading-tight); }
-.bp-type[data-token='mp-text-heading'] { font-family: var(--mp-font-display); font-size: var(--mp-text-heading); line-height: var(--mp-leading-tight); }
+.bp-type[data-token='mp-text-title'] { font-size: var(--mp-text-title); font-weight: 600; line-height: var(--mp-leading-tight); letter-spacing: var(--mp-tracking-title); }
+.bp-type[data-token='mp-text-heading'] { font-size: var(--mp-text-heading); font-weight: 600; line-height: var(--mp-leading-tight); letter-spacing: var(--mp-tracking-heading); }
 .bp-type[data-token='mp-text-body'] { font-size: var(--mp-text-body); }
 .bp-type[data-token='mp-text-small'] { font-size: var(--mp-text-small); color: var(--mp-ink-muted); }
+.bp-type[data-token='mp-text-label'] { font-size: var(--mp-text-label); font-weight: 500; }
 .bp-type[data-token='mp-text-caption'] { font-size: var(--mp-text-caption); color: var(--mp-ink-muted); }
 
 .bp-space {
@@ -181,11 +181,8 @@
 
 .bp-radius[data-radius='pill'] { border-radius: var(--mp-radius-pill); }
 .bp-radius[data-radius='box'] { border-radius: var(--mp-radius-box); }
-/* The one shadow recipe (depth.css) in its three states, on paper. */
-.bp-lift { background: var(--mp-paper); }
-.bp-lift[data-lift='mp-lift'] { box-shadow: var(--mp-lift); }
-.bp-lift[data-lift='mp-lift-float'] { box-shadow: var(--mp-lift-float); }
-.bp-lift[data-lift='mp-dent-shadow'] { background: var(--mp-paper-pressed); box-shadow: var(--mp-dent-shadow); }
+/* The one shadow there is (depth.css), under a raised surface. */
+.bp-lift { background: var(--mp-raised); box-shadow: var(--mp-lift-float); }
 
 .bp-values {
   display: grid;

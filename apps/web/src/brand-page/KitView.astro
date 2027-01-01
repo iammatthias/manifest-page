@@ -13,15 +13,16 @@ interface Props {
 
 const { theme } = Astro.props;
 const colors = ['mp-ground', 'mp-sunken', 'mp-ink', 'mp-ink-muted', 'mp-rule', 'mp-edge', 'mp-focus', 'mp-gold', 'mp-success', 'mp-danger', 'mp-scrim'];
-// Paper (README, "Paper"): its colours, the corner of each kind of part, and the one shadow recipe in its three states.
-const paperColors = ['mp-paper', 'mp-paper-foot', 'mp-paper-sheet', 'mp-paper-hover', 'mp-paper-hover-foot', 'mp-paper-pressed', 'mp-paper-pressed-foot', 'mp-ink-paper', 'mp-ink-paper-foot', 'mp-field', 'mp-field-edge', 'mp-tint', 'mp-tint-strong'];
+// Surfaces (README, "Surfaces"): their colours, the corner of each kind of part, and the one shadow.
+const surfaceColors = ['mp-raised', 'mp-plate', 'mp-plate-hover', 'mp-plate-pressed', 'mp-primary', 'mp-primary-hover', 'mp-primary-pressed', 'mp-primary-edge', 'mp-field', 'mp-field-edge', 'mp-tint', 'mp-tint-strong'];
 const radii = ['pill', 'box'];
-const lifts = ['mp-lift', 'mp-lift-float', 'mp-dent-shadow'];
+const lifts = ['mp-lift-float'];
 const type = [
   { token: 'mp-text-title', sample: 'Notes from the river path' },
   { token: 'mp-text-heading', sample: 'What we took' },
   { token: 'mp-text-body', sample: 'We walked to the river and back.' },
   { token: 'mp-text-small', sample: 'Saved · 21 November 2026' },
+  { token: 'mp-text-label', sample: 'Publication name' },
   { token: 'mp-text-caption', sample: 'Published with manifest.page' },
 ];
 const spaces = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -52,7 +53,7 @@ const themes = [
             <div class="bp-scheme" data-theme={scheme}>
               <p class="bp-caption">{scheme === 'light' ? 'Light' : 'Dark'}</p>
               <ul class="bp-swatches">
-                {[...colors, ...paperColors].map((token) => (
+                {[...colors, ...surfaceColors].map((token) => (
                   <li>
                     <span class="bp-swatch" data-token={token} />
                     <code class="bp-code">--{token}</code>
@@ -93,7 +94,7 @@ const themes = [
       </ul>
       <dl class="bp-values">
         {
-          ['mp-leading', 'mp-leading-tight', 'mp-font-display', 'mp-font-body', 'mp-font-mono', 'mp-measure', 'mp-gutter', 'mp-inset', 'mp-control', 'mp-target', 'mp-tool', 'mp-icon', 'mp-mark', 'mp-quick', 'mp-calm', 'mp-ease', 'mp-layer-float', ...radii.map((name) => `mp-radius-${name}`)].map((token) => (
+          ['mp-leading', 'mp-leading-tight', 'mp-font-mark', 'mp-font-body', 'mp-font-mono', 'mp-measure', 'mp-gutter', 'mp-inset', 'mp-control', 'mp-target', 'mp-tool', 'mp-icon', 'mp-mark', 'mp-quick', 'mp-calm', 'mp-ease', 'mp-layer-float', ...radii.map((name) => `mp-radius-${name}`)].map((token) => (
             <div>
               <dt><code class="bp-code">--{token}</code></dt>
               <dd data-token-value={token} />

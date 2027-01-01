@@ -79,10 +79,10 @@
 
 .mr-site-title {
   margin: 0 0 var(--mp-space-2);
-  font-family: var(--mp-font-display);
   font-size: var(--mp-text-heading);
-  font-weight: 400;
+  font-weight: 600;
   line-height: var(--mp-leading-tight);
+  letter-spacing: var(--mp-tracking-heading);
   text-wrap: balance;
 }
 
@@ -242,7 +242,7 @@
 .mr-facts-title {
   margin: 0 0 var(--mp-space-1);
   font-size: var(--mp-text-small);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .mr-technical .mr-ids {

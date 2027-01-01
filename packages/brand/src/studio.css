@@ -26,11 +26,11 @@
   border: 0;
   background: transparent;
   color: var(--mp-ink);
-  font-family: var(--mp-font-display);
+  font-family: var(--mp-font-body);
   font-size: var(--mp-text-title);
-  font-weight: 400;
+  font-weight: 600;
   line-height: var(--mp-leading-tight);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--mp-tracking-title);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -62,23 +62,23 @@
 
 .mp-prose :is(h1, h2) {
   margin: var(--mp-space-6) 0 var(--mp-space-2);
-  font-family: var(--mp-font-display);
   font-size: var(--mp-text-heading);
-  font-weight: 400;
+  font-weight: 600;
   line-height: var(--mp-leading-tight);
+  letter-spacing: var(--mp-tracking-heading);
   text-wrap: balance;
 }
 
 .mp-prose :is(h3, h4, h5, h6) {
   margin: var(--mp-space-5) 0 var(--mp-space-1);
   font-size: var(--mp-text-body);
-  font-weight: 650;
+  font-weight: 600;
   line-height: var(--mp-leading-tight);
 }
 
-/* Bold is the kit's heaviest weight, 650, as a heading is. */
+/* Bold is the kit's heaviest weight, 600, as a heading is. */
 .mp-prose :is(strong, b) {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .mp-prose :is(ul, ol) {
@@ -613,10 +613,10 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
 
 .mp-step-title {
   margin: 0 0 var(--mp-space-2);
-  font-family: var(--mp-font-display);
   font-size: var(--mp-text-heading);
-  font-weight: 400;
+  font-weight: 600;
   line-height: var(--mp-leading-tight);
+  letter-spacing: var(--mp-tracking-heading);
   text-wrap: balance;
 }
 

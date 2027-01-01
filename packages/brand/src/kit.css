@@ -168,10 +168,10 @@ html[data-settling~='dock'] .mp-pill-dock {
   outline-offset: calc(2px - var(--mp-spill));
 }
 
-/* The one strong action in a corner, such as Publish: ink (depth.css). */
+/* The one strong action in a corner, such as Publish: gold (depth.css). */
 .mp-corner-primary {
-  color: var(--mp-ground);
-  font-weight: 650;
+  color: var(--mp-primary-ink);
+  font-weight: 600;
 }
 
 /* Step back while the person types (corner.ts). Never on touch screens, never with focus or a failure inside. */
@@ -482,7 +482,8 @@ html[data-settling~='dock'] .mp-pill-dock {
   margin: 0;
   padding: 0 var(--mp-space-3) 0 var(--mp-space-2);
   border: 0;
-  border-radius: var(--mp-radius-pill);
+  /* The menu's corner less its padding. */
+  border-radius: calc(var(--mp-radius-box) - var(--mp-space-1));
   background: transparent;
   color: inherit;
   font: inherit;
@@ -619,10 +620,10 @@ html[data-settling~='dock'] .mp-pill-dock {
 .mp-dialog-title {
   margin: 0 0 var(--mp-space-2);
   padding-inline-end: var(--mp-space-7);
-  font-family: var(--mp-font-display);
   font-size: var(--mp-text-heading);
-  font-weight: 400;
+  font-weight: 600;
   line-height: var(--mp-leading-tight);
+  letter-spacing: var(--mp-tracking-heading);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }

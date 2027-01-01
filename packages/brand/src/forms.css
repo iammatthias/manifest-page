@@ -35,10 +35,10 @@
   min-width: 0;
 }
 
-/* A label is the scale's label size (13px) at the label weight. */
+/* A label is the scale's label size (14px) at the label weight. */
 .mp-label {
   color: var(--mp-ink);
-  font-size: var(--mp-text-caption);
+  font-size: var(--mp-text-label);
   font-weight: 500;
 }
 
@@ -78,7 +78,7 @@
   margin-bottom: var(--mp-space-1);
   padding: 0;
   color: var(--mp-ink);
-  font-size: var(--mp-text-caption);
+  font-size: var(--mp-text-label);
   font-weight: 500;
 }
 
@@ -95,18 +95,20 @@
   min-width: 0;
   padding: var(--mp-space-1);
   border: 1px solid var(--mp-field-edge);
-  border-radius: var(--mp-radius-pill);
+  border-radius: var(--mp-radius-box);
   background-color: var(--mp-field);
 }
 
 .mp-inline-form > .mp-input {
   flex: 1 1 auto;
-  border-radius: var(--mp-radius-pill);
+  border-radius: calc(var(--mp-radius-box) - var(--mp-space-1));
   background-color: transparent;
 }
 
 .mp-inline-form > .mp-button {
   flex: none;
+  /* The bar's corner less its padding. */
+  border-radius: calc(var(--mp-radius-box) - var(--mp-space-1));
 }
 
 /* ---------- input: text, url, number, textarea, select ---------- */
@@ -123,8 +125,8 @@
   border-radius: var(--mp-radius-box);
   background-color: var(--mp-field);
   color: var(--mp-ink);
-  /* The size of writing (17px), readonly too: 16px or more, so phones do not zoom into the field. */
-  font: 400 var(--mp-text-body) / 1.4 var(--mp-font-body);
+  /* The app's size (16px), readonly too: 16px or more, so phones do not zoom into the field. */
+  font: 400 var(--mp-text-small) / 1.4 var(--mp-font-body);
   -webkit-appearance: none;
   appearance: none;
 }
@@ -391,7 +393,7 @@ select.mp-input {
   width: 2.5rem;
   height: 1.5rem;
   margin: 0;
-  /* A field's slot with a paper knob (depth.css). On, the slot is ink. */
+  /* A field's slot with a knob in muted ink. On, the slot is ink and the knob the ground's colour. */
   border: 1px solid var(--mp-field-edge);
   border-radius: var(--mp-radius-pill);
   background: var(--mp-field);
@@ -409,7 +411,10 @@ select.mp-input {
   width: calc(1.5rem - 6px);
   height: calc(1.5rem - 6px);
   border-radius: 50%;
-  transition: transform var(--mp-quick) var(--mp-ease);
+  background: var(--mp-ink-muted);
+  transition:
+    transform var(--mp-quick) var(--mp-ease),
+    background-color var(--mp-quick) var(--mp-ease);
 }
 
 .mp-switch > input:checked {
@@ -418,6 +423,7 @@ select.mp-input {
 }
 
 .mp-switch > input:checked::before {
+  background: var(--mp-ground);
   transform: translateX(1rem);
 }
 

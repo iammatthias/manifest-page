@@ -24,8 +24,8 @@
   /* A 44px target with any pointer, as the accessibility requirements ask. */
   min-height: var(--mp-target);
   margin: 0;
-  /* One line of label makes 44px. */
-  padding: var(--mp-space-3) var(--mp-space-4);
+  /* One line of label makes 44px. The sides clear the pill's round ends. */
+  padding: var(--mp-space-3) var(--mp-pill-pad);
   /* No line is drawn. The border keeps the box's size, and is the edge in forced colors and when disabled. */
   border: 1px solid transparent;
   border-radius: var(--mp-radius-pill);
@@ -44,8 +44,8 @@
 }
 
 .mp-button-primary {
-  color: var(--mp-ground);
-  font-weight: 650;
+  color: var(--mp-primary-ink);
+  font-weight: 600;
 }
 
 /*
