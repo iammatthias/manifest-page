@@ -5,13 +5,14 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { encodeBase64Url, keyIdOf, sha256 } from '../../packages/protocol/src';
+import { buildMerkleTree, encodeBase64Url, keyIdOf, sha256 } from '../../packages/protocol/src';
 import { rawSignatureToDer } from '../../packages/protocol/test/software-authenticator';
 import { getPlatformProxy } from '../../apps/web/node_modules/wrangler';
 import { digestOf } from '../../apps/web/src/short/crypto';
 import { classifyShort } from '../../apps/web/src/short/routes';
 import { handleShortApi, type ShortContext, type ShortEnv } from '../../apps/web/src/short/server';
-import { challengeJson, type Assertion, type Environment, type Op, type ShortKey } from '../../apps/web/src/short/shape';
+import { manyLeafHash } from '../../apps/web/src/short/proof';
+import { challengeJson, type Assertion, type Environment, type ManyItem, type Op, type ShortKey } from '../../apps/web/src/short/shape';
 
 export const STUDIO = 'https://studio.manifest.page';
 export const READER = 'https://manifest.page';
@@ -82,7 +83,7 @@ export interface Client {
   call(method: string, host: 'reader' | 'studio', path: string, body?: unknown, headers?: Record<string, string>): Promise<{ status: number; body: any }>;
   nonce(publisher: string): Promise<string>;
   /** Signs and sends one op. `bytes` go beside it; `tamper` changes the request after signing. */
-  write(who: { publisher: string; signer: Signer }, op: Op, bytes?: { ciphertext?: Uint8Array; wrappedKey?: Uint8Array }, options?: { nonce?: string; origin?: string; tamper?: (request: Record<string, unknown>) => void; assertion?: Partial<Parameters<Signer['assert']>[1]> }): Promise<{ status: number; body: any }>;
+  write(who: { publisher: string; signer: Signer }, op: Op, bytes?: { ciphertext?: Uint8Array; wrappedKey?: Uint8Array; items?: ManyItem[] }, options?: { nonce?: string; origin?: string; tamper?: (request: Record<string, unknown>) => void; assertion?: Partial<Parameters<Signer['assert']>[1]> }): Promise<{ status: number; body: any }>;
 }
 
 export function client(env: ShortEnv, now = Date.parse('2026-12-31T12:00:00.000Z')): Client {
@@ -123,6 +124,7 @@ export function client(env: ShortEnv, now = Date.parse('2026-12-31T12:00:00.000Z
         op,
         ...(bytes.ciphertext ? { ciphertext: encodeBase64Url(bytes.ciphertext) } : {}),
         ...(bytes.wrappedKey ? { wrappedKey: encodeBase64Url(bytes.wrappedKey) } : {}),
+        ...(bytes.items ? { items: bytes.items } : {}),
         assertion: await who.signer.assert(challenge, options.assertion ?? {}),
       };
       options.tamper?.(request);
@@ -170,6 +172,34 @@ export function interleaved(db: D1Database, after: RegExp, then: () => Promise<u
   } as unknown as D1Database;
 }
 
+/** A localStorage for kept.ts, in place of any the runtime has until `restore`. `full` makes it refuse what it is given. */
+export function pageStorage() {
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const held = new Map<string, string>();
+  const self = {
+    held,
+    full: false,
+    restore() {
+      if (before) Object.defineProperty(globalThis, 'localStorage', before);
+      else delete (globalThis as { localStorage?: unknown }).localStorage;
+    },
+  };
+  const storage = {
+    getItem: (key: string) => held.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      if (self.full) throw new DOMException('full', 'QuotaExceededError');
+      held.set(key, value);
+    },
+    removeItem: (key: string) => void held.delete(key),
+    key: (i: number) => [...held.keys()][i] ?? null,
+    get length() {
+      return held.size;
+    },
+  };
+  Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });
+  return self;
+}
+
 /** A limiter that always lets the request through, standing in for Cloudflare's binding. */
 export const openLimiter = { limit: async () => ({ success: true }) } as unknown as RateLimit;
 
@@ -184,6 +214,19 @@ export async function putOp(slug: string, ciphertext: Uint8Array, more: { expire
     wrappedKey: more.wrappedKey ? await digestOf(more.wrappedKey) : null,
     listGeneration: more.locator ? (more.listGeneration ?? 1) : null,
   };
+}
+
+/** A list-many over `issues`, and the items that go beside it: each makes its short link unless `exists`. */
+export async function manyOp(list: { locator: string; generation?: number }, issues: { slug: string; ciphertext: Uint8Array; wrappedKey: Uint8Array; expiresAt?: string | null; exists?: boolean }[]): Promise<{ op: Extract<Op, { kind: 'list-many' }>; items: ManyItem[] }> {
+  const leaves = await Promise.all(
+    issues.map(async ({ slug, ciphertext, wrappedKey, expiresAt = null, exists }) => ({ slug, ciphertext: await digestOf(ciphertext), wrappedKey: await digestOf(wrappedKey), expiresAt, made: !exists })),
+  );
+  const { root } = await buildMerkleTree(await Promise.all(leaves.map(manyLeafHash)));
+  const items = issues.map(({ slug, ciphertext, wrappedKey, expiresAt = null, exists }, i): ManyItem => {
+    const beside = { slug, expiresAt, wrappedKey: encodeBase64Url(wrappedKey) };
+    return exists ? { ...beside, made: false, digest: leaves[i]!.ciphertext } : { ...beside, made: true, ciphertext: encodeBase64Url(ciphertext) };
+  });
+  return { op: { kind: 'list-many', locator: list.locator, listGeneration: list.generation ?? 1, size: issues.length, root: encodeBase64Url(root) }, items };
 }
 
 /** Every row of every short-link table, as text, for the marker scans. */

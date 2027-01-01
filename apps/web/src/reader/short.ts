@@ -5,13 +5,13 @@
 // A missing row, a wrong key and a failed check all show the same one line; an expired issue shows the
 // line its full link shows (34.16).
 import { showPress } from '@manifest/brand';
-import { decodeBase64Url, encodeBase64Url, type VerifierProfile } from '@manifest/protocol';
+import { decodeBase64Url, encodeBase64Url } from '@manifest/protocol';
 import { EXPIRY_ALLOWANCE_SECONDS } from '@manifest/protocol/v2';
 import { localPreferences, mountReader, verifiedLinkOf, type ReaderHandle, type ReaderSource } from '@manifest/reader';
 import { expiredLine } from '@manifest/reader/verify';
 import Verifier from '@manifest/reader/worker?worker';
-import { decryptIssue, listSecretsOf, unwrapKey } from '../short/crypto';
-import { parseListingProof, verifyListing } from '../short/proof';
+import { decryptIssue } from '../short/crypto';
+import { openItems, type OpenedItem } from '../short/item';
 import { isFragmentKey, isSlug, type Environment, type ListItem } from '../short/shape';
 import { Listing, type Entry } from './short-listing';
 
@@ -19,15 +19,12 @@ showPress(document);
 
 const root = document.querySelector<HTMLElement>('[data-short]')!;
 const site = { origin: root.dataset['studioOrigin']!, rpId: root.dataset['rpId']!, environment: root.dataset['environment'] as Environment };
-const profile: VerifierProfile = site;
 const PAGE_TITLE = document.title;
 const FAILED = 'This short link does not open. Check that you copied all of it.';
 /** The Worker sent no issue, or each one sent has expired. Issues that did not check out are a failure instead: the key may be wrong. */
 const NONE_LISTED = 'No issues are listed here.';
 /** The row may be there: the request did not get an answer (offline, a rate limit, a server error). */
 const NOT_LOADED = 'This short link did not load. Wait a minute and try again.';
-/** Verifications of listed issues at once (34.5): each holds one issue of at most 1.1 MB. */
-const AT_ONCE = 4;
 
 let run = 0;
 let controller: AbortController | null = null;
@@ -100,7 +97,7 @@ function showIssue(fragment: string) {
   let spare: Worker | null = new Verifier();
   const source: ReaderSource = { kind: 'url', url: `${location.origin}/read#${fragment}` };
   reader = mountReader(root, {
-    profile,
+    profile: site,
     readerOrigin: location.origin,
     readerHome: `${location.origin}/`,
     createWorker: () => {
@@ -133,47 +130,17 @@ async function recheck(handle: ReaderHandle, source: ReaderSource) {
 
 // ---- A list ----
 
-/** One listed issue: unwrapped with the list key, decrypted, verified, bound to this list by HKDF and by its own publisher's listing proof. */
-async function checkItem(item: ListItem, listKey: Uint8Array, signal: AbortSignal): Promise<Entry | null> {
-  if (!isSlug(item.slug)) return null;
-  const proof = parseListingProof(item.proof);
-  if (!proof) return null;
-  const wrapped = decodeBase64Url(item.wrappedKey);
-  const ciphertext = decodeBase64Url(item.ciphertext);
-  const issueKey = await unwrapKey(listKey, item.slug, wrapped);
-  if (!issueKey) return null;
-  const fragment = await decryptIssue(issueKey, item.slug, ciphertext);
-  if (!fragment || signal.aborted) return null;
-  const verified = await verifiedLinkOf(`${location.origin}/read#${fragment}`, { profile, now: Date.now(), signal });
-  if (!verified) return null;
-  const secrets = await listSecretsOf(verified);
-  if (encodeBase64Url(secrets.listKey) !== encodeBase64Url(listKey)) return null;
-  if (!(await verifyListing(proof, { slug: item.slug, locator: secrets.locator, ciphertext, wrappedKey: wrapped }, verified, site))) return null;
+function entryOf(slug: string, { issueKey, verified }: OpenedItem): Entry {
   const { entry } = verified;
   return {
-    slug: item.slug,
-    href: `/s/${item.slug}#k=${encodeBase64Url(issueKey)}`,
+    slug,
+    href: `/s/${slug}#k=${encodeBase64Url(issueKey)}`,
     hash: entry.hash,
     sequence: entry.sequence,
     title: entry.edition.title,
     publicationTitle: (entry.publication as { title: string }).title,
     expiresAt: verified.expiresAt,
   };
-}
-
-/** Runs `work` over `items`, at most `limit` at a time. */
-async function pooled<T, R>(items: readonly T[], limit: number, work: (item: T) => Promise<R>): Promise<R[]> {
-  const results: R[] = new Array(items.length);
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(limit, items.length) }, async () => {
-      while (next < items.length) {
-        const i = next++;
-        results[i] = await work(items[i]!);
-      }
-    }),
-  );
-  return results;
 }
 
 function renderList(listing: Listing, progress: 'loading' | 'done' | 'cut') {
@@ -203,9 +170,9 @@ async function showList(slug: string, listKey: Uint8Array, signal: AbortSignal, 
     // The list was turned off while it was read.
     if (!page) return void failed();
     listing.served += page.items.length;
-    const checked = await pooled(page.items, AT_ONCE, (item) => checkItem(item, listKey, signal).catch(() => null));
+    const opened = await openItems(page.items, listKey, site, async (fragment) => (signal.aborted ? null : verifiedLinkOf(`${location.origin}/read#${fragment}`, { profile: site, now: Date.now(), signal })));
     if (mine !== run) return;
-    for (const entry of checked) if (entry) listing.add(entry);
+    for (const [i, item] of opened.entries()) if (item) listing.add(entryOf(page.items[i]!.slug, item));
     after = page.next;
     renderList(listing, after === null ? 'done' : 'loading');
   } while (after !== null);

@@ -4,41 +4,26 @@ import { afterAll, beforeAll, beforeEach, expect, test } from 'bun:test';
 import { dropLink, keptLinks, linkStore } from '../../apps/web/src/studio/short/kept';
 import { isSettled, listOn, shorten, warm, type ShortDeps, type ShortenInput } from '../../apps/web/src/short/client';
 import { listSecrets } from '../../apps/web/src/short/crypto';
-import { adminsText, anyId, client, ENVIRONMENT, localD1, openLimiter, READER, signer, studioFetch, type Client, type Signer } from './short-fixtures';
+import { adminsText, anyId, client, ENVIRONMENT, localD1, openLimiter, pageStorage, READER, signer, studioFetch, type Client, type Signer } from './short-fixtures';
 
 const PROJECT = 'project';
 let d1: Awaited<ReturnType<typeof localD1>>;
 let admin: { publisher: string; signer: Signer };
 let c: Client;
 let signed = 0;
-let full = false;
-let held = new Map<string, string>();
-const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+let storage: ReturnType<typeof pageStorage>;
 
 beforeAll(async () => {
   d1 = await localD1();
+  storage = pageStorage();
 });
 afterAll(async () => {
-  if (before) Object.defineProperty(globalThis, 'localStorage', before);
-  else delete (globalThis as { localStorage?: unknown }).localStorage;
+  storage.restore();
   await d1.dispose();
 });
 beforeEach(async () => {
-  held = new Map();
-  const storage = {
-    getItem: (key: string) => held.get(key) ?? null,
-    setItem: (key: string, value: string) => {
-      if (full) throw new DOMException('full', 'QuotaExceededError');
-      held.set(key, value);
-    },
-    removeItem: (key: string) => void held.delete(key),
-    key: (i: number) => [...held.keys()][i] ?? null,
-    get length() {
-      return held.size;
-    },
-  };
-  Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });
-  full = false;
+  storage.held.clear();
+  storage.full = false;
   signed = 0;
   admin = { publisher: anyId(), signer: await signer() };
   c = client({ SHORT: d1.db, SHORT_LIMIT_WRITE: openLimiter, SHORT_LIMIT_READ: openLimiter, SHORT_NONCE_KEY: 'nonce key for tests', SHORT_LINK_ADMINS: adminsText([{ publisher: admin.publisher, keys: [admin.signer.key] }]) });
@@ -141,14 +126,14 @@ test('a listed link is signed by a key its issue names, when the device has anot
 });
 
 test('a browser that cannot save the link sends nothing and asks for no passkey', async () => {
-  full = true;
+  storage.full = true;
   await expect(shorten(deps(), issue(), store())).rejects.toMatchObject({ code: 'not-kept' });
   expect([signed, await rows()]).toEqual([0, []]);
 });
 
 test('each link has a storage key of its own, so what one tab saves does not depend on what it read before', async () => {
   const [a, b] = [await shorten(deps(), issue(), store()), await shorten(deps(), issue({ editionId: 'other' }), store())];
-  expect([...held.keys()].sort()).toEqual([a, b].map(({ slug }) => `manifest.studio.short-links.${PROJECT}.${slug}`).sort());
+  expect([...storage.held.keys()].sort()).toEqual([a, b].map(({ slug }) => `manifest.studio.short-links.${PROJECT}.${slug}`).sort());
   dropLink(PROJECT, a.slug);
   expect(keptLinks(PROJECT)).toEqual([b]);
   expect(keptLinks('another')).toEqual([]);

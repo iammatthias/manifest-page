@@ -28,6 +28,8 @@ const cases: [string, 'reader' | 'studio', string, string, unknown][] = [
   ['items with another query', 'reader', `/s/api/${S}/items?limit=5`, 'GET', { kind: 'bad-request' }],
   ['items with two afters', 'reader', `/s/api/${S}/items?after=dust-echo-fable&after=dust-echo-fable`, 'GET', { kind: 'bad-request' }],
   ['items by POST', 'reader', `/s/api/${S}/items`, 'POST', { kind: 'method', allow: ['GET'] }],
+  ['items on Studio', 'studio', `/s/api/${S}/items?after=dust-echo-fable`, 'GET', { kind: 'api', endpoint: 'items', slug: S, after: 'dust-echo-fable' }],
+  ['items on Studio by POST', 'studio', `/s/api/${S}/items`, 'POST', { kind: 'method', allow: ['GET'] }],
   ['list-state on the reader', 'reader', '/s/api/list-state', 'POST', { kind: 'api', endpoint: 'list-state' }],
   ['list-state on Studio', 'studio', '/s/api/list-state', 'POST', { kind: 'api', endpoint: 'list-state' }],
   ['list-state by GET', 'reader', '/s/api/list-state', 'GET', { kind: 'method', allow: ['POST'] }],

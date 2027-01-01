@@ -9,6 +9,14 @@ import type { ShortPage } from './signer';
 
 export type Exported = { link: string; verified: VerifiedLink; list: ListSecrets };
 
+const inspected = (link: string, page: ShortPage) => inspectLink({ form: 'url', url: link }, { profile: page, readerOrigin: page.readerOrigin, now: Date.now() });
+
+/** What `openItems` verifies a listed issue's link with. */
+export async function verifiedFragment(fragment: string, page: ShortPage): Promise<VerifiedLink | null> {
+  const inspection = await inspected(`${page.readerOrigin}/read#${fragment}`, page);
+  return 'verified' in inspection ? inspection.verified : null;
+}
+
 /** The issue's link, or the one line that says why it has none. */
 export async function exportedLink(author: Author, source: EditionSource, editionId: string, page: ShortPage): Promise<Exported | { why: string }> {
   let link: string | null;
@@ -21,7 +29,7 @@ export async function exportedLink(author: Author, source: EditionSource, editio
     throw error;
   }
   if (link === null) return { why: 'This issue is too long for a link, so it has no short link.' };
-  const inspection = await inspectLink({ form: 'url', url: link }, { profile: page, readerOrigin: page.readerOrigin, now: Date.now() });
+  const inspection = await inspected(link, page);
   if (inspection.status === 'expired') return { why: 'This issue has expired.' };
   if (inspection.status === 'rejected') throw inspection.error;
   return { link, verified: inspection.verified, list: await listSecretsOf(inspection.verified) };

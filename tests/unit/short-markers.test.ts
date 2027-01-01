@@ -4,6 +4,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { encodeBase64Url } from '../../packages/protocol/src';
 import { addToList, adminRead, grant, listOff, listOn, listState, purge, removeShortLink, revoke, shorten, unlist, type LinkStore, type ShortDeps } from '../../apps/web/src/short/client';
+import { addMany, prepareMany } from '../../apps/web/src/short/many';
 import { listSecrets } from '../../apps/web/src/short/crypto';
 import { adminsText, anyId, client, dumpTables, ENVIRONMENT, localD1, openLimiter, READER, signer, studioFetch, type Signer } from './short-fixtures';
 
@@ -41,6 +42,20 @@ test('no link text, issue key, list key or seed reaches a request, a response or
   rows.push(await dumpTables(d1.db));
   await addToList(asWriter, writer.publisher, unlisted, { ...list, generation: on.generation }, decodeKey(unlisted.key));
   rows.push(await dumpTables(d1.db));
+  // One op that lists the short link above again and makes another.
+  const fresh = { ...issue(3), editionId: anyId() };
+  const both = (async function* () {
+    yield { ...fresh, editionId: unlisted.editionId };
+    yield fresh;
+  })();
+  const granted = { keyIds: [writer.signer.key.keyId], admin: false, nonce: '' };
+  const { batch } = await prepareMany(asWriter, granted, { ...list, generation: on.generation, publicationId: anyId() }, both, [unlisted], store);
+  expect(batch!.items.map((item) => item.made)).toEqual([false, true]);
+  const many = batch!.links[1]!;
+  expect(await addMany(asWriter, writer.publisher, batch!, store)).toBe('added');
+  rows.push(await dumpTables(d1.db));
+  expect(rows.at(-1)).toContain(many.ciphertext);
+  await c.call('GET', 'studio', `/s/api/${on.slug}/items`);
   await unlist(asWriter, writer.publisher, listed.slug);
   expect((await listState(asWriter, writer.publisher, list.locator)).on).toBe(true);
   await removeShortLink(asWriter, writer.publisher, listed.slug);
@@ -50,7 +65,7 @@ test('no link text, issue key, list key or seed reaches a request, a response or
   await revoke(asAdmin, admin.publisher, writer.publisher, generation);
   await purge(asAdmin, admin.publisher, writer.publisher, generation + 1);
 
-  const secrets = { marker, seed: encodeBase64Url(seed), listKey: encodeBase64Url(list.listKey), issueKeys: [listed.key, unlisted.key] };
+  const secrets = { marker, seed: encodeBase64Url(seed), listKey: encodeBase64Url(list.listKey), issueKeys: [listed.key, unlisted.key, many.key] };
   const forbidden = [secrets.marker, secrets.seed, hex(seed), secrets.listKey, hex(list.listKey), ...secrets.issueKeys, ...secrets.issueKeys.map((key) => hex(decodeKey(key)))];
   rows.push(await dumpTables(d1.db));
   const wire = [...c.traffic.requests, ...c.traffic.responses];
@@ -61,6 +76,7 @@ test('no link text, issue key, list key or seed reaches a request, a response or
   const raw = [seed, list.listKey, ...secrets.issueKeys.map(decodeKey)].map((bytes) => Buffer.from(bytes).toString('latin1'));
   const everything = [text, ...decoded].join('\n');
   // The traffic did happen: every op left its bytes, including both ciphertexts.
+  expect(wire.some((body) => body.includes('"list-many"') && body.includes(many.slug))).toBe(true);
   expect(wire.length).toBeGreaterThan(20);
   expect(everything).toContain(listed.slug);
   for (const secret of [...forbidden, ...raw]) expect(everything.includes(secret)).toBe(false);

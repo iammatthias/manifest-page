@@ -4,7 +4,7 @@
 // `sign` is the browser's WebAuthn get(), or a software key in tests.
 import { encodeBase64Url, sha256 } from '@manifest/protocol';
 import { digestOf, encryptIssue, newKey, randomSlug, wrapKey } from './crypto';
-import { challengeJson, type Assertion, type Environment, type ErrorCode, type GrantRow, type ListState, type Op, type ShortKey } from './shape';
+import { challengeJson, type Assertion, type Environment, type ErrorCode, type GrantRow, type ListState, type ManyItem, type Op, type ShortKey } from './shape';
 
 export interface ShortDeps {
   /** A fetch on Studio's origin. */
@@ -27,10 +27,13 @@ export class ShortError extends Error {
   }
 }
 
-async function post<T>(deps: ShortDeps, path: string, body: unknown): Promise<T> {
+const post = <T>(deps: ShortDeps, path: string, body: unknown) => ask<T>(deps, path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+export const get = <T>(deps: ShortDeps, path: string) => ask<T>(deps, path, { cache: 'no-store' });
+
+async function ask<T>(deps: ShortDeps, path: string, init: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await deps.fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    response = await deps.fetch(path, init);
   } catch {
     throw new ShortError('network', 0);
   }
@@ -91,7 +94,7 @@ function spend(deps: ShortDeps, publisher: string): Promise<Access | null> {
  * key, so the key is chosen first: the first of this device's keys that the Worker accepts and, when
  * `within` is given, that is among those too.
  */
-async function signed<T = Record<string, unknown>>(deps: ShortDeps, publisher: string, op: Op, bytes: { ciphertext?: Uint8Array; wrappedKey?: Uint8Array } = {}, within?: readonly string[]): Promise<() => Promise<T>> {
+export async function signed<T = Record<string, unknown>>(deps: ShortDeps, publisher: string, op: Op, bytes: { ciphertext?: Uint8Array; wrappedKey?: Uint8Array; items?: ManyItem[] } = {}, within?: readonly string[]): Promise<() => Promise<T>> {
   const granted = await spend(deps, publisher);
   const keyId = granted && deps.keys.find((id) => granted.keyIds.includes(id) && (!within || within.includes(id)));
   if (!granted || !keyId) throw new ShortError('not-allowed', 403);
@@ -105,6 +108,7 @@ async function signed<T = Record<string, unknown>>(deps: ShortDeps, publisher: s
     op,
     ...(bytes.ciphertext ? { ciphertext: encodeBase64Url(bytes.ciphertext) } : {}),
     ...(bytes.wrappedKey ? { wrappedKey: encodeBase64Url(bytes.wrappedKey) } : {}),
+    ...(bytes.items ? { items: bytes.items } : {}),
     assertion,
   };
   return () =>
@@ -161,7 +165,7 @@ const LANDED_BY = 6 * 60_000;
 export const isSettled = (link: KeptShortLink, now = Date.now()): boolean => !link.unconfirmed || now - Date.parse(link.createdAt) > LANDED_BY;
 
 /** The Worker did not say what became of an op it was sent: no answer came, or a fault did. A refusal has a code of its own. */
-const unanswered = (error: unknown) => !(error instanceof ShortError) || error.code === 'network' || error.code === 'unavailable';
+export const unanswered = (error: unknown) => !(error instanceof ShortError) || error.code === 'network' || error.code === 'unavailable';
 
 export interface ShortenInput {
   publisher: string;

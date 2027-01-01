@@ -35,6 +35,8 @@ export const MAX_PROOF_BYTES = 4_096;
 /** One items page: at most this many rows, or this many bytes of JSON, whichever comes first; always at least one row. */
 export const ITEMS_PAGE_ROWS = 50;
 export const ITEMS_PAGE_BYTES = 1_000_000;
+/** How many issues one `list-many` lists (34.19). */
+export const MANY_ITEMS = 50;
 /** Quota per publisher: live issue rows and their ciphertext bytes (34.13). */
 export const QUOTA_ROWS = 2_000;
 export const QUOTA_BYTES = 200_000_000;
@@ -68,10 +70,12 @@ export interface ListState {
 /**
  * Every operation a write carries. Digests are SHA-256 of the bytes sent beside the op, unpadded
  * Base64url. A listed put and `list-issue` sign both digests, so a listing names its content (34.14 item 1).
+ * `list-many` signs them too, for each of its issues, through the Merkle root of their `ManyLeaf`s (34.19).
  */
 export type Op =
   | { kind: 'put-issue'; slug: string; ciphertext: string; expiresAt: string | null; locator: string | null; wrappedKey: string | null; listGeneration: number | null }
   | { kind: 'list-issue'; slug: string; locator: string; ciphertext: string; wrappedKey: string; listGeneration: number }
+  | { kind: 'list-many'; locator: string; listGeneration: number; size: number; root: string }
   | { kind: 'unlist-issue'; slug: string }
   | { kind: 'list-on'; locator: string; slug: string; expectedGeneration: number }
   | { kind: 'list-off'; locator: string; expectedGeneration: number }
@@ -121,12 +125,33 @@ export interface Assertion {
   signature: string;
 }
 
-/** A listing proof (34.13): the listing request's canonical challenge text and its assertion. */
-export interface ListingProof extends Assertion {
-  challenge: string;
+/** One issue of a `list-many`: SHA-256 of its canonical JSON is a leaf of the op's root. `made`: the op makes the short link, and does not only list it. */
+export interface ManyLeaf {
+  slug: string;
+  ciphertext: string;
+  wrappedKey: string;
+  expiresAt: string | null;
+  made: boolean;
 }
 
-/** The body of `POST /s/api/write`. `ciphertext` and `wrappedKey` are the bytes the op's digests name. */
+/** Where a `list-many` proof's issue is in the signed root: what of its leaf the item itself does not give, its place and its audit path. */
+export interface LeafProof {
+  expiresAt: string | null;
+  made: boolean;
+  index: number;
+  path: string[];
+}
+
+/** A listing proof (34.13): the listing request's canonical challenge text and its assertion; with `leaf` when the op is `list-many`, and only then. */
+export interface ListingProof extends Assertion {
+  challenge: string;
+  leaf?: LeafProof;
+}
+
+/** One issue beside a `list-many`, in its leaf's place: the ciphertext of a short link it makes, or the digest of one that exists. */
+export type ManyItem = { slug: string; expiresAt: string | null; wrappedKey: string } & ({ made: true; ciphertext: string } | { made: false; digest: string });
+
+/** The body of `POST /s/api/write`. `ciphertext` and `wrappedKey` are the bytes the op's digests name; `items` are the issues under a `list-many`'s root. */
 export interface WriteRequest {
   publisher: string;
   keyId: string;
@@ -134,6 +159,7 @@ export interface WriteRequest {
   op: Op;
   ciphertext?: string;
   wrappedKey?: string;
+  items?: ManyItem[];
   assertion: Assertion;
 }
 
@@ -182,6 +208,7 @@ export type ErrorCode =
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const exactly = (value: Record<string, unknown>, members: readonly string[]) => Object.keys(value).length === members.length && members.every((member) => member in value);
 const isGeneration = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
+const isSize = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 1 && (value as number) <= MANY_ITEMS;
 /** An ISO instant as `Date.prototype.toISOString` writes it, so stored times compare as text. */
 export const isInstant = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value) && new Date(value).toISOString() === value;
 
@@ -205,6 +232,8 @@ export function parseOp(value: unknown): Op | null {
     }
     case 'list-issue':
       return has('slug', 'locator', 'ciphertext', 'wrappedKey', 'listGeneration') && isSlug(v['slug']) && isDigest(v['locator']) && isDigest(v['ciphertext']) && isDigest(v['wrappedKey']) && isGeneration(v['listGeneration']) ? (v as Op) : null;
+    case 'list-many':
+      return has('locator', 'listGeneration', 'size', 'root') && isDigest(v['locator']) && isGeneration(v['listGeneration']) && isSize(v['size']) && isDigest(v['root']) ? (v as Op) : null;
     case 'unlist-issue':
     case 'delete':
       return has('slug') && isSlug(v['slug']) ? (v as Op) : null;
@@ -240,6 +269,30 @@ export function parseAssertion(value: unknown, members: readonly string[] = ['au
 }
 
 const BYTES = /^[A-Za-z0-9_-]*$/;
+const isBytes = (value: unknown): value is string => typeof value === 'string' && BYTES.test(value);
+
+export function parseLeafProof(value: unknown): LeafProof | null {
+  if (!isObject(value) || !exactly(value, ['expiresAt', 'made', 'index', 'path'])) return null;
+  const { expiresAt, made, index, path } = value;
+  if ((expiresAt !== null && !isInstant(expiresAt)) || typeof made !== 'boolean' || !isGeneration(index) || !Array.isArray(path) || !path.every(isDigest)) return null;
+  return { expiresAt, made, index, path };
+}
+
+function parseManyItem(value: unknown): ManyItem | null {
+  if (!isObject(value) || typeof value['made'] !== 'boolean') return null;
+  const { slug, expiresAt, made, wrappedKey, ciphertext, digest } = value;
+  if (!exactly(value, ['slug', 'expiresAt', 'made', 'wrappedKey', made ? 'ciphertext' : 'digest'])) return null;
+  if (!isSlug(slug) || (expiresAt !== null && !isInstant(expiresAt)) || !isBytes(wrappedKey)) return null;
+  if (made) return isBytes(ciphertext) ? { slug, expiresAt, made, wrappedKey, ciphertext } : null;
+  return isDigest(digest) ? { slug, expiresAt, made: false, wrappedKey, digest } : null;
+}
+
+/** A `list-many`'s issues, as many as it signs and none named twice, or null. */
+function parseManyItems(value: unknown, size: number): ManyItem[] | null {
+  if (!Array.isArray(value) || value.length !== size) return null;
+  const items = value.map(parseManyItem).filter((item) => item !== null);
+  return new Set(items.map((item) => item.slug)).size === size ? items : null;
+}
 
 /** A write's body, or null when any member is outside its shape. */
 export function parseWriteRequest(text: string): WriteRequest | null {
@@ -250,13 +303,15 @@ export function parseWriteRequest(text: string): WriteRequest | null {
     return null;
   }
   if (!isObject(value)) return null;
-  const optional = ['ciphertext', 'wrappedKey'].filter((member) => member in value);
-  if (!exactly(value, ['publisher', 'keyId', 'nonce', 'op', 'assertion', ...optional])) return null;
   const op = parseOp(value['op']);
+  const many = op?.kind === 'list-many';
+  const optional = many ? [] : ['ciphertext', 'wrappedKey'].filter((member) => member in value);
+  if (!exactly(value, ['publisher', 'keyId', 'nonce', 'op', 'assertion', ...(many ? ['items'] : optional)])) return null;
   const assertion = parseAssertion(value['assertion']);
   if (!op || !assertion || !isDigest(value['publisher']) || !isDigest(value['keyId']) || typeof value['nonce'] !== 'string' || value['nonce'].length > 200) return null;
-  for (const member of optional) if (typeof value[member] !== 'string' || !BYTES.test(value[member] as string)) return null;
-  return { publisher: value['publisher'], keyId: value['keyId'], nonce: value['nonce'], op, assertion, ...(optional.includes('ciphertext') ? { ciphertext: value['ciphertext'] as string } : {}), ...(optional.includes('wrappedKey') ? { wrappedKey: value['wrappedKey'] as string } : {}) };
+  const items = many ? parseManyItems(value['items'], op.size) : undefined;
+  if (items === null || !optional.every((member) => isBytes(value[member]))) return null;
+  return { publisher: value['publisher'], keyId: value['keyId'], nonce: value['nonce'], op, assertion, ...(optional.includes('ciphertext') ? { ciphertext: value['ciphertext'] as string } : {}), ...(optional.includes('wrappedKey') ? { wrappedKey: value['wrappedKey'] as string } : {}), ...(items ? { items } : {}) };
 }
 
 /** `SHORT_LINK_ADMINS`: a JSON list of `{ publisher, keys }`. Shape only; `adminsOf` in server.ts checks the keys. */

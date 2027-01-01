@@ -8,9 +8,9 @@
 // that raises an error when false (`json('x')` on malformed JSON), so a batch that races another
 // rolls back whole, nonce included, and answers 409 "changed". A missing binding or a database error
 // refuses the request; nothing here fails open.
-import { decodeBase64Url, encodeBase64Url, isValidPublicKey, sha256 } from '@manifest/protocol';
+import { buildMerkleTree, decodeBase64Url, encodeBase64Url, inclusionProof, isValidPublicKey, sha256 } from '@manifest/protocol';
 import { invitedTag } from './invited';
-import { proofFits, verifyAssertion } from './proof';
+import { manyLeafHash, proofFits, verifyAssertion } from './proof';
 import {
   ITEMS_PAGE_BYTES,
   ITEMS_PAGE_ROWS,
@@ -30,8 +30,11 @@ import {
   type Environment,
   type ErrorCode,
   type GrantRow,
+  type LeafProof,
   type ListItem,
   type ListState,
+  type ManyItem,
+  type ManyLeaf,
   type ShortKey,
   type WriteRequest,
 } from './shape';
@@ -286,10 +289,13 @@ async function enrolledKeys(db: D1Database, publisher: string): Promise<ShortKey
 }
 
 async function issueRow(db: D1Database, publisher: string, slug: string, cutoff: string): Promise<RowFacts> {
-  const row = await rowOf(db, slug, cutoff);
-  if (!row || row.kind !== 'issue' || !row.live) stop('not-found');
-  if (row!.publisher !== publisher) stop('not-yours');
-  return row!;
+  return requireIssue(await rowOf(db, slug, cutoff), publisher);
+}
+
+function requireIssue(row: RowFacts | null | undefined, publisher: string): RowFacts {
+  if (!row || row.kind !== 'issue' || !row.live) return stop('not-found');
+  if (row.publisher !== publisher) stop('not-yours');
+  return row;
 }
 
 async function requireListAt(db: D1Database, publisher: string, locator: string, generation: number) {
@@ -305,10 +311,25 @@ interface Plan {
   answer?: (db: D1Database) => Promise<Record<string, unknown>>;
 }
 
-interface Signed {
-  request: WriteRequest;
+/** One issue of a `list-many` as its checked bytes give it; `ciphertext` and `bytes` are null for a short link that exists. */
+interface ManyRow {
+  leaf: ManyLeaf;
+  place: LeafProof;
+  wrappedKey: string;
+  ciphertext: string | null;
+  bytes: number;
+}
+
+/** What a write carries beside its op. */
+interface Carried {
   ciphertext: Uint8Array | null;
   wrappedKey: Uint8Array | null;
+  /** A `list-many`'s issues; empty for any other op. */
+  many: ManyRow[];
+}
+
+interface Signed extends Carried {
+  request: WriteRequest;
   /** The key the assertion verified under, and whether it is the publisher's configured admin key. */
   key: ShortKey;
   viaAdmin: boolean;
@@ -360,6 +381,44 @@ async function planOp(db: D1Database, signed: Signed): Promise<Plan> {
           guard('EXISTS (SELECT 1 FROM short_list WHERE publisher = ?P AND locator = ?L AND enabled = 1 AND generation = ?G)', p),
           run(`INSERT INTO short_member (slug, publisher, locator, generation, wrapped_key, proof) VALUES (?S, ?P, ?L, ?G, ?W, ?R)
             ON CONFLICT (slug) DO UPDATE SET publisher = excluded.publisher, locator = excluded.locator, generation = excluded.generation, wrapped_key = excluded.wrapped_key, proof = excluded.proof`, p),
+        ],
+      };
+    }
+    case 'list-many': {
+      const { many } = signed;
+      const made = many.filter(({ leaf }) => leaf.made);
+      const proof = proofOf(signed, many.map(({ place }) => place));
+      const J = JSON.stringify(many.map(({ leaf, place, wrappedKey }) => ({ slug: leaf.slug, made: leaf.made, digest: leaf.ciphertext, wrappedKey, place })));
+      const p = { P, C, N, J, L: op.locator, G: op.listGeneration, M: made.length, O: many.length - made.length, B: made.reduce((sum, { bytes }) => sum + bytes, 0), R: proof, Q: QUOTA_ROWS, Z: QUOTA_BYTES };
+      const { results } = await prepare(db, run(`SELECT slug, kind, publisher, digest, (${LIVE()}) AS live FROM short WHERE slug IN (SELECT value ->> 'slug' FROM json_each(?J))`, p)).all<RowFacts & { slug: string }>();
+      const rows = new Map(results.map((row) => [row.slug, row]));
+      for (const { leaf } of many) {
+        const row = rows.get(leaf.slug);
+        if (leaf.made) {
+          if (row) stop('slug-taken');
+          continue;
+        }
+        if (requireIssue(row, publisher).digest !== leaf.ciphertext) stop('changed');
+      }
+      const usage = await prepare(db, run(`SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS b FROM short WHERE publisher = ?P AND kind = 'issue' AND ${LIVE()}`, p)).first<{ n: number; b: number }>();
+      if (usage!.n + p.M > QUOTA_ROWS || usage!.b + p.B > QUOTA_BYTES) stop('quota');
+      await requireListAt(db, publisher, op.locator, op.listGeneration);
+      const T = JSON.stringify(made.map(({ leaf, ciphertext, bytes }) => ({ slug: leaf.slug, digest: leaf.ciphertext, expiresAt: leaf.expiresAt, ciphertext, bytes })));
+      return {
+        statements: [
+          guard(`NOT EXISTS (SELECT 1 FROM short WHERE slug IN (SELECT value ->> 'slug' FROM json_each(?J) WHERE value ->> 'made' = 1))`, p),
+          // Counted, not EXISTS: one good row must not stand for the others.
+          guard(`(SELECT COUNT(*) FROM json_each(?J) j JOIN short s ON s.slug = j.value ->> 'slug'
+            WHERE j.value ->> 'made' = 0 AND s.kind = 'issue' AND s.publisher = ?P AND s.digest = j.value ->> 'digest' AND ${LIVE('s.')}) = ?O`, p),
+          guard(`((SELECT COUNT(*) FROM short WHERE publisher = ?P AND kind = 'issue' AND ${LIVE()}) + ?M <= ?Q
+            AND (SELECT COALESCE(SUM(bytes), 0) FROM short WHERE publisher = ?P AND kind = 'issue' AND ${LIVE()}) + ?B <= ?Z)`, p),
+          guard('EXISTS (SELECT 1 FROM short_list WHERE publisher = ?P AND locator = ?L AND enabled = 1 AND generation = ?G)', p),
+          // The challenge and the assertion are bound once: 50 copies of them would not fit D1's 2 MB for a string beside the ciphertexts (34.19 item 8).
+          run(`INSERT INTO short_member (slug, publisher, locator, generation, wrapped_key, proof)
+            SELECT value ->> 'slug', ?P, ?L, ?G, value ->> 'wrappedKey', json_set(?R, '$.leaf', value -> 'place') FROM json_each(?J) WHERE true
+            ON CONFLICT (slug) DO UPDATE SET publisher = excluded.publisher, locator = excluded.locator, generation = excluded.generation, wrapped_key = excluded.wrapped_key, proof = excluded.proof`, p),
+          run(`INSERT INTO short (slug, kind, publisher, ciphertext, digest, bytes, expires_at, created_at)
+            SELECT value ->> 'slug', 'issue', ?P, value ->> 'ciphertext', value ->> 'digest', value ->> 'bytes', value ->> 'expiresAt', ?N FROM json_each(?T)`, { P, N, T }),
         ],
       };
     }
@@ -466,10 +525,13 @@ async function planOp(db: D1Database, signed: Signed): Promise<Plan> {
   }
 }
 
-/** What a listing stores as its proof: the request's own canonical challenge and assertion, within the bound the reader checks too. */
-function proofOf(signed: Signed): string {
+/**
+ * What a listing stores as its proof: the request's own canonical challenge and assertion, within the
+ * bound the reader checks too. `places` are the leaves a `list-many` adds to it, one for each issue.
+ */
+function proofOf(signed: Signed, places: readonly LeafProof[] = []): string {
   const proof = { challenge: challengeOf(signed.request, signed.environment), ...signed.request.assertion };
-  if (!proofFits(proof)) stop('too-large');
+  if (!proofFits(proof) || !places.every((leaf) => proofFits({ ...proof, leaf }))) stop('too-large');
   return JSON.stringify(proof);
 }
 
@@ -495,22 +557,54 @@ function decodeBytes(text: string | undefined): Uint8Array | null {
   }
 }
 
-/** The ciphertext and wrapped key a write carries, each within its bounds and matching the digest its op signs; nothing for any other op. */
-async function bytesOf(request: WriteRequest, now: number): Promise<{ ciphertext: Uint8Array | null; wrappedKey: Uint8Array | null }> {
+/** An issue ciphertext's digest, when it is within its bounds. */
+async function digestOfIssue(ciphertext: Uint8Array): Promise<string> {
+  if (ciphertext.length > MAX_CIPHERTEXT_BYTES) stop('too-large');
+  if (ciphertext.length < 12 + 16) stop('bad-request');
+  return encodeBase64Url(await sha256(ciphertext));
+}
+
+async function digestOfWrapped(wrappedKey: Uint8Array): Promise<string> {
+  if (wrappedKey.length !== WRAPPED_KEY_BYTES) stop('bad-request');
+  return encodeBase64Url(await sha256(wrappedKey));
+}
+
+/** A put already past its expiry and grace would be collected by its own batch. */
+const requireUnexpired = (expiresAt: string | null, now: number) => void (expiresAt !== null && expiresAt < cutoffOf(now) && stop('bad-request'));
+
+/** A `list-many`'s issues, every digest and leaf recomputed from what arrived, when their root is the one the op signs. */
+async function manyOf(items: readonly ManyItem[], root: string, now: number): Promise<ManyRow[]> {
+  const read = await Promise.all(
+    items.map(async (item) => {
+      if (item.made) requireUnexpired(item.expiresAt, now);
+      const ciphertext = item.made ? decodeBytes(item.ciphertext)! : null;
+      const leaf: ManyLeaf = {
+        slug: item.slug,
+        ciphertext: item.made ? await digestOfIssue(ciphertext!) : item.digest,
+        wrappedKey: await digestOfWrapped(decodeBytes(item.wrappedKey)!),
+        expiresAt: item.expiresAt,
+        made: item.made,
+      };
+      return { leaf, wrappedKey: item.wrappedKey, ciphertext: item.made ? item.ciphertext : null, bytes: ciphertext?.length ?? 0 };
+    }),
+  );
+  const tree = await buildMerkleTree(await Promise.all(read.map(({ leaf }) => manyLeafHash(leaf))));
+  if (encodeBase64Url(tree.root) !== root) stop('bad-request');
+  return read.map((row, index) => ({ ...row, place: { expiresAt: row.leaf.expiresAt, made: row.leaf.made, index, path: inclusionProof(tree, index).map(encodeBase64Url) } }));
+}
+
+/** What a write carries, each part within its bounds and matching what its op signs; nothing for an op that signs no bytes. */
+async function bytesOf(request: WriteRequest, now: number): Promise<Carried> {
   const { op } = request;
   const ciphertext = decodeBytes(request.ciphertext);
   const wrappedKey = decodeBytes(request.wrappedKey);
   const wantsCiphertext = op.kind === 'put-issue';
   const wantsWrapped = (op.kind === 'put-issue' && op.locator !== null) || op.kind === 'list-issue';
   if (Boolean(ciphertext) !== wantsCiphertext || Boolean(wrappedKey) !== wantsWrapped) stop('bad-request');
-  if (ciphertext) {
-    if (ciphertext.length > MAX_CIPHERTEXT_BYTES) stop('too-large');
-    if (ciphertext.length < 12 + 16 || encodeBase64Url(await sha256(ciphertext)) !== (op as { ciphertext: string }).ciphertext) stop('bad-request');
-  }
-  if (wrappedKey && (wrappedKey.length !== WRAPPED_KEY_BYTES || encodeBase64Url(await sha256(wrappedKey)) !== (op as { wrappedKey: string }).wrappedKey)) stop('bad-request');
-  // A put already past its expiry and grace would be collected by its own batch.
-  if (op.kind === 'put-issue' && op.expiresAt !== null && op.expiresAt < cutoffOf(now)) stop('bad-request');
-  return { ciphertext, wrappedKey };
+  if (ciphertext && (await digestOfIssue(ciphertext)) !== (op as { ciphertext: string }).ciphertext) stop('bad-request');
+  if (wrappedKey && (await digestOfWrapped(wrappedKey)) !== (op as { wrappedKey: string }).wrappedKey) stop('bad-request');
+  if (op.kind === 'put-issue') requireUnexpired(op.expiresAt, now);
+  return { ciphertext, wrappedKey, many: op.kind === 'list-many' ? await manyOf(request.items!, op.root, now) : [] };
 }
 
 // ---- Endpoints ----
@@ -548,7 +642,7 @@ async function handleWrite(request: Request, context: ShortContext, db: D1Databa
   const now = context.now();
   const nonce = await checkNonce(secret, context.environment, parsed.nonce, now);
   if (!nonce) return refuse('nonce');
-  const { ciphertext, wrappedKey } = await bytesOf(parsed, now);
+  const carried = await bytesOf(parsed, now);
 
   // Two authorization branches, never mixed (34.13).
   const config = await adminsOf(context.env.SHORT_LINK_ADMINS);
@@ -557,7 +651,7 @@ async function handleWrite(request: Request, context: ShortContext, db: D1Databa
   if (isAdminOp(parsed.op)) key = configured;
   else key = configured ?? (await enrolledKeys(db, parsed.publisher)).find((k) => k.keyId === parsed.keyId) ?? null;
   if (!key) return refuse('not-allowed');
-  const signed: Signed = { request: parsed, ciphertext, wrappedKey, key, viaAdmin: configured !== null, now, environment: context.environment };
+  const signed: Signed = { request: parsed, ...carried, key, viaAdmin: configured !== null, now, environment: context.environment };
   if (!(await verifyAssertion(challengeOf(parsed, context.environment), parsed.assertion, key, { origin: context.studioOrigin, rpId: context.rpId }))) return refuse('signature');
 
   const used = await prepare(db, run('SELECT 1 AS used FROM short_nonce WHERE nonce = ?I', { I: nonce.id })).first();
