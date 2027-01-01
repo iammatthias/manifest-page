@@ -41,8 +41,10 @@ const { profile, url } = Astro.locals;
         data-reader-origin={originFor('reader', url, profile)}
         data-environment={profile.environment}
       >
-        <h1 class="mp-page-title">Short link admin</h1>
-        <div data-admin-body></div>
+        <div class="mp-stack">
+          <h1 class="mp-page-title">Short link admin</h1>
+          <div data-admin-body></div>
+        </div>
       </main>
     </div>
     <script>

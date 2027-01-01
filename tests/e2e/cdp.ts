@@ -79,8 +79,9 @@ async function connect(url: string, quit: () => void): Promise<Tab> {
     // address. Studio keeps a limited report and sends it again, so the browser's line about that 429 is no problem.
     const limited = method === 'Log.entryAdded' && params.entry.source === 'network' && /\/usage$/.test(params.entry.url ?? '') && /\b429\b/.test(params.entry.text);
     // Home asks once whether this account may make short links (DESIGN 34.6). For most accounts the answer is a
-    // refusal (403), and journeys on one machine share the limit (429): Studio then shows nothing of short links.
-    const notGranted = method === 'Log.entryAdded' && params.entry.source === 'network' && /\/s\/api\/nonce$/.test(params.entry.url ?? '') && /\b(403|429)\b/.test(params.entry.text);
+    // refusal (403), journeys on one machine share the limit (429), and a Worker run without SHORT_NONCE_KEY
+    // cannot answer (503): Studio then shows nothing of short links.
+    const notGranted = method === 'Log.entryAdded' && params.entry.source === 'network' && /\/s\/api\/nonce$/.test(params.entry.url ?? '') && /\b(403|429|503)\b/.test(params.entry.text);
     // Behind Access the service worker's script fetch cannot carry the token's headers, so Access redirects it to
     // its login. A person with Access's cookie is not redirected; only this one line is excused, and only with a token.
     const accessRedirect = Boolean(process.env.CF_ACCESS_CLIENT_ID) && params.entry?.text === 'The script resource is behind a redirect, which is disallowed.';

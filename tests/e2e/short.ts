@@ -183,9 +183,11 @@ async function reads(tab: Tab, url: string): Promise<{ issue: string; list: stri
 }
 const FAILED = 'This short link does not open. Check that you copied all of it.';
 
-type Device = { tab: Tab; authenticatorId: string };
+type Device = { tab: Tab; authenticatorId: string; added?: string };
 const credentialIds = async (b: Device) =>
-  ((await b.tab.send('WebAuthn.getCredentials', { authenticatorId: b.authenticatorId })).credentials as { credentialId: string }[]).map(({ credentialId }) => Buffer.from(credentialId, 'base64').toString('base64url'));
+  (await Promise.all([b.authenticatorId, ...(b.added ? [b.added] : [])].map(async (authenticatorId) => (await b.tab.send('WebAuthn.getCredentials', { authenticatorId })).credentials as { credentialId: string }[])))
+    .flat()
+    .map(({ credentialId }) => Buffer.from(credentialId, 'base64').toString('base64url'));
 
 async function sentCarriesNoSecret(b: Device, urls: string[]) {
   const sent = await b.tab.evaluate<string>(`localStorage.getItem('e2e.sent') ?? ''`);
@@ -198,6 +200,7 @@ const presence = (tab: Tab, authenticatorId: string, enabled: boolean) => tab.se
 /** Adds a passkey on a security key through Passkeys, which starts the account's next key set. */
 async function addPasskey(b: Device) {
   const { authenticatorId: second } = await b.tab.send('WebAuthn.addVirtualAuthenticator', { options: { ...S.authenticatorOptions(), transport: 'usb' } });
+  b.added = second;
   /** Which device answers the next prompt: the new security key, or the passkey already here. */
   const answers = async (which: 'new' | 'old') => {
     await presence(b.tab, b.authenticatorId, which === 'old');
@@ -385,6 +388,10 @@ try {
   await adminPress('[data-part="admin-show"]', q('[data-part="admin-grant-row"]'), 'showing the grants again');
   check((await admin.tab.evaluate<number>(`document.querySelectorAll('[data-part="admin-grant-row"]:not([data-revoked])').length`)) === 1, 'the server answers the one grant, not revoked');
 
+  // Grant, revoke, purge and admin-read too: the admin's whole record.
+  await sentCarriesNoSecret(admin, [first, second, list]);
+  const adminSent = await admin.tab.evaluate<string>(`localStorage.getItem('e2e.sent') ?? ''`);
+  check(['grant', 'revoke', 'purge', 'admin-read'].every((op) => adminSent.includes(op)), 'that record holds the admin ops');
   await sentCarriesNoSecret(writer, [harbour, causeway]);
   await step('forget', writer.tab);
   const KEPT = `Object.keys(localStorage).filter((key) => key.startsWith('manifest.studio.short-links.')).length`;
