@@ -134,7 +134,7 @@ const keysOf = (storage: Store): string[] => Array.from({ length: storage.length
  */
 export function sweepAccount(storage: Store, projectId: string, named: ReadonlySet<string> | null): string[] {
   const removed = keysOf(storage).filter((key) => {
-    if (PROJECT_PREFIXES.some((prefix) => key === prefix + projectId)) return true;
+    if (PROJECT_PREFIXES.some((prefix) => key === prefix + projectId || key.startsWith(`${prefix}${projectId}.`))) return true;
     const prefix = CREDENTIAL_PREFIXES.find((p) => key.startsWith(p));
     return prefix !== undefined && named !== null && !named.has(key.slice(prefix.length));
   });

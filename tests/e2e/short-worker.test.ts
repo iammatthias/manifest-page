@@ -11,7 +11,7 @@ import { encodeBase64Url } from '../../packages/protocol/src';
 import { invitedTag } from '../../apps/web/src/short/invited';
 import { decryptIssue, encryptIssue, newKey, randomSlug } from '../../apps/web/src/short/crypto';
 import { challengeJson } from '../../apps/web/src/short/shape';
-import { shorten, type PutStore, type ShortDeps } from '../../apps/web/src/short/client';
+import { shorten, type LinkStore, type ShortDeps } from '../../apps/web/src/short/client';
 import { putOp, signer, type Signer } from '../unit/short-fixtures';
 
 const PORT = Number(process.env['SHORT_PORT'] ?? 8881);
@@ -133,8 +133,8 @@ test("Studio's own client shortens a link the reader host gives back, and no req
     keys: [admin.key.keyId],
     sign: (challenge) => admin.assertHashed(challenge),
   };
-  const store: PutStore = { keep: () => {}, drop: () => {} };
-  const { link } = await shorten(deps, { publisher: ADMIN, link: `${reader}/read#${fragment}`, publicationId: 'local-publication', editionId: 'local-edition', expiresAt: null, linkKeys: [admin.key.keyId], list: null }, store);
+  const store: LinkStore = { keep: () => {}, drop: () => {} };
+  const link = await shorten(deps, { publisher: ADMIN, link: `${reader}/read#${fragment}`, publicationId: 'local-publication', editionId: 'local-edition', expiresAt: null, linkKeys: [admin.key.keyId], list: null }, store);
   const url = new URL(link.url);
   expect(`${url.origin}${url.pathname}`).toBe(`${reader}/s/${link.slug}`);
   const row = await (await get(`${reader}/s/api/${link.slug}`)).json();

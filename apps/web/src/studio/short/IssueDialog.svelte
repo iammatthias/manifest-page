@@ -6,12 +6,12 @@
   import type { StudioStore } from '@manifest/adapters-browser';
   import { iconMarkup, openDialog } from '@manifest/brand';
   import { decodeBase64Url } from '@manifest/protocol';
-  import { ShortError, addToList, canList, listState, removeShortLink, shorten, unlist, warm } from '../../short/client';
+  import { ShortError, addToList, canList, listState, removeShortLink, shorten, unlist, warm, type KeptShortLink } from '../../short/client';
   import type { ListState } from '../../short/shape';
   import type { Author } from '../author';
   import type { EditionSource } from '../shelf';
   import ShortUrl from './ShortUrl.svelte';
-  import { dropLink, keepLink, keptLinks, putStore, unansweredPut, type Kept } from './kept';
+  import { dropLink, keepLink, keptLinks, linkStore } from './kept';
   import { exportedLink, type Exported } from './link';
   import { shortDeps, shortPage } from './signer';
   import { failureText } from './words';
@@ -33,11 +33,13 @@
   let dialog = $state<HTMLDialogElement>();
   let ready = $state.raw<Ready | null>(null);
   let why = $state('');
-  let links = $state.raw<Kept[]>([]);
+  let links = $state.raw<KeptShortLink[]>([]);
+  /** No short link of this issue is known to work, so "Make short link" is offered. */
+  const none = $derived(links.every((link) => link.unconfirmed));
   let busy = $state(false);
   let problem = $state('');
   /** The short link "Remove short link" asks about. */
-  let removing = $state.raw<Kept | null>(null);
+  let removing = $state.raw<KeptShortLink | null>(null);
 
   const here = () => keptLinks(author.projectId).filter((link) => link.editionId === edition.editionId);
 
@@ -85,7 +87,7 @@
     act(async () => {
       const deps = await shortDeps(store, author.projectId, page);
       const { verified, link, list, state } = current;
-      const input = {
+      await shorten(deps, {
         publisher,
         link,
         publicationId: source.publicationId,
@@ -93,12 +95,10 @@
         expiresAt: verified.expiresAt === null ? null : new Date(verified.expiresAt).toISOString(),
         linkKeys: [...verified.authority.keys.keys()],
         list: state.on ? { ...list, generation: state.generation } : null,
-      };
-      const { link: kept, op } = await shorten(deps, input, putStore(author.projectId), unansweredPut(author.projectId, edition.editionId));
-      keepLink(author.projectId, { ...kept, listed: op.listGeneration });
+      }, linkStore(author.projectId));
     });
 
-  const add = (current: Ready, kept: Kept) =>
+  const add = (current: Ready, kept: KeptShortLink) =>
     act(async () => {
       const deps = await shortDeps(store, author.projectId, page);
       const { generation } = current.state;
@@ -106,25 +106,25 @@
       keepLink(author.projectId, { ...kept, listed: generation });
     });
 
-  const takeOff = (kept: Kept) =>
+  const takeOff = (kept: KeptShortLink) =>
     act(async () => {
       await unlist(await shortDeps(store, author.projectId, page), publisher, kept.slug);
       keepLink(author.projectId, { ...kept, listed: null });
     });
 
-  const remove = (kept: Kept) =>
+  const remove = (kept: KeptShortLink) =>
     act(async () => {
       try {
         await removeShortLink(await shortDeps(store, author.projectId, page), publisher, kept.slug);
       } catch (error) {
-        // Already gone, as after an admin removed this account's short links: only this browser's copy is left.
+        // Already gone, as after an admin removed this account's short links, or never made: only this browser's copy is left.
         if (!(error instanceof ShortError && error.code === 'not-found')) throw error;
       }
       dropLink(author.projectId, kept.slug);
       removing = null;
     });
 
-  const listedNow = (current: Ready, kept: Kept) => current.state.on && kept.listed === current.state.generation;
+  const listedNow = (current: Ready, kept: KeptShortLink) => !kept.unconfirmed && current.state.on && kept.listed === current.state.generation;
 </script>
 
 <dialog class="mp-dialog" aria-labelledby="mp-short-title" data-part="short-dialog" bind:this={dialog} onclose={onClosed}>
@@ -140,12 +140,14 @@
       {#each links as kept (kept.slug)}
         <div class="mp-field" data-part="short-link" data-listed={ready && listedNow(ready, kept) ? '' : undefined}>
           <ShortUrl url={kept.url} label="Short link" />
-          {#if ready}
+          {#if kept.unconfirmed}
+            <p class="mp-hint" role="status" data-part="short-unconfirmed">Studio got no answer when it made this short link. Open it to check that it works.</p>
+          {:else if ready}
             {@const current = ready}
             {#if listedNow(current, kept)}<p class="mp-hint">In the list of issues.</p>{/if}
           {/if}
           <div class="mp-step-actions">
-            {#if ready}
+            {#if ready && !kept.unconfirmed}
               {@const current = ready}
               {#if listedNow(current, kept)}
                 <button type="button" class="mp-button mp-button-text" disabled={busy} onclick={() => takeOff(kept)} data-part="short-unlist">Remove from list</button>
@@ -160,7 +162,7 @@
         </div>
       {/each}
       {#if !ready && !why && !problem}<p class="mp-hint" role="status">Checking…</p>{/if}
-      {#if ready?.state.on && links.length === 0}<p class="mp-hint">It joins the list of issues.</p>{/if}
+      {#if ready?.state.on && none}<p class="mp-hint">A new short link joins the list of issues.</p>{/if}
     {/if}
     {#if problem}<p class="mp-notice" data-tone="error" role="alert">{@html iconMarkup('warning')}<span>{problem}</span></p>{/if}
   </div>
@@ -171,7 +173,7 @@
       <button type="button" class="mp-button mp-button-danger" disabled={busy} onclick={() => remove(kept)} data-part="short-remove-confirm">{@html iconMarkup('passkey')}Remove</button>
     {:else}
       <button type="button" class="mp-button" disabled={busy} onclick={() => dialog?.close()}>Close</button>
-      {#if ready && links.length === 0}
+      {#if ready && none}
         {@const current = ready}
         <button type="button" class="mp-button mp-button-primary" disabled={busy} onclick={() => make(current)} data-part="short-make">{@html iconMarkup('passkey')}Make short link</button>
       {/if}

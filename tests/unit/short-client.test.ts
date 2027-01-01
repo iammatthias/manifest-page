@@ -1,8 +1,8 @@
-// Studio's side of a short link (DESIGN 34.4, 34.6, 34.14 item 4, 34.15) over the real handler and a real
+// Studio's side of a short link (DESIGN 34.4, 34.6, 34.15, 34.17 items 1 to 3) over the real handler and a real
 // local D1: an answer that is lost, a browser that cannot save, and an account the Worker refused.
 import { afterAll, beforeAll, beforeEach, expect, test } from 'bun:test';
-import { keepLink, keptLinks, putStore, unansweredPut } from '../../apps/web/src/studio/short/kept';
-import { ShortError, shorten, warm, type ShortDeps, type ShortenInput } from '../../apps/web/src/short/client';
+import { dropLink, keptLinks, linkStore } from '../../apps/web/src/studio/short/kept';
+import { listOn, shorten, warm, type ShortDeps, type ShortenInput } from '../../apps/web/src/short/client';
 import { listSecrets } from '../../apps/web/src/short/crypto';
 import { adminsText, anyId, client, ENVIRONMENT, localD1, openLimiter, READER, signer, studioFetch, type Client, type Signer } from './short-fixtures';
 
@@ -12,6 +12,7 @@ let admin: { publisher: string; signer: Signer };
 let c: Client;
 let signed = 0;
 let full = false;
+let held = new Map<string, string>();
 const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
 
 beforeAll(async () => {
@@ -23,12 +24,17 @@ afterAll(async () => {
   await d1.dispose();
 });
 beforeEach(async () => {
-  const held = new Map<string, string>();
+  held = new Map();
   const storage = {
     getItem: (key: string) => held.get(key) ?? null,
     setItem: (key: string, value: string) => {
       if (full) throw new DOMException('full', 'QuotaExceededError');
       held.set(key, value);
+    },
+    removeItem: (key: string) => void held.delete(key),
+    key: (i: number) => [...held.keys()][i] ?? null,
+    get length() {
+      return held.size;
     },
   };
   Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });
@@ -48,59 +54,93 @@ const deps = (send = studioFetch(c)): ShortDeps => ({
 const issue = (more: Partial<ShortenInput> = {}): ShortenInput => ({ publisher: admin.publisher, link: `${READER}/read#v=2&p=issue`, publicationId: 'publication', editionId: 'edition', expiresAt: null, linkKeys: [admin.signer.key.keyId], list: null, ...more });
 const rows = async () => (await d1.db.prepare('SELECT slug FROM short WHERE publisher = ?').bind(admin.publisher).all<{ slug: string }>()).results.map((row) => row.slug);
 
-test('a put whose answer was lost is sent again as it was: one row, the same link, and no screen shows it before the answer', async () => {
+const store = () => linkStore(PROJECT);
+const kept = () => keptLinks(PROJECT).map(({ slug, unconfirmed }) => [slug, unconfirmed ?? false]);
+/** The Worker takes each write, and the page sees `after` in place of its answer. */
+const wire = (after: () => Response) => (async (input: string, init?: RequestInit) => {
+  const response = await studioFetch(c)(input, init);
+  return String(input) === '/s/api/write' ? after() : response;
+}) as typeof fetch;
+const lost = () => {
+  throw new TypeError('connection lost');
+};
+
+test('a link is saved with its key before it is sent, and confirmed by the answer', async () => {
   const real = studioFetch(c);
-  const loses = (async (input: string, init?: RequestInit) => {
-    const response = await real(input, init);
-    if (String(input) === '/s/api/write') throw new TypeError('connection lost');
-    return response;
+  let atSend: unknown;
+  const watched = (async (input: string, init?: RequestInit) => {
+    if (String(input) === '/s/api/write') atSend = keptLinks(PROJECT);
+    return real(input, init);
   }) as typeof fetch;
-  await expect(shorten(deps(loses), issue(), putStore(PROJECT))).rejects.toMatchObject({ code: 'network' });
-  const [made] = await rows();
-  const held = unansweredPut(PROJECT, 'edition');
-  expect(held?.link.slug).toBe(made!);
-  expect(keptLinks(PROJECT)).toEqual([]);
-  expect(unansweredPut(PROJECT, 'another edition')).toBeNull();
-
-  const { link, op } = await shorten(deps(), issue({ link: `${READER}/read#v=2&p=issue-exported-again` }), putStore(PROJECT), held);
-  keepLink(PROJECT, { ...link, listed: op.listGeneration });
-  expect(await rows()).toEqual([made!]);
-  expect(keptLinks(PROJECT).map(({ slug, key }) => [slug, key])).toEqual([[made!, held!.link.key]]);
-  expect(unansweredPut(PROJECT, 'edition')).toBeNull();
+  const link = await shorten(deps(watched), issue(), store());
+  expect(atSend).toEqual([{ ...link, unconfirmed: true }]);
+  expect(keptLinks(PROJECT)).toEqual([link]);
+  expect(link.unconfirmed).toBeUndefined();
 });
 
-test('a browser that cannot save the put sends nothing and asks for no passkey', async () => {
-  full = true;
-  await expect(shorten(deps(), issue(), putStore(PROJECT))).rejects.toMatchObject({ code: 'not-kept' });
-  expect([signed, await rows()]).toEqual([0, []]);
+test.each([
+  ['no answer', lost],
+  ['a fault with no code', () => new Response('Internal Server Error', { status: 500 })],
+  ['the Worker saying it is unavailable', () => Response.json({ error: 'unavailable' }, { status: 503 })],
+])('%s: the link stays, unconfirmed, and is not sent again; the next tap makes another beside it', async (_, after) => {
+  const first = await shorten(deps(wire(after)), issue(), store());
+  expect([first.unconfirmed, signed, await rows()]).toEqual([true, 1, [first.slug]]);
+  const second = await shorten(deps(), issue(), store());
+  expect(signed).toBe(2);
+  expect((await rows()).sort()).toEqual([first.slug, second.slug].sort());
+  expect(Object.fromEntries(kept())).toEqual({ [first.slug]: true, [second.slug]: false });
 });
 
-test('a link that was made but could not be saved reports so, and its put is still there to send again', async () => {
-  const { link } = await shorten(deps(), issue(), putStore(PROJECT));
-  full = true;
-  expect(() => keepLink(PROJECT, { ...link, listed: null })).toThrow(ShortError);
-  expect(unansweredPut(PROJECT, 'edition')?.link.slug).toBe(link.slug);
-});
-
-test('a put the Worker never took is dropped, so the next one starts over', async () => {
+test('a refusal takes the link out again', async () => {
   const list = { ...(await listSecrets(anyId(), anyId())), generation: 4 };
-  await expect(shorten(deps(), issue({ list }), putStore(PROJECT))).rejects.toMatchObject({ code: 'list-changed' });
-  expect(unansweredPut(PROJECT, 'edition')).toBeNull();
+  await expect(shorten(deps(), issue({ list }), store())).rejects.toMatchObject({ code: 'list-changed' });
+  expect([signed, kept(), await rows()]).toEqual([1, [], []]);
 });
 
-test('a cancelled passkey sheet drops a put that was never sent, and keeps one that may have a row', async () => {
+test('words already used are given up for new ones, and only the link that was made is kept', async () => {
+  let refusals = 0;
+  const real = studioFetch(c);
+  const taken = (async (input: string, init?: RequestInit) => (String(input) === '/s/api/write' && refusals++ === 0 ? Response.json({ error: 'slug-taken' }, { status: 409 }) : real(input, init))) as typeof fetch;
+  const link = await shorten(deps(taken), issue(), store());
+  expect([signed, kept(), await rows()]).toEqual([2, [[link.slug, false]], [link.slug]]);
+});
+
+test('a cancelled passkey sheet leaves nothing', async () => {
   const cancels = { ...deps(), sign: () => Promise.reject(new DOMException('', 'NotAllowedError')) };
-  await expect(shorten(cancels, issue(), putStore(PROJECT))).rejects.toBeInstanceOf(DOMException);
-  expect(unansweredPut(PROJECT, 'edition')).toBeNull();
-  const put = await shorten(deps(), issue(), putStore(PROJECT));
-  await expect(shorten(cancels, issue(), putStore(PROJECT), put)).rejects.toBeInstanceOf(DOMException);
-  expect(unansweredPut(PROJECT, 'edition')?.link.slug).toBe(put.link.slug);
+  await expect(shorten(cancels, issue(), store())).rejects.toBeInstanceOf(DOMException);
+  expect([kept(), await rows()]).toEqual([[], []]);
+});
+
+test('a listed link is signed by a key its issue names, when the device has another too', async () => {
+  const other = await signer();
+  c.env = { ...c.env, SHORT_LINK_ADMINS: adminsText([{ publisher: admin.publisher, keys: [other.key, admin.signer.key] }]) };
+  const asked: string[] = [];
+  const both: ShortDeps = { ...deps(), keys: [other.key.keyId, admin.signer.key.keyId], sign: (challenge, keyId) => (asked.push(keyId), admin.signer.assertHashed(challenge)) };
+  const list = await listSecrets(anyId(), anyId());
+  const on = await listOn({ ...both, keys: [admin.signer.key.keyId] }, admin.publisher, list, 0);
+  asked.length = 0;
+  const link = await shorten(both, issue({ list: { ...list, generation: on.generation } }), store());
+  expect([asked, link.listed]).toEqual([[admin.signer.key.keyId], on.generation]);
+});
+
+test('a browser that cannot save the link sends nothing', async () => {
+  full = true;
+  await expect(shorten(deps(), issue(), store())).rejects.toMatchObject({ code: 'not-kept' });
+  expect(await rows()).toEqual([]);
+});
+
+test('each link has a storage key of its own, so what one tab saves does not depend on what it read before', async () => {
+  const [a, b] = [await shorten(deps(), issue(), store()), await shorten(deps(), issue({ editionId: 'other' }), store())];
+  expect([...held.keys()].sort()).toEqual([a, b].map(({ slug }) => `manifest.studio.short-links.${PROJECT}.${slug}`).sort());
+  dropLink(PROJECT, a.slug);
+  expect(keptLinks(PROJECT)).toEqual([b]);
+  expect(keptLinks('another')).toEqual([]);
 });
 
 test('once the Worker has refused an account, by a write or by a nonce, the page asks for no more nonces', async () => {
   await warm(deps(), admin.publisher);
   c.env = { ...c.env, SHORT_LINK_ADMINS: '' };
-  await expect(shorten(deps(), issue(), putStore(PROJECT))).rejects.toMatchObject({ code: 'not-allowed' });
+  await expect(shorten(deps(), issue(), store())).rejects.toMatchObject({ code: 'not-allowed' });
   const sent = c.traffic.requests.length;
   expect(await warm(deps(), admin.publisher)).toBeNull();
   expect(c.traffic.requests.length).toBe(sent);
@@ -109,7 +149,7 @@ test('once the Worker has refused an account, by a write or by a nonce, the page
   expect(await warm(deps(), stranger)).toBeNull();
   const again = c.traffic.requests.length;
   // The first tap takes the answer that was waiting; the second finds none waiting.
-  await expect(shorten(deps(), issue({ publisher: stranger }), putStore(PROJECT))).rejects.toMatchObject({ code: 'not-allowed' });
-  await expect(shorten(deps(), issue({ publisher: stranger }), putStore(PROJECT))).rejects.toMatchObject({ code: 'not-allowed' });
+  await expect(shorten(deps(), issue({ publisher: stranger }), store())).rejects.toMatchObject({ code: 'not-allowed' });
+  await expect(shorten(deps(), issue({ publisher: stranger }), store())).rejects.toMatchObject({ code: 'not-allowed' });
   expect(c.traffic.requests.length).toBe(again);
 });

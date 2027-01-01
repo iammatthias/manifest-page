@@ -8,7 +8,7 @@
 // that raises an error when false (`json('x')` on malformed JSON), so a batch that races another
 // rolls back whole, nonce included, and answers 409 "changed". A missing binding or a database error
 // refuses the request; nothing here fails open.
-import { canonicalize, decodeBase64Url, encodeBase64Url, isValidPublicKey, sha256, type JsonValue } from '@manifest/protocol';
+import { decodeBase64Url, encodeBase64Url, isValidPublicKey, sha256 } from '@manifest/protocol';
 import { invitedTag } from './invited';
 import { proofFits, verifyAssertion } from './proof';
 import {
@@ -32,7 +32,6 @@ import {
   type GrantRow,
   type ListItem,
   type ListState,
-  type Op,
   type ShortKey,
   type WriteRequest,
 } from './shape';
@@ -61,7 +60,7 @@ export interface ShortContext {
 /** The tables, created on first use in each isolate as the usage tables are, so no environment needs a migration step. */
 export const SHORT_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS short (slug TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK (kind IN ('issue', 'list')), publisher TEXT NOT NULL, locator TEXT,
-     ciphertext TEXT, digest TEXT, bytes INTEGER NOT NULL DEFAULT 0, commitment TEXT, expires_at TEXT, created_at TEXT NOT NULL, deleted_at TEXT)`,
+     ciphertext TEXT, digest TEXT, bytes INTEGER NOT NULL DEFAULT 0, expires_at TEXT, created_at TEXT NOT NULL, deleted_at TEXT)`,
   'CREATE INDEX IF NOT EXISTS short_live ON short (publisher, kind) WHERE deleted_at IS NULL',
   'CREATE INDEX IF NOT EXISTS short_expiry ON short (expires_at) WHERE deleted_at IS NULL AND expires_at IS NOT NULL',
   'CREATE TABLE IF NOT EXISTS short_grant (publisher TEXT PRIMARY KEY, generation INTEGER NOT NULL, epoch INTEGER NOT NULL, revoked INTEGER NOT NULL, granted_by TEXT, granted_at TEXT, revoked_at TEXT)',
@@ -254,7 +253,7 @@ function prepare(db: D1Database, { sql, params }: Bound): D1PreparedStatement {
  * An ended row stays for good, so its words are never used again (34.16 item 3). It keeps its expiry
  * only when it ended by expiring: an ended row with an expiry answers "expired", one without "not found".
  */
-const TOMBSTONE = `locator = NULL, ciphertext = NULL, digest = NULL, bytes = 0, commitment = NULL, deleted_at = ?N`;
+const TOMBSTONE = `locator = NULL, ciphertext = NULL, digest = NULL, bytes = 0, deleted_at = ?N`;
 const REMOVED = `${TOMBSTONE}, expires_at = NULL`;
 /** Up to `limit` issue rows past their expiry and grace, oldest first. */
 const EXPIRED = (limit: number) => `SELECT slug FROM short WHERE kind = 'issue' AND deleted_at IS NULL AND expires_at IS NOT NULL AND expires_at < ?C ORDER BY expires_at, slug LIMIT ${limit}`;
@@ -267,17 +266,11 @@ const collect = (limit: number, params: { C: string; N: string }): Bound[] => [
 const WRITER_KEY = `(?A = 1 OR EXISTS (SELECT 1 FROM short_grant g JOIN short_key k ON k.publisher = g.publisher AND k.generation = g.generation
   WHERE g.publisher = ?P AND g.revoked = 0 AND k.key_id = ?K AND k.x = ?X AND k.y = ?Y))`;
 
-/** The creation commitment (34.13): every put field, so an exact retry is recognised and anything else is a conflict. */
-export async function commitmentOf(publisher: string, op: Extract<Op, { kind: 'put-issue' }>): Promise<string> {
-  const value = { kind: 'issue', publisher, slug: op.slug, ciphertext: op.ciphertext, expiresAt: op.expiresAt, locator: op.locator, wrappedKey: op.wrappedKey, listGeneration: op.listGeneration };
-  return encodeBase64Url(await sha256(new TextEncoder().encode(canonicalize(value as unknown as JsonValue))));
-}
-
 // ---- Reads that name a refusal ----
 
-type RowFacts = { kind: string; publisher: string; digest: string | null; commitment: string | null; live: number };
+type RowFacts = { kind: string; publisher: string; digest: string | null; live: number };
 const rowOf = (db: D1Database, slug: string, cutoff: string) =>
-  prepare(db, run(`SELECT kind, publisher, digest, commitment, (${LIVE()}) AS live FROM short WHERE slug = ?S`, { S: slug, C: cutoff })).first<RowFacts>();
+  prepare(db, run(`SELECT kind, publisher, digest, (${LIVE()}) AS live FROM short WHERE slug = ?S`, { S: slug, C: cutoff })).first<RowFacts>();
 const listOf = (db: D1Database, publisher: string, locator: string) =>
   prepare(db, run('SELECT generation, enabled, slug FROM short_list WHERE publisher = ?P AND locator = ?L', { P: publisher, L: locator })).first<{ generation: number; enabled: number; slug: string | null }>();
 const grantOf = (db: D1Database, publisher: string) =>
@@ -335,30 +328,24 @@ async function planOp(db: D1Database, signed: Signed): Promise<Plan> {
   const P = publisher;
   switch (op.kind) {
     case 'put-issue': {
-      const M = await commitmentOf(publisher, op);
-      const row = await rowOf(db, op.slug, C);
-      // An exact retry succeeds with no change and no further check (34.14 item 4).
-      if (row) {
-        if (!(row.live && row.publisher === publisher && row.commitment === M)) stop('slug-taken');
-      } else {
-        const usage = await prepare(db, run(`SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS b FROM short WHERE publisher = ?P AND kind = 'issue' AND ${LIVE()}`, { P, C })).first<{ n: number; b: number }>();
-        if (usage!.n >= QUOTA_ROWS || usage!.b + signed.ciphertext!.length > QUOTA_BYTES) stop('quota');
-        if (op.locator !== null) await requireListAt(db, publisher, op.locator, op.listGeneration!);
-      }
-      const p = { S: op.slug, P, M, C, N, L: op.locator, G: op.listGeneration, T: encodeBase64Url(signed.ciphertext!), D: op.ciphertext, B: signed.ciphertext!.length, E: op.expiresAt, W: signed.wrappedKey ? encodeBase64Url(signed.wrappedKey) : null, R: op.locator === null ? null : proofOf(signed), Q: QUOTA_ROWS, Z: QUOTA_BYTES };
-      const exists = 'EXISTS (SELECT 1 FROM short WHERE slug = ?S)';
+      // Words that ever named anything are refused, the same bytes again too (34.16 item 3, 34.17 item 1).
+      if (await rowOf(db, op.slug, C)) stop('slug-taken');
+      const usage = await prepare(db, run(`SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS b FROM short WHERE publisher = ?P AND kind = 'issue' AND ${LIVE()}`, { P, C })).first<{ n: number; b: number }>();
+      if (usage!.n >= QUOTA_ROWS || usage!.b + signed.ciphertext!.length > QUOTA_BYTES) stop('quota');
+      if (op.locator !== null) await requireListAt(db, publisher, op.locator, op.listGeneration!);
+      const p = { S: op.slug, P, C, N, L: op.locator, G: op.listGeneration, T: encodeBase64Url(signed.ciphertext!), D: op.ciphertext, B: signed.ciphertext!.length, E: op.expiresAt, W: signed.wrappedKey ? encodeBase64Url(signed.wrappedKey) : null, R: op.locator === null ? null : proofOf(signed), Q: QUOTA_ROWS, Z: QUOTA_BYTES };
       return {
         statements: [
-          guard(`(NOT ${exists} OR EXISTS (SELECT 1 FROM short WHERE slug = ?S AND publisher = ?P AND commitment = ?M AND ${LIVE()}))`, p),
-          guard(`(${exists} OR ((SELECT COUNT(*) FROM short WHERE publisher = ?P AND kind = 'issue' AND ${LIVE()}) < ?Q
-            AND (SELECT COALESCE(SUM(bytes), 0) FROM short WHERE publisher = ?P AND kind = 'issue' AND ${LIVE()}) + ?B <= ?Z))`, p),
+          guard('NOT EXISTS (SELECT 1 FROM short WHERE slug = ?S)', p),
+          guard(`((SELECT COUNT(*) FROM short WHERE publisher = ?P AND kind = 'issue' AND ${LIVE()}) < ?Q
+            AND (SELECT COALESCE(SUM(bytes), 0) FROM short WHERE publisher = ?P AND kind = 'issue' AND ${LIVE()}) + ?B <= ?Z)`, p),
           ...(op.locator === null
             ? []
             : [
-                guard(`(${exists} OR EXISTS (SELECT 1 FROM short_list WHERE publisher = ?P AND locator = ?L AND enabled = 1 AND generation = ?G))`, p),
-                run(`INSERT INTO short_member (slug, publisher, locator, generation, wrapped_key, proof) SELECT ?S, ?P, ?L, ?G, ?W, ?R WHERE NOT ${exists}`, p),
+                guard('EXISTS (SELECT 1 FROM short_list WHERE publisher = ?P AND locator = ?L AND enabled = 1 AND generation = ?G)', p),
+                run('INSERT INTO short_member (slug, publisher, locator, generation, wrapped_key, proof) VALUES (?S, ?P, ?L, ?G, ?W, ?R)', p),
               ]),
-          run(`INSERT INTO short (slug, kind, publisher, ciphertext, digest, bytes, commitment, expires_at, created_at) VALUES (?S, 'issue', ?P, ?T, ?D, ?B, ?M, ?E, ?N) ON CONFLICT (slug) DO NOTHING`, p),
+          run(`INSERT INTO short (slug, kind, publisher, ciphertext, digest, bytes, expires_at, created_at) VALUES (?S, 'issue', ?P, ?T, ?D, ?B, ?E, ?N)`, p),
         ],
       };
     }
@@ -619,6 +606,12 @@ async function handleRead(request: Request, slug: string, context: ShortContext,
   return json(200, row.kind === 'issue' ? { kind: 'issue', ciphertext: row.ciphertext } : { kind: 'list' }, request.method);
 }
 
+/** What a page's JSON holds around its items, with the longest cursor; and one item around its four values, with its comma. */
+const PAGE_FRAME = JSON.stringify({ items: [], next: 'x'.repeat(29) }).length;
+const ITEM_FRAME = JSON.stringify({ slug: '', ciphertext: '', wrappedKey: '', proof: 0 }).length;
+/** An item's bytes as sent, without reading its ciphertext: Base64url is four characters for three bytes, and the proof is kept as the JSON it is sent as. */
+const ITEM_BYTES = `${ITEM_FRAME} + LENGTH(m.slug) + (s.bytes * 4 + 2) / 3 + LENGTH(m.wrapped_key) + LENGTH(CAST(m.proof AS BLOB))`;
+
 /**
  * One page of a list. The list and its rows are read in one batch, which D1 runs as one transaction,
  * so a row listed elsewhere meanwhile is never answered here with its other listing's key and proof.
@@ -626,14 +619,14 @@ async function handleRead(request: Request, slug: string, context: ShortContext,
 async function handleItems(request: Request, slug: string, after: string | null, context: ShortContext, db: D1Database): Promise<Response> {
   const p = { S: slug, C: cutoffOf(context.now()), A: after ?? '' };
   const list = `FROM short l JOIN short_list g ON g.slug = l.slug AND g.enabled = 1 WHERE l.slug = ?S AND l.kind = 'list' AND l.deleted_at IS NULL`;
-  // At most 50 rows or 1 MB, whichever comes first, and always one row, or a list with a larger issue would never move on.
+  // At most 50 rows or 1 MB as sent, whichever comes first, and always one row, or a list with a larger issue would never move on.
   const [found, page] = await db.batch<Record<string, string | number>>(
     [
       run(`SELECT 1 ${list}`, p),
-      run(`WITH member AS (SELECT m.slug, m.wrapped_key, m.proof, s.bytes FROM short_member m JOIN short s ON s.slug = m.slug
+      run(`WITH member AS (SELECT m.slug, m.wrapped_key, m.proof, ${ITEM_BYTES} AS sent FROM short_member m JOIN short s ON s.slug = m.slug
           JOIN (SELECT g.publisher, g.locator, g.generation ${list}) n ON n.publisher = m.publisher AND n.locator = m.locator AND n.generation = m.generation
           WHERE s.kind = 'issue' AND s.publisher = m.publisher AND ${LIVE('s.')} AND m.slug > ?A ORDER BY m.slug LIMIT ${ITEMS_PAGE_ROWS + 1}),
-        sized AS (SELECT *, ROW_NUMBER() OVER (ORDER BY slug) AS place, SUM(bytes) OVER (ORDER BY slug) AS total, COUNT(*) OVER () AS found FROM member)
+        sized AS (SELECT *, ROW_NUMBER() OVER (ORDER BY slug) AS place, ${PAGE_FRAME} + SUM(sent) OVER (ORDER BY slug) AS total, COUNT(*) OVER () AS found FROM member)
         SELECT sized.slug, s.ciphertext, sized.wrapped_key AS wrappedKey, sized.proof, sized.found FROM sized JOIN short s ON s.slug = sized.slug
         WHERE place = 1 OR (place <= ${ITEMS_PAGE_ROWS} AND total <= ${ITEMS_PAGE_BYTES}) ORDER BY sized.slug`, p),
     ].map((statement) => prepare(db, statement)),

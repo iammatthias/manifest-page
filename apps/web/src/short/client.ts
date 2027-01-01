@@ -2,7 +2,7 @@
 // passkey sheet and is sent to the Worker on Studio's own origin. Keys are made and kept here: the
 // request carries ciphertext and digests, never an issue key, a list key, a seed or a credential ID.
 // `sign` is the browser's WebAuthn get(), or a software key in tests.
-import { decodeBase64Url, encodeBase64Url, sha256 } from '@manifest/protocol';
+import { encodeBase64Url, sha256 } from '@manifest/protocol';
 import { digestOf, encryptIssue, newKey, randomSlug, wrapKey } from './crypto';
 import { challengeJson, type Assertion, type Environment, type ErrorCode, type GrantRow, type ListState, type Op, type ShortKey } from './shape';
 
@@ -87,18 +87,18 @@ function spend(deps: ShortDeps, publisher: string): Promise<Access | null> {
 }
 
 /**
- * One op: a fresh nonce, one sheet, one write. The challenge names the key, so the key is chosen
- * first: the first of this device's keys that the Worker accepts and, when `within` is given, that is
- * among those too.
+ * One op, signed: a fresh nonce and one sheet. What it returns sends it. The challenge names the
+ * key, so the key is chosen first: the first of this device's keys that the Worker accepts and, when
+ * `within` is given, that is among those too.
  */
-async function write<T = Record<string, unknown>>(deps: ShortDeps, publisher: string, op: Op, bytes: { ciphertext?: Uint8Array; wrappedKey?: Uint8Array } = {}, within?: readonly string[]): Promise<T> {
+async function signed<T = Record<string, unknown>>(deps: ShortDeps, publisher: string, op: Op, bytes: { ciphertext?: Uint8Array; wrappedKey?: Uint8Array } = {}, within?: readonly string[]): Promise<() => Promise<T>> {
   const granted = await spend(deps, publisher);
   const keyId = granted && deps.keys.find((id) => granted.keyIds.includes(id) && (!within || within.includes(id)));
   if (!granted || !keyId) throw new ShortError('not-allowed', 403);
   const { nonce } = granted;
   const challenge = challengeJson({ purpose: 'short-write', v: 1, environment: deps.environment, publisher, keyId, nonce, op });
   const assertion = await deps.sign(await sha256(new TextEncoder().encode(challenge)), keyId);
-  return post<T>(deps, '/s/api/write', {
+  const body = {
     publisher,
     keyId,
     nonce,
@@ -106,11 +106,15 @@ async function write<T = Record<string, unknown>>(deps: ShortDeps, publisher: st
     ...(bytes.ciphertext ? { ciphertext: encodeBase64Url(bytes.ciphertext) } : {}),
     ...(bytes.wrappedKey ? { wrappedKey: encodeBase64Url(bytes.wrappedKey) } : {}),
     assertion,
-  }).catch((error: unknown) => {
-    if (error instanceof ShortError && error.code === 'not-allowed') refused.add(publisher);
-    throw error;
-  });
+  };
+  return () =>
+    post<T>(deps, '/s/api/write', body).catch((error: unknown) => {
+      if (error instanceof ShortError && error.code === 'not-allowed') refused.add(publisher);
+      throw error;
+    });
 }
+
+const write = async <T = Record<string, unknown>>(...op: Parameters<typeof signed>): Promise<T> => (await signed<T>(...op))();
 
 /** What Studio keeps for each short link it made, in the account's local store. */
 export interface KeptShortLink {
@@ -125,6 +129,10 @@ export interface KeptShortLink {
   /** The key IDs active in the final epoch of the link this short link holds: only they can list it (34.14 item 2). */
   linkKeys: string[];
   createdAt: string;
+  /** The list generation this browser listed it at, or null. It is listed while the list is on at that generation. */
+  listed: number | null;
+  /** The Worker never answered when it was made, so it may not exist (34.17 item 2). */
+  unconfirmed?: true;
 }
 
 /** A publication's list: its key and locator, derived from any of its links (crypto.ts `listSecretsOf`). */
@@ -138,26 +146,15 @@ export const shortUrl = (readerOrigin: string, slug: string, key: Uint8Array) =>
 /** How many times a put tries new words after a clash before it gives up. Each try is one sheet. */
 const SLUG_TRIES = 3;
 
-/**
- * A put as it is kept before it is sent: the short link it makes, and the exact op and bytes. An
- * answer can be lost after the row was made, and only the same bytes are an exact retry (34.14 item 4).
- */
-export interface Put {
-  link: KeptShortLink;
-  op: Extract<Op, { kind: 'put-issue' }>;
-  ciphertext: string;
-  wrappedKey: string | null;
+/** Where the device keeps its short links. */
+export interface LinkStore {
+  /** Throws when the link cannot be saved. */
+  keep(link: KeptShortLink): void;
+  drop(slug: string): void;
 }
 
-/** Where the device keeps a put that has not been answered. */
-export interface PutStore {
-  /** Throws when the put cannot be kept: then nothing is sent. */
-  keep(put: Put): void;
-  drop(put: Put): void;
-}
-
-/** Refusals that show the put has no live row, so its words and bytes are of no more use. After any other failure it may have one. */
-const NO_ROW: ReadonlySet<string> = new Set<ErrorCode>(['slug-taken', 'quota', 'list-changed', 'bad-request']);
+/** The Worker did not say what became of an op it was sent: no answer came, or a fault did. A refusal has a code of its own. */
+const unanswered = (error: unknown) => !(error instanceof ShortError) || error.code === 'network' || error.code === 'unavailable';
 
 export interface ShortenInput {
   publisher: string;
@@ -169,41 +166,36 @@ export interface ShortenInput {
   list: (ListSecrets & { generation: number }) | null;
 }
 
-async function newPut(deps: ShortDeps, input: ShortenInput, now: Date): Promise<Put> {
-  const slug = randomSlug();
-  const issueKey = newKey();
-  const ciphertext = await encryptIssue(issueKey, slug, input.link.slice(input.link.indexOf('#') + 1));
-  const wrapped = input.list ? await wrapKey(input.list.listKey, slug, issueKey) : null;
-  const digest = await digestOf(ciphertext);
-  return {
-    link: { slug, key: encodeBase64Url(issueKey), url: shortUrl(deps.readerOrigin, slug, issueKey), publicationId: input.publicationId, editionId: input.editionId, ciphertext: digest, linkKeys: input.linkKeys, createdAt: now.toISOString() },
-    op: { kind: 'put-issue', slug, ciphertext: digest, expiresAt: input.expiresAt, locator: input.list?.locator ?? null, wrappedKey: wrapped ? await digestOf(wrapped) : null, listGeneration: input.list?.generation ?? null },
-    ciphertext: encodeBase64Url(ciphertext),
-    wrappedKey: wrapped ? encodeBase64Url(wrapped) : null,
-  };
-}
-
 /**
  * Shortens one issue link (34.6): a new issue key, the link's fragment under it, one sheet. When the
- * publication's list is on at `list.generation`, the same op lists it. Words already used answer 409,
- * and new ones are tried with a new sheet. `unanswered` is a put of this issue that was sent before
- * and never answered: it is sent again as it was, under any key the Worker accepts. `store` holds the
- * put it returns until the caller has kept the link.
+ * publication's list is on at `list.generation`, the same op lists it, signed by a key of the link.
+ * Words already used answer 409, and new ones are tried with a new sheet. `store` has the link before
+ * anything is sent, and not after a refusal; with no answer it stays, unconfirmed, and is never sent
+ * again (34.17 item 2).
  */
-export async function shorten(deps: ShortDeps, input: ShortenInput, store: PutStore, unanswered: Put | null = null, now = new Date()): Promise<Put> {
-  let put = unanswered ?? (await newPut(deps, input, now));
+export async function shorten(deps: ShortDeps, input: ShortenInput, store: LinkStore, now = new Date()): Promise<KeptShortLink> {
+  const { publicationId, editionId, linkKeys, list } = input;
   for (let attempt = 1; ; attempt++) {
-    store.keep(put);
+    const slug = randomSlug();
+    const issueKey = newKey();
+    const ciphertext = await encryptIssue(issueKey, slug, input.link.slice(input.link.indexOf('#') + 1));
+    const wrappedKey = list ? await wrapKey(list.listKey, slug, issueKey) : undefined;
+    const digest = await digestOf(ciphertext);
+    const op: Op = { kind: 'put-issue', slug, ciphertext: digest, expiresAt: input.expiresAt, locator: list?.locator ?? null, wrappedKey: wrappedKey ? await digestOf(wrappedKey) : null, listGeneration: list?.generation ?? null };
+    const link: KeptShortLink = { slug, key: encodeBase64Url(issueKey), url: shortUrl(deps.readerOrigin, slug, issueKey), publicationId, editionId, ciphertext: digest, linkKeys, createdAt: now.toISOString(), listed: op.listGeneration };
+    const send = await signed(deps, input.publisher, op, { ciphertext, ...(wrappedKey ? { wrappedKey } : {}) }, list ? linkKeys : undefined);
+    const unconfirmed = { ...link, unconfirmed: true as const };
+    store.keep(unconfirmed);
     try {
-      const { op, ciphertext, wrappedKey } = put;
-      await write(deps, input.publisher, op, { ciphertext: decodeBase64Url(ciphertext), ...(wrappedKey ? { wrappedKey: decodeBase64Url(wrappedKey) } : {}) }, op.locator && put !== unanswered ? put.link.linkKeys : undefined);
-      return put;
+      await send();
     } catch (error) {
-      // Any other error is the passkey sheet's: a put made here was not sent.
-      if (error instanceof ShortError ? NO_ROW.has(error.code) : put !== unanswered) store.drop(put);
-      if (!(error instanceof ShortError && error.code === 'slug-taken' && attempt < SLUG_TRIES)) throw error;
-      put = await newPut(deps, input, now);
+      if (unanswered(error)) return unconfirmed;
+      store.drop(slug);
+      if (error instanceof ShortError && error.code === 'slug-taken' && attempt < SLUG_TRIES) continue;
+      throw error;
     }
+    store.keep(link);
+    return link;
   }
 }
 

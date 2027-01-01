@@ -1,5 +1,5 @@
 // Short links on the server (DESIGN 34.2 to 34.4, 34.7, 34.13, 34.14) against a real local D1: the
-// op table's preconditions, competing writes, exact retries, grant generations, the two
+// op table's preconditions, competing writes, words already used, grant generations, the two
 // authorization branches, a malformed admin configuration, items pages and expiry collection.
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 import { encodeBase64Url } from '../../packages/protocol/src';
@@ -251,8 +251,8 @@ describe('grant generations (34.13, 34.14 item 5)', () => {
   });
 });
 
-describe('puts and exact retries (34.13, 34.14 item 4)', () => {
-  test('a put is readable; the same put again succeeds with no change; another put on the slug is refused', async () => {
+describe('puts (34.13, 34.17 item 1)', () => {
+  test('a put is readable; any other put on the slug is refused and changes nothing, the same bytes again too', async () => {
     const s = slug();
     const ciphertext = bytes(80);
     const op = await putOp(s, ciphertext);
@@ -261,12 +261,10 @@ describe('puts and exact retries (34.13, 34.14 item 4)', () => {
     expect(read).toEqual({ status: 200, body: { kind: 'issue', ciphertext: encodeBase64Url(ciphertext) } });
     const rows = ['short', 'short_member'];
     const before = await dumpTables(d1.db, rows);
-    expect((await c.write(writer, op, { ciphertext })).status).toBe(200);
-    expect(await dumpTables(d1.db, rows)).toBe(before);
+    expect(await c.write(writer, op, { ciphertext })).toEqual({ status: 409, body: { error: 'slug-taken' } });
     const other = bytes(80);
     expect((await c.write(writer, await putOp(s, other), { ciphertext: other })).body).toEqual({ error: 'slug-taken' });
-    // Another expiry is another commitment.
-    expect((await c.write(writer, await putOp(s, ciphertext, { expiresAt: '2027-01-30T00:00:00.000Z' }), { ciphertext })).body).toEqual({ error: 'slug-taken' });
+    expect(await dumpTables(d1.db, rows)).toBe(before);
   });
 
   test("another publisher's identical put on the slug is refused", async () => {
@@ -302,34 +300,15 @@ describe('puts and exact retries (34.13, 34.14 item 4)', () => {
     expect((await d1.db.prepare('SELECT COUNT(*) AS n FROM short WHERE slug = ?').bind(s).first<{ n: number }>())!.n).toBe(1);
   });
 
-  test('the same put sent twice at once (a lost response retried): both answer 200 and one row exists', async () => {
-    const s = slug();
-    const ciphertext = bytes(80);
-    const op = await putOp(s, ciphertext);
-    const loc = anyId();
-    await c.write(writer, { kind: 'list-on', locator: loc, slug: slug(), expectedGeneration: 0 });
-    const s2 = slug();
-    const wrappedKey = bytes(44);
-    const listed = await putOp(s2, ciphertext, { locator: loc, wrappedKey, listGeneration: 1 });
-    const twice = (one: Op, sent: { ciphertext: Uint8Array; wrappedKey?: Uint8Array }) => Promise.all([c.write(writer, one, sent), c.write(writer, one, sent)]);
-    expect((await twice(op, { ciphertext })).map((r) => r.status)).toEqual([200, 200]);
-    expect((await twice(listed, { ciphertext, wrappedKey })).map((r) => r.status)).toEqual([200, 200]);
-    const count = async (table: string, of: string) => (await d1.db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE slug = ?`).bind(of).first<{ n: number }>())!.n;
-    expect([await count('short', s), await count('short_member', s), await count('short', s2), await count('short_member', s2)]).toEqual([1, 0, 1, 1]);
-  });
-
-  test('at the quota, a new slug is refused but an exact retry of the last put still succeeds', async () => {
+  test('at the quota, a new slug is refused', async () => {
     const quotaWriter = { publisher: anyId(), signer: await signer() };
     await c.write(admin, { kind: 'grant', publisher: quotaWriter.publisher, keys: [quotaWriter.signer.key], epoch: 0, expectedGeneration: 0 });
     // 1,999 rows written straight to the table: only their count matters here.
     const filler = d1.db.prepare(`INSERT INTO short (slug, kind, publisher, bytes, created_at) VALUES (?, 'issue', ?, 10, '2026-12-31T00:00:00.000Z')`);
     for (let i = 0; i < 1_999; i += 100) await d1.db.batch(Array.from({ length: Math.min(100, 1_999 - i) }, (_, j) => filler.bind(`fill-row-q${i + j}`, quotaWriter.publisher)));
-    const last = slug();
     const ciphertext = bytes(80);
-    const op = await putOp(last, ciphertext);
-    expect((await c.write(quotaWriter, op, { ciphertext })).status).toBe(200);
+    expect((await c.write(quotaWriter, await putOp(slug(), ciphertext), { ciphertext })).status).toBe(200);
     expect((await c.write(quotaWriter, await putOp(slug(), ciphertext), { ciphertext })).body).toEqual({ error: 'quota' });
-    expect((await c.write(quotaWriter, op, { ciphertext })).status).toBe(200);
   });
 
   test('an expired row no write has collected yet does not count against the quota, in rows or bytes', async () => {
@@ -502,18 +481,6 @@ describe('lists', () => {
     expect((await c.write(writer, { kind: 'list-on', locator: anyId(), slug: listSlug, expectedGeneration: 0 })).body).toEqual({ error: 'slug-taken' });
   });
 
-  test('an exact retry of a listed put succeeds after the list went off', async () => {
-    const loc = anyId();
-    await c.write(writer, { kind: 'list-on', locator: loc, slug: slug(), expectedGeneration: 0 });
-    const s = slug();
-    const ciphertext = bytes(64);
-    const wrapped = bytes(44);
-    const op = await putOp(s, ciphertext, { locator: loc, wrappedKey: wrapped, listGeneration: 1 });
-    expect((await c.write(writer, op, { ciphertext, wrappedKey: wrapped })).status).toBe(200);
-    expect((await c.write(writer, { kind: 'list-off', locator: loc, expectedGeneration: 1 })).status).toBe(200);
-    expect((await c.write(writer, op, { ciphertext, wrappedKey: wrapped })).status).toBe(200);
-  });
-
   test('unlist-issue and delete remove a membership; another publisher cannot touch the row', async () => {
     const loc = anyId();
     const ls = slug();
@@ -532,7 +499,7 @@ describe('lists', () => {
     expect((await c.call('GET', 'reader', `/s/api/${a}`)).status).toBe(200);
   });
 
-  test('an items page holds at most 1 MB of ciphertext, always at least one row, and pages by slug', async () => {
+  test('an items page holds at most 1 MB, always at least one row, and pages by slug', async () => {
     const loc = anyId();
     const ls = slug();
     await c.write(writer, { kind: 'list-on', locator: loc, slug: ls, expectedGeneration: 0 });
@@ -563,21 +530,33 @@ describe('lists', () => {
     expect(seen).toEqual(listed);
   });
 
-  test('a page ends at 1 MB and carries every row that fits', async () => {
-    const loc = anyId();
-    const ls = slug();
-    await c.write(writer, { kind: 'list-on', locator: loc, slug: ls, expectedGeneration: 0 });
-    const sizes = [400_000, 400_000, 200_000, 1];
-    const slugs = sizes.map(() => slug()).sort();
-    for (const [i, s] of slugs.entries()) {
-      const ciphertext = bytes(Math.max(sizes[i]!, 28));
-      const wrappedKey = bytes(44);
-      await c.write(writer, await putOp(s, ciphertext, { locator: loc, wrappedKey, listGeneration: 1 }), { ciphertext, wrappedKey });
+  test('a page is at most 1 MB as sent, its Base64url, proofs and JSON counted, and carries every row that fits', async () => {
+    for (const [spare, fits] of [[300, 3], [-300, 2]] as const) {
+      const loc = anyId();
+      const ls = slug();
+      await c.write(writer, { kind: 'list-on', locator: loc, slug: ls, expectedGeneration: 0 });
+      const slugs = [slug(), slug(), slug()].sort();
+      const list = async (s: string, size: number) => {
+        const ciphertext = bytes(size);
+        const wrappedKey = bytes(44);
+        expect((await c.write(writer, await putOp(s, ciphertext, { locator: loc, wrappedKey, listGeneration: 1 }), { ciphertext, wrappedKey })).status).toBe(200);
+      };
+      const page = async (after = '') => {
+        const { body } = await c.call('GET', 'reader', `/s/api/${ls}/items${after}`);
+        return { slugs: body.items.map((i: { slug: string }) => i.slug), next: body.next, sent: Buffer.byteLength(c.traffic.responses.at(-1)!) };
+      };
+      await list(slugs[0]!, 300_000);
+      await list(slugs[1]!, 300_000);
+      const two = (await page()).sent;
+      // What an item adds to its 400,000 characters of ciphertext; the third is sized to end `spare` bytes short of 1 MB.
+      const around = two / 2 - 400_000;
+      await list(slugs[2]!, Math.floor(((1_000_000 - two - around - spare) * 3) / 4));
+      const first = await page();
+      expect(first.slugs).toEqual(slugs.slice(0, fits));
+      expect(first.sent).toBeLessThanOrEqual(1_000_000);
+      expect(first.next).toBe(fits === 3 ? null : slugs[1]!);
+      if (fits === 2) expect(await page(`?after=${slugs[1]}`)).toMatchObject({ slugs: slugs.slice(2), next: null });
     }
-    const page = (await c.call('GET', 'reader', `/s/api/${ls}/items`)).body;
-    expect([page.items.map((i: { slug: string }) => i.slug), page.next]).toEqual([slugs.slice(0, 3), slugs[2]]);
-    const last = (await c.call('GET', 'reader', `/s/api/${ls}/items?after=${slugs[2]}`)).body;
-    expect([last.items.map((i: { slug: string }) => i.slug), last.next]).toEqual([slugs.slice(3), null]);
   });
 
   test('an issue moved to another list while a page is read is not answered with the other listing', async () => {
@@ -629,7 +608,7 @@ describe('purge (34.14 items 3 and 5)', () => {
     expect((await c.write(admin, { kind: 'purge', publisher: victim.publisher, expectedGeneration: 1 })).status).toBe(200);
     for (const path of [`/s/api/${s}`, `/s/api/${ls}`, `/s/api/${ls}/items`]) expect((await c.call('GET', 'reader', path)).status).toBe(404);
     expect((await c.call('POST', 'reader', '/s/api/list-state', { publisher: victim.publisher, locator: loc })).body).toEqual({ on: false, generation: 2, slug: null });
-    const rows = (await d1.db.prepare('SELECT ciphertext, digest, commitment, locator, deleted_at FROM short WHERE publisher = ?').bind(victim.publisher).all()).results;
+    const rows = (await d1.db.prepare('SELECT ciphertext, digest, locator, deleted_at FROM short WHERE publisher = ?').bind(victim.publisher).all()).results;
     expect(rows.every((row) => row['ciphertext'] === null && row['locator'] === null && row['deleted_at'] !== null)).toBe(true);
     expect((await d1.db.prepare('SELECT COUNT(*) AS n FROM short_member WHERE publisher = ?').bind(victim.publisher).first<{ n: number }>())!.n).toBe(0);
     expect((await c.call('POST', 'studio', '/s/api/nonce', { publisher: victim.publisher })).status).toBe(403);
@@ -660,7 +639,7 @@ describe('expiry (34.7, 34.16)', () => {
     expect(await c.call('GET', 'reader', `/s/api/${s}`)).toEqual(gone);
     const other = bytes(64);
     await c.write(writer, await putOp(slug(), other), { ciphertext: other });
-    expect(await rowAt(s)).toMatchObject({ kind: 'issue', publisher: writer.publisher, locator: null, ciphertext: null, digest: null, bytes: 0, commitment: null, expires_at: expiresAt, deleted_at: new Date(c.now).toISOString() });
+    expect(await rowAt(s)).toMatchObject({ kind: 'issue', publisher: writer.publisher, locator: null, ciphertext: null, digest: null, bytes: 0, expires_at: expiresAt, deleted_at: new Date(c.now).toISOString() });
     expect(await c.call('GET', 'reader', `/s/api/${s}`)).toEqual(gone);
     const s2 = slug();
     await c.write(writer, await putOp(s2, ciphertext, { expiresAt: new Date(c.now + 1_000).toISOString() }), { ciphertext });

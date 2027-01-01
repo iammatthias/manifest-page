@@ -25,7 +25,7 @@ import { Browser, MINUTE, type File, type Outcome } from '../../packages/core/te
 import { LOGIN, accountNote, checkAccount, firstLoad, loginOf, markLogin, noteActive, raiseLock, sweepAccount } from '../../apps/web/src/studio/accounts';
 import { USAGE_QUEUE_KEY, usageQueueKey } from '../../apps/web/src/usage/report';
 import { resolveRead, type Claim, type HeldAccount, type LoginRead, type Resolution } from '../../apps/web/src/studio/login';
-import { ACCOUNT_PREFIX, LAST_DRAFT, LAST_DRAFT_PREFIX, LAST_PUBLICATION, LAST_PUBLICATION_PREFIX, PASSKEY_PREFIX, PIN_PREFIX, SECOND_PASSKEY_DISMISSED } from '../../apps/web/src/studio/local-keys';
+import { ACCOUNT_PREFIX, LAST_DRAFT, LAST_DRAFT_PREFIX, LAST_PUBLICATION, LAST_PUBLICATION_PREFIX, PASSKEY_PREFIX, PIN_PREFIX, SECOND_PASSKEY_DISMISSED, SHORT_LINKS_PREFIX } from '../../apps/web/src/studio/local-keys';
 import { freeName, mayAsk, notePasskey, passkeyNote } from '../../apps/web/src/studio/passkey-note';
 import { readCame, writeCame } from '../../apps/web/src/studio/passkey-value';
 
@@ -554,10 +554,10 @@ describe('33.7: what this browser made, and what removing one account takes (H1,
     noteActive(storage, 'A', 1, true);
     noteActive(storage, 'B', 2, true);
     storage.setItem('manifest.studio.start.A', 'pending');
-    for (const project of ['A', 'B']) for (const key of [LAST_DRAFT_PREFIX + project, LAST_PUBLICATION_PREFIX + project, usageQueueKey(project)]) storage.setItem(key, `${key} value`);
-    const before = Object.fromEntries([...Array(storage.length).keys()].map((i) => storage.key(i)!).filter((k) => k.includes('b1') || k.endsWith('.B')).map((k) => [k, storage.getItem(k)]));
+    for (const project of ['A', 'B']) for (const key of [LAST_DRAFT_PREFIX + project, LAST_PUBLICATION_PREFIX + project, usageQueueKey(project), `${SHORT_LINKS_PREFIX}${project}.one-two-three`, `${SHORT_LINKS_PREFIX}${project}.four-five-six`]) storage.setItem(key, `${key} value`);
+    const before = Object.fromEntries([...Array(storage.length).keys()].map((i) => storage.key(i)!).filter((k) => k.includes('b1') || /\.B(\.|$)/.test(k)).map((k) => [k, storage.getItem(k)]));
     const removed = sweepAccount(storage, 'A', new Set(['b1']));
-    expect(removed.sort()).toEqual([`${ACCOUNT_PREFIX}A`, 'manifest.studio.start.A', LAST_DRAFT_PREFIX + 'A', LAST_PUBLICATION_PREFIX + 'A', usageQueueKey('A'), `${PASSKEY_PREFIX}a1`, `${PASSKEY_PREFIX}a2-retired`, `${PASSKEY_PREFIX}abandoned`, `${PIN_PREFIX}a1`, `${PIN_PREFIX}a2-retired`, `${PIN_PREFIX}abandoned`].sort());
+    expect(removed.sort()).toEqual([`${ACCOUNT_PREFIX}A`, 'manifest.studio.start.A', LAST_DRAFT_PREFIX + 'A', LAST_PUBLICATION_PREFIX + 'A', usageQueueKey('A'), `${SHORT_LINKS_PREFIX}A.one-two-three`, `${SHORT_LINKS_PREFIX}A.four-five-six`, `${PASSKEY_PREFIX}a1`, `${PASSKEY_PREFIX}a2-retired`, `${PASSKEY_PREFIX}abandoned`, `${PIN_PREFIX}a1`, `${PIN_PREFIX}a2-retired`, `${PIN_PREFIX}abandoned`].sort());
     const after = Object.fromEntries([...Array(storage.length).keys()].map((i) => storage.key(i)!).map((k) => [k, storage.getItem(k)]));
     expect(after).toEqual(before);
   });
