@@ -314,6 +314,7 @@ describe('the reader takes only what was signed', () => {
     // The same 32 bytes, its last character with an unused bit set.
     const loose = hash.slice(0, -1) + alphabet[alphabet.indexOf(last) + 1];
     expect(Buffer.from(loose, 'base64url').equals(Buffer.from(hash, 'base64url'))).toBe(true);
+    for (const path of [[loose], [hash.slice(1)], [`${hash}A`], [1]]) expect(parseListingProof({ ...proof, leaf: { ...leaf, path } })).toBeNull();
     const wrong: [string, unknown][] = [
       ['root', await resigned(proof, { ...op, root: anyId() })],
       ['size', await resigned(proof, { ...op, size: 4 })],

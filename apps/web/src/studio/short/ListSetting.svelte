@@ -100,7 +100,10 @@ import { addMany, isWaiting, prepareMany, readList, settle, type Missing, type P
   $effect(() => {
     untrack(() => void load().catch((error: unknown) => (problem = failureText(error))));
     // A nonce lapses while the settings stay open; asked for after the tap, it would hold the sheet back.
-    const fresh = setInterval(() => void shortDeps(store, author.projectId, page).then((deps) => warm(deps, publisher)).catch(() => {}), 30_000);
+    const fresh = setInterval(() => {
+      void shortDeps(store, author.projectId, page).then((deps) => warm(deps, publisher)).catch(() => {});
+      if (list && adding === 'waiting' && !isWaiting(kept(), list.state.generation)) void count(list);
+    }, 30_000);
     return () => {
       turn++;
       clearInterval(fresh);

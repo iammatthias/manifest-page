@@ -444,10 +444,8 @@ try {
   await press(admin.tab, part('add'), q(part('waiting')), 'the lost answer');
   check((await textOf(admin.tab, part('waiting'))) === 'Studio got no answer. Try again in a few minutes.' && !(await admin.tab.evaluate<boolean>(`!!${q(part('add'))}`)), 'with no answer the setting says so and offers nothing');
   await shots(admin.tab, 'list-waiting', undefined, part('waiting'));
-  await closeSettings(admin.tab);
   await admin.tab.evaluate(clockAhead(7 * 60_000));
-  await openSettings(admin.tab);
-  await admin.tab.until(q(part('add')), 'the issue to be offered again', 20_000);
+  await admin.tab.until(q(part('add')), 'the open settings to offer the issue again', 45_000);
   check((await offers()) === '1 issue is not in the list. Add 1 issue', 'after six minutes what never landed is offered again');
   await loseAnswer(admin.tab, true);
   await press(admin.tab, part('add'), q(part('whole')), 'the list to be read again after an answer that was lost');
@@ -545,6 +543,13 @@ try {
   await press(admin.tab, `${DIALOG} [data-part="short-remove-confirm"]`, `!${q(`${DIALOG} [data-part="short-remove-confirm"]`)} && !${q(`${DIALOG} [data-part="short-remove"]`)}`, 'removing the expired short link');
   await admin.tab.evaluate(clockBack);
   await closeShort(admin.tab);
+
+  await openSettings(admin.tab);
+  const LEFT = `${SETTINGS} [data-part="short-list-left"]`;
+  await admin.tab.until(q(LEFT), 'the issue that cannot be added', 20_000);
+  check((await offers()) === '6 issues are not in the list. Add all 6 issues' && (await textOf(admin.tab, LEFT)) === '1 issue cannot be added: expired, too long for a link, or on another device.', `an expired issue is left out and counted: ${await textOf(admin.tab, LEFT)}`);
+  await shots(admin.tab, 'list-left', undefined, LEFT);
+  await closeSettings(admin.tab);
 
   await step('an issue without a publication', admin.tab, reader);
   await home(admin.tab);
