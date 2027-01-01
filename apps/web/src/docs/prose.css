@@ -150,7 +150,7 @@
   margin-top: var(--mp-space-4);
 }
 
-/* A document's headings are its text's size in the body face at 650, apart by space. */
+/* A document's headings are its text's size in the body face at 600, apart by space. */
 .prose h2,
 .prose h3 {
   font-family: var(--mp-font-body);

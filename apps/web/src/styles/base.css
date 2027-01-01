@@ -10,7 +10,7 @@
   box-sizing: border-box;
 }
 
-/* A document's text is the size of writing (--mp-text-body, 17px); its title is the page's (28px). */
+/* A document's text is the size of writing (--mp-text-body, 18px); its title is the page's (30px). */
 body {
   margin: 0;
   font-family: var(--mp-font-body);

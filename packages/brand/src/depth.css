@@ -227,8 +227,7 @@
 /* ---------- disabled: no fill, a dashed edge ---------- */
 
 :is(.mp-button, .mp-choice, .mp-corner-button, .mp-corner-control, .mp-tool, .mp-icon-button, .mp-pill-button):is(:disabled, [aria-disabled='true']),
-.mp-choice:has(> input:disabled),
-.mp-segmented > label:has(> input:disabled) {
+.mp-choice:has(> input:disabled) {
   --mp-face: transparent;
   --mp-held: transparent;
 }
@@ -237,7 +236,6 @@
 .mp-input:disabled:not(.mp-inline-form > *),
 .mp-inline-form:has(> .mp-input:disabled),
 .mp-choice:disabled,
-.mp-segmented > label:has(> input:disabled:checked),
 :is(.mp-corner-button, .mp-corner-control):is(:disabled, [aria-disabled='true'])::before {
   border-style: dashed;
   border-color: var(--mp-edge);

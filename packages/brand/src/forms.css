@@ -4,9 +4,9 @@
  *
  * The rules, each one measured in Chromium and WebKit (factory/trail.md, forms lane):
  *   - Every control is a 44px target (--mp-target), at every width.
- *   - Boxed fields share one radius (--mp-radius-box): lighter paper set into the page with a solid
- *     3:1 edge that turns ink with focus (depth.css, README "Paper").
- *   - Text a person types is --mp-text-body, 17px, readonly fields too: 16px or more, so iOS does not zoom.
+ *   - Boxed fields share one radius (--mp-radius-box): set into the page with a solid
+ *     3:1 edge that turns ink with focus (depth.css, README "States").
+ *   - Text a person types is --mp-text-small, 16px, readonly fields too: 16px or more, so iOS does not zoom.
  *   - One focus ring: 2px --mp-focus, 2px off the control. A field shows focus by its ink edge; the
  *     title and the Markdown text show none, see "No box" below.
  *   - A select draws its own chevron, as far from the border as its text is.
@@ -83,7 +83,7 @@
 }
 
 /*
- * A field and its button share one bar (owner, 2026-11-24: "3"). The bar is the field: its paper and
+ * A field and its button share one bar (owner, 2026-11-24: "3"). The bar is the field: its fill and
  * its edge, which turns ink while the field has focus (depth.css). The field and the button are flat in it.
  */
 .mp-inline-form {
@@ -296,7 +296,7 @@ select.mp-input {
   cursor: inherit;
 }
 
-/* Chosen: pressed paper with an ink edge (depth.css) and the check icon. A choice that is a button says so with aria-pressed. */
+/* Chosen: the pressed plate with an ink edge (depth.css) and the check icon. A choice that is a button says so with aria-pressed. */
 .mp-choice-label {
   display: flex;
   align-items: center;
@@ -496,7 +496,7 @@ textarea.mp-title-field {
   border: 0;
   background: transparent;
   color: var(--mp-ink);
-  /* The size of writing (17px): 16px or more, so phones do not zoom into the field. */
+  /* The size of writing (18px): 16px or more, so phones do not zoom into the field. */
   font: 400 var(--mp-text-body) / 1.6 var(--mp-font-mono);
   tab-size: 4;
   resize: none;

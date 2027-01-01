@@ -158,7 +158,7 @@ html[data-settling~='dock'] .mp-pill-dock {
   position: absolute;
   z-index: -1;
   inset: var(--mp-spill);
-  /* Paper on its own, flat in a bar (depth.css). The border is the edge in forced colors and when disabled. */
+  /* Raised on its own, clear in a bar (depth.css). The border is the edge in forced colors and when disabled. */
   border: 1px solid transparent;
   border-radius: var(--mp-radius-pill);
 }
@@ -192,7 +192,7 @@ html[data-settling~='dock'] .mp-pill-dock {
   width: max-content;
   max-width: min(24rem, calc(100vw - 2 * var(--mp-inset) - var(--mp-safe-left) - var(--mp-safe-right)));
   padding: var(--mp-space-1) var(--mp-space-3);
-  /* A sheet is paper (depth.css). The border is its edge in forced colors. */
+  /* A sheet is raised (depth.css). The border is its edge in forced colors. */
   border: 1px solid transparent;
   border-radius: var(--mp-radius-box);
 }
@@ -419,6 +419,11 @@ html[data-settling~='dock'] .mp-pill-dock {
   font-size: var(--mp-text-small);
 }
 
+/* Its label is a field's label. */
+.mp-id-label {
+  font-size: var(--mp-text-label);
+}
+
 /* The start gives way and ends in an ellipsis; the last characters stay. */
 .mp-id-value {
   display: flex;
@@ -480,7 +485,8 @@ html[data-settling~='dock'] .mp-pill-dock {
   width: 100%;
   min-height: var(--mp-control);
   margin: 0;
-  padding: 0 var(--mp-space-3) 0 var(--mp-space-2);
+  /* One line of words makes the row's height; a row whose words wrap keeps this room above and below them. */
+  padding: var(--mp-space-2) var(--mp-space-3) var(--mp-space-2) var(--mp-space-2);
   border: 0;
   /* The menu's corner less its padding. */
   border-radius: calc(var(--mp-radius-box) - var(--mp-space-1));
@@ -634,6 +640,24 @@ html[data-settling~='dock'] .mp-pill-dock {
 
 .mp-dialog-body > * + * {
   margin-top: var(--mp-space-3);
+}
+
+/*
+ * A sheet ends at its last line, at every width. The room under a body is for the actions after it; a
+ * status line that says nothing takes no room; and a text action that ends a sheet gives the part of
+ * its target that hangs below its words to the sheet's padding.
+ */
+.mp-dialog-body:not(:has(~ .mp-dialog-actions)) {
+  margin-bottom: 0;
+}
+
+.mp-dialog [role='status']:empty {
+  min-height: 0;
+  margin: 0;
+}
+
+.mp-dialog-actions:has(> .mp-button-text:only-child):not(:has(~ :not(.mp-dialog-close, .mp-visually-hidden))) {
+  margin-bottom: calc((1.2em - var(--mp-target)) / 2);
 }
 
 .mp-dialog-actions {

@@ -2,14 +2,14 @@
  * manifest.page buttons: the one set of actions for every page on both origins. chrome.css imports
  * this, so the app screens (kit.css) and the public pages (base.css) both have it. Values come from tokens.css.
  *
- *   .mp-button                      secondary: paper
- *   .mp-button.mp-button-primary    primary: ink, with a heavier label, one per screen
+ *   .mp-button                      secondary: a plate, a tint of ink
+ *   .mp-button.mp-button-primary    primary: gold, with a heavier ink label, one per screen
  *   .mp-button.mp-button-text       a text action: underlined words with no box
  *   .mp-button.mp-button-danger     added to any of them for an action that deletes
  *
- * A button is paper and has no line: its highlight and its shadow are its edge, it brightens under the
- * pointer and a press turns it over; in a bar it is flat. depth.css draws that and README.md ("Paper")
- * holds the table. One corner radius, --mp-radius-pill, a pill. A text action has no side padding, so
+ * A button is a plate with no line and no shadow: its tint deepens under the pointer and again when
+ * pressed; in a bar it is clear. depth.css draws that and README.md ("States") holds the table. One
+ * corner radius, --mp-radius-pill, a pill. A text action has no side padding, so
  * its words start where a boxed button's edge does. It keeps the 44px target.
  */
 @import './depth.css';
@@ -77,7 +77,7 @@
   text-decoration-thickness: 2px;
 }
 
-/* Disabled: no paper, a dashed edge (depth.css), muted words at the ordinary weight. */
+/* Disabled: no fill, a dashed edge (depth.css), muted words at the ordinary weight. */
 .mp-button:is(:disabled, [aria-disabled='true']) {
   color: var(--mp-ink-muted);
   font-weight: 500;

@@ -11,7 +11,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, type Tab } from '../../../tests/e2e/cdp';
 import * as S from '../../../tests/e2e/studio';
-import { openLink } from '../../../tests/e2e/reader';
+import { openDetails, openLink } from '../../../tests/e2e/reader';
 import { COLUMNS, type Column } from './directions';
 import { fontCss, overlayCss } from './overlay';
 
@@ -182,6 +182,8 @@ try {
   await tab.until(`${S.q(`${PUBLISH} [data-part="copy-status"]`)} || ${S.q(`${PUBLISH} [data-part="failure"]`)}`, 'publishing to finish', 30_000);
   const link = await tab.evaluate<string>(`${S.byText(PUBLISH, 'Copy link')}?.dataset.link ?? ''`);
   if (!link) throw new Error('no link after publishing');
+  await tab.evaluate(`document.activeElement?.blur()`);
+  await shoot(tab, 'published');
   if ((await S.closePublish(tab)) === 'writing') await S.goHome(tab);
   // A second draft, so home shows a draft beside the published issue.
   await S.newDraft(tab);
@@ -190,10 +192,20 @@ try {
   await tab.evaluate(`document.activeElement?.blur()`);
   await shoot(tab, 'studio-home');
   await strips(tab);
+  if (wanted('account-menu')) {
+    await S.pointerClick(tab, S.q('[data-part="account"]'));
+    await tab.until(`${S.q('#mp-account-menu')}?.matches(':popover-open')`, 'the account menu');
+    await shoot(tab, 'account-menu');
+    await tab.press('Escape');
+  }
 
   await openLink(tab, link);
   await Bun.sleep(400);
   await shoot(tab, 'read-issue');
+  if (wanted('details')) {
+    await openDetails(tab);
+    await shoot(tab, 'details');
+  }
   for (const p of tab.problems) problems.push(`console: ${p}`);
 } finally {
   tab.close();

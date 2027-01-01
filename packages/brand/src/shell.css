@@ -7,9 +7,10 @@
  * | (writing / publish)"). So the header is two bars at the two ends of the page's column: the start bar
  * holds an optional Back control and the lockup (always a link to the reader's home), the end bar the
  * page's controls or links, flat in it. The writing page's floating header is the same two bars. The
- * footer is one bar round its links, centred under the column. All three are the one bar: paper, as
- * high, their links set alike (owner, 2026-11-27: "it looks weird having the headers and the footer
- * with different treatments"). depth.css draws their paper; what a bar holds is flat in it.
+ * footer is its links, centred under the column. All three are set alike, as high, their links the
+ * same (owner, 2026-11-27: "it looks weird having the headers and the footer with different
+ * treatments"), and none has a fill: the lockup stands on the page (owner, 2026-12-31). Only the
+ * writing page's floating bars are raised (depth.css).
  *
  * The container is the page's column, one measure and its gutters (--mp-shell-width), centred in the
  * window; the bars stand out past the column by --mp-bar-pad, so the lockup starts where the column's

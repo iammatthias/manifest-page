@@ -1,8 +1,8 @@
 // A press under a finger (packages/brand/src/press.ts), in headless Chromium with touch emulation
 // against the owner's preview (BASE_PORT, default 8787). No passkey is made.
 //
-//   1. Studio's gate: a touch on the primary sets data-pressed; 40 ms later its paper is on its way to pressed
-//      (language 4: the shadow loses its fall and shows a dent); held, it is pressed; the browser taking the
+//   1. Studio's gate: a touch on the primary sets data-pressed; 40 ms later its fill is on its way to pressed
+//      (language 5: the gold deepens); held, it is pressed; the browser taking the
 //      touch away (touchcancel) clears it and the primary is back at rest.
 //   2. A touch that turns into a scroll clears it, and the page scrolls.
 //   3. The keyboard never sets data-pressed: Space held shows the same press through :active.
@@ -25,16 +25,15 @@ import { READER, STUDIO, check, openGate, q } from './studio';
 const SHOTS = process.env['SHOTS'];
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const PRIMARY = q('[data-part="create"]');
-/** Pressed paper (packages/brand/src/depth.css): a dent inside its top, and no fall under its foot (the 0 1px 3px shadow of rest). */
-const isPressed = (shadow: string) => /inset/.test(shadow) && !/0px 1px 3px/.test(shadow);
-const atRest = (shadow: string) => /0px 1px 3px/.test(shadow);
-let heldShadow = '';
+/** The primary's gold (packages/brand/src/tokens.css): --mp-primary at rest, --mp-primary-pressed held. */
+const REST = 'rgb(219, 169, 23)';
+const PRESSED = 'rgb(196, 149, 13)';
 
 const tab = await launch(9396);
 
 const centre = (expression: string) => tab.evaluate<{ x: number; y: number }>(`(() => { const r = ${expression}.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
 const pressed = (expression: string) => tab.evaluate<boolean>(`${expression}.hasAttribute('data-pressed')`);
-const shadow = (expression: string) => tab.evaluate<string>(`getComputedStyle(${expression}).boxShadow`);
+const fill = (expression: string) => tab.evaluate<string>(`getComputedStyle(${expression}).backgroundColor`);
 const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', at?: { x: number; y: number }) => tab.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
 
 /** The pointer listeners on the document, as the browser reports them. */
@@ -62,22 +61,22 @@ try {
   for (const scheme of ['light', 'dark']) {
     await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
     await Bun.sleep(300);
-    const rest = await shadow(PRIMARY);
-    check(!(await pressed(PRIMARY)) && atRest(rest), `${scheme}: the primary rests, its paper casting a shadow`);
+    const rest = await fill(PRIMARY);
+    check(!(await pressed(PRIMARY)) && rest === REST, `${scheme}: the primary rests in its gold (${rest})`);
     await shot(`press-rest-${scheme}`);
     await touch('touchStart', await centre(PRIMARY));
     check(await pressed(PRIMARY), `${scheme}: a touch sets data-pressed on the primary`);
     await Bun.sleep(40);
-    check((await shadow(PRIMARY)) !== rest, `${scheme}: 40 ms into the touch the shadow has moved`);
+    check((await fill(PRIMARY)) !== rest, `${scheme}: 40 ms into the touch the fill has moved`);
     await shot(`press-40ms-${scheme}`);
     await Bun.sleep(260);
-    heldShadow = await shadow(PRIMARY);
-    check(isPressed(heldShadow), `${scheme}: held, the primary is pressed: a dent and no fall (${heldShadow})`);
+    const held = await fill(PRIMARY);
+    check(held === PRESSED, `${scheme}: held, the primary is pressed: the deeper gold (${held})`);
     await shot(`press-held-${scheme}`);
     await touch('touchCancel');
     check(!(await pressed(PRIMARY)), `${scheme}: a touch the browser takes away clears the press`);
     await Bun.sleep(300);
-    check((await shadow(PRIMARY)) === rest, `${scheme}: the primary is back at rest`);
+    check((await fill(PRIMARY)) === rest, `${scheme}: the primary is back at rest`);
   }
 
   // A short window, so the gate scrolls: a finger that starts on the button and drags is a scroll.
@@ -104,7 +103,7 @@ try {
   await tab.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...space });
   check((await tab.evaluate<boolean>(`${PRIMARY}.matches(':active')`)) && !(await pressed(PRIMARY)), 'Space held shows :active and sets no data-pressed');
   await Bun.sleep(300);
-  check((await shadow(PRIMARY)) === heldShadow, 'Space held presses the primary exactly as a held touch does');
+  check((await fill(PRIMARY)) === PRESSED, 'Space held presses the primary exactly as a held touch does');
   // Focus moves away before the key lifts, so nothing is activated.
   await tab.evaluate(`${PRIMARY}.blur()`);
   await tab.send('Input.dispatchKeyEvent', { type: 'keyUp', ...space });

@@ -1,4 +1,4 @@
-// Design language 4, "Paper" (packages/brand/README.md), on the real pages of a running build, in
+// Design language 5, "Daylight" (packages/brand/README.md), on the real pages of a running build, in
 // headless Chromium over CDP with its virtual authenticator (test-only; no real passkey).
 //
 //   1. Every screen, light and dark, at 390 and 1280 (1x), into OUT/screens: the public pages, the brand
@@ -11,8 +11,10 @@
 //      - nothing a bar holds draws its own edge, at rest, under the pointer or pressed (the writing page,
 //        Studio home, every kind of bar in the strip);
 //      - every label is 4.5:1 on every colour of the fill behind it, in every state and both schemes;
-//      - the primary is an ink fill, alone and in a bar, at rest, under the pointer and pressed;
-//      - paper brightens under the pointer, and pressed its gradient turns over and a dent shows;
+//      - the primary is gold with an edge 3:1 on the ground, alone and in a bar, at rest, under the
+//        pointer and pressed; a chosen view is ink;
+//      - a secondary is a flat plate with no shadow, faint on the ground, that deepens under the pointer
+//        and again when pressed;
 //      - a field's and a field's bar's edge is 3:1 against the ground and the field's fill, turns ink with
 //        focus, and draws no ring; every other focus ring is 3:1 against the ground;
 //      - forced colors: every part draws a real border, and the primary's is wider than a secondary's;
@@ -124,7 +126,7 @@ const page = <T>(tab: Tab, body: string) => tab.evaluate<T>(`(() => { ${COLOUR} 
 /** Every kind of bar: the header's two, the footer's, a segmented view, the tool pill, a field's bar. */
 const BARS = '.mp-shell-start, .mp-shell-end, .mp-shell-footer > .mp-shell-inner, .mp-segmented, .mp-pill, .mp-inline-form';
 const BAR_PARTS = `:is(${BARS}) :is(button, a, label)`;
-/** What a bar holds, and its ::before, must draw no shadow and no visible border: the bar owns the one edge. */
+/** What a bar holds, and its ::before, must draw no shadow and no visible border: the bar owns the one edge. The primary's gold keeps its own inset edge, which is part of its fill. */
 const DOUBLED = `(() => {
   const visible = (cs, side) => cs['border' + side + 'Style'] !== 'none' && parseFloat(cs['border' + side + 'Width']) > 0 && !/rgba\\([^)]*, 0\\)$|transparent/.test(cs['border' + side + 'Color']);
   const out = [];
@@ -136,7 +138,7 @@ const DOUBLED = `(() => {
       for (const pseudo of [null, '::before']) {
         const cs = getComputedStyle(el, pseudo);
         const edge = ['Top', 'Right', 'Bottom', 'Left'].some((s) => visible(cs, s));
-        const drawn = cs.boxShadow !== 'none' && cs.boxShadow.split(/,(?![^(]*\\))/).some((one) => !/rgba\\([^)]*, 0\\)|transparent/.test(one) && /[1-9]/.test(one.replace(/rgba?\\([^)]*\\)/, '')));
+        const drawn = !(el.matches('.mp-button-primary, .mp-corner-primary') && /inset/.test(cs.boxShadow)) && cs.boxShadow !== 'none' && cs.boxShadow.split(/,(?![^(]*\\))/).some((one) => !/rgba\\([^)]*, 0\\)|transparent/.test(one) && /[1-9]/.test(one.replace(/rgba?\\([^)]*\\)/, '')));
         if (drawn || edge) out.push((el.getAttribute('aria-label') || el.textContent.trim() || el.className).slice(0, 24) + (pseudo ?? '') + (edge ? ' border' : ' shadow'));
       }
     }
@@ -201,7 +203,7 @@ const STRIP_MARKUP = `(() => {
   document.documentElement.classList.add('sx-strip-on');
 })()`;
 
-type Part = { state: string; kind: string; text: string; fills: number[][]; labelWorst: number; inkWorst: number; outline: { style: string; width: number; colour: number[] | null }; border: { style: string; width: number; colour: number[] | null }; fieldFill: number[] | null; shadow: string; top: number[] | null; foot: number[] | null };
+type Part = { state: string; kind: string; text: string; fills: number[][]; labelWorst: number; inkWorst: number; outline: { style: string; width: number; colour: number[] | null }; border: { style: string; width: number; colour: number[] | null }; fieldFill: number[] | null; shadow: string; image: string; edgeOnGround: number | null };
 
 /** What each part of the strip draws, from computed styles. */
 const READ_STRIP = `[...document.querySelectorAll('#sx-strip [data-kind]')].map((el) => {
@@ -213,7 +215,7 @@ const READ_STRIP = `[...document.querySelectorAll('#sx-strip [data-kind]')].map(
   const fills = behind(el);
   const ground = rgba(getComputedStyle(document.getElementById('sx-strip')).backgroundColor);
   const text = rgba(cs.color);
-  const stops = colours(surface.backgroundImage);
+  const edge = /inset/.test(surface.boxShadow) ? colours(surface.boxShadow)[0] : null;
   const edgeCs = el.matches('[data-kind="fields-bar"]') ? cs : surface;
   return {
     state, kind: el.dataset.kind, text: el.textContent.trim(),
@@ -224,7 +226,8 @@ const READ_STRIP = `[...document.querySelectorAll('#sx-strip [data-kind]')].map(
     border: { style: edgeCs.borderTopStyle, width: parseFloat(edgeCs.borderTopWidth), colour: rgba(edgeCs.borderTopColor) },
     fieldFill: own(el, null)[0] ?? null,
     shadow: surface.boxShadow,
-    top: stops[0] ?? null, foot: stops.at(-1) ?? null,
+    image: surface.backgroundImage,
+    edgeOnGround: edge ? ratio(edge, ground) : null,
   };
 })`;
 
@@ -275,18 +278,18 @@ function strip_rules(mode: 'light' | 'dark' | 'forced', parts: Part[]) {
   }
   // Labels on every colour of the fill behind them.
   for (const p of parts) check(p.labelWorst >= 4.5, `${mode}: ${p.kind} "${p.text}" ${p.state}: its label is ${f(p.labelWorst)}:1 on its fill, at least 4.5`);
-  // The primary is ink: its fill stands from the ground as text does, alone and in a bar, in every state but disabled.
-  for (const kind of ['primary', 'primary-in-bar', 'primary-in-field-bar', 'chosen-view'])
-    for (const state of ['rest', 'hover', 'press', 'focus']) for (const p of at(kind, state)) check(p.inkWorst >= 4.5, `${mode}: ${kind} ${state} is an ink fill (${f(p.inkWorst)}:1 against the ground)`);
+  // The primary is gold, alone and in a bar, in every state but disabled, and its edge is 3:1 on the ground. A chosen view is ink.
+  const gold = (c: number[]) => c[0]! > c[1]! && c[1]! > c[2]! + 80;
+  for (const kind of ['primary', 'primary-in-bar', 'primary-in-field-bar'])
+    for (const state of ['rest', 'hover', 'press', 'focus'])
+      for (const p of at(kind, state)) check(p.fills.length > 0 && p.fills.every(gold) && (p.edgeOnGround ?? 0) >= 3, `${mode}: ${kind} ${state} is gold with an edge ${f(p.edgeOnGround ?? 0)}:1 on the ground (rgb ${p.fills[0]?.slice(0, 3).join(' ')})`);
+  for (const state of ['rest', 'hover', 'press', 'focus']) for (const p of at('chosen-view', state)) check(p.inkWorst >= 4.5, `${mode}: a chosen view ${state} is an ink fill (${f(p.inkWorst)}:1 against the ground)`);
   // Disabled is no fill: its label sits on the ground.
-  for (const kind of ['primary', 'secondary']) check(one(kind, 'disabled').inkWorst < 1.1 && one(kind, 'disabled').border.style === 'dashed', `${mode}: a disabled ${kind} has no fill and a dashed edge`);
-  // Paper: hover brightens, a press turns the gradient over and shows a dent.
+  for (const kind of ['primary', 'secondary']) check(one(kind, 'disabled').inkWorst < 1.1 && one(kind, 'disabled').border.style === 'dashed' && one(kind, 'disabled').shadow === 'none', `${mode}: a disabled ${kind} has no fill, no edge of its own and a dashed border`);
+  // A plate: flat, no shadow, faint on the ground; it deepens under the pointer and again when pressed.
   const sec = (state: string) => one('secondary', state);
-  const light = (c: number[] | null) => (c ? (0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!) : 0);
-  check(!!sec('rest').top && light(sec('rest').top) > light(sec('rest').foot), `${mode}: a secondary at rest is paper, lighter at its top than its foot`);
-  check(light(sec('hover').top) > light(sec('rest').top) && light(sec('hover').foot) > light(sec('rest').foot), `${mode}: under the pointer the paper brightens`);
-  // At rest the shadow falls under the foot (0 1px 3px); pressed there is no fall, only the dent inside.
-  check(light(sec('press').top) < light(sec('press').foot) && /inset/.test(sec('press').shadow) && !/1px 3px/.test(sec('press').shadow) && /1px 3px/.test(sec('rest').shadow), `${mode}: pressed, its gradient turns over and a dent shows`);
+  check(sec('rest').image === 'none' && sec('rest').shadow === 'none' && sec('rest').inkWorst > 1.02 && sec('rest').inkWorst < 1.35, `${mode}: a secondary at rest is a flat plate with no shadow, faint on the ground (${f(sec('rest').inkWorst)}:1)`);
+  check(sec('hover').inkWorst > sec('rest').inkWorst && sec('press').inkWorst > sec('hover').inkWorst && sec('press').shadow === 'none', `${mode}: the plate deepens under the pointer and again when pressed (${f(sec('rest').inkWorst)}, ${f(sec('hover').inkWorst)}, ${f(sec('press').inkWorst)})`);
   // A field and a field's bar: a solid 3:1 edge on the ground and on the field's fill, ink with focus, no ring.
   const ground = one('field', 'rest').fills.length ? null : null;
   void ground;
@@ -294,7 +297,7 @@ function strip_rules(mode: 'light' | 'dark' | 'forced', parts: Part[]) {
     const rest = one(kind, 'rest');
     const focus = one(kind, 'focus');
     const fill = rest.fieldFill!;
-    const groundColour = mode === 'light' ? [245, 243, 240, 1] : [26, 24, 21, 1];
+    const groundColour = mode === 'light' ? [245, 246, 247, 1] : [17, 20, 26, 1];
     const edgeOn = (p: Part, c: number[]) => ratio(p.border.colour!, c);
     check(rest.border.style === 'solid' && edgeOn(rest, groundColour) >= 3 && edgeOn(rest, fill) >= 3, `${mode}: a ${kind}'s edge is solid and 3:1 (${f(edgeOn(rest, groundColour))} on the ground, ${f(edgeOn(rest, fill))} on its fill)`);
     check(edgeOn(focus, fill) > edgeOn(rest, fill) && edgeOn(focus, groundColour) >= 3, `${mode}: with focus a ${kind}'s edge darkens toward ink (${f(edgeOn(focus, fill))}:1)`);
@@ -303,7 +306,7 @@ function strip_rules(mode: 'light' | 'dark' | 'forced', parts: Part[]) {
   // Every other part's ring is 3:1 against the ground it is drawn on.
   for (const kind of ['primary', 'secondary', 'in-bar', 'primary-in-bar']) {
     const o = one(kind, 'focus').outline;
-    const groundColour = mode === 'light' ? [245, 243, 240, 1] : [26, 24, 21, 1];
+    const groundColour = mode === 'light' ? [245, 246, 247, 1] : [17, 20, 26, 1];
     check(o.style !== 'none' && o.width >= 2 && !!o.colour && ratio(o.colour, groundColour) >= 3, `${mode}: ${kind}'s focus ring is ${o.width}px and ${o.colour ? f(ratio(o.colour, groundColour)) : '-'}:1 on the ground`);
   }
 }

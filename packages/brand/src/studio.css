@@ -210,7 +210,7 @@
 .mp-prose .mp-treat-steps {
   margin-top: var(--mp-space-1);
 }
-/* A tile and a step are choices (forms.css, depth.css): paper, the chosen one pressed with an ink edge. */
+/* A tile and a step are choices (forms.css, depth.css): plates, the chosen one pressed with an ink edge. */
 .mp-prose .mp-treat-tile,
 .mp-prose .mp-treat-step {
   flex: none;
@@ -490,7 +490,7 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   max-width: 100%;
   height: var(--mp-control);
   padding-inline: var(--mp-space-1);
-  /* No line is drawn: the border is the edge in forced colors. A floating paper bar (depth.css); its tools are flat in it. */
+  /* No line is drawn: the border is the edge in forced colors. A raised floating bar (depth.css); its tools are flat in it. */
   border: 1px solid transparent;
   border-radius: var(--mp-radius-pill);
   color: var(--mp-ink);
@@ -581,7 +581,6 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   display: grid;
   grid-template-columns: minmax(0, 12rem) auto;
   justify-content: space-between;
-  padding-block: var(--mp-space-2);
   line-height: 1.3;
   text-align: start;
 }
@@ -683,7 +682,7 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
 /*
  * ---------- panel: a flat panel of the sunken ground under a group ----------
  * Every list and the preset row (README, "Surfaces"). The tint groups what is on it, with no line and
- * no shadow; paper on it is paper. Its transparent border is the panel's edge in forced colors, where
+ * no shadow; a plate on it is a plate. Its transparent border is the panel's edge in forced colors, where
  * the tint is not drawn.
  */
 
