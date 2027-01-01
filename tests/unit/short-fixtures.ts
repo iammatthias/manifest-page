@@ -36,22 +36,25 @@ export interface Signer {
   key: ShortKey;
   /** An assertion over `challengeText` as a browser on `origin` returns it. */
   assert(challengeText: string, overrides?: { origin?: string; rpId?: string; flags?: number; type?: string }): Promise<Assertion>;
+  /** An assertion over a challenge already hashed, as a browser's get() takes it. */
+  assertHashed(challenge: Uint8Array, overrides?: { origin?: string; rpId?: string; flags?: number; type?: string }): Promise<Assertion>;
 }
 
 export async function signer(): Promise<Signer> {
   const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
   const jwk = await crypto.subtle.exportKey('jwk', pair.publicKey);
   const keyId = await keyIdOf({ alg: 'ES256', crv: 'P-256', x: jwk.x!, y: jwk.y! });
-  return {
+  const self: Signer = {
     key: { keyId, x: jwk.x!, y: jwk.y! },
-    async assert(challengeText, overrides = {}) {
-      const challenge = await sha256(new TextEncoder().encode(challengeText));
+    assert: async (challengeText, overrides = {}) => self.assertHashed(await sha256(new TextEncoder().encode(challengeText)), overrides),
+    async assertHashed(challenge, overrides = {}) {
       const clientDataJSON = new TextEncoder().encode(JSON.stringify({ type: overrides.type ?? 'webauthn.get', challenge: encodeBase64Url(challenge), origin: overrides.origin ?? STUDIO, crossOrigin: false }));
       const authenticatorData = new Uint8Array([...(await sha256(new TextEncoder().encode(overrides.rpId ?? RP_ID))), overrides.flags ?? 0x05, 0, 0, 0, 1]);
       const raw = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, pair.privateKey, new Uint8Array([...authenticatorData, ...(await sha256(clientDataJSON))])));
       return { authenticatorData: encodeBase64Url(authenticatorData), clientDataJSON: encodeBase64Url(clientDataJSON), signature: encodeBase64Url(rawSignatureToDer(raw)) };
     },
   };
+  return self;
 }
 
 /** A publisher ID: any 32 bytes. The server never derives one. */
