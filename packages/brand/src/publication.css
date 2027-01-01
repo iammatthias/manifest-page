@@ -752,6 +752,18 @@
     margin-left: calc(var(--f) * 11);
   }
 
+  .mp-pub[data-layout='margin'] .mp-pub-index a {
+    display: grid;
+    grid-template-columns: calc(var(--f) * 9) minmax(0, 1fr);
+    column-gap: var(--s6);
+    align-items: baseline;
+  }
+
+  .mp-pub[data-layout='margin'] .mp-pub-index-line {
+    justify-content: flex-end;
+    text-align: right;
+  }
+
   .mp-pub[data-layout='margin'] .mp-pub-footer {
     padding-left: calc(var(--L) + var(--f) * 11);
   }
@@ -1171,20 +1183,6 @@
 
 .mp-pub[data-index][data-layout='broadsheet'] .mp-pub-head :is(.mp-pub-title, .mp-pub-description) {
   text-align: center;
-}
-
-@container (min-width: 48em) {
-  .mp-pub[data-layout='margin'] .mp-pub-index a {
-    display: grid;
-    grid-template-columns: calc(var(--f) * 9) minmax(0, 1fr);
-    column-gap: var(--s6);
-    align-items: baseline;
-  }
-
-  .mp-pub[data-layout='margin'] .mp-pub-index-line {
-    justify-content: flex-end;
-    text-align: right;
-  }
 }
 
 .mp-pub-index-title {

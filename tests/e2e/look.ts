@@ -541,6 +541,7 @@ try {
       const saveStep = q(`${SETTINGS} [data-part="settings-save"]`);
       const signStep = q(`${SETTINGS} [data-part="settings-sign"]`);
       await tab.until(`${q(SETTINGS)}?.open && ${saveStep} && !${saveStep}.disabled && ${q(c.preview)}`, 'settings with the read prepared', 20_000);
+      await pointerClick(tab, q(`${SETTINGS} .mp-dialog-views input[value="look"]`));
       await Bun.sleep(400);
       const shown = { accent: await value(tab, c.accent), ground: await value(tab, c.ground), groundColour: await value(tab, c.groundColour), layout: await value(tab, c.layout), type: await value(tab, c.type) };
       check(shown.accent === ACCENT && shown.ground === 'own' && shown.groundColour === stored && shown.layout === 'margin' && shown.type === 'sans', 'settings show the stored accent and own ground', { selector: `${c.accent}, ${c.ground}, ${c.groundColour}`, measured: shown, expected: { accent: ACCENT, ground: 'own', groundColour: stored, layout: 'margin', type: 'sans' } });
@@ -628,6 +629,7 @@ try {
     await night.until(`${q('[data-part="home"]')}?.getAttribute('aria-busy') === 'false' && ${sectionOf('Night press')}`, 'home', 20_000);
     await pointerClick(night, `${sectionOf('Night press')}.querySelector('[data-part="settings"]')`);
     await night.until(`${q(SETTINGS)}?.open && ${q(C(SETTINGS).accent)}`, 'settings', 20_000);
+    await pointerClick(night, q(`${SETTINGS} .mp-dialog-views input[value="look"]`));
     note(`the publication Enter made has accent ${await value(night, C(SETTINGS).accent)}`);
     await typeField(night, C(SETTINGS).accent, '#D4A012');
     await pointerClick(night, q(`${SETTINGS} [data-part="settings-save"]`));
@@ -636,6 +638,7 @@ try {
     await night.until(`${q('[data-part="home"]')}?.getAttribute('aria-busy') === 'false' && ${sectionOf('Night press')}`, 'home', 20_000);
     await pointerClick(night, `${sectionOf('Night press')}.querySelector('[data-part="settings"]')`);
     await night.until(`${q(SETTINGS)}?.open && ${q(C(SETTINGS).accent)}`, 'settings again', 20_000);
+    await pointerClick(night, q(`${SETTINGS} .mp-dialog-views input[value="look"]`));
     await Bun.sleep(300);
     const kept = await value(night, C(SETTINGS).accent);
     lastShot = `${OUT}/settings-accent-kept-1280.png`;

@@ -475,7 +475,7 @@ try {
   check(face.name === 'Field Notes' && face.title === 'Field Notes' && face.mark && face.dates === 5 && !face.site, `the list is the publication's own page, with its mark, dates and no site header (${JSON.stringify(face)})`);
   for (const layout of ['folio', 'broadsheet', 'margin', 'cover', 'chapbook', 'card', 'letter']) {
     await reader.evaluate(`${q('.mp-pub')}.dataset.layout = ${JSON.stringify(layout)}`);
-    await shots(reader, `list-layout-${layout}`);
+    await shots(reader, `list-layout-${layout}`, [320]);
   }
   check((await reads(reader, fifth)).issue === 'Fifth walk', 'the short link that was there before still opens its issue');
   await openShort(admin.tab, 'Fourth walk');

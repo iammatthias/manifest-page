@@ -28,5 +28,14 @@ The decision trail is `factory/trail.md`. Package names follow `spec/ARCHITECTUR
 ```
 bun run check        # spec checksums, then type checks for every package and the app
 bun run test         # protocol conformance against spec/conformance, then package tests
-bun run test:e2e     # needs CHROME_PATH and `bun run preview` running
+bun run test:e2e     # needs CHROME_PATH and a build; starts its own Worker. Words after it pick steps: `bun run test:e2e short look`
 ```
+
+## What has to pass, and when
+
+The owner, 2027-01-01: "you are taking way too long for everything here. Optimize your checks and rules."
+
+- **Staging:** `check`, the unit tests and the browser steps the change touches. Deploy then. The whole browser suite runs beside the deploy; what it finds is fixed in the next one.
+- **Production:** the whole suite passes on the exact commit.
+- **An outside review** (Codex) is for changes to signing, keys, encryption or what the server accepts: one review, then tests that fail without each fix. No second review unless a fix changed the design. Nothing else waits for one.
+- Look at a screen at 390 and 1280 while working on it, and at all four widths once at the end.

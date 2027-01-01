@@ -990,6 +990,11 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   height: 12rem;
 }
 
+/* What takes focus or is scrolled to comes to rest under the page that stays, not behind it. */
+.mp-dialog-body:has(.mp-dialog-view:not([hidden]) .mp-look-preview) {
+  scroll-padding-top: 13.5rem;
+}
+
 /* In a sheet it stays over the presets and the fields, so every choice is seen as it is made. */
 .mp-dialog-body .mp-look-preview {
   position: sticky;

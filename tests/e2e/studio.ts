@@ -278,6 +278,7 @@ export async function setLook(tab: Tab, palette: 'paper' | 'night' | 'newsprint'
   await goHome(tab);
   await pointerClick(tab, q('[data-part="settings"]'));
   await tab.until(`${q('dialog[aria-labelledby="mp-settings-title"]')}?.open`, 'the settings');
+  await pointerClick(tab, q('.mp-dialog-views input[value="look"]'));
   await pointerClick(tab, q(`dialog[aria-labelledby="mp-settings-title"] input[value="${palette}"]`));
   await pointerClick(tab, q('[data-part="settings-save"]'));
   await tab.until(`!${q('dialog[aria-labelledby="mp-settings-title"]')}?.open`, 'the settings to close', 15_000);
