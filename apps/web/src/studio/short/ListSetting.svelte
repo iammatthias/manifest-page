@@ -161,7 +161,7 @@ import { addMany, isWaiting, prepareMany, readList, settle, type Missing, type P
       {#if adding.batch}
         <p class="mp-hint" role="status" data-part="short-list-missing">{issues(adding.missing)} {adding.missing === 1 ? 'is' : 'are'} not in the list.</p>
         <div class="mp-step-actions">
-          <button type="button" class="mp-button" disabled={busy} onclick={addAll} data-part="short-add-all">{@html iconMarkup('passkey')}{addText(adding)}</button>
+          <button type="button" class="mp-button mp-button-text" disabled={busy} onclick={addAll} data-part="short-add-all">{addText(adding)}</button>
         </div>
       {:else if adding.left === 0}
         <p class="mp-hint" role="status" data-part="short-list-whole">Every issue is in the list.</p>

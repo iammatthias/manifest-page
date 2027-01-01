@@ -6,6 +6,7 @@
 //   b. The publication's list goes on; an earlier short link is added and a later one joins by itself;
 //      the list's link shows both.
 //   c. One is removed from the list; one short link is removed.
+//      Later, every issue the list lacks is added with one prompt, and one more whose answer is lost.
 //   d. The list goes off and its link stops.
 //   e. /admin grants a second account, which can then shorten; revoke, and it cannot; "Remove their
 //      short links" stops the link it made. The account adds a passkey: keys from its older link are
@@ -400,6 +401,63 @@ try {
   await admin.tab.until(`${q(`${DIALOG} [data-part="short-make"]`)} && !${q(`${DIALOG} [data-part="short-link"]`)}`, 'removing the one that was never made', 20_000);
   await admin.tab.evaluate(clockBack);
   await closeShort(admin.tab);
+
+  await step('add every issue to the list', admin.tab, reader);
+  const PARTS = { missing: 'short-list-missing', add: 'short-add-all', whole: 'short-list-whole', waiting: 'short-list-waiting' };
+  const part = (name: keyof typeof PARTS) => `${SETTINGS} [data-part="${PARTS[name]}"]`;
+  const offers = async () => [await textOf(admin.tab, part('missing')), await textOf(admin.tab, part('add'))].join(' ');
+  await home(admin.tab);
+  await publishIssue(admin.tab, 'Fifth walk');
+  const fifth = await make(admin.tab, 'Fifth walk');
+  await press(admin.tab, `${DIALOG} [data-part="short-unlist"]`, q(`${DIALOG} [data-part="short-add"]`), 'taking the fifth out of the list');
+  await closeShort(admin.tab);
+  await openSettings(admin.tab);
+  await admin.tab.until(q(part('add')), 'the issues the list lacks', 20_000);
+  check((await offers()) === '3 issues are not in the list. Add all 3 issues', `the setting counts the issues the list lacks: ${await offers()}`);
+  await shots(admin.tab, 'list-missing', undefined, part('add'));
+  const asked3 = (await prompts(admin.tab)).length;
+  await press(admin.tab, part('add'), q(part('whole')), 'adding every issue');
+  check((await prompts(admin.tab)).length === asked3 + 1, 'three issues join the list with one passkey prompt');
+  await promptAtOnce(admin.tab, 'adding every issue');
+  check((await textOf(admin.tab, part('whole'))) === 'Every issue is in the list.' && !(await admin.tab.evaluate<boolean>(`!!${q(part('add'))}`)), 'then nothing is left to add');
+  await shots(admin.tab, 'list-whole', undefined, part('whole'));
+  await closeSettings(admin.tab);
+  const walks = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth'].map((name, i) => `No. ${i + 1} · ${name} walk`);
+  const listsFirst = async (n: number) => {
+    const { list: rows } = await reads(reader, list);
+    check(JSON.stringify(rows) === JSON.stringify(walks.slice(0, n).reverse()), `the list's page shows ${n}: ${rows.join(' | ')}`);
+  };
+  await listsFirst(5);
+  await shots(reader, 'list-page-all', [390, 1280]);
+  check((await reads(reader, fifth)).issue === 'Fifth walk', 'the short link that was there before still opens its issue');
+  await openShort(admin.tab, 'Fourth walk');
+  await admin.tab.until(`document.querySelectorAll('${DIALOG} [data-part="short-link"][data-listed]').length === 1`, 'an issue added with the others to have a listed short link of its own', 20_000);
+  await closeShort(admin.tab);
+
+  await step('add every issue, and no answer comes', admin.tab, reader);
+  await home(admin.tab);
+  await publishIssue(admin.tab, 'Sixth walk');
+  await openSettings(admin.tab);
+  await admin.tab.until(q(part('add')), 'the new issue to be offered', 20_000);
+  check((await offers()) === '1 issue is not in the list. Add 1 issue', `a new issue is counted by the same button: ${await offers()}`);
+  await loseAnswer(admin.tab, false);
+  await press(admin.tab, part('add'), q(part('waiting')), 'the lost answer');
+  check((await textOf(admin.tab, part('waiting'))) === 'Studio got no answer. Try again in a few minutes.' && !(await admin.tab.evaluate<boolean>(`!!${q(part('add'))}`)), 'with no answer the setting says so and offers nothing');
+  await shots(admin.tab, 'list-waiting', undefined, part('waiting'));
+  await closeSettings(admin.tab);
+  await admin.tab.evaluate(clockAhead(7 * 60_000));
+  await openSettings(admin.tab);
+  await admin.tab.until(q(part('add')), 'the issue to be offered again', 20_000);
+  check((await offers()) === '1 issue is not in the list. Add 1 issue', 'after six minutes what never landed is offered again');
+  await loseAnswer(admin.tab, true);
+  await press(admin.tab, part('add'), q(part('whole')), 'the list to be read again after an answer that was lost');
+  await admin.tab.evaluate(clockBack);
+  await closeSettings(admin.tab);
+  await listsFirst(6);
+  const keptText = `Object.keys(localStorage).filter((key) => key.startsWith('manifest.studio.short-links.')).map((key) => localStorage.getItem(key)).join()`;
+  check(!(await admin.tab.evaluate<string>(keptText)).includes('"unconfirmed"'), 'no short link is left unconfirmed');
+  const addedUrls = await admin.tab.evaluate<string[]>(`Object.keys(localStorage).filter((key) => key.startsWith('manifest.studio.short-links.')).map((key) => JSON.parse(localStorage.getItem(key)).url)`);
+  await sentCarriesNoSecret(admin, [...addedUrls, list]);
 
   // ---- d ----
   await step('d. list off', admin.tab, reader);
