@@ -5306,13 +5306,13 @@ Not changed: `addBackup`'s refusal keeps the empty gate's line (Note 6's second 
 
 ## 34. Short links, invite only, and issues without a publication (2026-12-31, design before the build, third draft)
 
-**Status: third draft, awaiting review 34c.** Nothing here is built. Drafts one and two were rejected by Codex design reviews 34 (`factory/reviews/design-review-34-2026-12-31.md`) and 34b (`design-review-34b-2026-12-31.md`). Review 34b found a new critical in the second draft's write path, so this draft removes the mechanisms that produced the findings instead of patching them: no authority chain reaches the server, no list blob, one operation per request, no batch backfill. **Stop rule:** if review 34c finds a critical or high in the write path, the scope goes back to the owner before a fourth draft.
+**Status: third draft, amended by 34.13 after review 34c (`design-review-34c-2026-12-31.md`). The owner, 2026-12-31, on the stop rule: "i expect you to solve those design issues… lets ship it all at once, i dont want the ground changing under my feet". Lists stay in, and everything ships to staging and production together.** Nothing here is built. Drafts one and two were rejected by Codex design reviews 34 (`factory/reviews/design-review-34-2026-12-31.md`) and 34b (`design-review-34b-2026-12-31.md`). Review 34b found a new critical in the second draft's write path, so this draft removes the mechanisms that produced the findings instead of patching them: no authority chain reaches the server, no list blob, one operation per request, no batch backfill. **Stop rule:** if review 34c finds a critical or high in the write path, the scope goes back to the owner before a fourth draft.
 
 **Why.** The owner, 2026-12-31: "it does need a link shortner feature… something like `what-three-words` for unique slugs. The shortened links need to be opt-in only for issues, should provide a way for a publication to list all of its issues, and should be invite only… since links are opt-in, we should be able to support existing issues and publications… I'd also like to have ad-hoc issues that do not have a parent zine." Then: "Encrypted copy"; listing "should be a user choice per publication"; "Prefixed path"; Studio controls load on demand and the budget may rise ("both"); "give my id's an admin page where i can grant permalinks capability and revoke it"; "make it easier to get publisher / publication / issue ids throughout the app and from the signature block".
 
 This overrides "no content backend… link shortener" and "an issue lives only in the URL fragment" for opted-in issues only (factory/amendments.md, 2026-12-31).
 
-**Cut from the first version, to tell the owner:** "Every issue" (automatic shortening and backfill) and batch writes. Each short link costs one passkey sheet.
+**Cut from the first version:** "Every issue" (automatic shortening and backfill) and batch writes. Each short link costs one passkey sheet.
 
 ### 34.1 Slugs
 
@@ -5452,3 +5452,75 @@ No protocol change.
 | L3, B14 | 34.1 |
 | L4 | 34.10 |
 | B9 | 34.3: any verified revision; frozen vectors |
+
+### 34.13 Rules after review 34c (these override 34.2 to 34.8 where they differ)
+
+**Inputs and formats (34c C4, C9).**
+- HKDF input for the list key and locator: the 32 decoded bytes of `seed`, then the 32-byte `publicationIdentity` of section 31 (which covers the founding authority), concatenated. Salt empty. Info as in 34.3. Output 16 and 32 bytes. Frozen vectors in the test suite.
+- Ciphertexts and wrapped keys: `nonce (12 random bytes) ‖ AES-128-GCM ciphertext ‖ tag (16)`, each with its own random nonce. Additional data as in 34.3.
+- Bounds: an issue ciphertext at most 1,100,000 bytes, a wrapped key exactly 44, a listing proof at most 4,096.
+- Seeds that Studio makes are 32 random bytes. An imported publication's seed is trusted as imported, and the docs say so.
+
+**Grants (34c C1, C2).**
+- `short_grant (publisher PRIMARY KEY, generation INTEGER NOT NULL, epoch INTEGER NOT NULL, revoked INTEGER NOT NULL)` and `short_key (publisher, generation, key_id, x, y, PRIMARY KEY (publisher, generation, key_id))`.
+- `grant` and `revoke` carry `expectedGeneration`. The batch requires it to equal the stored generation (0 for a publisher never granted) and stores generation + 1. A late or replayed grant cannot undo a newer grant or a revoke.
+- `grant` also carries the link's authority `epoch`. A grant with an epoch lower than the stored one is refused. To go back to an older key, the admin revokes, purges and grants again, and the page says so.
+- Before the sheet, the admin page shows the publisher ID, the epoch, its creation time and each key ID, and says "These are the keys in this link. If the link is old, they may be retired."
+- **Two authorization branches, never mixed.** A writer op requires the exact `(publisher, key_id, x, y)` at the publisher's current generation, not revoked, checked inside the batch. An admin op (`grant`, `revoke`, `purge`, `admin-read`) requires the exact `(publisher, key_id, x, y)` tuple from `SHORT_LINK_ADMINS`. An admin writing its own short links uses the writer branch with its configured key, with no grant row.
+- The Worker validates `SHORT_LINK_ADMINS` on every request: P-256 points on the curve, key IDs recomputed from the keys, no duplicates. Any defect refuses every admin op. An admin is removed by editing the variable. A revoke never touches an admin.
+
+**The op table (34c C3).** Every row below is checked inside the batch with an error-raising guard. The server first runs the same checks as a plain read to name the reason. If the batch then fails anyway, it answers 409 "changed meanwhile".
+
+| Op | Branch | Preconditions in the batch | Effect |
+| --- | --- | --- | --- |
+| `put-issue` | writer | nonce unused and unexpired; slug absent, or live with an identical creation commitment; publisher under quota; if listed, the list is on at `listGeneration` | row created, or nothing (exact retry) |
+| `list-issue` | writer | row is `kind = 'issue'`, live, the publisher's; list on at `listGeneration` | membership at that generation, with its proof |
+| `unlist-issue` | writer | row is `kind = 'issue'`, live, the publisher's | membership removed |
+| `list-on` | writer | list state at `expectedGeneration`; list slug absent | generation + 1, on, new list slug |
+| `list-off` | writer | list state at `expectedGeneration`, on | generation + 1, off, list slug tombstoned |
+| `delete` | writer | row live, the publisher's | tombstone; its membership removed |
+| `grant`, `revoke`, `purge` | admin | grant at `expectedGeneration` (not for `purge`) | as above |
+| `admin-read` | admin | nonce unused and unexpired | none; answers the grant list |
+
+- The **creation commitment** is SHA-256 of canonical JSON of every put field: kind, publisher, slug, ciphertext digest, `expiresAt`, locator, wrapped-key digest, `listGeneration`. It is stored. The same commitment on a live row answers 200 with no change. A tombstone or a different commitment answers 409.
+- Quota: 2,000 live issue rows and 200 MB of ciphertext per publisher. Tombstones keep only the slug, publisher and time, and do not count.
+- Nonces: checked unexpired in the batch. The daily Cron Trigger deletes expired nonces in pages of 1,000.
+
+**Lists (34c C4, C5, C8).**
+- `short_list (publisher, locator, generation INTEGER NOT NULL, on INTEGER NOT NULL, slug TEXT, PRIMARY KEY (publisher, locator))`. One live list per publisher and publication. List slugs stay reserved in `short` after they are tombstoned.
+- `POST /s/api/list-state` on both hosts with `{ publisher, locator }` answers `{ on, generation, slug }`. It needs no proof: the locator is derivable only by the publication's readers, and the list is meant for them. Studio calls it before showing the setting, so every device sees one state.
+- Memberships: `short_member (slug PRIMARY KEY, publisher, locator, generation, proof)`. The items query returns only memberships at the list's current generation. Turning the list off moves the generation on, so a stale device's listing request fails, and old memberships do not come back when it is turned on again. Studio then offers "Add to list" for the short links this device holds.
+- **The listing proof** is the listing request itself: the canonical challenge JSON and the assertion (authenticator data, client data, signature, key ID). One op per request, so the challenge holds nothing else. The reader checks:
+  - the challenge hashes to the client data's challenge;
+  - the client data's origin is the environment's Studio origin, and the RP ID hash matches;
+  - the op lists this slug under this locator;
+  - the challenge's publisher equals the child link's publisher;
+  - the key is in the child link's authority chain.
+  
+  A list then shows only issues their own publisher chose to list. An invited publisher cannot list someone else's issues.
+- **Freshness, stated:** the server chooses which current memberships to return. It cannot forge one, but it can leave one out, or serve an older generation's signed memberships.
+- The reader keeps state across pages. Two short links for the same edition show as one entry. Two entries that claim the same edition sequence with different hashes both disappear, including one shown on an earlier page. Each entry is re-checked against its signed expiry when rendered and when the page is restored, and a timer removes it at expiry plus the inclusive 300-second grace.
+
+**Routes (34c C7).** Added to 34.5's table:
+
+| Host | Path | Methods | Answer |
+| --- | --- | --- | --- |
+| Both | `/s/api/list-state` | POST | as above |
+| Reader | `/s/api/<slug>/items` and `?after=<slug>` | GET | at most 50 rows or 1 MB, whichever comes first; any other query is a 400 |
+| Studio | `/admin` | GET, HEAD | the admin shell, `noindex`. It shows nothing until an `admin-read` op (one sheet) returns the grant list |
+
+The shared classifier covers `/admin` too. Errors are JSON `{ "error": <code> }` with `Cache-Control: no-store`.
+
+**Limits (34c C6).** `SHORT_LIMIT` is two bindings with separate thresholds: `SHORT_LIMIT_WRITE` (nonce, write, list-state: 20 a minute) and `SHORT_LIMIT_READ` (60 a minute). Cloudflare's limiter is approximate and counted per location, and the docs say so. The reader fetches one items page at a time and runs at most 4 verifications, each over one issue of at most 1.1 MB.
+
+**Privacy, stated (34c C9).** Recoverable key material lives in these places:
+- the short link's fragment;
+- the account's local store on the device that made it;
+- a listed issue's wrapped key, readable by anyone holding the list key.
+
+D1 Time Travel keeps earlier states, including publisher IDs, enrolled keys, locators and ciphertext, for 7 or 30 days. The nonce endpoint tells anyone whether a publisher ID may write.
+
+**Issues without a publication (34c C10).**
+- Studio marks such publications in the account's local store when it makes them. On another device, or after pruning, it falls back to 34.8's rule on the last signed state. If neither applies, the issue shows as an ordinary publication.
+- The placeholder title is never used for one.
+- Before publishing an expiring issue without a publication, Studio says: "The title stays in your account after the issue expires."
