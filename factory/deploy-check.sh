@@ -12,6 +12,8 @@
 #                            never routes to the Worker.
 # EXPECT_BUILD_ID=<id>       fails unless both service workers carry this build id
 #                            (apps/web/dist/server/deployment-record.json).
+# CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET  a Cloudflare Access service token for staging, e.g. from
+#                            op read "op://Personal/manifest.page staging Access token/Client ID".
 set -u
 READER=${1:?reader origin, such as https://manifest.page}
 STUDIO=${2:?Studio origin, such as https://studio.manifest.page}
@@ -32,6 +34,9 @@ request() {
   host=${url#*://}; host=${host%%/*}
   local via=()
   [ -n "${CONNECT_TO:-}" ] && via=(-k --connect-to "$host:443:$CONNECT_TO" --connect-to "$host:80:$CONNECT_TO")
+  # Staging sits behind Cloudflare Access; the token goes in a header file, never on the command line.
+  [ -n "${CF_ACCESS_CLIENT_ID:-}" ] && [ ! -e "$TMP/access" ] && (umask 077; printf 'CF-Access-Client-Id: %s\nCF-Access-Client-Secret: %s\n' "$CF_ACCESS_CLIENT_ID" "$CF_ACCESS_CLIENT_SECRET" >"$TMP/access")
+  [ -e "$TMP/access" ] && via+=(-H "@$TMP/access")
   : >"$TMP/head"; : >"$TMP/body"
   curl -s --max-time 20 -D "$TMP/head" -o "$TMP/body" ${via[@]+"${via[@]}"} "$@" "$url" || { : >"$TMP/head"; : >"$TMP/body"; }
   HEAD=$(tr -d '\r' <"$TMP/head")

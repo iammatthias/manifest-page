@@ -78,7 +78,10 @@ async function connect(url: string, quit: () => void): Promise<Tab> {
     // The usage endpoint limits requests by address (DESIGN 30.2), and every journey on one machine shares an
     // address. Studio keeps a limited report and sends it again, so the browser's line about that 429 is no problem.
     const limited = method === 'Log.entryAdded' && params.entry.source === 'network' && /\/usage$/.test(params.entry.url ?? '') && /\b429\b/.test(params.entry.text);
-    if (method === 'Log.entryAdded' && params.entry.level === 'error' && !limited) problems.push(`${location} ${params.entry.source}: ${params.entry.text} ${params.entry.url ?? ''}`);
+    // Behind Access the service worker's script fetch cannot carry the token's headers, so Access redirects it to
+    // its login. A person with Access's cookie is not redirected; only this one line is excused, and only with a token.
+    const accessRedirect = Boolean(process.env.CF_ACCESS_CLIENT_ID) && params.entry?.text === 'The script resource is behind a redirect, which is disallowed.';
+    if (method === 'Log.entryAdded' && params.entry.level === 'error' && !limited && !accessRedirect) problems.push(`${location} ${params.entry.source}: ${params.entry.text} ${params.entry.url ?? ''}`);
     if (method === 'Runtime.exceptionThrown') {
       problems.push(`${location} exception: ${params.exceptionDetails.exception?.description ?? params.exceptionDetails.text}`);
     }
@@ -91,6 +94,12 @@ async function connect(url: string, quit: () => void): Promise<Tab> {
     });
   };
   await send('Runtime.enable');
+  // Staging sits behind Cloudflare Access; a service token in the environment lets a journey through.
+  const { CF_ACCESS_CLIENT_ID: accessId, CF_ACCESS_CLIENT_SECRET: accessSecret } = process.env;
+  if (accessId && accessSecret) {
+    await send('Network.enable');
+    await send('Network.setExtraHTTPHeaders', { headers: { 'CF-Access-Client-Id': accessId, 'CF-Access-Client-Secret': accessSecret } });
+  }
   await send('Log.enable');
   await send('Page.enable');
   // Protocol-injected scripts are exempt from the page's CSP, so the listener cannot cause a violation.
