@@ -5,7 +5,7 @@
 // A missing row, a wrong key and a failed check all show the same one line.
 import { showPress } from '@manifest/brand';
 import { decodeBase64Url, encodeBase64Url, type VerifierProfile } from '@manifest/protocol';
-import { EXPIRY_ALLOWANCE_SECONDS, type VerifiedLink } from '@manifest/protocol/v2';
+import { EXPIRY_ALLOWANCE_SECONDS } from '@manifest/protocol/v2';
 import { localPreferences, mountReader, verifiedLinkOf, type ReaderHandle, type ReaderSource } from '@manifest/reader';
 import Verifier from '@manifest/reader/worker?worker';
 import { decryptIssue, listSecretsOf, unwrapKey } from '../short/crypto';
@@ -18,6 +18,8 @@ showPress(document);
 const root = document.querySelector<HTMLElement>('[data-short]')!;
 const profile: VerifierProfile = { origin: root.dataset['studioOrigin']!, rpId: root.dataset['rpId']! };
 const FAILED = 'This short link does not open. Check that you copied all of it.';
+/** The row may be there: the request did not get an answer (offline, a rate limit, a server error). */
+const NOT_LOADED = 'This short link did not load. Wait a minute and try again.';
 /** Verifications of listed issues at once (34.5): each holds one issue of at most 1.1 MB. */
 const AT_ONCE = 4;
 
@@ -34,11 +36,12 @@ function storage(): Storage | undefined {
   }
 }
 
-/** A timer that calls `then` once `expiresAt` plus the reader's grace has passed; setTimeout's ceiling is about 24 days. */
+/** A timer that calls `then` once `expiresAt` plus the reader's grace has passed, re-armed past setTimeout's ceiling of about 24 days. */
 function atExpiry(expiresAt: string, then: () => void) {
   clearTimeout(timer);
   const wait = Date.parse(expiresAt) + EXPIRY_ALLOWANCE_SECONDS * 1000 + 1 - Date.now();
-  timer = setTimeout(then, Math.max(0, Math.min(wait, 2 ** 31 - 1)));
+  const ceiling = 2 ** 31 - 1;
+  timer = wait > ceiling ? setTimeout(() => atExpiry(expiresAt, then), ceiling) : setTimeout(then, Math.max(0, wait));
 }
 
 const h = <K extends keyof HTMLElementTagNameMap>(tag: K, attributes: Record<string, string> = {}, ...children: (Node | string)[]) => {
@@ -62,9 +65,12 @@ function siteView(title: string, ...rest: Node[]) {
 
 const failed = () => siteView(FAILED);
 
-async function fetchJson(path: string, signal: AbortSignal): Promise<any | null> {
+/** The answer, or null for a 404. Anything else throws: it says nothing about the row. */
+async function fetchJson<T>(path: string, signal: AbortSignal): Promise<T | null> {
   const response = await fetch(path, { signal, cache: 'no-store' });
-  return response.ok ? response.json() : null;
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`${response.status}`);
+  return (await response.json()) as T;
 }
 
 // ---- One issue ----
@@ -121,7 +127,7 @@ async function checkItem(item: ListItem, listKey: Uint8Array, signal: AbortSigna
   if (!issueKey) return null;
   const fragment = await decryptIssue(issueKey, item.slug, ciphertext);
   if (!fragment || signal.aborted) return null;
-  const verified: VerifiedLink | null = await verifiedLinkOf(`${location.origin}/read#${fragment}`, { profile, now: Date.now(), signal });
+  const verified = await verifiedLinkOf(`${location.origin}/read#${fragment}`, { profile, now: Date.now(), signal });
   if (!verified) return null;
   const secrets = await listSecretsOf(verified);
   if (encodeBase64Url(secrets.listKey) !== encodeBase64Url(listKey)) return null;
@@ -153,31 +159,38 @@ async function pooled<T, R>(items: readonly T[], limit: number, work: (item: T) 
   return results;
 }
 
-function renderList(listing: Listing, loading: boolean) {
+function renderList(listing: Listing, progress: 'loading' | 'done' | 'cut') {
   const entries = listing.live();
-  if (entries.length === 0 && !loading) return void failed();
+  if (entries.length === 0 && progress !== 'loading') return void (progress === 'cut' ? siteView(NOT_LOADED) : failed());
   const title = entries[0]?.publicationTitle ?? 'Checking';
   const rows = entries.map((entry) => h('li', {}, h('a', { href: entry.href }, `No. ${entry.sequence} · ${entry.title || 'Untitled'}`)));
-  const heading = siteView(title, ...(rows.length ? [h('ol', { class: 'mr-short-list', reversed: '' }, ...rows.reverse())] : []), ...(loading ? [h('p', { role: 'status' }, 'Checking')] : []));
+  const heading = siteView(title, ...(rows.length ? [h('ul', {}, ...rows.reverse())] : []), ...(progress === 'done' ? [] : [h('p', { role: 'status' }, progress === 'loading' ? 'Checking' : 'The rest of this list did not load.')]));
   heading.removeAttribute('tabindex');
   const soonest = entries.map((entry) => entry.expiresAt).filter((at): at is string => at !== null).sort()[0];
-  if (soonest) atExpiry(soonest, () => renderList(listing, false));
+  if (soonest) atExpiry(soonest, () => renderList(listing, progress));
 }
 
 async function showList(slug: string, listKey: Uint8Array, signal: AbortSignal, mine: number) {
   const listing = new Listing();
-  renderList(listing, true);
+  renderList(listing, 'loading');
   let after: string | null = null;
   do {
-    const page: { items: ListItem[]; next: string | null } | null = await fetchJson(`/s/api/${slug}/items${after ? `?after=${after}` : ''}`, signal);
-    if (!page || mine !== run) break;
+    let page: { items: ListItem[]; next: string | null } | null;
+    try {
+      page = await fetchJson(`/s/api/${slug}/items${after ? `?after=${after}` : ''}`, signal);
+    } catch {
+      if (mine === run) renderList(listing, 'cut');
+      return;
+    }
+    if (mine !== run) return;
+    // The list was turned off while it was read.
+    if (!page) return void failed();
     const checked = await pooled(page.items, AT_ONCE, (item) => checkItem(item, listKey, signal).catch(() => null));
     if (mine !== run) return;
     for (const entry of checked) if (entry) listing.add(entry);
     after = page.next;
-    renderList(listing, after !== null);
-  } while (after !== null && mine === run);
-  if (mine === run) renderList(listing, false);
+    renderList(listing, after === null ? 'done' : 'loading');
+  } while (after !== null);
 }
 
 // ---- The resolver ----
@@ -193,14 +206,14 @@ async function resolve() {
   if (!isSlug(slug) || !/^#k=[^&]*$/.test(location.hash) || !isFragmentKey(k)) return failed();
   const key = decodeBase64Url(k);
   try {
-    const row: { kind: 'issue' | 'list'; ciphertext?: string } | null = await fetchJson(`/s/api/${slug}`, signal);
+    const row = await fetchJson<{ kind: 'issue' | 'list'; ciphertext?: string }>(`/s/api/${slug}`, signal);
     if (mine !== run) return;
     if (row?.kind === 'list') return await showList(slug, key, signal, mine);
     const fragment = row?.kind === 'issue' && row.ciphertext ? await decryptIssue(key, slug, decodeBase64Url(row.ciphertext)) : null;
     if (mine !== run) return;
     return fragment ? showIssue(fragment) : failed();
   } catch {
-    if (mine === run) failed();
+    if (mine === run) siteView(NOT_LOADED);
   }
 }
 
