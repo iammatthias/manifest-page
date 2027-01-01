@@ -11,6 +11,7 @@
 //      short links" stops the link it made. The account adds a passkey: keys from its older link are
 //      refused until the admin revokes, removes and grants again. Removing Studio from that browser
 //      takes what it kept.
+//      Before the list goes off, an answer is lost: the short link it was for stays, unconfirmed.
 //   f. An issue signed to expire: its short link and its full link show the same notice, before and
 //      after the Worker collects the row, and Studio can still remove the short link.
 //
@@ -142,6 +143,18 @@ async function closeShort(tab: Tab) {
   await pointerClick(tab, byText(DIALOG, 'Close'));
   await tab.until(`!${q(DIALOG)}`, 'the dialog to close');
 }
+/** The next write's answer is lost: after the Worker has done it, or on its way there. */
+const loseAnswer = (tab: Tab, reaches: boolean) =>
+  tab.evaluate(`void (() => {
+    const real = window.fetch;
+    window.fetch = async (input, init) => {
+      if (String(input) !== '/s/api/write') return real(input, init);
+      window.fetch = real;
+      if (${reaches}) await real(input, init);
+      throw new TypeError('connection lost');
+    };
+  })()`);
+const UNCONFIRMED = 'Studio got no answer when it made this short link. Open it to check that it works.';
 const shortUrlIn = (tab: Tab, scope: string) => tab.evaluate<string>(`${q(`${scope} [data-part="short-url"]`)}?.value ?? ''`);
 
 /** Presses `selector` and waits for `settled`, or throws with the words of `alerts`. */
@@ -346,6 +359,36 @@ try {
   check((await reads(reader, first)).line === FAILED, 'the removed short link no longer opens');
   check((await R.openLink(reader, firstLink)).state === 'verified', 'the full link still works');
 
+  await step('an answer that is lost', admin.tab, reader);
+  await home(admin.tab);
+  await publishIssue(admin.tab, 'Third walk');
+  await publishIssue(admin.tab, 'Fourth walk');
+  await openShort(admin.tab, 'Third walk');
+  await loseAnswer(admin.tab, true);
+  await press(admin.tab, `${DIALOG} [data-part="short-make"]`, q(`${DIALOG} [data-part="short-unconfirmed"]`), 'the short link whose answer was lost');
+  check((await textOf(admin.tab, `${DIALOG} [data-part="short-unconfirmed"]`)) === UNCONFIRMED, 'the short link whose answer was lost is shown, and says so');
+  const unsure = await shortUrlIn(admin.tab, DIALOG);
+  await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-copy"]`));
+  await admin.tab.until(`window.__copied === ${JSON.stringify(unsure)}`, 'Copy to take the unconfirmed short link');
+  check(await admin.tab.evaluate<boolean>(`!!${q(`${DIALOG} [data-part="short-make"]`)} && !${q(`${DIALOG} [data-part="short-add"]`)}`), '"Make short link" stays beside it');
+  await shots(admin.tab, 'unconfirmed');
+  check((await reads(reader, unsure)).issue === 'Third walk', 'it was made, so it opens');
+  await press(admin.tab, `${DIALOG} [data-part="short-make"]`, `!${q(`${DIALOG} [data-part="short-make"]`)}`, 'another short link beside it');
+  const urls = await admin.tab.evaluate<string[]>(`[...document.querySelectorAll('${DIALOG} [data-part="short-url"]')].map((e) => e.value)`);
+  check(urls.length === 2 && urls[0] === unsure && urls[1] !== unsure && (await reads(reader, urls[1]!)).issue === 'Third walk', 'the next one is another link, and it opens');
+  await shots(admin.tab, 'unconfirmed-and-made');
+  await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove"]`));
+  await press(admin.tab, `${DIALOG} [data-part="short-remove-confirm"]`, `!${q(`${DIALOG} [data-part="short-remove-confirm"]`)} && !${q(`${DIALOG} [data-part="short-unconfirmed"]`)}`, 'removing the unconfirmed one');
+  check((await shortUrlIn(admin.tab, DIALOG)) === urls[1] && (await reads(reader, unsure)).line === FAILED, 'removed, it stops, and the other stays');
+  await closeShort(admin.tab);
+  await openShort(admin.tab, 'Fourth walk');
+  await loseAnswer(admin.tab, false);
+  await press(admin.tab, `${DIALOG} [data-part="short-make"]`, q(`${DIALOG} [data-part="short-unconfirmed"]`), 'the short link that was never made');
+  check((await reads(reader, await shortUrlIn(admin.tab, DIALOG))).line === FAILED, 'one that never reached the Worker does not open');
+  await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove"]`));
+  await press(admin.tab, `${DIALOG} [data-part="short-remove-confirm"]`, `${q(`${DIALOG} [data-part="short-make"]`)} && !${q(`${DIALOG} [data-part="short-link"]`)}`, 'removing the one that was never made');
+  await closeShort(admin.tab);
+
   // ---- d ----
   await step('d. list off', admin.tab, reader);
   await openSettings(admin.tab);
@@ -367,7 +410,11 @@ try {
   // ---- f ----
   await step('f. an issue that expires', admin.tab, reader);
   // Studio's clock runs behind by the issue's day and the grace, less a little: the day it signs ends while this journey runs.
-  const LASTS = 40_000;
+  const LASTS = 60_000;
+  await openSettings(admin.tab);
+  await press(admin.tab, `${SETTINGS} ${SWITCH}`, `${q(SWITCH)}.checked && ${q(`${SETTINGS} [data-part="short-url"]`)}`, 'turning the list on again');
+  const again = await shortUrlIn(admin.tab, SETTINGS);
+  await closeSettings(admin.tab);
   await moveClock(admin.tab, LASTS - 86_400_000 - 300_000);
   await home(admin.tab);
   await S.newDraft(admin.tab);
@@ -379,13 +426,28 @@ try {
   await S.closePublish(admin.tab);
   await admin.tab.until(`${row('Low tide')}?.dataset.link`, 'the link of Low tide', 20_000);
   const fullTide = await admin.tab.evaluate<string>(`${row('Low tide')}.dataset.link`);
+  await loseAnswer(admin.tab, true);
   const tide = await make(admin.tab, 'Low tide');
   await closeShort(admin.tab);
+  // Another reader has the list's first page when the list goes off.
+  const { identifier } = await writer.tab.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
+    const real = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      if (String(input).includes('/items?after=')) return new Promise((done) => setTimeout(done, 1_500)).then(() => new Response('{"error":"not-found"}', { status: 404 }));
+      const response = await real(input, init);
+      return String(input).endsWith('/items') ? Response.json({ ...(await response.json()), next: 'apple-brick-cloud' }) : response;
+    };
+  })()` });
+  await writer.tab.send('Page.navigate', { url: again });
+  await writer.tab.until(`${q('.mr-site li a')}?.textContent.includes('Low tide')`, 'the first page of the list', 20_000);
+  await writer.tab.until(`${q('.mr-site-title')}?.textContent === ${JSON.stringify(FAILED)}`, 'the list to fail at its second page', 10_000);
   check((await reads(reader, tide)).issue === 'Low tide', 'before it expires, its short link opens it');
   await Bun.sleep(Math.max(0, lapses + 1_000 - Date.now()));
   const shown = `(${q('.mr-main')} ?? ${q('[data-short]')}).innerText.trim()`;
   const notice = () => reader.evaluate<string>(shown);
   await reader.until(`/^This issue expired on /.test(${shown})`, 'the open page to show the notice when the issue expires', 10_000);
+  check((await writer.tab.evaluate<string>(`${q('[data-short]')}.innerText.trim()`)) === FAILED, 'a list that stopped stays stopped when an issue it had shown expires');
+  await writer.tab.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   const asked: number[] = [];
   const status = async () => asked.push(await reader.evaluate<number>(`fetch('/s/api/' + location.pathname.slice(3)).then((r) => r.status)`));
   await reads(reader, tide);
@@ -405,7 +467,8 @@ try {
   await admin.tab.evaluate('void (globalThis.Date = Object.getPrototypeOf(Date))');
   await openShort(admin.tab, 'Low tide');
   await admin.tab.until(`${q(`${DIALOG} [role="alert"]`)} || ${q(`${DIALOG} [data-part="short-why"]`)}`, 'the sheet to find the issue has no link', 20_000);
-  check(await admin.tab.evaluate<boolean>(`!!${q(`${DIALOG} [data-part="short-remove"]`)} && !${q(`${DIALOG} [data-part="short-make"]`)}`), 'an issue whose link cannot be made again: its short link can still be removed');
+  check(await admin.tab.evaluate<boolean>(`!!${q(`${DIALOG} [data-part="short-remove"]`)} && !!${q(`${DIALOG} [data-part="short-copy"]`)} && !!${q(`${DIALOG} [data-part="short-unconfirmed"]`)} && !${q(`${DIALOG} [data-part="short-make"]`)}`), 'an issue whose link cannot be made again: its short link, unconfirmed here, can still be copied and removed');
+  check((await textOf(admin.tab, `${DIALOG} [data-part="short-why"]`)) === 'This issue has expired.', 'the sheet says the issue has expired');
   await shots(admin.tab, 'expired-sheet');
   await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove"]`));
   await press(admin.tab, `${DIALOG} [data-part="short-remove-confirm"]`, `!${q(`${DIALOG} [data-part="short-remove-confirm"]`)} && !${q(`${DIALOG} [data-part="short-remove"]`)}`, 'removing the expired short link');
@@ -543,7 +606,7 @@ try {
   await step('forget', writer.tab);
   const KEPT = `Object.keys(localStorage).filter((key) => key.startsWith('manifest.studio.short-links.')).length`;
   await home(writer.tab);
-  check((await writer.tab.evaluate<number>(KEPT)) === 1, 'the browser keeps the short links it made');
+  check((await writer.tab.evaluate<number>(KEPT)) > 0, 'the browser keeps the short links it made');
   await pointerClick(writer.tab, q('[data-part="remove-from-browser"]'));
   const remove = q('dialog[open] [data-part="remove"]');
   await writer.tab.until(`${remove} && !${remove}.disabled`, 'the removal', 20_000);

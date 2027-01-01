@@ -67,6 +67,8 @@ function checking() {
 
 /** The site's own view: a title line, and whatever follows it. */
 function siteView(title: string, ...rest: Node[]) {
+  // A list's timer draws that list again: it ends with the view it was set for.
+  clearTimeout(timer);
   reader?.destroy();
   reader = null;
   root.removeAttribute('data-reader-state');

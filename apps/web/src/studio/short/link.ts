@@ -16,7 +16,8 @@ export async function exportedLink(author: Author, source: EditionSource, editio
     link = await editionLink(author, source, editionId);
   } catch (error) {
     if (error instanceof AuthorCallError && error.error.diagnosticCode === 'head-unsigned') return { why: 'Sign the publication first.' };
-    if (error instanceof AuthorCallError && error.error.diagnosticCode === 'edition-expired') return { why: 'This issue has expired.' };
+    // Core's words for an expired issue this browser dropped, and for one it still holds.
+    if (error instanceof AuthorCallError && ['edition-expired', 'EXPIRED'].includes(error.error.diagnosticCode ?? '')) return { why: 'This issue has expired.' };
     throw error;
   }
   if (link === null) return { why: 'This issue is too long for a link, so it has no short link.' };
