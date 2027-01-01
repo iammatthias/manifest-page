@@ -13,7 +13,9 @@ import { launch, type Tab } from './cdp';
 import { syntheticLargeBlob, syntheticValues, putSyntheticValues } from './large-blob';
 import { openLink, publicationName, editionTitle } from './reader';
 import { syntheticPrf } from './synthetic-prf';
-import { byText, check, choosePublication, closePublish, enter, newDraft, newPublication, openGate, openStudio, pointerClick, pressPublish, publish, publishTo, q, textOf, withPasskey, writeDraft } from './studio';
+import { prompts, countPrompts } from './prompts';
+import { openFrom } from './trust-support';
+import { byText, check, choosePublication, closePublish, enter, newDraft, newPublication, openGate, openStudio, pointerClick, pressPublish, publish, publishAsks, publishTo, q, STUDIO, textOf, withPasskey, writeDraft } from './studio';
 
 const SHOTS = process.env['SHOTS'] ?? join(tmpdir(), 'adhoc-shots');
 mkdirSync(SHOTS, { recursive: true });
@@ -63,6 +65,7 @@ async function device(port: number) {
 
 try {
   const tab = await browser(9895);
+  await countPrompts(tab);
   await openStudio(tab, '/', { publication: 'Shore Notes' });
 
   console.log('== "No publication" in "Publish to"');
@@ -144,6 +147,48 @@ try {
   check(listed.alone.join() === 'A Postcard' && (await textOf(tab, '[data-part="publication"][data-alone]')).includes('No issues'), `its empty publication is still there after a reload (${JSON.stringify(listed)})`);
   check(await tab.evaluate<boolean>(`!!${q('[data-part="publication"][data-alone] [data-part="settings"]')}`), 'with its settings, where it can be closed');
   await shoot(tab, 'home-alone-empty');
+
+  console.log('== Another tab sends the draft elsewhere while Publish is open');
+  await newDraft(tab);
+  await writeDraft(tab, { title: 'Left alone', body: 'For one reader.' });
+  await pressPublish(tab);
+  await choosePublication(tab, 'No publication');
+  // This tab was loaded again, so its first review follows a read of the passkey.
+  const readFirst = byText(PUBLISH, 'Check passkey');
+  await tab.until(`${readFirst} && !${readFirst}.disabled`, '"Check passkey"', 20_000);
+  await pointerClick(tab, readFirst);
+  await tab.until(`${ready} && !${q(`${PUBLISH} .mp-pub-name`)}`, 'the review without a publication', 20_000);
+  const asked = (await prompts(tab)).length;
+  const second = await openFrom(9895, tab, `${STUDIO}/write`, `${q('.ProseMirror')}?.textContent.includes('For one reader.')`);
+  const status = `${q('[data-part="publish-status"]')}?.dataset.phase`;
+  const within = async (what: string, condition: string) => {
+    for (let i = 0; i < 200; i++, await Bun.sleep(100)) if (await second.evaluate<boolean>(`!!(${condition})`)) return;
+    throw new Error(`FAIL the second tab: ${what}: ${await second.evaluate<string>('document.body.innerText')}`);
+  };
+  await second.evaluate(`${q('.mp-corner-end .mp-corner-primary')}.click()`);
+  const list = q(`${PUBLISH} select[data-part="publish-to"]`);
+  await within('Publish to open', `${list} && !${list}.disabled && ${status} !== 'Preparing'`);
+  await second.evaluate(`(() => { const s = ${list}; s.value = [...s.options].find((o) => o.textContent.trim().startsWith('Shore Notes')).value; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await within('Shore Notes to be chosen', `${list} && !${list}.disabled && ${list}.selectedOptions[0].textContent.trim().startsWith('Shore Notes') && ${status} !== 'Preparing'`);
+  await Bun.sleep(1_500);
+  second.close();
+  // What a person would do here: tap the button if the screen still offers it.
+  if (await tab.evaluate<boolean>(ready)) {
+    await pointerClick(tab, byText(PUBLISH, 'Sign and publish'));
+    await Bun.sleep(3_000);
+  }
+  check((await publishAsks(tab)) && (await publishTo(tab))?.chosen === '' && !(await tab.evaluate<boolean>(ready)), `the first tab asks which publication again: ${await textOf(tab, PUBLISH)}`);
+  check((await prompts(tab)).length === asked, 'with no passkey prompt');
+  await shoot(tab, 'asks-again');
+  await choosePublication(tab, 'No publication');
+  await tab.until(`${ready} && !${q(`${PUBLISH} .mp-pub-name`)}`, 'the review without a publication again', 20_000);
+  const leftAlone = await publish(tab);
+  await closePublish(tab);
+  await openStudio(tab, '/');
+  await tab.until(homeReady, 'home');
+  check((await groups(tab)).alone.includes('Left alone'), 'chosen again, the issue is published on its own');
+  await openLink(tab, leftAlone);
+  check((await editionTitle(tab)) === 'Left alone' && (await publicationName(tab)) === '', 'and its page has no publication');
 
   console.log('== With no publication at all');
   const other = await browser(9896);

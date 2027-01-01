@@ -12,6 +12,7 @@
   import type { InertNode, PreviewService, SavedDraft, SourceRange } from '@manifest/editor';
   import { decodeBase64Url, type VerifierProfile } from '@manifest/protocol';
   import type { WebAuthnProof2 } from '@manifest/protocol/v2';
+  import { standsAlone } from '@manifest/reader/standalone';
   import { tick } from 'svelte';
   import { AuthorCallError, errorMessage, type Author } from './author';
   import EditionCard from './EditionCard.svelte';
@@ -254,6 +255,8 @@
     const { projectId } = author;
     try {
       const { draft: stored } = await author.call('draft.read', { projectId, draftId: draft.id });
+      if (mine !== ticket) return;
+      if (stored.publicationId !== opened.publication.publicationId) return chooseAgain(opened);
       const prepared = await prepareEdition(stored.revision, outputFormat);
       if (mine !== ticket) return;
       if (prepared.state === 'blocked') {
@@ -271,6 +274,7 @@
       }
       // A reload after signing: this exact edition is already published, so show it instead of signing again.
       if (review.warnings.some((d) => d.code === 'repeats-latest-edition') && (await showLatest(mine))) return;
+      if (!prepared.chosen) return chooseAgain(opened);
       stage = { ceremony: prepared.ceremony, armed: armCeremony(profile, prepared.ceremony) };
       view = { step: 'ready', prepared: result, review, notice };
       if (notice) void focusSign();
@@ -294,6 +298,13 @@
     }
   }
 
+  /** The draft is not where it was chosen to go, as after another tab moved it: nothing is prepared until a publication is chosen again. */
+  function chooseAgain({ draft, choices, notSigned, nodes }: Opened) {
+    asking = { draft, choices, notSigned, nodes };
+    opened = null;
+    view = { step: 'choosing' };
+  }
+
   /** Whether this draft says exactly what an entry of its publication says (home.ts), read without a preparation. */
   async function alreadyPublished(draftId: string): Promise<boolean> {
     const shelf = await readShelf(author, store).catch(() => null);
@@ -304,14 +315,14 @@
 
   type Preparation =
     | { state: 'blocked'; diagnostics: import('@manifest/core').Diagnostic[] }
-    | { state: 'ready'; result: Prepared; review: ReviewSummary; ceremony: HeadCeremony };
+    | { state: 'ready'; result: Prepared; review: ReviewSummary; ceremony: HeadCeremony; /** Whether its head goes where the screen says: the chosen publication, or for an issue alone, entry 1 under the issue's own title (DESIGN 34.8). */ chosen: boolean };
 
   /** edition.prepare, with its review. A link carries the new edition alone; there is no catalog selection. */
   async function prepareEdition(expectedRevision: number, outputFormat: 'url' | 'file'): Promise<Preparation> {
     const { projectId } = author;
     const draftId = opened!.draft.id;
     const params = { projectId, draftId, expectedRevision, includeSource: false, outputFormat, ...expiresParam(expiry, opened!.publication.expiry) };
-    const { publication } = opened!;
+    const { publication, alone } = opened!;
     // What the head also signs that no signature here covers comes back on the ceremony; Covers.svelte draws it beside the button.
     const result = await prepareEntry(author, params);
     if (!result || result.state === 'unsigned') throw new Error('This changed. Try again.');
@@ -320,11 +331,13 @@
     const before = previous?.edition ?? (previous ? { editionId: '', number: previous.size, title: '' } : null);
     // What the review shows of this preparation, with the prompt's other lines as Covers.svelte words them.
     const lines = coverLines(result.ceremony, { named: null, marked: null, expiryLabel: (choice) => EXPIRY_OPTIONS.find((option) => option.value === expiryValue(choice))?.label });
+    const review = reviewOf2(result, { publicationId: publication.publicationId, title: publication.title }, before);
     return {
       state: 'ready',
       result: { preparationId: result.preparationId, expiresAt: expiresAtOf(result), reviewed: reviewedOf(result, lines) },
-      review: reviewOf2(result, { publicationId: publication.publicationId, title: publication.title }, before),
+      review,
       ceremony: result.ceremony,
+      chosen: result.publicationId === publication.publicationId && (!alone || standsAlone(result.sequence, result.ceremony.covers.title, review.editionTitle)),
     };
   }
 
