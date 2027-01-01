@@ -11,7 +11,6 @@ const POLICY = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",
-  "font-src 'self'",
   "img-src 'self' blob:",
   "connect-src 'self'",
   "worker-src 'self'",

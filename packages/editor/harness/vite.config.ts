@@ -18,7 +18,7 @@ const entityDecoderWithoutDom: Plugin = {
 
 // The policy the Studio host serves (MP-SEC-004). The built harness is checked against it.
 export const CSP =
-  "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'";
+  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'";
 
 export default defineConfig({
   root: import.meta.dirname,

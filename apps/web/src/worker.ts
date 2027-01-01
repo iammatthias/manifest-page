@@ -10,7 +10,6 @@ const policy = (connect: string) =>
     "default-src 'none'",
     "script-src 'self'",
     "style-src 'self'",
-    "font-src 'self'",
     "img-src 'self' blob:",
     `connect-src ${connect}`,
     "worker-src 'self'",

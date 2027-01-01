@@ -51,7 +51,7 @@ expect_header_has() { case "$(header "$2")" in *"$3"*) ok "$1 has $3 in $2" ;; *
 expect_body_has() { case "$BODY" in *"$2"*) ok "$1 contains $2" ;; *) bad "$1 does not contain $2" ;; esac; }
 expect_body_lacks() { case "$BODY" in *"$2"*) bad "$1 contains $2" ;; *) ok "$1 does not contain $2" ;; esac; }
 
-POLICY="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+POLICY="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
 EXTERNAL_IMAGES_POLICY=${POLICY/connect-src \'self\'/connect-src \'self\' https:}
 PASSKEYS_ALLOWED='publickey-credentials-get=(self), publickey-credentials-create=(self)'
 PASSKEYS_DENIED='publickey-credentials-get=(), publickey-credentials-create=()'
