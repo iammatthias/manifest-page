@@ -97,7 +97,7 @@ test('depth.css draws every shadow there is, and only the float and two edges', 
   }
   const drawn = [...read('depth.css').matchAll(/box-shadow:\s*([^;]+);/g)].map((m) => m[1]!.trim());
   expect(drawn.length).toBeGreaterThan(3);
-  for (const shadow of drawn) expect(shadow).toMatch(/^(none|var\(--mp-lift-float\)|inset 0 0 0 1px var\(--mp-primary-edge\)|inset 0 0 0 2px var\(--mp-ink\))$/);
+  for (const shadow of drawn) expect(shadow).toMatch(/^(none|var\(--mp-lift-float\)|inset 0 0 0 1px var\(--mp-primary-edge\)(, var\(--mp-lift-float\))?|inset 0 0 0 2px var\(--mp-ink\))$/);
 });
 
 test('no part is shaded: the one gradient is a flat tint laid over a floating corner control', () => {

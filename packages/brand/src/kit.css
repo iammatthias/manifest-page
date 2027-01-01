@@ -598,7 +598,8 @@ html[data-settling~='dock'] .mp-pill-dock {
 .mp-dialog {
   position: fixed;
   box-sizing: border-box;
-  width: min(30rem, calc(100vw - 2 * var(--mp-gutter)));
+  /* 32rem: three actions with their 20px sides fit on one row. */
+  width: min(32rem, calc(100vw - 2 * var(--mp-gutter)));
   max-width: none;
   max-height: calc(100dvh - 2 * var(--mp-gutter));
   margin: auto;

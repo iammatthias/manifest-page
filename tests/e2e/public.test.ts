@@ -368,8 +368,8 @@ describe('the head of a public page', () => {
     expect(linksOf(html, 'apple-touch-icon')).toHaveLength(1);
     expect(linksOf(html, 'manifest')).toHaveLength(1);
     expect(metaOf(html, 'name', 'color-scheme')).toEqual(['light dark']);
-    expect(html).toContain('<meta name="theme-color" content="#f5f3f0" media="(prefers-color-scheme: light)">');
-    expect(html).toContain('<meta name="theme-color" content="#1a1815" media="(prefers-color-scheme: dark)">');
+    expect(html).toContain('<meta name="theme-color" content="#f5f6f7" media="(prefers-color-scheme: light)">');
+    expect(html).toContain('<meta name="theme-color" content="#11141a" media="(prefers-color-scheme: dark)">');
     expect(html.match(/<link rel="canonical"/g)).toHaveLength(1);
     // The meta and the Worker's header agree: this host is not the production reader, so both say noindex.
     expect(metaOf(html, 'name', 'robots')).toEqual([profileIndexable ? 'index, follow' : 'noindex']);
