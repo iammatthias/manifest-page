@@ -5,7 +5,7 @@
 //   CHROME_PATH=... bun run test:e2e short look      the steps whose name holds one of these words
 //
 // It starts the built Worker on BASE_PORT (8931) and stops it. Logs are in a temporary folder, kept only when a step failed.
-import { mkdtempSync, openSync, rmSync } from 'node:fs';
+import { mkdtempSync, openSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -94,6 +94,9 @@ if (queue.length + last.length === 0) throw new Error(`no step is named ${words.
 
 const serverLog = join(LOGS, 'worker.log');
 const log = openSync(serverLog, 'w');
+// The layout steps name the commit they measured, and read it from a line of this shape.
+const servedLog = join(LOGS, 'served.log');
+writeFileSync(servedLog, `now serving ${Bun.spawnSync(['git', 'rev-parse', 'HEAD'], { cwd: ROOT }).stdout.toString().trim()}\n`);
 const server = Bun.spawn(['./node_modules/.bin/wrangler', 'dev', '--port', PORT, '--inspector-port', String(Number(PORT) + 1)], { cwd: join(ROOT, 'apps/web'), stdout: log, stderr: log });
 const up = () => fetch(`http://127.0.0.1:${PORT}/`, { headers: { host: `manifest.localhost:${PORT}` } }).then((r) => r.ok, () => false);
 for (let i = 0; !(await up()); i++) {
@@ -105,7 +108,7 @@ async function run(step: string, lane: number, again = ''): Promise<boolean> {
   const started = Date.now();
   const file = join(LOGS, `${step.replace(/[^A-Za-z0-9]+/g, '-').slice(-70)}${again}.log`);
   const out = openSync(file, 'w');
-  const env = { ...process.env, BASE_PORT: PORT, PREVIEW_LOG: process.env['PREVIEW_LOG'] ?? serverLog, CDP_PORT_OFFSET: String(2000 + lane * 1000), SHORT_PORT: step.includes('.test.ts') ? '8881' : '8885', WEBKIT_PORT: String(8943 + lane), SHOTS: join(LOGS, 'shots', String(lane)) };
+  const env = { ...process.env, BASE_PORT: PORT, PREVIEW_LOG: servedLog, CDP_PORT_OFFSET: String(2000 + lane * 1000), SHORT_PORT: step.includes('.test.ts') ? '8881' : '8885', WEBKIT_PORT: String(8943 + lane), SHOTS: join(LOGS, 'shots', String(lane)) };
   const child = Bun.spawn(['bash', '-c', step], { cwd: ROOT, env, stdout: out, stderr: out, timeout: 9 * 60_000 });
   const ok = (await child.exited) === 0;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${String(Math.round((Date.now() - started) / 1000)).padStart(4)}s ${step}${again}${ok ? '' : ` ${file}`}`);

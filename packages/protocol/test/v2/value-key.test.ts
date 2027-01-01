@@ -2,9 +2,7 @@
 // model (./value-key-model.ts) before any product code. SOFTWARE SECRETS stand in for each credential's
 // PRF. Nothing here is a passkey ceremony, a provider, a sync or a device; whether two devices get one
 // PRF output is a device fact (factory/experiments/publication-keys/results.md) and is not tested here.
-//
-// The K tests run today: they are the delta's claims and its stated limits. The `test.todo` lines at
-// the end name what the package and Studio must pass once the delta is built; none can pass yet.
+// T-K3 and T-K4 are in tests/unit/prf-scan.test.ts; T-K6 and T-K7 in tests/e2e/key-k6.ts and key-k7.ts.
 import { describe, expect, test } from 'bun:test';
 import { sha256 } from '../../src';
 import { encodeValueBody, packValue } from '../../src/v2/value';
@@ -485,11 +483,4 @@ describe('DESIGN 32.16 on the model, review F2: how long a read counts', () => {
     // Many absences still cost one prompt, at the write: a lapse asks nothing by itself.
     expect(draft([40 * MIN, 30 * MIN, 31 * MIN])).toBe(1);
   });
-});
-
-describe('DESIGN 32.19: what the build must still pass', () => {
-  test.todo('T-K3, unit 2b: passkey.ts asks for `prf` in armCreate and armRead only (a scan of every extensions object, as vouched-scan pins get())');
-  test.todo('T-K4, the switch: Studio keeps the PRF output nowhere: no store, no log, no toJSON() of a read’s credential');
-  test.todo('T-K6, the switch: a journey on the virtual authenticator with hasPrf: first visit in 2 prompts, and a second browser lists the entry after 1');
-  test.todo('T-K7, the switch: a journey where the second authenticator’s PRF differs: nothing is listed, no "Replace" is offered while its pin is provisional or absent, and the first device’s value is unchanged');
 });
