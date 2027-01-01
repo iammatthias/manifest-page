@@ -11,6 +11,8 @@
 //      short links" stops the link it made. The account adds a passkey: keys from its older link are
 //      refused until the admin revokes, removes and grants again. Removing Studio from that browser
 //      takes what it kept.
+//   f. An issue signed to expire: its short link and its full link show the same notice, before and
+//      after the Worker collects the row, and Studio can still remove the short link.
 //
 // No request to /s/api holds a credential ID or an issue key. Evidence class: Chromium's virtual
 // authenticator and a local D1. Screenshots go to tests/e2e/out/short-*.png.
@@ -230,6 +232,23 @@ async function addPasskey(b: Device) {
   await pointerClick(b.tab, q(`${PASSKEYS} .mp-dialog-close`));
 }
 
+/** Shifts Date on every page this tab opens from now on, or puts it back. */
+const shifts = new WeakMap<Tab, string>();
+async function moveClock(tab: Tab, ms: number) {
+  const before = shifts.get(tab);
+  if (before) await tab.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: before });
+  shifts.delete(tab);
+  if (ms === 0) return;
+  const source = `(() => {
+    const Real = Date;
+    globalThis.Date = class Date extends Real {
+      constructor(...args) { if (args.length === 0) super(Real.now() + ${ms}); else super(...args); }
+      static now() { return Real.now() + ${ms}; }
+    };
+  })();`;
+  shifts.set(tab, (await tab.send('Page.addScriptToEvaluateOnNewDocument', { source })).identifier);
+}
+
 /** The last short-link prompt followed its tap at once: its nonce was already here. */
 async function promptAtOnce(tab: Tab, what: string) {
   const last = (await prompts(tab)).at(-1);
@@ -238,9 +257,11 @@ async function promptAtOnce(tab: Tab, what: string) {
 
 const browsers: Tab[] = [];
 // A reader asking for a short link that has stopped, the request this journey blocks, and a removal of a short link already gone.
-const expected: RegExp[] = [/status of 404 .*\/s\/api\/[a-z-]+$/, /ERR_BLOCKED_BY_CLIENT .*\/s\/api\/[a-z-]+$/];
+const expected: RegExp[] = [/status of 404 .*\/s\/api\/[a-z-]+$/, /status of 410 .*\/s\/api\/[a-z-]+$/, /ERR_BLOCKED_BY_CLIENT .*\/s\/api\/[a-z-]+$/];
 // The one refused grant of the older keys.
 const olderRefused = /status of 409 .*\/s\/api\/write$/;
+// The one write of the account whose grant was revoked while its page was open.
+const revokedRefused = /status of 403 .*\/s\/api\/write$/;
 try {
   await serve('');
   const admin = await studioBrowser(9360);
@@ -253,7 +274,11 @@ try {
   await S.openStudio(admin.tab, '/', { publication: 'Field Notes' });
   const firstLink = await publishIssue(admin.tab, 'First walk', true);
   check(!(await admin.tab.evaluate<boolean>(`!!${row('First walk')}.querySelector('[data-part="short-link-open"]')`)), 'an account with no grant sees no "Short link"');
-  check((await admin.tab.evaluate<string>(`localStorage.getItem('e2e.sent') ?? ''`)) === '', 'an account that is not invited sends nothing about itself');
+  await admin.tab.send('Page.navigate', { url: `${STUDIO}/admin` });
+  await admin.tab.until(`${q('main[data-admin]')}?.textContent.includes('This account cannot change who makes short links.')`, '/admin to refuse', 20_000);
+  await shots(admin.tab, 'admin-refused');
+  check((await admin.tab.evaluate<string>(`localStorage.getItem('e2e.sent') ?? ''`)) === '', 'an account that is not invited sends nothing about itself, on home or on /admin');
+  await home(admin.tab);
   const inspected = await inspectLink({ form: 'url', url: firstLink }, { profile: { origin: STUDIO, rpId: new URL(STUDIO).hostname }, readerOrigin: READER, now: Date.now() });
   if (!('verified' in inspected)) throw new Error(`FAIL the admin's link did not verify: ${inspected.status}`);
   const keys = [...inspected.verified.authority.keys.values()].map(({ keyId, publicKey }) => ({ keyId, x: publicKey.x, y: publicKey.y }));
@@ -315,6 +340,9 @@ try {
   await shots(admin.tab, 'remove');
   await press(admin.tab, `${DIALOG} [data-part="short-remove-confirm"]`, q(`${DIALOG} [data-part="short-make"]`), 'removing the short link');
   await closeShort(admin.tab);
+  await reader.evaluate(`void dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))`);
+  await reader.until(`${q('.mr-site-title')}?.textContent === ${JSON.stringify(FAILED)}`, 'the page that still showed the issue to ask again when it is restored', 10_000);
+  check(!(await reader.evaluate<string>('document.body.textContent')).includes('First walk, as written.'), 'a restored page drops an issue whose short link was removed');
   check((await reads(reader, first)).line === FAILED, 'the removed short link no longer opens');
   check((await R.openLink(reader, firstLink)).state === 'verified', 'the full link still works');
 
@@ -327,10 +355,61 @@ try {
   await closeSettings(admin.tab);
   check((await reads(reader, list)).line === FAILED, "the list's link no longer opens");
   check((await reads(reader, second)).issue === 'Second walk', "an issue's own short link still opens");
+  await reader.evaluate(`void (window.fetch = () => new Promise(() => {}), location.hash = ${JSON.stringify(new URL(first).hash)})`);
+  await reader.until(`${q('.mr-checking')} && !document.body.textContent.includes('Second walk')`, 'the issue before to go while the next address is read', 5_000);
+  check(!(await reader.evaluate<string>('document.title')).includes('Second walk'), 'a changed address shows nothing of the issue before it');
+  await shots(reader, 'checking-page');
   await reader.send('Network.setBlockedURLs', { urls: ['*/s/api/*'] });
   check((await reads(reader, second)).line === 'This short link did not load. Wait a minute and try again.', 'a request that fails is not called a wrong link');
   await reader.send('Network.setBlockedURLs', { urls: [] });
   await sentCarriesNoSecret(admin, [first, second, list]);
+
+  // ---- f ----
+  await step('f. an issue that expires', admin.tab, reader);
+  // Studio's clock runs behind by the issue's day and the grace, less a little: the day it signs ends while this journey runs.
+  const LASTS = 40_000;
+  await moveClock(admin.tab, LASTS - 86_400_000 - 300_000);
+  await home(admin.tab);
+  await S.newDraft(admin.tab);
+  await S.writeDraft(admin.tab, { title: 'Low tide', body: 'Low tide, as written.' });
+  await S.pressPublish(admin.tab);
+  await admin.tab.evaluate(`(() => { const s = ${q('[data-part="expires"]')}; s.selectedIndex = 1; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await S.publish(admin.tab);
+  const lapses = Date.now() + LASTS;
+  await S.closePublish(admin.tab);
+  await admin.tab.until(`${row('Low tide')}?.dataset.link`, 'the link of Low tide', 20_000);
+  const fullTide = await admin.tab.evaluate<string>(`${row('Low tide')}.dataset.link`);
+  const tide = await make(admin.tab, 'Low tide');
+  await closeShort(admin.tab);
+  check((await reads(reader, tide)).issue === 'Low tide', 'before it expires, its short link opens it');
+  await Bun.sleep(Math.max(0, lapses + 1_000 - Date.now()));
+  const shown = `(${q('.mr-main')} ?? ${q('[data-short]')}).innerText.trim()`;
+  const notice = () => reader.evaluate<string>(shown);
+  await reader.until(`/^This issue expired on /.test(${shown})`, 'the open page to show the notice when the issue expires', 10_000);
+  const asked: number[] = [];
+  const status = async () => asked.push(await reader.evaluate<number>(`fetch('/s/api/' + location.pathname.slice(3)).then((r) => r.status)`));
+  await reads(reader, tide);
+  const shortNotice = await notice();
+  const footer = () => reader.evaluate<number>(`Math.round(${q('.mr-site-footer')}.getBoundingClientRect().top)`);
+  const shortFooter = await footer();
+  await status();
+  await shots(reader, 'expired-page');
+  check((await R.openLink(reader, fullTide)).state === 'expired', 'its full link has expired');
+  const fullNotice = await notice();
+  check((await footer()) === shortFooter && shortFooter > 0, 'the two pages are laid out alike');
+  await shots(reader, 'expired-full');
+  check(/^This issue expired on .*\d{4}\.$/.test(shortNotice) && shortNotice === fullNotice, `the short link and the full link show the same notice: ${shortNotice}`);
+
+  // Home leaves an expired issue out when it loads, so its row is only on a page that was open before.
+  await moveClock(admin.tab, 0);
+  await admin.tab.evaluate('void (globalThis.Date = Object.getPrototypeOf(Date))');
+  await openShort(admin.tab, 'Low tide');
+  await admin.tab.until(`${q(`${DIALOG} [role="alert"]`)} || ${q(`${DIALOG} [data-part="short-why"]`)}`, 'the sheet to find the issue has no link', 20_000);
+  check(await admin.tab.evaluate<boolean>(`!!${q(`${DIALOG} [data-part="short-remove"]`)} && !${q(`${DIALOG} [data-part="short-make"]`)}`), 'an issue whose link cannot be made again: its short link can still be removed');
+  await shots(admin.tab, 'expired-sheet');
+  await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove"]`));
+  await press(admin.tab, `${DIALOG} [data-part="short-remove-confirm"]`, `!${q(`${DIALOG} [data-part="short-remove-confirm"]`)} && !${q(`${DIALOG} [data-part="short-remove"]`)}`, 'removing the expired short link');
+  await closeShort(admin.tab);
 
   await step('an issue without a publication', admin.tab, reader);
   await home(admin.tab);
@@ -351,6 +430,10 @@ try {
   await Bun.sleep(2000);
   check(!(await admin.tab.evaluate<boolean>(`!!${q(SWITCH)}`)), 'its settings have no "List of issues"');
   await closeSettings(admin.tab);
+  await reads(reader, tide);
+  check((await notice()) === shortNotice, 'after later writes collected it, the short link still shows that notice');
+  await status();
+  check(asked.join() === '410,410', `the Worker answers 410 both times (${asked.join()})`);
   const alone = await reads(reader, postcard);
   check(alone.issue === 'A Postcard' && (await R.publicationName(reader)) === '' && (await textOf(reader, '.mp-pub-number')) === '', 'its short link shows the issue with no publication frame');
   await shots(reader, 'alone-page', [390, 1280]);
@@ -380,6 +463,18 @@ try {
   await checkLink(olderLink);
   check((await textOf(admin.tab, 'main[data-admin]')).includes('These are the keys in this link. If the link is old, they may be retired.') && (await admin.tab.evaluate<number>(`document.querySelectorAll('[data-part="admin-checked"] > dd').length`)) === 3, 'before the grant: publisher ID, key set and key IDs, and the warning');
   await shots(admin.tab, 'admin-checked');
+  // A check still running when the field changes: its answer is about another link.
+  await admin.tab.evaluate(`void (() => {
+    window.__verified = 0;
+    const real = crypto.subtle.verify.bind(crypto.subtle);
+    crypto.subtle.verify = async (...args) => { await new Promise((done) => setTimeout(done, 300)); const answer = await real(...args); window.__verified++; return answer; };
+  })()`);
+  await pointerClick(admin.tab, q('[data-part="admin-check"]'));
+  await admin.tab.evaluate(`(() => { const f = ${q('[data-part="admin-link"]')}; f.value = 'https://example.com/'; f.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await admin.tab.until('window.__verified > 0', 'the check to end', 10_000);
+  await Bun.sleep(1_500);
+  check(!(await admin.tab.evaluate<boolean>(`!!${q('[data-part="admin-checked"]')} || !!${q('[data-part="admin-grant"]')}`)), 'a check that ends after the field changed shows no keys to grant');
+  await checkLink(olderLink);
   await adminPress('[data-part="admin-grant"]', q('[data-part="admin-grant-row"]'), 'granting');
   await shots(admin.tab, 'admin-granted');
   await promptAtOnce(admin.tab, 'granting');
@@ -391,6 +486,8 @@ try {
   check(!(await writer.tab.evaluate<boolean>(`!!${q('[data-part="short-admin"]')}`)), 'a granted writer sees no admin link');
   check((await reads(reader, harbour)).issue === 'Harbour', "the granted account's short link opens");
 
+  // The sheet asked for its next nonce when the link was made: that answer comes before the revoke.
+  await Bun.sleep(2 * NONCE_DELAY);
   await step('e. revoke', admin.tab, writer.tab, reader);
   await adminPress('[data-part="admin-revoke"]', q('[data-part="admin-grant-row"][data-revoked]'), 'revoking');
   await openShort(writer.tab, 'Causeway');
@@ -454,9 +551,10 @@ try {
   await writer.tab.until(`${q('[data-part="gate"]')}?.dataset.gate === 'new'`, 'Studio removed', 20_000);
   check((await writer.tab.evaluate<number>(KEPT)) === 0, 'removing Studio from the browser takes the kept short links');
 
-  const refusals = writer.tab.problems.concat(admin.tab.problems).filter((problem) => olderRefused.test(problem));
-  const problems = browsers.flatMap((tab) => tab.problems).filter((problem) => !expected.some((line) => line.test(problem)) && !olderRefused.test(problem));
-  check(problems.length === 0 && refusals.length === 1, `no console errors but the one refused grant (${refusals.length})${problems.length ? `:\n${problems.join('\n')}` : ''}`);
+  const older = admin.tab.problems.filter((problem) => olderRefused.test(problem)).length;
+  const revoked = writer.tab.problems.filter((problem) => revokedRefused.test(problem)).length;
+  const problems = browsers.flatMap((tab) => tab.problems).filter((problem) => ![...expected, olderRefused, revokedRefused].some((line) => line.test(problem)));
+  check(problems.length === 0 && older === 1 && revoked === 1, `no console errors but the one refused grant (${older}) and the one refused write (${revoked})${problems.length ? `:\n${problems.join('\n')}` : ''}`);
 } catch (error) {
   for (const [i, tab] of browsers.entries()) await tab.screenshot(join(OUT, `short-failed-${i}.png`)).catch(() => {});
   for (const tab of browsers) console.log(tab.problems.join('\n'));
