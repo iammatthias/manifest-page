@@ -19,7 +19,7 @@ import type { FormatRun, RunOptions } from './verification';
  * another edition (the rule for such links is not written yet). The images a
  * document shows go back to inspectLink, which holds them to the edition's assetHashes.
  */
-function linkPolicy(documents: Map<Digest, readonly InertNode[]>): LinkContentPolicy {
+export function linkPolicy(documents: Map<Digest, readonly InertNode[]> = new Map()): LinkContentPolicy {
   return ({ hash, document }) => {
     const validated = validateInertHtml(document.html);
     if (!validated.ok) return { ok: false, code: 'CONTENT_POLICY_VIOLATION', message: `document failed manifest-html/1: ${validated.reason} (${validated.detail})` };
@@ -117,6 +117,6 @@ export function openedLink(verified: VerifiedLink, pack: string | null): Opened 
  * unless it returns one.
  */
 export async function verifiedLinkOf(url: string, options: Pick<RunOptions, 'profile' | 'now' | 'signal'>): Promise<VerifiedLink | null> {
-  const inspection = await inspectLink(toTransport({ kind: 'url', url }), { profile: options.profile, now: options.now, contentPolicy: linkPolicy(new Map()), signal: options.signal });
+  const inspection = await inspectLink(toTransport({ kind: 'url', url }), { profile: options.profile, now: options.now, contentPolicy: linkPolicy(), signal: options.signal });
   return inspection.status === 'verified' ? inspection.verified : null;
 }

@@ -9,6 +9,7 @@ import { makeIdentityPress, type IdentityPress } from '../../packages/protocol/t
 import { verifiedLinkOf } from '../../packages/reader/src/verify-link';
 import { isReady, listOn, removeShortLink, shorten, unlist, warm, type KeptShortLink, type ShortDeps } from '../../apps/web/src/short/client';
 import { digestOf, encryptIssue, listSecretsOf, newKey, randomSlug, wrapKey } from '../../apps/web/src/short/crypto';
+import { exportedLink, verifierOf } from '../../apps/web/src/studio/short/link';
 import { openItems } from '../../apps/web/src/short/item';
 import { addMany, isWaiting, lacks, prepareMany, readList, settle, type Missing } from '../../apps/web/src/short/many';
 import { manyLeafHash, parseListingProof, verifyListing } from '../../apps/web/src/short/proof';
@@ -601,11 +602,27 @@ describe('Studio prepares, sends and settles', () => {
     const bad = { ...edition!, document, edition: { ...edition!.edition, documentHash: await recordHash2(document) } };
     const state = await press.state([bad], { authorityChain: press.chains.added });
     const link = await encodeLinkUrl(await state.link(1));
-    expect(await verify(link.split('#')[1]!)).toBeNull();
+    // Sound in every other way: only the content policy refuses it. Studio learns that from its own export too, and does not offer it.
+    const author = (url: string) => ({ projectId: 'project', call2: async () => ({ url }) }) as never;
+    const page = { ...site, readerOrigin: READER } as never;
+    expect(await exportedLink(author(link), { publicationId: list.publicationId }, 'edition', page)).toMatchObject({ link, shown: false });
+    expect(await exportedLink(author(issues[0]!.link), { publicationId: list.publicationId }, 'edition', page)).toMatchObject({ shown: true });
+    expect([await verify(link.split('#')[1]!), await verifierOf(page)(link.split('#')[1]!)]).toEqual([null, null]);
     const { batch } = await prepared([{ ...issues[0]!, link, editionId: state.head.publicationId }]);
     expect(await addMany(deps(), publisher, batch!, store())).toBe('added');
     const { digests, listing } = await read();
     expect([digests.size, listing.entries.size]).toEqual([1, 0]);
+  });
+
+  test('a short link made by itself for an issue that expires is reused: its leaf has the expiry its row was made with', async () => {
+    const [issue] = await links(1, 'added', press.founding, () => '2027-03-01T00:00:00.000Z', await press.publication(seed));
+    expect(issue!.expiresAt).toBe('2027-03-01T00:00:00.000Z');
+    const { link, editionId, expiresAt, linkKeys } = issue!;
+    const made = await shorten(deps(), { publisher, link, publicationId: list.publicationId, editionId, expiresAt, linkKeys, list: null }, store());
+    const { batch } = await prepared([issue!]);
+    expect(batch!.items.map(({ slug, made: isNew }) => [slug, isNew])).toEqual([[made.slug, false]]);
+    expect(await addMany(deps(), publisher, batch!, store())).toBe('added');
+    expect(await shown()).toEqual([editionId]);
   });
 
   test('a list one page of which does not load is not read in part', async () => {

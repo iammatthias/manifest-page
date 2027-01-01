@@ -6,7 +6,6 @@
   import { untrack } from 'svelte';
   import type { StudioStore } from '@manifest/adapters-browser';
   import { iconMarkup } from '@manifest/brand';
-  import { verifiedLinkOf } from '@manifest/reader';
   import { ShortError, isReady, listOff, listOn, listState, shortUrl, warm, type ListSecrets, type ShortDeps } from '../../short/client';
   import { openItems } from '../../short/item';
   import { addMany, isWaiting, lacks, prepareMany, readList, settle, type Missing, type Prepared } from '../../short/many';
@@ -15,7 +14,7 @@
   import { readShelf, unstored, type ShelfEdition } from '../shelf';
   import ShortUrl from './ShortUrl.svelte';
   import { isLinkKey, keptLinks, linkStore } from './kept';
-  import { exportedLink } from './link';
+  import { exportedLink, verifierOf } from './link';
   import { shortDeps, shortPage } from './signer';
   import { failureText } from './words';
 
@@ -85,7 +84,7 @@
     for (const { editionId } of editions) {
       if (mine !== turn) return;
       const issue = await exportedLink(author, { publicationId }, editionId, page);
-      if ('why' in issue) yield null;
+      if ('why' in issue || !issue.shown) yield null;
       else yield { editionId, link: issue.link, expiresAt: issue.verified.expiresAt === null ? null : new Date(issue.verified.expiresAt).toISOString(), linkKeys: [...issue.verified.authority.keys.keys()] };
     }
   }
@@ -99,7 +98,7 @@
     try {
       const deps = await shortDeps(store, author.projectId, page);
       const asked = Date.now();
-      const read = await readList(deps, state.slug, (items) => openItems(items, secrets.listKey, page, (fragment) => verifiedLinkOf(`${page.readerOrigin}/read#${fragment}`, { profile: page, now: Date.now() })));
+      const read = await readList(deps, state.slug, (items) => openItems(items, secrets.listKey, page, verifierOf(page)));
       const item = await publication();
       if (mine !== turn) return;
       const unsettled = await settle(deps, kept, read, generation, asked, linkStore(author.projectId));

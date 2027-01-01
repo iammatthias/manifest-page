@@ -7,7 +7,7 @@ export { verifySource, settle, selectEdition, type ReaderState, type ReaderState
 export { toTransport, shareLink, type ReaderSource } from './source';
 export { heldEdition, type HeldEdition, type Opened } from './opened';
 export { runVerification, serveVerifier } from './run';
-export { verifiedLinkOf } from './verify-link';
+export { linkPolicy, verifiedLinkOf } from './verify-link';
 export {
   restore,
   verifyInWorker,
