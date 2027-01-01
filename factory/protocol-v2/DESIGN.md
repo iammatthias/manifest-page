@@ -5303,3 +5303,97 @@ A browser that holds one account keeps today's counts: every row of the one-acco
 | Note 6 | The bridge's locked answer: "Studio is locked. Sign in on this page first." and "Sign in to Studio, then try again." | `accounts-naming` |
 
 Not changed: `addBackup`'s refusal keeps the empty gate's line (Note 6's second half), the account menu stays live during the 4 seconds, and the Codex review of unit 8 is still owed.
+
+## 34. Short links, invite only, and issues without a publication (2026-12-31, design before the build)
+
+**Status: design, awaiting independent review.** Nothing here is built.
+
+**Why.** The owner, 2026-12-31: "it does need a link shortner feature… something like `what-three-words` for unique slugs. The shortened links need to be opt-in only for issues, should provide a way for a publication to list all of its issues, and should be invite only. Meaning specific passkey identities are allow-listed… since links are opt-in, we should be able to support existing issues and publications… I'd also like to have ad-hoc issues that do not have a parent zine." Rulings the same day: the server stores only ciphertext and the key rides in the fragment ("Encrypted copy"); whether a publication lists its issues "should be a user choice per publication"; the path is prefixed (`/s/…`); the Studio controls load on demand and the `/write` budget may rise ("both").
+
+This overrides the invariants "no content backend… link shortener" and "an issue lives only in the URL fragment", for opted-in issues only (factory/amendments.md, 2026-12-31). Every issue that is not shortened keeps today's rules.
+
+### 34.1 What a short link is
+
+- An issue: `https://manifest.page/s/amber-river-stone#k=<22 base64url characters>`.
+- A publication's list: the same shape. The server row says which it is.
+- The three words come from the EFF large word list (7,776 words, CC BY 3.0 US, attribution in NOTICE and the docs), chosen by the server at random, retried on a clash. 4.7 × 10^11 slugs. Slugs are enumerable and are never described as secret. The key keeps the content private.
+- The key is 16 bytes. The server never sees it: it lives in the fragment.
+
+### 34.2 What the server holds
+
+One D1 database bound as `SHORT` (`manifest-short`, one per environment), one table:
+
+`short (slug TEXT PRIMARY KEY, lookup TEXT UNIQUE NOT NULL, kind TEXT NOT NULL /* issue | list */, publisher TEXT NOT NULL, ciphertext BLOB NOT NULL, expires_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`
+
+- `ciphertext` is AES-128-GCM of the plaintext under the fragment key, a random 12-byte nonce in front, with additional data `mp-short-v1|<kind>|<slug>`. The slug is bound in, so the server cannot move a ciphertext to another slug.
+- `lookup` is an opaque 32-byte HKDF output (34.3). It makes shortening idempotent without telling the server what was shortened.
+- `publisher` is the allow-listed publisher ID that wrote the row. Only that publisher may change or remove it.
+- `expires_at` is the issue's own `expiresAt`, in clear, so the server can stop serving an expired issue. The server answers 404 for a row past `expires_at` and deletes it on that read. There is no scheduled job.
+- No plaintext, no title, no publication ID, no edition hash, no key.
+
+### 34.3 Keys, lookups and plaintexts
+
+HKDF-SHA-256 with an empty salt:
+
+| Value | Input | info |
+| --- | --- | --- |
+| Issue key | the edition record hash | `mp-short-issue-key-v1` |
+| Issue lookup | the edition record hash | `mp-short-issue-lookup-v1` |
+| List key | the publication ID | `mp-short-list-key-v1` |
+| List lookup | the publication ID | `mp-short-list-lookup-v1` |
+
+Deriving keys means any device holding the issue, or any link of the publication, recomputes them. Studio needs no new stored secret, and existing issues and publications work unchanged.
+
+- Issue plaintext: the full link's fragment, exactly as `/read#…` takes it.
+- List plaintext: canonical JSON `{ "v": 1, "publication": <publication ID>, "items": [{ "slug": …, "key": … }] }`, newest first.
+
+Consequence, argued: anyone holding any link of a publication can derive its list key and lookup, so a list is readable by the publication's readers. That is its purpose. A publication whose list is off has no list row.
+
+### 34.4 Who may write
+
+Write: `POST /s/api` on the Studio host, with a batch of operations (`put` or `delete`, each with kind, lookup, and ciphertext and expires_at where they apply), the identity's authority chain, and one proof.
+
+- The proof is a WebAuthn assertion whose challenge is SHA-256 of canonical JSON `{ "purpose": "short-link", "nonce": …, "ops": [ { op, kind, lookup, sha256(ciphertext), expiresAt } … ] }`. One passkey sheet authorizes a batch, so backfilling a publication costs one sheet.
+- `nonce` comes from `GET /s/api/nonce`: a timestamp and an HMAC under a Worker secret, valid 5 minutes, single use enforced by a `used_nonce` row kept until it expires.
+- The server verifies the authority chain to a publisher ID, refuses one not in `SHORT_LINK_PUBLISHERS` (a Worker variable, comma separated), verifies the assertion by a key active in the chain's last epoch with the Studio origin and RP ID, and applies the batch in one D1 transaction.
+- This is an application request, not a link proof. The link protocol does not change for short links. It signs with the passkey, so it needs independent review.
+- Read: `GET /s/api/<slug>` on the reader host returns `{ kind, ciphertext }`, and `GET /s/api?slugs=a,b,c` returns several (at most 50) for a list.
+
+### 34.5 Reading
+
+`/s/<slug>` on the reader host serves the reader page. The page reads the key from the fragment, fetches the row and decrypts it.
+
+- An issue goes through the reader's existing path, exactly as `/read#…`: the signature check, the content policy, the look. The server never vouches for anything.
+- A list: the reader checks that HKDF of the list's publication ID gives the key it used, fetches the items, decrypts and verifies each, and shows only items whose signature is valid for that publication. Each row's title comes from the verified issue.
+- A missing row, a wrong key or a failed check each show one plain line, with no detail about which.
+
+### 34.6 Studio
+
+- The controls load only for an allow-listed publisher: `GET /s/api/allowed/<publisher ID>` answers yes or no (publisher IDs are public).
+- An issue's share sheet offers "Short link". The first tap shortens it, with one passkey sheet, and copies the short link. Later taps copy the same link.
+- The publication settings offer "List of issues": Off, Issues I shorten, Every issue. Turning it on writes the list row. "Every issue" also shortens every live issue of the publication in the same batch, and each new issue as it is published.
+- Removing an issue's short link, deleting an entry, or an entry expiring in Studio removes its row and its list item. The words: "Remove short link. The short link stops working. The full link still works." Never "revoke".
+- Studio records the slugs it made in the account's local store.
+
+### 34.7 Issues without a publication
+
+`PublicationRecord2` gains an optional member `form?: 'single'`, absent by default, so every existing publication keeps its hash (the same pattern as `externalImages`).
+
+- Studio's "New issue" can pick "No publication". Publishing it makes a hidden publication with `form: 'single'`, the issue's title as its title, and exactly one edition. Studio lists such issues apart and never offers a second edition into it.
+- The reader shows a single-form issue without the publication's frame: no publication title over the entry, no list of entries.
+- A reader whose service worker predates the change refuses the unknown member until it updates. This is a protocol change and needs independent review.
+- A single-form issue can be shortened. It has no list.
+
+### 34.8 What changes outside the code
+
+- The binding guards (`apps/web/src/sw/build.ts`, `factory/deploy-preflight.sh`) admit `SHORT` and the new variables, and nothing else.
+- The docs' privacy page and the README say that a shortened issue is stored on the server encrypted, under a key the server never receives.
+- `deploy-check.sh` checks `/s/api/nonce`, a 404 for an unknown slug, and that no response body holds a key.
+
+### 34.9 Units
+
+1. Issues without a publication (34.7): protocol, reader, Studio. Independent of the rest.
+2. The server (34.2 to 34.4): binding, table, API, verification, unit tests with a real assertion from the virtual authenticator.
+3. The reader's `/s/` page (34.5).
+4. Studio (34.6), loaded on demand.
+5. Docs and guards (34.8), staging, the owner's test. Production waits for the owner's go, as does creating `manifest-short` in production.
