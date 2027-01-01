@@ -95,7 +95,18 @@ describe('verification wording', () => {
     button(page, 'Copy').click();
     await tick();
     expect(copied.at(-1)).toBe(publisherId);
-    expect(page.text('.mr-details-status')).toBe('Fingerprint copied.');
+    expect(page.text('.mr-fingerprint-row [role="status"]')).toBe('Copied');
+    // The three identifiers, whole, each with its own Copy.
+    expect(page.text('.mr-details-label')).toBe('Publisher ID');
+    const opened = state.session.opened;
+    const edition = opened.listings.get(state.edition)!;
+    expect([...details.querySelectorAll('.mp-id')].map((row) => [row.querySelector('.mp-id-label')!.textContent, row.querySelector('.mp-id-value')!.textContent])).toEqual([
+      ['Publication ID', edition.publicationId],
+      ['Issue ID', state.edition],
+    ]);
+    details.querySelector<HTMLButtonElement>('[aria-label="Copy Issue ID"]')!.click();
+    await tick();
+    expect(copied.at(-1)).toBe(state.edition);
     // What was signed, and one line of what it means, with the rest in the docs.
     expect(page.text('.mr-details-signed')).toContain(page.text('h1.mr-title'));
     expect(page.text('.mr-details-meaning')).toBe('What this proves');
@@ -105,9 +116,9 @@ describe('verification wording', () => {
     expect(technical.open).toBe(false);
     expect([...technical.querySelectorAll('.mr-facts-title')].map((e) => e.textContent)).toEqual(['This issue', 'Publication', 'Keys']);
     expect([...technical.querySelectorAll('dt')].map((dt) => dt.textContent)).toEqual([
-      'Issue', 'Issue date', 'Publication', 'Publication settings', 'Version', 'Version number', 'Version date', 'Issues', 'Parts received', 'Publisher fingerprint', 'Key list', 'Key list number', 'Signing key',
+      'Issue date', 'Publication settings', 'Version', 'Version number', 'Version date', 'Issues', 'Parts received', 'Key list', 'Key list number', 'Signing key',
     ]);
-    for (const value of [publisherId, stateHash, authorityHash, link.authorization.keyId]) {
+    for (const value of [stateHash, authorityHash, link.authorization.keyId]) {
       expect([...technical.querySelectorAll('.mp-visually-hidden')].map((e) => e.textContent)).toContain(value);
     }
     expect([...technical.querySelectorAll('code.mr-id')].every((code) => code.textContent!.length <= 19 && code.getAttribute('aria-hidden') === 'true')).toBe(true);

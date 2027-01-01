@@ -83,9 +83,9 @@ describe('a version 2 link on the page', () => {
     const technical = page.root.querySelector('dialog.mr-details details.mr-technical')!;
     expect([...technical.querySelectorAll('.mr-facts-title')].map((e) => e.textContent)).toEqual(['This issue', 'Publication', 'Keys']);
     expect([...technical.querySelectorAll('dt')].map((dt) => dt.textContent)).toEqual([
-      'Issue', 'Issue date', 'Publication', 'Publication settings',
+      'Issue date', 'Publication settings',
       'Version', 'Version number', 'Version date', 'Issues', 'Parts received',
-      'Publisher fingerprint', 'Key list', 'Key list number', 'Signing key',
+      'Key list', 'Key list number', 'Signing key',
     ]);
     const facts = Object.fromEntries([...technical.querySelectorAll('dt')].map((dt) => [dt.textContent, dt.nextElementSibling!.textContent]));
     expect(facts['Issues']).toBe(String(validLink.head.size));

@@ -7,7 +7,7 @@
   // Copy link copies, so the browser navigates within the tap, with no script between the tap and the new tab.
   // While its publication's head lacks its proof (27.4), Copy link, Open and Download file sign it:
   // the first tap is that one prompt, prepared before the buttons are enabled, and the next tap shares.
-  import { iconMarkup, menu, openDialog } from '@manifest/brand';
+  import { iconMarkup, menu, openDialog, showId } from '@manifest/brand';
   import { untilText, whenText } from './shelf';
   import type { Ceremony } from '@manifest/core';
   import Covers from './Covers.svelte';
@@ -130,6 +130,7 @@
         <button type="button" class="mp-menu-item" role="menuitem" data-part="write-from" onclick={onWriteFrom}>{@html iconMarkup('write')}Write a new issue from this</button>
       {/if}
       {#if shareable || toSign || canWriteFrom}<hr class="mp-menu-separator" />{/if}
+      <button type="button" class="mp-menu-item" role="menuitem" data-part="issue-id" aria-label="Copy Issue ID" {@attach (element) => showId(element, { label: 'Issue ID', value: edition.editionId })}></button>
       <button type="button" class="mp-menu-item" role="menuitem" data-tone="danger" data-part="edition-delete" onclick={ask}>{@html iconMarkup('trash')}Delete</button>
     </div>
   <dialog class="mp-dialog" aria-labelledby={`mp-edition-delete-${edition.editionId}`} bind:this={dialog} onclose={onDismiss}>

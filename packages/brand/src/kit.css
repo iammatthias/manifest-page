@@ -402,6 +402,45 @@ html[data-settling~='dock'] .mp-pill-dock {
   font-family: var(--mp-font-mono);
 }
 
+/* ---------- id: a label, then the whole value on one line with Copy ---------- */
+
+.mp-id {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--mp-space-3);
+  margin: 0 0 var(--mp-space-2);
+}
+
+.mp-id-label,
+.mp-id-note {
+  grid-column: 1 / -1;
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-small);
+}
+
+/* The start gives way and ends in an ellipsis; the last characters stay. */
+.mp-id-value {
+  display: flex;
+  min-width: 0;
+  font-family: var(--mp-font-mono);
+  font-size: var(--mp-text-small);
+  white-space: nowrap;
+  user-select: all;
+}
+
+.mp-id-value > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Copying was refused: the whole value shows, to be selected by hand. */
+.mp-id[data-blocked] .mp-id-value {
+  flex-wrap: wrap;
+  white-space: normal;
+  word-break: break-all;
+}
+
 /* ---------- chip: a flat pill of the other ground, sunken on the page and the ground on a panel ---------- */
 
 .mp-chip {

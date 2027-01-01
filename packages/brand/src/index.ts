@@ -2,6 +2,7 @@ export * from './hills';
 export * from './lockup';
 export * from './shell';
 export * from './icons';
+export * from './id';
 export * from './keyboard';
 export * from './toolbar';
 export * from './menu';

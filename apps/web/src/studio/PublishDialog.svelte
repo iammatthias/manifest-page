@@ -6,7 +6,7 @@
   // also sign what no signature here covers (another device's entries, settings or deletions, or a
   // publication with none), one "Also signs" line names it before the button is enabled (29.3 item 4).
   import type { StudioStore } from '@manifest/adapters-browser';
-  import { applyFieldKind, iconMarkup, openDialog } from '@manifest/brand';
+  import { applyFieldKind, iconMarkup, openDialog, showId } from '@manifest/brand';
   import { coverLines, type Compile, type CurrentLocalPublication, type HeadCeremony, type PublishState, type ReviewSummary } from '@manifest/core';
   import { readPublishedDrafts } from './home';
   import type { InertNode, PreviewService, SavedDraft, SourceRange } from '@manifest/editor';
@@ -543,6 +543,7 @@
           <input class="mp-input mp-mono" id="{fieldId}-link" readonly value={published.url} bind:this={manualLink} {@attach (element) => applyFieldKind(element, 'address')} data-part="link" />
         </div>
       {/if}
+      <div data-part="issue-id" {@attach (element) => showId(element, { label: 'Issue ID', value: published.editionId })}></div>
       <p class="mp-hint" role="status" data-part="copy-status">{copyNote}</p>
     </div>
     {#if !published.waits}<div class="mp-dialog-actions">

@@ -21,7 +21,7 @@ A publisher is whoever holds a passkey that signs for it. A fingerprint is a cod
 
 To tell that two issues come from one publisher, compare the full fingerprints.
 
-1. On the issue's page, select the short code after **Signature valid**. The page shows the full **Publisher fingerprint**.
+1. On the issue's page, select the short code after **Signature valid**. The page shows the full **Publisher ID**.
 2. Compare it with the other issue's full fingerprint.
 
 - The same full fingerprint means the same publisher signed both.

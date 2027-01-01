@@ -21,7 +21,7 @@
   // one never published is deleted with no prompt.
   import { tick } from 'svelte';
   import type { StudioStore } from '@manifest/adapters-browser';
-  import { applyFieldKind, clearFieldError, iconMarkup, openDialog, setFieldError } from '@manifest/brand';
+  import { applyFieldKind, clearFieldError, iconMarkup, openDialog, setFieldError, showId } from '@manifest/brand';
   import type { CurrentLocalPublication } from '@manifest/core';
   import type { InertNode } from '@manifest/editor';
   import type { VerifierProfile } from '@manifest/protocol';
@@ -463,6 +463,10 @@
         {/if}
         <LookChooser {look} name={name.trim() || (publication?.title ?? '')} title={sample.title} nodes={sample.nodes} markSeed={publication?.branding.publisherMark ? publicationSeed(publication.publicationId) : null} number={context.size + 1} onChange={(next) => (look = next)} />
         {#if context.published}<p class="mp-hint">Applies to new issues.</p>{/if}
+        {/if}
+        {#if publication && !signing && showing === 'all'}
+          {@const id = publication.publicationId}
+          <div data-part="publication-id" {@attach (element) => showId(element, { label: 'Publication ID', value: id })}></div>
         {/if}
         <Covers ceremony={slotCeremony(signing)} named={() => titleElement} block />
         {#if acting}<p class="mp-hint" role="status" data-part="act-status">{acting}</p>{/if}

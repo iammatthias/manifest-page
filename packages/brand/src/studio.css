@@ -575,6 +575,20 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   }
 }
 
+/* An identifier as a menu item (.mp-id): the whole row copies. The value's width is set here, so a
+   menu is never as wide as the identifier. */
+.mp-menu-item.mp-id {
+  grid-template-columns: minmax(0, 12rem) auto;
+  justify-content: space-between;
+  padding-block: var(--mp-space-2);
+  line-height: 1.3;
+  text-align: start;
+}
+
+.mp-menu[data-size='wide'] .mp-menu-item.mp-id {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 /* A dot on a corner button: something in its menu needs action. */
 .mp-dot {
   position: absolute;

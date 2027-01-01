@@ -10,7 +10,7 @@
   // named on one "Also signs" line before its button is enabled (29.3 item 4, unsigned.ts).
   import { tick, untrack } from 'svelte';
   import type { StudioStore } from '@manifest/adapters-browser';
-  import { applyPublicationLook, createMark, iconMarkup, menu } from '@manifest/brand';
+  import { applyPublicationLook, createMark, iconMarkup, menu, showId } from '@manifest/brand';
   import type { Compile, CopyState, CurrentLocalPublication, DataOf2, Unread } from '@manifest/core';
   import type { CornerNote, DraftId } from '@manifest/editor';
   import type { VerifierProfile } from '@manifest/protocol';
@@ -763,6 +763,7 @@
         <button type="button" class="mp-menu-item" role="menuitem" onclick={() => restore?.choose(accountButton ?? null)} data-part="restore">{@html iconMarkup('publish')}Restore</button>
         <button type="button" class="mp-menu-item" role="menuitem" data-tone="danger" onclick={() => remove?.open(accountButton ?? null)} data-part="remove-from-browser">{@html iconMarkup('trash')}Remove from this browser</button>
         <button type="button" class="mp-menu-item" role="menuitem" data-tone="danger" onclick={() => deleteAccount?.open(accountButton ?? null)} data-part="delete-account">{@html iconMarkup('trash')}Delete account</button>
+        <button type="button" class="mp-menu-item" role="menuitem" data-part="publisher-id" aria-label="Copy Publisher ID" {@attach (element) => showId(element, { label: 'Publisher ID', value: publisherId! })}></button>
       </div>
       <hr class="mp-menu-separator" />
       <button type="button" class="mp-menu-item" role="menuitem" disabled={withdrawnLine !== ''} onclick={switchAccount} data-part="switch-account">{@html iconMarkup('switch')}Switch account</button>

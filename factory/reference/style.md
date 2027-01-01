@@ -27,7 +27,8 @@ This file replaces the word list in `worker-brief.md` line 18.
 | backup | The file **Back up** saves | project export, `.manifest-project` (except once, as the file's name) |
 | Studio | Where you write. No article | the studio, the editor, the app, workspace |
 | this browser | Where drafts are stored | workspace, project, local storage, IndexedDB |
-| fingerprint | The publisher's short code, in that line and its details | publisherId, key ID, hash |
+| fingerprint | The publisher's short code | publisherId, key ID, hash |
+| Publisher ID, Publication ID, Issue ID | The whole identifiers, each with **Copy** (DESIGN 34.9) | publisherId, edition hash |
 | sign in | Use a passkey that already exists | log in, login |
 | delete | Remove for good | close, retire, destroy |
 

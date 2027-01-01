@@ -93,7 +93,7 @@ try {
   check(/^Signature valid·[0-9a-f]{4} [0-9a-f]{4} [0-9a-f]{4}$/.test(await text(tab, '.mr-verdict')), `the closing line: "${await text(tab, '.mr-verdict')}"`);
   check((await js<string>(tab, 'document.title')) === 'Low water · Field Notes', 'the tab title names the edition and the publication');
   const details = await openDetails(tab);
-  check(details.includes('Signature valid') && details.includes('Publisher fingerprint'), 'Details open with the fingerprint');
+  check(details.includes('Signature valid') && details.includes('Publisher ID') && details.includes('Publication ID') && details.includes('Issue ID'), 'Details open with the Publisher ID, Publication ID and Issue ID');
   const facts = await js<string[]>(tab, `[...document.querySelectorAll('dialog.mr-details .mr-facts-title')].map((e) => e.textContent)`);
   check(JSON.stringify(facts) === JSON.stringify(['This issue', 'Publication', 'Keys']), `Details' groups: ${facts.join(', ')}`);
   await tab.screenshot(join(SHOTS, 'details-1280.png'));

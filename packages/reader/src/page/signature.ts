@@ -4,21 +4,20 @@
  * a sheet on phones) in the page's scheme but the kit's own type: the Details are the reader's tool, not
  * the publication's page, like Display.
  *
- * First what a person came for: the publisher's mark, "Signature valid", and the full fingerprint in
- * groups of four on its own lines so two people can read it to each other, with Copy. Then one line of
- * what was signed and one line of what it means, with a link to the page that explains the rest. Every
- * identifier a verifier reports sits behind "Technical details", grouped, one line each, with Copy, and
+ * First what a person came for: the publisher's mark, "Signature valid", and the Publisher ID (the full
+ * fingerprint) in groups of four on its own lines so two people can read it to each other, with Copy.
+ * Then one line of what was signed, the Publication ID and Issue ID, and one line of what it means,
+ * with a link to the page that explains the rest. Every other identifier a verifier reports sits behind "Technical details", grouped, one line each, with Copy, and
  * all of them as JSON in the protocol's own terms. Nothing here claims more than that the signature is
  * valid for the publisher with this fingerprint.
  */
-import { createIcon, openDialog } from '@manifest/brand';
+import { copyOnPress, createIcon, openDialog, showId, type CopyText } from '@manifest/brand';
 import type { Fact, FactGroup, Opened } from '../opened';
 import { publisherMark, shortFingerprint } from '../mark';
 import type { EditionView, Session } from '../state';
 import { builder, formatDate, publicationName, utcInstant, type Build, type DateFormat } from './dom';
 
-/** Copies text; resolves false when the browser refuses. */
-export type CopyText = (text: string) => Promise<boolean>;
+export type { CopyText };
 
 export type DetailsHooks = { copy: CopyText; dates: DateFormat; /** Where "What this proves" goes. */ proves: string };
 
@@ -52,7 +51,7 @@ const middle = (value: string) => (value.length > 22 ? `${value.slice(0, 12)}…
  * The grouped identifiers as definition lists, each value on one line with its own Copy, then "Copy all
  * as JSON". Shared by the Details dialog and the site-look failure pages.
  */
-export function technicalDetails(h: Build, doc: Document, opened: Opened, view: EditionView | undefined, hooks: Pick<DetailsHooks, 'copy'> & { said(text: string): void }) {
+export function technicalDetails(h: Build, doc: Document, opened: Opened, view: EditionView | undefined, hooks: Pick<DetailsHooks, 'copy'> & { said(text: string): void; /** Keys already shown elsewhere: copied with the rest, not listed again. */ shownAbove?: readonly string[] }) {
   const groups = reportedFacts(opened, view).map((group) => ({ ...group, facts: group.facts.map(shown) }));
   const copyButton = (label: string, text: string, done: string) => {
     const button = h('button', { type: 'button', class: 'mp-icon-button mr-copy', 'aria-label': label, 'data-tip': 'Copy' }, createIcon(doc, 'copy'));
@@ -73,7 +72,7 @@ export function technicalDetails(h: Build, doc: Document, opened: Opened, view: 
   const all = h('button', { type: 'button', class: 'mp-button mr-copy-all' }, createIcon(doc, 'copy'), 'Copy all as JSON');
   all.addEventListener('click', () => void hooks.copy(json).then((ok) => hooks.said(ok ? 'Copied' : 'Copying was blocked.')));
   return [
-    ...groups.map((group) => h('section', { class: 'mr-facts' }, h('h3', { class: 'mr-facts-title' }, group.title), h('dl', { class: 'mr-ids' }, ...group.facts.flatMap(row)))),
+    ...groups.map((group) => h('section', { class: 'mr-facts' }, h('h3', { class: 'mr-facts-title' }, group.title), h('dl', { class: 'mr-ids' }, ...group.facts.filter((fact) => !hooks.shownAbove?.includes(fact.key)).flatMap(row)))),
     all,
   ];
 }
@@ -90,8 +89,15 @@ export function detailsDialog(doc: Document, opened: Opened, view: EditionView |
   const close = h('button', { type: 'button', class: 'mp-icon-button mp-dialog-close', 'aria-label': 'Close' }, createIcon(doc, 'close'));
   const status = h('p', { class: 'mr-details-status', role: 'status' });
   const said = (text: string) => (status.textContent = text);
-  const copy = h('button', { type: 'button', class: 'mp-button mr-copy-fingerprint' }, createIcon(doc, 'copy'), 'Copy');
-  copy.addEventListener('click', () => void hooks.copy(opened.publisherId).then((ok) => said(ok ? 'Fingerprint copied.' : 'Copying was blocked.')));
+  const word = h('span', {}, 'Copy');
+  const copy = h('button', { type: 'button', class: 'mp-button mr-copy-fingerprint', 'aria-label': 'Copy Publisher ID' }, createIcon(doc, 'copy'), word);
+  const copied = h('span', { class: 'mp-id-note mp-visually-hidden', role: 'status' });
+  copyOnPress(copy, word, copied, opened.publisherId, hooks.copy);
+  const id = (label: string, value: string) => {
+    const host = h('div', {});
+    showId(host, { label, value, copy: hooks.copy });
+    return host;
+  };
   const name = view ? publicationName(view.publication?.title) : null;
   const signed = view
     ? h('p', { class: 'mr-details-signed' }, [name, `No. ${view.listing.sequence}`, view.listing.title, formatDate(view.listing.createdAt, hooks.dates)].filter((part): part is string => part !== null).join(' · '))
@@ -103,11 +109,13 @@ export function detailsDialog(doc: Document, opened: Opened, view: EditionView |
     h(
       'div',
       { class: 'mp-dialog-body' },
-      h('p', { class: 'mr-details-label', id: 'mr-fingerprint-label' }, 'Publisher fingerprint'),
-      h('div', { class: 'mr-fingerprint-row' }, groupedFingerprint(h, opened.publisherId), copy),
+      h('p', { class: 'mr-details-label', id: 'mr-fingerprint-label' }, 'Publisher ID'),
+      h('div', { class: 'mr-fingerprint-row' }, groupedFingerprint(h, opened.publisherId), copy, copied),
       signed,
+      view ? id('Publication ID', view.listing.publicationId) : null,
+      view ? id('Issue ID', view.hash) : null,
       h('p', { class: 'mr-details-meaning' }, h('a', { href: hooks.proves }, 'What this proves')),
-      h('details', { class: 'mp-disclosure mr-technical' }, h('summary', {}, createIcon(doc, 'caret'), 'Technical details'), ...technicalDetails(h, doc, opened, view, { copy: hooks.copy, said })),
+      h('details', { class: 'mp-disclosure mr-technical' }, h('summary', {}, createIcon(doc, 'caret'), 'Technical details'), ...technicalDetails(h, doc, opened, view, { copy: hooks.copy, said, shownAbove: view ? ['publisherId', 'publicationId', 'editionHash'] : ['publisherId'] })),
       status,
     ),
     close,
