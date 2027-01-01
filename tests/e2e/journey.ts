@@ -15,7 +15,7 @@ import { mkdtempSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { call, projectOf } from './bridge';
-import { launch } from './cdp';
+import { debugPort, launch } from './cdp';
 import { syntheticLargeBlob } from './large-blob';
 import { syntheticPrf } from './synthetic-prf';
 import { watchTargets } from './targets';
@@ -376,6 +376,15 @@ try {
   // engine refuses the sign's get() before any sheet, twice: "Continue" appears, and the refresh the read's session change
   // queued must not take it away. Its tap makes the prompt.
   if ((await closePublish(tab)) === 'writing') await goHome(tab);
+  // An issue's row opens the issue, as a draft's row opens the draft.
+  const issueRow = q('[data-part="publication"] a[data-part="edition-open"][href]');
+  await tab.until(issueRow, 'an issue\'s row with its link', 20_000);
+  const issueLink = await js<string>(`${issueRow}.href`);
+  await pointerClick(tab, issueRow);
+  const openTabs = async () => (await (await fetch(`http://127.0.0.1:${debugPort(9361)}/json/list`)).json()) as { url: string }[];
+  for (let i = 0; i < 100 && !(await openTabs()).some((t) => t.url === issueLink); i++) await Bun.sleep(100);
+  check((await openTabs()).some((t) => t.url === issueLink), 'a click on an issue\'s row opens it in a new tab');
+  await tab.send('Page.bringToFront');
   await pointerClick(tab, q('[data-part="publication"] [data-part="settings"]'));
   await tab.until(q('[data-part="settings-page"]'), 'the settings');
   await tab.send('Page.reload');

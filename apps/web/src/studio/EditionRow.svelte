@@ -1,6 +1,6 @@
 <script lang="ts">
-  // One edition on home: its number, title and date, Copy link as its one visible action, and one
-  // "More" menu holding Open, Download file, "Write a new issue from this" while a draft still says
+  // One edition on home: its number, title and date, which open it as a draft's row opens the draft,
+  // Copy link as its one visible action, and one "More" menu holding Open, Download file, "Write a new issue from this" while a draft still says
   // exactly what this edition says, and Delete, which asks once: for an entry a signature here covers
   // its "Delete" is one passkey prompt, prepared while the confirm is open (DESIGN 29.6, MP2-216), and
   // an entry no signature covers is dropped with no prompt. Open is a link to exactly the address
@@ -104,15 +104,23 @@
   const label = $derived(alone ? title : `No. ${edition.number}`);
 </script>
 
+{#snippet words()}
+  <span class="mp-list-title">{alone ? title : `No. ${edition.number} · ${title}`}</span>
+  <span class="mp-list-meta"
+    >{#if justPublished}<span class="mp-chip" data-part="just-published">Just published</span> {/if}{whenText(edition.createdAt)}</span
+  >
+  {#if notSigned}<span class="mp-list-meta"><span class="mp-chip" data-part="not-signed">{NOT_SIGNED_HERE}</span></span>{/if}
+  {#if edition.expiresAt}<span class="mp-list-meta" data-part="until">Expires {untilText(edition.expiresAt)}</span>{/if}
+{/snippet}
+
 <li class="mp-list-item" data-part="edition" data-just-published={justPublished ? '' : undefined} data-link={link ?? undefined} {@attach warmWhenSeen}>
-  <span class="mp-list-row" role="presentation">
-    <span class="mp-list-title">{alone ? title : `No. ${edition.number} · ${title}`}</span>
-    <span class="mp-list-meta"
-      >{#if justPublished}<span class="mp-chip" data-part="just-published">Just published</span> {/if}{whenText(edition.createdAt)}</span
-    >
-    {#if notSigned}<span class="mp-list-meta"><span class="mp-chip" data-part="not-signed">{NOT_SIGNED_HERE}</span></span>{/if}
-    {#if edition.expiresAt}<span class="mp-list-meta" data-part="until">Expires {untilText(edition.expiresAt)}</span>{/if}
-  </span>
+  {#if toSign}
+    <button type="button" class="mp-list-row" data-sign="" disabled={!toSign.ready} onclick={toSign.run} data-part="edition-open">{@render words()}</button>
+  {:else if shareable && link !== null}
+    <a class="mp-list-row" href={link} target="_blank" rel="noopener" aria-disabled={link === undefined ? 'true' : undefined} onpointerenter={warm} onfocus={warm} data-part="edition-open">{@render words()}</a>
+  {:else}
+    <span class="mp-list-row">{@render words()}</span>
+  {/if}
   {#if toSign}
     <button type="button" class="mp-icon-button" aria-label={`Copy link to ${label}`} data-tip="Copy link" data-part="copy-link" data-sign="" disabled={!toSign.ready} onclick={toSign.run}>{@html iconMarkup('copy')}</button>
   {:else if shareable && link !== null}

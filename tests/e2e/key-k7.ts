@@ -75,7 +75,7 @@ try {
   await pointerClick(B.tab, `[...document.querySelectorAll('[data-part="publication"]')].find((p) => p.querySelector('.mp-pub-name').textContent.trim() === 'Mine').querySelector('[data-part="settings"]')`);
   await B.tab.until(`${q(`${SETTINGS} [data-part="delete-publication"]`)}`, 'the settings');
   await pointerClick(B.tab, q(`${SETTINGS} [data-part="delete-publication"]`));
-  const confirm = q(`${SETTINGS} [data-part="delete-publication-confirm"]`);
+  const confirm = q('[data-part="delete-publication-confirm"]');
   await B.tab.until(`${confirm} && !${confirm}.disabled`, 'the delete confirm', 20_000);
   await pointerClick(B.tab, confirm);
   await B.tab.until(`!document.querySelector('[data-part="publication"]') && ${S.q('[data-part="home"]')}?.getAttribute('aria-busy') === 'false'`, 'the publication gone', 20_000);

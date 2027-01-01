@@ -319,7 +319,7 @@ try {
   await pointerClick(A.tab, `${section('Notes renamed')}.querySelector('[data-part="settings"]')`);
   await A.tab.until(`${q(`${SETTINGS} [data-part="delete-publication"]`)}`, 'settings');
   await pointerClick(A.tab, q(`${SETTINGS} [data-part="delete-publication"]`));
-  const confirmDelete = q(`${SETTINGS} [data-part="delete-publication-confirm"]`);
+  const confirmDelete = q('[data-part="delete-publication-confirm"]');
   await A.tab.until(`${confirmDelete} && !${confirmDelete}.disabled`, 'the delete prompt prepared', 20_000);
   await counted(A);
   await pointerClick(A.tab, confirmDelete);

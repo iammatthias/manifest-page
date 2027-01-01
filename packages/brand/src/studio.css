@@ -739,6 +739,11 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   cursor: pointer;
 }
 
+/* A row with nothing to open. */
+span.mp-list-row {
+  cursor: default;
+}
+
 /* A row's title is underlined under the pointer; the row takes no fill. */
 @media (hover: hover) {
   a.mp-list-row:hover .mp-list-title,

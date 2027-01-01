@@ -39,6 +39,7 @@ import * as S from './studio';
 const { q, check, pointerClick, byText, textOf } = S;
 const PUBLISH = 'dialog[aria-labelledby="mp-publish-title"]';
 const SETTINGS = '[data-part="settings-page"]';
+const CONFIRM_DELETE = 'dialog[aria-labelledby="mp-delete-publication-title"]';
 const GATE = '[data-part="gate"]';
 const homeReady = `${q('[data-part="home"]')}?.getAttribute('aria-busy') === 'false'`;
 
@@ -351,15 +352,15 @@ try {
   await P.tab.until(`${q('[data-part="delete-publication"]')}`, 'settings');
   await pointerClick(P.tab, q('[data-part="delete-publication"]'));
   await P.tab.until(`${q('[data-part="delete-publication-confirm"]')}`, 'the delete confirm');
-  check((await textOf(P.tab, SETTINGS)).startsWith('Delete “Notes”? 2 issues'), `the confirm names the publication and its entries: "${await textOf(P.tab, SETTINGS)}"`);
+  check((await textOf(P.tab, CONFIRM_DELETE)).startsWith('Delete “Notes”? 2 issues'), `the confirm names the publication and its entries: "${await textOf(P.tab, CONFIRM_DELETE)}"`);
   const confirmDelete = q('[data-part="delete-publication-confirm"]');
   await P.tab.until(`!${confirmDelete}.disabled`, 'the delete prompt prepared', 20_000);
   check((await counted(P)).length === 0, 'opening the delete confirm makes no prompt');
   // A cancelled prompt deletes nothing and keeps the same button.
   await P.tab.send('WebAuthn.setUserVerified', { authenticatorId: P.authenticatorId, isUserVerified: false });
   await pointerClick(P.tab, confirmDelete);
-  await P.tab.until(`${q(`${SETTINGS} [role="alert"]`)} && !${confirmDelete}.disabled`, 'the cancelled delete', 20_000);
-  check((await textOf(P.tab, `${SETTINGS} [role="alert"]`)) === 'Cancelled. Nothing was deleted.' && (await counted(P)).length === 1, `a cancelled delete says so and keeps the publication: "${await textOf(P.tab, `${SETTINGS} [role="alert"]`)}"`);
+  await P.tab.until(`${q(`${CONFIRM_DELETE} [role="alert"]`)} && !${confirmDelete}.disabled`, 'the cancelled delete', 20_000);
+  check((await textOf(P.tab, `${CONFIRM_DELETE} [role="alert"]`)) === 'Cancelled. Nothing was deleted.' && (await counted(P)).length === 1, `a cancelled delete says so and keeps the publication: "${await textOf(P.tab, `${CONFIRM_DELETE} [role="alert"]`)}"`);
   P.authenticatorId = await S.verifyAgain(P.tab, P.authenticatorId);
   await pointerClick(P.tab, confirmDelete);
   await P.tab.until(`!${section('Notes')} && ${homeReady}`, 'Notes gone', 20_000);

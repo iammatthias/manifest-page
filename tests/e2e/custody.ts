@@ -29,7 +29,7 @@
 //
 //   BASE_PORT=8805 CDP_PORT_OFFSET=805 CHROME_PATH=... bun tests/e2e/custody.ts
 import { inspectLink } from '../../packages/protocol/src/v2/index';
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { launch, type Tab } from './cdp';
@@ -196,8 +196,9 @@ async function backUp(tab: Tab, from = '#mp-account-menu [data-part="back-up"]',
   await tab.until(`/^Saved .+\\.manifest-project\\.$/.test(${q(status)}?.textContent.trim() ?? '')`, 'the saved line', 20_000);
   const line = await textOf(tab, status);
   const filename = line.slice('Saved '.length, -1);
-  for (let attempt = 0; attempt < 100 && !readdirSync(directory).includes(filename); attempt++) await Bun.sleep(50);
   const path = join(directory, filename);
+  // The browser names the file before it has written it.
+  for (let attempt = 0; attempt < 100 && !(existsSync(path) && statSync(path).size > 0); attempt++) await Bun.sleep(50);
   const bytes = readFileSync(path);
   check(bytes[0] === 0x1f && bytes[1] === 0x8b, `"Back up" says "${line}" and the browser wrote it, ${bytes.length} bytes`);
   return path;

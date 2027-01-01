@@ -185,7 +185,7 @@ try {
   await pointerClick(R.tab, `${section('Notes')}.querySelector('[data-part="settings"]')`);
   await R.tab.until(`${q(`${SETTINGS} [data-part="delete-publication"]`)}`, 'the settings');
   await pointerClick(R.tab, q(`${SETTINGS} [data-part="delete-publication"]`));
-  const closeNotes = q(`${SETTINGS} [data-part="delete-publication-confirm"]`);
+  const closeNotes = q('[data-part="delete-publication-confirm"]');
   await R.tab.until(`${closeNotes} && !${closeNotes}.disabled`, 'the delete prepared', 20_000);
   await pointerClick(R.tab, closeNotes);
   const homeSave = q('[data-part="save"]');
