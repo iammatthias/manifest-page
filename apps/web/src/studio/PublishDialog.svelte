@@ -164,7 +164,7 @@
       return;
     }
     try {
-      const again = own !== null && !(await neverPublished(author)).has(own.publicationId) && (await alreadyPublished(from.draft.id));
+      const again = own !== null && !(await neverPublished(author)).has(own.publicationId) && (await alreadyPublished(from.draft.id, own.publicationId));
       const publication = again ? own : await standaloneFor(author, from.draft, own?.publicationId ?? null);
       if (mine !== ticket) return;
       opened = { ...from, publication, alone: true };
@@ -284,7 +284,7 @@
       // No write without a read of the passkey that still counts (MP2-227): the button's tap reads first.
       if (readNeeded(error)) {
         // A reload after signing: a draft that says exactly what its newest entry says shows that entry, with no prompt.
-        if (await alreadyPublished(draft.id)) {
+        if (opened && (await alreadyPublished(draft.id, opened.publication.publicationId))) {
           if (mine === ticket && (await showLatest(mine))) return;
         }
         // The card still shows the number the entry takes, from what this browser holds: if the read brings more, the act stops and the card says so.
@@ -301,16 +301,23 @@
 
   /** The draft is not where it was chosen to go, as after another tab moved it: nothing is prepared until a publication is chosen again. */
   function chooseAgain({ draft, choices, notSigned, nodes }: Opened, stored: DataOf['draft.read']['draft']) {
-    asking = { draft: { ...draft, title: stored.title, markdown: stored.markdown, revision: stored.revision as SavedDraft['revision'] }, choices, notSigned, nodes };
+    asking = { draft: { ...draft, title: stored.title, markdown: stored.markdown, revision: stored.revision as SavedDraft['revision'] }, choices, notSigned, nodes: stored.markdown === draft.markdown ? nodes : null };
     opened = null;
     view = { step: 'choosing' };
+    if (stored.markdown === draft.markdown) return;
+    void preview.compile(stored.markdown, new AbortController().signal).then(
+      (compiled) => {
+        if (compiled.ok && (opened ?? asking)?.draft.revision === stored.revision) setNodes(draft.id, compiled.nodes.slice(0, 3));
+      },
+      () => {},
+    );
   }
 
-  /** Whether this draft says exactly what an entry of its publication says (home.ts), read without a preparation. */
-  async function alreadyPublished(draftId: string): Promise<boolean> {
+  /** Whether this draft is in this publication and says exactly what an entry of it says (home.ts), read without a preparation. */
+  async function alreadyPublished(draftId: string, publicationId: string): Promise<boolean> {
     const shelf = await readShelf(author, store).catch(() => null);
     const draft = shelf?.drafts.find((d) => d.id === draftId);
-    if (!shelf || !draft) return false;
+    if (!shelf || draft?.publicationId !== publicationId) return false;
     return (await readPublishedDrafts(author, store, compile, [draft], shelf.publications).catch(() => new Map())).has(draft.id);
   }
 

@@ -2,7 +2,7 @@
 // local D1: an answer that is lost, a browser that cannot save, and an account the Worker refused.
 import { afterAll, beforeAll, beforeEach, expect, test } from 'bun:test';
 import { dropLink, keptLinks, linkStore } from '../../apps/web/src/studio/short/kept';
-import { listOn, shorten, warm, type ShortDeps, type ShortenInput } from '../../apps/web/src/short/client';
+import { isSettled, listOn, shorten, warm, type ShortDeps, type ShortenInput } from '../../apps/web/src/short/client';
 import { listSecrets } from '../../apps/web/src/short/crypto';
 import { adminsText, anyId, client, ENVIRONMENT, localD1, openLimiter, READER, signer, studioFetch, type Client, type Signer } from './short-fixtures';
 
@@ -103,6 +103,23 @@ test('words already used are given up for new ones, and only the link that was m
   const taken = (async (input: string, init?: RequestInit) => (String(input) === '/s/api/write' && refusals++ === 0 ? Response.json({ error: 'slug-taken' }, { status: 409 }) : real(input, init))) as typeof fetch;
   const link = await shorten(deps(taken), issue(), store());
   expect([signed, kept(), await rows()]).toEqual([2, [[link.slug, false]], [link.slug]]);
+});
+
+test('words this device already has a link for are never saved over', async () => {
+  const first = await shorten(deps(), issue(), store());
+  const asked: string[] = [];
+  const clashing = { ...store(), has: (slug: string) => asked.push(slug) === 1 };
+  const second = await shorten(deps(), issue(), clashing);
+  expect(asked).toHaveLength(2);
+  expect(second.slug).toBe(asked[1]!);
+  expect([store().has(first.slug), store().has(asked[0]!)]).toEqual([true, false]);
+});
+
+test('an unconfirmed link is not known to be gone until its nonce has run out', async () => {
+  const link = await shorten(deps(wire(lost)), issue(), store());
+  const made = Date.parse(link.createdAt);
+  expect([isSettled(link, made + 5 * 60_000), isSettled(link, made + 7 * 60_000)]).toEqual([false, true]);
+  expect(isSettled({ ...link, unconfirmed: undefined }, made)).toBe(true);
 });
 
 test('a cancelled passkey sheet leaves nothing', async () => {

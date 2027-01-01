@@ -386,7 +386,14 @@ try {
   await press(admin.tab, `${DIALOG} [data-part="short-make"]`, q(`${DIALOG} [data-part="short-unconfirmed"]`), 'the short link that was never made');
   check((await reads(reader, await shortUrlIn(admin.tab, DIALOG))).line === FAILED, 'one that never reached the Worker does not open');
   await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove"]`));
-  await press(admin.tab, `${DIALOG} [data-part="short-remove-confirm"]`, `${q(`${DIALOG} [data-part="short-make"]`)} && !${q(`${DIALOG} [data-part="short-link"]`)}`, 'removing the one that was never made');
+  await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove-confirm"]`));
+  await admin.tab.until(q(`${DIALOG} [role="alert"]`), 'the sheet to say it cannot tell yet', 20_000);
+  check((await textOf(admin.tab, `${DIALOG} [role="alert"]`)) === 'Studio cannot tell yet whether this short link was made. Try again in a few minutes.', 'one that may still be on its way is kept');
+  await moveClock(admin.tab, 7 * 60_000);
+  await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove-confirm"]`));
+  await admin.tab.until(`${q(`${DIALOG} [data-part="short-make"]`)} && !${q(`${DIALOG} [data-part="short-link"]`)}`, 'removing the one that was never made', 20_000);
+  await moveClock(admin.tab, 0);
+  await admin.tab.evaluate('void (globalThis.Date = Object.getPrototypeOf(Date))');
   await closeShort(admin.tab);
 
   // ---- d ----
@@ -470,8 +477,11 @@ try {
   check(await admin.tab.evaluate<boolean>(`!!${q(`${DIALOG} [data-part="short-remove"]`)} && !!${q(`${DIALOG} [data-part="short-copy"]`)} && !!${q(`${DIALOG} [data-part="short-unconfirmed"]`)} && !${q(`${DIALOG} [data-part="short-make"]`)}`), 'an issue whose link cannot be made again: its short link, unconfirmed here, can still be copied and removed');
   check((await textOf(admin.tab, `${DIALOG} [data-part="short-why"]`)) === 'This issue has expired.', 'the sheet says the issue has expired');
   await shots(admin.tab, 'expired-sheet');
+  await moveClock(admin.tab, 7 * 60_000);
   await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove"]`));
   await press(admin.tab, `${DIALOG} [data-part="short-remove-confirm"]`, `!${q(`${DIALOG} [data-part="short-remove-confirm"]`)} && !${q(`${DIALOG} [data-part="short-remove"]`)}`, 'removing the expired short link');
+  await moveClock(admin.tab, 0);
+  await admin.tab.evaluate('void (globalThis.Date = Object.getPrototypeOf(Date))');
   await closeShort(admin.tab);
 
   await step('an issue without a publication', admin.tab, reader);

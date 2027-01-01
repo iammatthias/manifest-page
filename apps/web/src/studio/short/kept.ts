@@ -29,4 +29,4 @@ export function keepLink(projectId: string, link: KeptShortLink): void {
 
 export const dropLink = (projectId: string, slug: string): void => removeKey(under(projectId) + slug);
 
-export const linkStore = (projectId: string): LinkStore => ({ keep: (link) => keepLink(projectId, link), drop: (slug) => dropLink(projectId, slug) });
+export const linkStore = (projectId: string): LinkStore => ({ keep: (link) => keepLink(projectId, link), drop: (slug) => dropLink(projectId, slug), has: (slug) => readKey(under(projectId) + slug) !== null });

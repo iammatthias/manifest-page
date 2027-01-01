@@ -6,7 +6,7 @@
   import type { StudioStore } from '@manifest/adapters-browser';
   import { iconMarkup, openDialog } from '@manifest/brand';
   import { decodeBase64Url } from '@manifest/protocol';
-  import { ShortError, addToList, canList, listState, removeShortLink, shorten, unlist, warm, type KeptShortLink } from '../../short/client';
+  import { ShortError, addToList, canList, isSettled, listState, removeShortLink, shorten, unlist, warm, type KeptShortLink } from '../../short/client';
   import type { ListState } from '../../short/shape';
   import type { Author } from '../author';
   import type { EditionSource } from '../shelf';
@@ -119,6 +119,7 @@
       } catch (error) {
         // Already gone, as after an admin removed this account's short links, or never made: only this browser's copy is left.
         if (!(error instanceof ShortError && error.code === 'not-found')) throw error;
+        if (!isSettled(kept)) throw new ShortError('not-settled', 0);
       }
       dropLink(author.projectId, kept.slug);
       removing = null;

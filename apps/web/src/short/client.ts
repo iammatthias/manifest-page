@@ -20,7 +20,7 @@ export interface ShortDeps {
 /** A refusal from the Worker by its code, no answer from it, or a browser that could not save a short link. */
 export class ShortError extends Error {
   constructor(
-    readonly code: ErrorCode | 'network' | 'not-kept',
+    readonly code: ErrorCode | 'network' | 'not-kept' | 'not-settled',
     readonly status: number,
   ) {
     super(code);
@@ -151,7 +151,14 @@ export interface LinkStore {
   /** Throws when the link cannot be saved. */
   keep(link: KeptShortLink): void;
   drop(slug: string): void;
+  /** Words this device already has a link for: saving new ones under them would lose its key. */
+  has(slug: string): boolean;
 }
+
+/** A nonce lasts five minutes, so a put nobody answered cannot land after this. */
+const LANDED_BY = 6 * 60_000;
+/** Whether "no such link" is final for a link this device made. Until then, one sent by another tab may still be on its way. */
+export const isSettled = (link: KeptShortLink, now = Date.now()): boolean => !link.unconfirmed || now - Date.parse(link.createdAt) > LANDED_BY;
 
 /** The Worker did not say what became of an op it was sent: no answer came, or a fault did. A refusal has a code of its own. */
 const unanswered = (error: unknown) => !(error instanceof ShortError) || error.code === 'network' || error.code === 'unavailable';
@@ -176,7 +183,8 @@ export interface ShortenInput {
 export async function shorten(deps: ShortDeps, input: ShortenInput, store: LinkStore, now = new Date()): Promise<KeptShortLink> {
   const { publicationId, editionId, linkKeys, list } = input;
   for (let attempt = 1; ; attempt++) {
-    const slug = randomSlug();
+    let slug = randomSlug();
+    while (store.has(slug)) slug = randomSlug();
     const issueKey = newKey();
     const ciphertext = await encryptIssue(issueKey, slug, input.link.slice(input.link.indexOf('#') + 1));
     const wrappedKey = list ? await wrapKey(list.listKey, slug, issueKey) : undefined;
@@ -264,6 +272,8 @@ export function refusalText(error: unknown): string {
       return 'Those words were taken. Try again.';
     case 'epoch':
       return 'This link is older than the grant. Use a newer link.';
+    case 'not-settled':
+      return 'Studio cannot tell yet whether this short link was made. Try again in a few minutes.';
     case 'not-kept':
       return 'This browser could not save the short link. Free some space and try again.';
     case 'network':
