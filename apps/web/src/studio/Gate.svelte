@@ -313,7 +313,7 @@
 </StudioHeader>
 
 <main class="mp-page mp-gate" data-part="gate" data-gate={gate.kind}>
-  <h1 class="mp-visually-hidden">Studio</h1>
+  {#if !naming}<h1 class="mp-page-title">{step || gate.kind === 'locked' || afterRemoval || waiting ? 'Sign in' : 'Publish with a passkey'}</h1>{/if}
   {#if step}
     {@const current = step}
     <p class="mp-hint" data-part="confirm-line">{holdsBytes ? 'Studio cannot read what this passkey holds. Confirm to continue.' : 'This passkey has no publications stored. Confirm to continue.'}</p>
@@ -323,7 +323,7 @@
     </div>
   {:else if naming}
     <form class="mp-gate-name" onsubmit={createIdentity} novalidate data-part="publisher-naming">
-      <h2 class="mp-step-title"><label for="mp-publisher-name">Publisher name</label></h2>
+      <h1 class="mp-step-title"><label for="mp-publisher-name">Publisher name</label></h1>
       <div class="mp-field">
         <div class="mp-inline-form">
           <input

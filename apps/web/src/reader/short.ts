@@ -20,7 +20,7 @@ showPress(document);
 const root = document.querySelector<HTMLElement>('[data-short]')!;
 const site = { origin: root.dataset['studioOrigin']!, rpId: root.dataset['rpId']!, environment: root.dataset['environment'] as Environment };
 const PAGE_TITLE = document.title;
-const FAILED = 'This short link does not open. Check that you copied all of it.';
+const FAILED = 'This short link does not open';
 /** The Worker sent no issue, or each one sent has expired. Issues that did not check out are a failure instead: the key may be wrong. */
 const NONE_LISTED = 'No issues are listed here.';
 /** The row may be there: the request did not get an answer (offline, a rate limit, a server error). */
@@ -78,7 +78,7 @@ function siteView(title: string, ...rest: Node[]) {
   return heading;
 }
 
-const failed = () => siteView(FAILED);
+const failed = () => siteView(FAILED, h('p', { class: 'mr-action' }, 'Check that you copied all of it.'));
 
 /** The answer, or null for a 404. A 410 carries an answer too: the day the issue expired. Anything else throws: it says nothing about the row. */
 async function fetchJson<T>(path: string, signal: AbortSignal): Promise<T | null> {

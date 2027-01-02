@@ -325,7 +325,7 @@ try {
   for (const [name, path] of [['reader-home', '/'], ['docs', '/docs/publish'], ['about', '/about'], ['privacy', '/privacy'], ['contact', '/contact'], ['missing', '/not-a-page'], ['brand-kit', '/brand']] as const) {
     await tab.send('Page.navigate', { url: S.READER + path });
     await tab.until(`document.readyState === 'complete' && document.fonts.status === 'loaded'`, path);
-    if (CHECK && name !== 'brand-kit') await lockupCheck(tab, name, name === 'docs' ? 'Docs' : null);
+    if (CHECK && name !== 'brand-kit') await lockupCheck(tab, name, ['docs', 'about', 'privacy', 'contact'].includes(name) ? 'Docs' : null);
     await shoot(tab, name);
   }
 

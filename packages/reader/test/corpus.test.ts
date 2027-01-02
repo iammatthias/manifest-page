@@ -121,10 +121,10 @@ describe('the conformance corpus', () => {
     expect([...page.root.querySelectorAll('.mr-rejected > p:not(.mr-row)')].map((p) => p.textContent)).toEqual(['Ask for the whole link.']);
   });
 
-  test('with no source the page is one Open a file button and nothing else', async () => {
+  test('with no source the page is its title and one Open a file button', async () => {
     const page = await start();
     expect(page.root.getAttribute('data-reader-state')).toBe('empty');
-    expect(page.text('.mr-main').trim()).toBe('Open a file');
+    expect(page.text('.mr-main h1')).toBe('Read an issue');
     expect([...page.root.querySelectorAll('.mr-main button')].map((b) => b.textContent)).toEqual(['Open a file']);
     expect(page.root.querySelector('input[type=url], form')).toBeNull();
   });

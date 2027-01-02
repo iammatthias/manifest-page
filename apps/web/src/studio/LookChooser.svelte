@@ -144,7 +144,7 @@
   </div>
 
   <fieldset class="mp-choices mp-look-presets">
-    <legend>Preset</legend>
+    <legend class="mp-visually-hidden">Preset</legend>
     {#each PRESETS as candidate (candidate.palette)}
       <label class="mp-choice">
         <input type="radio" name={`${id}-preset`} value={candidate.palette} checked={preset === candidate.palette} onchange={() => ((own = false), choose({ palette: candidate.palette, accent: candidate.accent, typeface: candidate.typeface, layout: candidate.layout }))} />

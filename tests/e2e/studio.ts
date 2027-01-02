@@ -18,6 +18,9 @@ export const q = (selector: string) => `document.querySelector(${JSON.stringify(
 export const byText = (scope: string, label: string) =>
   `[...document.querySelectorAll(${JSON.stringify(`${scope} button, ${scope} a`)})].find((b) => b.textContent.trim() === ${JSON.stringify(label)})`;
 
+/** A sheet's way out. A question has none: it leaves by its Cancel. */
+export const closeOf = (scope: string) => q(`${scope} .mp-dialog-close`);
+
 export function check(condition: boolean, label: string) {
   if (!condition) throw new Error(`FAIL ${label}`);
   console.log(`ok   ${label}`);
@@ -389,16 +392,16 @@ export async function publish(tab: Tab, { asked, seen }: { asked?: string; seen?
 }
 
 /**
- * Closes the publish dialog: by Done when it published (which goes home; returns 'home'), else by
- * Cancel (which stays on the draft; returns 'writing'). Cancel is disabled while the dialog says
- * "Getting ready", so it is pressed once it is enabled, as a person can only then.
+ * Closes the publish dialog. After publishing that goes home (returns 'home'), else it stays on the
+ * draft (returns 'writing'). The button is disabled while a prompt is up, as a person finds it.
  */
 export async function closePublish(tab: Tab): Promise<'home' | 'writing'> {
-  const label = (await tab.evaluate<boolean>(`!!${byText(PUBLISH, 'Done')}`)) ? 'Done' : 'Cancel';
-  await pressStage(tab, label, 20_000);
+  const published = await tab.evaluate<boolean>(`!!${q(`${PUBLISH} [data-part="copy-status"]`)}`);
+  await tab.until(`!${closeOf(PUBLISH)}.disabled`, 'the publish dialog to be free to close', 20_000);
+  await pointerClick(tab, closeOf(PUBLISH));
   await tab.until(`!${q(PUBLISH)}.open`, 'the publish dialog to close');
-  if (label === 'Cancel') return 'writing';
-  await tab.until(homeReady, 'home after Done', 15_000);
+  if (!published) return 'writing';
+  await tab.until(homeReady, 'home after publishing', 15_000);
   return 'home';
 }
 

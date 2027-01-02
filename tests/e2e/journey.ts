@@ -24,6 +24,7 @@ import {
   STUDIO,
   appendText,
   byText,
+  closeOf,
   check,
   chooseMode,
   click,
@@ -500,7 +501,7 @@ try {
   await tab.until(`${q('[data-part="failure"]')}`, 'the stuck preparation to fail', 20_000);
   const stopped = await textOf(tab, '[data-part="failure"]');
   check(/took too long/.test(stopped), `a stuck preparation fails at the deadline and says what to change: ${stopped.slice(0, 120)}`);
-  await pointerClick(tab, byText(PUBLISH, 'Cancel'));
+  await pointerClick(tab, closeOf(PUBLISH));
   await tab.until(`!${q(PUBLISH)}.open`, 'the dialog to close');
   await tab.send('Target.setAutoAttach', { autoAttach: false, waitForDebuggerOnStart: false, flatten: true });
 

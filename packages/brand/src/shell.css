@@ -12,17 +12,18 @@
  * treatments"), and none has a fill: the lockup stands on the page (owner, 2026-12-31). Only the
  * writing page's floating bars are raised (depth.css).
  *
- * The container is the page's column, one measure and its gutters (--mp-shell-width), centred in the
- * window; the bars stand out past the column by --mp-bar-pad, so the lockup starts where the column's
- * text starts and the end bar's last control ends where it ends. A page whose content is wider sets
- * --mp-shell-width on its root (the docs, with their tree beside the column).
+ * The container is one width on every page (--mp-shell-width: the docs' tree, a gap and one measure,
+ * with its gutters), centred in the window, so the lockup and the page's controls stay where they are
+ * from page to page (owner, 2027-01-02). The bars stand out past it by --mp-bar-pad, so the lockup
+ * starts where the page's text starts. Text is one measure wide inside it; a list fills it.
  *
  * Two bases load this file: the public pages (base.css) and the kit (.mp-app). So the shell sets its
  * own type, box model and colors from --mp-* tokens and does not inherit the base's.
  */
 
 :root {
-  --mp-shell-width: calc(var(--mp-measure) + 2 * var(--mp-gutter));
+  --mp-aside: 12.5rem;
+  --mp-shell-width: calc(var(--mp-aside) + var(--mp-space-7) + var(--mp-measure) + 2 * var(--mp-gutter));
   /*
    * The end padding of a text column: the container's width with one measure of text that starts at
    * the container's left edge, where the lockup starts. Used on a box that is the container's width

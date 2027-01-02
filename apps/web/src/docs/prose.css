@@ -58,16 +58,37 @@
 
 .doc-groups a[aria-current='page'] {
   color: var(--mp-ink);
-  text-decoration: underline;
+  font-weight: 600;
 }
 
 .doc-menu {
+  /* The arrow's own margin and the line's target stand outside the column, so the page starts where others do. */
+  margin: calc(-1 * var(--mp-space-4)) 0 calc(-1 * var(--mp-space-2)) calc(-1 * var(--mp-space-1));
   font-size: var(--mp-text-small);
 }
 
 .doc-menu summary {
-  padding-block: var(--mp-space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--mp-space-2);
+  min-height: var(--mp-target);
   cursor: pointer;
+  list-style: none;
+}
+
+.doc-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.doc-menu summary > .mp-icon {
+  flex: none;
+  width: var(--mp-icon);
+  height: var(--mp-icon);
+  rotate: -90deg;
+}
+
+.doc-menu[open] summary > .mp-icon {
+  rotate: none;
 }
 
 .doc-menu nav {
@@ -80,39 +101,27 @@
 }
 
 @media (min-width: 60rem) {
-  /* The docs' content is the tree and the column, so the page's bars are that wide (shell.css). */
-  :root:has(.doc-tree) {
-    --mp-shell-width: calc(12.5rem + var(--mp-space-7) + var(--mp-measure) + 2 * var(--mp-gutter));
-  }
-
   .doc-layout {
-    grid-template-columns: 12.5rem minmax(0, 1fr);
+    grid-template-columns: var(--mp-aside) minmax(0, 1fr);
     gap: var(--mp-space-7);
     align-items: start;
   }
 
+  /* It stays beside a long document, and scrolls by itself where the window is shorter than it. */
   .doc-tree {
     display: block;
+    position: sticky;
+    top: var(--mp-space-5);
+    max-height: calc(100dvh - 2 * var(--mp-space-5));
+    margin-inline-start: calc(-1 * var(--mp-space-1));
+    padding-inline-start: var(--mp-space-1);
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
 
   .doc-menu {
     display: none;
   }
-}
-
-.doc-crumb {
-  display: flex;
-  gap: var(--mp-space-2);
-  font-size: var(--mp-text-label);
-  color: var(--mp-ink-muted);
-}
-
-.doc-crumb a {
-  text-decoration: none;
-}
-
-.doc-crumb + h1 {
-  margin-top: var(--mp-space-1);
 }
 
 .doc-pager {
@@ -148,6 +157,29 @@
   gap: var(--mp-space-3) var(--mp-space-5);
   padding: 0;
   list-style: none;
+}
+
+/* The index: a page's name, and what it answers under it. */
+.doc-index .prose ul {
+  padding: 0;
+  list-style: none;
+}
+
+.doc-index .prose li {
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-small);
+  line-height: var(--mp-leading);
+}
+
+.doc-index .prose li + li {
+  margin-top: var(--mp-space-4);
+}
+
+.doc-index .prose a {
+  display: block;
+  width: fit-content;
+  color: var(--mp-ink);
+  font-size: var(--mp-text-body);
 }
 
 .prose > * + * {
@@ -220,9 +252,9 @@
   font-weight: 600;
 }
 
-/* Content first: the shell's page padding is larger than a document needs. */
+/* A page's title stands at one height on every page, Studio's and the reader's too. */
 main:has(.doc) {
-  padding-block: var(--mp-space-5) var(--mp-space-7);
+  padding-block: var(--mp-space-6) var(--mp-space-7);
 }
 
 /* An identifier in a table stays on one line. A wide table scrolls inside its own box. */

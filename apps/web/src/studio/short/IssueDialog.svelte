@@ -135,8 +135,8 @@
 </script>
 
 <dialog class="mp-dialog" aria-labelledby="mp-short-title" data-part="short-dialog" bind:this={dialog} onclose={onClosed}>
-  <button type="button" class="mp-icon-button mp-dialog-close" aria-label="Close" data-tip="Close" disabled={busy} onclick={() => dialog?.close()}>{@html iconMarkup('close')}</button>
-  <h2 class="mp-dialog-title" id="mp-short-title">{removing ? 'Remove short link' : 'Short link'}</h2>
+  {#if !removing}<button type="button" class="mp-icon-button mp-dialog-close" aria-label="Close" data-tip="Close" disabled={busy} onclick={() => dialog?.close()}>{@html iconMarkup('close')}</button>{/if}
+  <h2 class="mp-dialog-title" id="mp-short-title">{removing ? 'Remove this short link?' : 'Short link'}</h2>
   <div class="mp-dialog-body">
     {#if removing}
       <p>This short link stops working. The full link still works.</p>
@@ -173,17 +173,16 @@
     {/if}
     {#if problem}<p class="mp-notice" data-tone="error" role="alert">{@html iconMarkup('warning')}<span>{problem}</span></p>{/if}
   </div>
-  <div class="mp-dialog-actions">
-    {#if removing}
-      {@const kept = removing}
+  {#if removing}
+    {@const kept = removing}
+    <div class="mp-dialog-actions">
       <button type="button" class="mp-button" disabled={busy} onclick={() => ((problem = ''), (removing = null))}>Cancel</button>
       <button type="button" class="mp-button mp-button-danger" disabled={held} onclick={() => remove(kept)} data-part="short-remove-confirm">{@html iconMarkup('passkey')}Remove</button>
-    {:else}
-      <button type="button" class="mp-button" disabled={busy} onclick={() => dialog?.close()}>Close</button>
-      {#if ready && none}
-        {@const current = ready}
-        <button type="button" class="mp-button mp-button-primary" disabled={held} onclick={() => make(current)} data-part="short-make">{@html iconMarkup('passkey')}Make short link</button>
-      {/if}
-    {/if}
-  </div>
+    </div>
+  {:else if ready && none}
+    {@const current = ready}
+    <div class="mp-dialog-actions">
+      <button type="button" class="mp-button mp-button-primary" disabled={held} onclick={() => make(current)} data-part="short-make">{@html iconMarkup('passkey')}Make short link</button>
+    </div>
+  {/if}
 </dialog>

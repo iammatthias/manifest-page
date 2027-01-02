@@ -220,7 +220,7 @@ await prove('M3', async () => {
     const named = await lineAtEnabled(A.tab);
     saw.push(`publish dialog at enable: "${named}"`);
     const namesHold = named === '' && !(await textOf(A.tab, PUBLISH)).includes('Planted');
-    await pointerClick(A.tab, byText(PUBLISH, 'Cancel'));
+    await pointerClick(A.tab, S.closeOf(PUBLISH));
     await A.tab.until(`!${q(PUBLISH)}.open`, 'the publish dialog closed');
     await S.goHome(A.tab);
     setup((await counted(A)).length === 0, 'opening and cancelling the dialog makes no prompt');

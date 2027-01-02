@@ -265,11 +265,13 @@
       </p>
     {:else if unsigned}
       <p class="mp-notice" data-tone="error" role="alert">{@html iconMarkup('warning')}<span>{unsigned}</span></p>
-      <p><button type="button" class="mp-button mp-button-text" onclick={removeInstead} data-part="remove-instead">Remove from this browser</button></p>
     {/if}
+    <p>
+      <button type="button" class="mp-button mp-button-text" disabled={working} onclick={async () => (backedUp = await onBackUp())} data-part="back-up-first">Back up</button>
+      {#if unsigned && typeof phase !== 'object' && phase !== 'other-tabs' && !unchecked}<button type="button" class="mp-button mp-button-text" onclick={removeInstead} data-part="remove-instead">Remove from this browser</button>{/if}
+    </p>
   </div>
   <div class="mp-dialog-actions">
-    <button type="button" class="mp-button mp-button-text" disabled={working} onclick={async () => (backedUp = await onBackUp())} data-part="back-up-first">Back up</button>
     <!-- svelte-ignore a11y_autofocus -->
     <button type="button" class="mp-button" autofocus disabled={working} onclick={cancel} data-part="cancel-delete-account">Cancel</button>
     <button type="button" class="mp-button mp-button-danger" disabled={working || !(kept || (armed && phase !== 'other-tabs'))} onclick={deleteAccount} data-part="delete-account-confirm">{#if !unchecked}{@html iconMarkup('passkey')}{/if}{working ? 'Deleting' : unchecked ? DELETE_ANYWAY : 'Delete account'}</button>

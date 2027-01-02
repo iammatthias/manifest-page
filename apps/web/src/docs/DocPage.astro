@@ -1,4 +1,5 @@
 ---
+import { iconMarkup } from '@manifest/brand';
 import Shell from '../layouts/Shell.astro';
 import { originFor } from '../surfaces';
 import DocTree from './DocTree.astro';
@@ -14,22 +15,26 @@ const { document } = Astro.props;
 const { url, profile } = Astro.locals;
 const origins = { reader: originFor('reader', url, profile), studio: originFor('studio', url, profile) };
 const html = await document.html();
-const { group } = document;
 const { previous, next } = neighbours(document);
 const isHome = document.path === '/';
+/** Every document has the tree beside it; home and the 404 page stand alone. */
+const inTree = !isHome && document !== NOT_FOUND;
 const title = isHome ? 'manifest.page' : `${document.title} · manifest.page`;
 ---
 
-<Shell title={title} description={document.description} canonical={document !== NOT_FOUND} label={document.section === 'docs' ? 'Docs' : undefined}>
-  <div class:list={{ 'doc-layout': group !== null }}>
+<Shell title={title} description={document.description} canonical={document !== NOT_FOUND} label={inTree ? 'Docs' : undefined}>
+  <div class:list={{ 'doc-layout': inTree }}>
     {
-      group && (
+      inTree && (
         <Fragment>
           <nav class="doc-tree" aria-label="Documentation">
             <DocTree current={document} />
           </nav>
           <details class="doc-menu">
-            <summary>All docs</summary>
+            <summary>
+              <Fragment set:html={iconMarkup('caret')} />
+              All docs
+            </summary>
             <nav aria-label="All documentation">
               <DocTree current={document} />
             </nav>
@@ -37,16 +42,7 @@ const title = isHome ? 'manifest.page' : `${document.title} · manifest.page`;
         </Fragment>
       )
     }
-    <article class:list={['doc', { home: isHome }]}>
-      {
-        group && (
-          <p class="doc-crumb">
-            <a href={DOCS_INDEX}>Docs</a>
-            <span aria-hidden="true">/</span>
-            <a href={`${DOCS_INDEX}#${group.id}`}>{group.label}</a>
-          </p>
-        )
-      }
+    <article class:list={['doc', { home: isHome, 'doc-index': document.path === DOCS_INDEX }]}>
       <h1>{document.title}</h1>
       <p class="doc-lead">{document.description}</p>
       {
@@ -65,7 +61,7 @@ const title = isHome ? 'manifest.page' : `${document.title} · manifest.page`;
       <div class="prose" set:html={html} />
       {
         (previous || next) && (
-          <nav class="doc-pager" aria-label={`More in ${group?.label}`}>
+          <nav class="doc-pager" aria-label={`More in ${document.group?.label}`}>
             {previous && (
               <a class="doc-pager-previous" href={previous.path} rel="prev">
                 <span>Previous</span>

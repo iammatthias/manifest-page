@@ -614,6 +614,7 @@
         </div>
       {/if}
       <div data-part="issue-id" {@attach (element) => showId(element, { label: 'Issue ID', value: published.editionId })}></div>
+      {#if published.url && !published.waits}<p><button type="button" class="mp-button mp-button-text" onclick={() => download(published)}>Download file</button></p>{/if}
       <p class="mp-hint" role="status" data-part="copy-status">{copyNote}</p>
     </div>
     {#if !published.waits}<div class="mp-dialog-actions">
@@ -627,7 +628,6 @@
         <button type="button" class="mp-button mp-button-primary" onclick={() => download(published)}>{@html iconMarkup('download')}Download file</button>
       {/if}
     </div>{/if}
-    <p class="mp-dialog-actions">{#if published.url && !published.waits}<button type="button" class="mp-button mp-button-text" onclick={() => download(published)}>Download file</button>{/if}<button type="button" class="mp-button mp-button-text" onclick={() => dialog?.close('done')}>Done</button></p>
   {:else}
     <h2 class="mp-dialog-title" id="mp-publish-title">Publish</h2>
     <div class="mp-dialog-body">
@@ -733,10 +733,8 @@
         {@const first = view.blockers.find((b) => b.place) ?? null}
         <button type="button" class="mp-button mp-button-primary" onclick={() => reveal(first?.place ?? 'text', first?.range ?? null)}>Back to writing</button>
       {:else if view.step === 'failed'}
-        <button type="button" class="mp-button" onclick={leave}>Cancel</button>
         <button type="button" class="mp-button mp-button-primary" onclick={retry}>Try again</button>
       {:else}
-        <button type="button" class="mp-button" disabled={busy} onclick={leave}>Cancel</button>
         {@const armedNow = (view.step === 'ready' && stage !== null) || (view.step === 'read-first' && reading !== null) || view.step === 'continue'}
         {@const unarmed = !armedNow || withdrawnLine !== ''}
         <button type="button" class="mp-button mp-button-primary" disabled={unarmed} aria-disabled={unarmed ? 'true' : undefined} onclick={press} data-part="sign" bind:this={signButton}

@@ -129,13 +129,14 @@
     {:else if typeof phase === 'object'}
       <p class="mp-notice" data-tone="error" role="alert">{@html iconMarkup('warning')}<span>{phase.failed}</span></p>
     {/if}
+    {#if onBackUp || (known === 'offer-read' && reading)}
+      <p>
+        {#if onBackUp}{@const backUp = onBackUp}<button type="button" class="mp-button mp-button-text" disabled={working} onclick={async () => (backedUp = await backUp())} data-part="back-up-first">Back up</button>{/if}
+        {#if known === 'offer-read' && reading}<button type="button" class="mp-button mp-button-text" disabled={working} onclick={checkPasskey} data-part="check-passkey">{CHECK_PASSKEY}</button>{/if}
+      </p>
+    {/if}
   </div>
   <div class="mp-dialog-actions">
-    {#if onBackUp}
-      {@const backUp = onBackUp}
-      <button type="button" class="mp-button mp-button-text" disabled={working} onclick={async () => (backedUp = await backUp())} data-part="back-up-first">Back up</button>
-    {/if}
-    {#if known === 'offer-read' && reading}<button type="button" class="mp-button mp-button-text" disabled={working} onclick={checkPasskey} data-part="check-passkey">{CHECK_PASSKEY}</button>{/if}
     <button type="button" class="mp-button" onclick={cancel} data-part="cancel-remove">Cancel</button>
     <button type="button" class="mp-button mp-button-danger" disabled={working} onclick={removeAll} data-part="remove">{@html iconMarkup('warning')}{working ? 'Removing' : 'Remove'}</button>
   </div>

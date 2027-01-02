@@ -43,6 +43,7 @@ import {
 import { openLink } from './reader';
 import {
   byText,
+  closeOf,
   check,
   chooseMode,
   closePublish,
@@ -339,7 +340,7 @@ try {
   check(writingSays.includes(asFile) === card.includes(asFile), `the writing page ("${writingSays}") and the publish card agree on link or file`);
   if (writingSays.includes(asFile)) check(!(await js<boolean>(`!!${byText(PUBLISH, 'Copy link')}`)), 'an edition too large for a link publishes as a file');
   await shoot('three-publish');
-  await pointerClick(tab, byText(PUBLISH, 'Cancel'));
+  await pointerClick(tab, closeOf(PUBLISH));
   await tab.until(`!${q(PUBLISH)}.open`, 'the publish dialog to close');
 
   // ---- Remove two and publish again: all but the replaced one ----

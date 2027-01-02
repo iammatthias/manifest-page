@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { launch } from './cdp';
 import { watchTargets } from './targets';
-import { back, byText, enter, chooseMode, closePublish, goHome, homeDrafts, homeEditions, pointerClick, pressPublish, publish as studioPublish, typeTitle, waitSaved as studioSaved, appendText, verifyAgain } from './studio';
+import { back, byText, enter, chooseMode, closeOf, closePublish, goHome, homeDrafts, homeEditions, pointerClick, pressPublish, publish as studioPublish, typeTitle, waitSaved as studioSaved, appendText, verifyAgain } from './studio';
 import { editionText, openLink as openEdition } from './reader';
 import { unexpected } from './offline-problems';
 
@@ -249,7 +249,7 @@ try {
   check((await publish()) === '', 'a refused passkey offline does not publish');
   const refused = await textOf('[data-part="failure"]');
   check(/Nothing was published|offline/i.test(refused), `the refused passkey says what happened: ${refused}`);
-  await pointerClick(tab, byText(PUBLISH, 'Cancel'));
+  await pointerClick(tab, closeOf(PUBLISH));
   await tab.until(`!${q(PUBLISH)}.open`, 'the dialog to close');
   check((await textOf('.ProseMirror')).includes('Typed with the network off.') && (await saveWord()) === 'Saved', 'the draft is intact after the refused passkey offline');
   authenticatorId = await verifyAgain(tab, authenticatorId);

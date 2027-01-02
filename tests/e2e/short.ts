@@ -33,7 +33,7 @@ const PORT = process.env['SHORT_PORT'] ?? '8885';
 process.env['BASE_PORT'] = PORT;
 const S = await import('./studio');
 const R = await import('./reader');
-const { check, q, byText, pointerClick, textOf, STUDIO, READER } = S;
+const { check, q, byText, closeOf, pointerClick, textOf, STUDIO, READER } = S;
 
 const ROOT = join(import.meta.dir, '../..');
 const OUT = join(import.meta.dir, 'out');
@@ -169,7 +169,7 @@ async function openShort(tab: Tab, title: string) {
   await still(tab);
 }
 async function closeShort(tab: Tab) {
-  await pointerClick(tab, byText(DIALOG, 'Close'));
+  await pointerClick(tab, closeOf(DIALOG));
   await tab.until(`!${q(DIALOG)}`, 'the dialog to close');
 }
 /** The next write's answer is lost: after the Worker has done it, or on its way there. */
@@ -238,7 +238,7 @@ async function reads(tab: Tab, url: string): Promise<{ issue: string; list: stri
   };
 }
 const NONE_LISTED = 'No issues are listed here.';
-const FAILED = 'This short link does not open. Check that you copied all of it.';
+const FAILED = 'This short link does not open';
 
 type Device = { tab: Tab; authenticatorId: string; added?: string };
 const credentialIds = async (b: Device) =>
@@ -607,7 +607,7 @@ try {
   const shown = `(${q('.mr-main')} ?? ${q('[data-short]')}).innerText.trim()`;
   const notice = () => reader.evaluate<string>(shown);
   await reader.until(`/^This issue expired on /.test(${shown})`, 'the open page to show the notice when the issue expires', 10_000);
-  check((await writer.tab.evaluate<string>(`${q('[data-short]')}.innerText.trim()`)) === FAILED, 'a list that stopped stays stopped when an issue it had shown expires');
+  check((await writer.tab.evaluate<string>(`${q('[data-short]')}.innerText.trim()`)).startsWith(FAILED), 'a list that stopped stays stopped when an issue it had shown expires');
   await writer.tab.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   const asked: number[] = [];
   const status = async () => asked.push(await reader.evaluate<number>(`fetch('/s/api/' + location.pathname.slice(3)).then((r) => r.status)`));

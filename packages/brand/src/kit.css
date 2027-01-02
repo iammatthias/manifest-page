@@ -550,6 +550,13 @@ html[data-settling~='dock'] .mp-pill-dock {
   color: var(--mp-ink-muted);
 }
 
+/* A hint under a row's words, when it says why to choose the row. */
+.mp-menu-item > span > .mp-menu-hint {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
 /* A radio item shows a check when chosen; the check holds its space either way so labels line up. */
 .mp-menu-item[role='menuitemradio'] > .mp-icon:first-child {
   visibility: hidden;
@@ -664,7 +671,7 @@ html[data-settling~='dock'] .mp-pill-dock {
 }
 
 .mp-dialog-title {
-  margin: 0 0 var(--mp-space-2);
+  margin: 0 0 var(--mp-space-4);
   padding-inline-end: var(--mp-space-7);
   font-size: var(--mp-text-heading);
   font-weight: 600;
@@ -672,6 +679,15 @@ html[data-settling~='dock'] .mp-pill-dock {
   letter-spacing: var(--mp-tracking-heading);
   overflow-wrap: anywhere;
   text-wrap: balance;
+}
+
+/* A question leaves by its Cancel, so it has no close button to make room for. */
+.mp-dialog:not(:has(.mp-dialog-close)) .mp-dialog-title {
+  padding-inline-end: 0;
+}
+
+.mp-dialog-title:has(+ .mp-dialog-actions) {
+  margin-bottom: var(--mp-space-5);
 }
 
 .mp-dialog-body {
@@ -682,22 +698,25 @@ html[data-settling~='dock'] .mp-pill-dock {
   margin-top: var(--mp-space-3);
 }
 
+/* A line of text actions: its target reaches into the gaps round it, so its words are as far from their neighbours as any line is. */
+.mp-dialog-body > p:has(> .mp-button-text) {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--mp-space-4);
+  margin-block: 0 calc(-1 * var(--mp-space-3));
+}
+
 /*
- * A sheet ends at its last line, at every width. The room under a body is for the actions after it; a
- * status line that says nothing takes no room; and a text action that ends a sheet gives the part of
- * its target that hangs below its words to the sheet's padding.
+ * A sheet ends at its last line, at every width. The room under a body is for the actions after it, and
+ * a status line that says nothing takes no room.
  */
-.mp-dialog-body:not(:has(~ .mp-dialog-actions)) {
+.mp-dialog-body:not(:has(~ .mp-dialog-actions > *)) {
   margin-bottom: 0;
 }
 
 .mp-dialog [role='status']:empty {
   min-height: 0;
   margin: 0;
-}
-
-.mp-dialog-actions:has(> .mp-button-text:only-child):not(:has(~ :not(.mp-dialog-close, .mp-visually-hidden))) {
-  margin-bottom: calc((1.2em - var(--mp-target)) / 2);
 }
 
 .mp-dialog-actions {

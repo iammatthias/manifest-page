@@ -765,17 +765,12 @@
             <button type="button" class="mp-menu-item" role="menuitem" data-tone="warning" onclick={backUp} data-part="storage-note">{@html iconMarkup('warning')}<span>{alert.text}</span><span class="mp-menu-action">Back up</span></button>
           {/if}
         {/each}
-        {#each plainStorage as plain (plain.text)}
-          <button type="button" class="mp-menu-item" role="menuitem" onclick={backUp} data-part="storage-note"><span>{plain.text}</span><span class="mp-menu-action">Back up</span></button>
-        {/each}
         {#if identityCopy === 'ahead' && identityUnread === 'unrelated' && !readLarger && !wrongKey && replaceOffered(identityIds[0] ? verdictOf(identityIds[0]) : null)}
           <button type="button" class="mp-menu-item" role="menuitem" data-tone="warning" onclick={() => choice?.replace(accountButton ?? null)} data-part="replace-unrelated">{@html iconMarkup('warning')}Replace on passkey</button>
         {/if}
         <button type="button" class="mp-menu-item" role="menuitem" onclick={() => passkeys?.open(accountButton ?? null)} data-part="passkeys">{@html iconMarkup('passkey')}Passkeys</button>
-        <button type="button" class="mp-menu-item" role="menuitem" onclick={backUp} data-part="back-up">{@html iconMarkup('download')}Back up</button>
+        <button type="button" class="mp-menu-item" role="menuitem" onclick={backUp} data-part="back-up">{@html iconMarkup('download')}<span>Back up{#each plainStorage as plain (plain.text)}<span class="mp-menu-hint" data-part="storage-note">{plain.text}</span>{/each}</span></button>
         <button type="button" class="mp-menu-item" role="menuitem" onclick={() => restore?.choose(accountButton ?? null)} data-part="restore">{@html iconMarkup('publish')}Restore</button>
-        <button type="button" class="mp-menu-item" role="menuitem" data-tone="danger" onclick={() => remove?.open(accountButton ?? null)} data-part="remove-from-browser">{@html iconMarkup('trash')}Remove from this browser</button>
-        <button type="button" class="mp-menu-item" role="menuitem" data-tone="danger" onclick={() => deleteAccount?.open(accountButton ?? null)} data-part="delete-account">{@html iconMarkup('trash')}Delete account</button>
       </div>
       <hr class="mp-menu-separator" />
       <button type="button" class="mp-menu-item" role="menuitem" disabled={withdrawnLine !== ''} onclick={switchAccount} data-part="switch-account">{@html iconMarkup('switch')}Switch account</button>
@@ -784,6 +779,9 @@
       <button type="button" class="mp-menu-item" role="menuitem" onclick={() => adoptDialog?.open(accountButton ?? null)} data-part="open-link-menu">{@html iconMarkup('link')}Open a link</button>
       {#if short?.admin}<a class="mp-menu-item" role="menuitem" href="/admin" data-part="short-admin">{@html iconMarkup('settings')}Short link admin</a>{/if}
       <a class="mp-menu-item" role="menuitem" href={docs} data-part="docs">{@html iconMarkup('docs')}Docs</a>
+      <hr class="mp-menu-separator" />
+      <button type="button" class="mp-menu-item" role="menuitem" data-tone="danger" onclick={() => remove?.open(accountButton ?? null)} data-part="remove-from-browser">{@html iconMarkup('trash')}Remove from this browser</button>
+      <button type="button" class="mp-menu-item" role="menuitem" data-tone="danger" onclick={() => deleteAccount?.open(accountButton ?? null)} data-part="delete-account">{@html iconMarkup('trash')}Delete account</button>
       {#if buildNote}<p class="mp-menu-note" role="presentation"><span class="mp-chip" data-part="build-note" title="Issues signed here do not verify on manifest.page.">{buildNote}</span></p>{/if}
     </div>
   {/if}

@@ -287,7 +287,7 @@
 </script>
 
 <dialog class="mp-dialog" aria-labelledby="mp-passkeys-title" bind:this={dialog} data-part="passkeys" onclose={dropSave}>
-  <button type="button" class="mp-icon-button mp-dialog-close" aria-label="Close" data-tip="Close" disabled={busy && !waiting} onclick={close}>{@html iconMarkup('close')}</button>
+  {#if !removing}<button type="button" class="mp-icon-button mp-dialog-close" aria-label="Close" data-tip="Close" disabled={busy && !waiting} onclick={close}>{@html iconMarkup('close')}</button>{/if}
   {#if removing}
     {@const key = removing}
     <h2 class="mp-dialog-title" id="mp-passkeys-title" tabindex="-1" bind:this={title}>Remove {removeName(key)}?</h2>

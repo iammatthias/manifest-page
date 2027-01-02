@@ -81,9 +81,6 @@
 <input class="mp-file-input" type="file" tabindex="-1" aria-hidden="true" bind:this={input} onchange={chosen} data-part="restore-file" />
 
 <dialog class="mp-dialog" aria-labelledby="mp-restore-title" bind:this={dialog}>
-  <button type="button" class="mp-icon-button mp-dialog-close" aria-label="Close" data-tip="Close" disabled={phase === 'restoring'} onclick={() => dialog?.close()}
-    >{@html iconMarkup('close')}</button
-  >
   <h2 class="mp-dialog-title" id="mp-restore-title">Restore this backup?</h2>
   <div class="mp-dialog-body">
     {#if checked}

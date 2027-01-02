@@ -583,12 +583,13 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   padding: calc(var(--mp-safe-top) + var(--mp-inset) + var(--mp-control) + var(--mp-space-6)) max(var(--mp-gutter), var(--mp-safe-right)) calc(var(--mp-safe-bottom) + var(--mp-space-8)) max(var(--mp-gutter), var(--mp-safe-left));
 }
 
+/* A step fills the window, so its title is a page's. */
 .mp-step-title {
-  margin: 0 0 var(--mp-space-2);
-  font-size: var(--mp-text-heading);
+  margin: 0 0 var(--mp-space-4);
+  font-size: var(--mp-text-title);
   font-weight: 600;
   line-height: var(--mp-leading-tight);
-  letter-spacing: var(--mp-tracking-heading);
+  letter-spacing: var(--mp-tracking-title);
   text-wrap: balance;
 }
 
@@ -790,7 +791,7 @@ span.mp-list-row {
   min-width: 0;
 }
 
-/* The gate: an app page with the lockup and its few actions, and nothing else. It names no account (DESIGN 33.3). */
+/* The gate: a title and its few actions, and nothing else. It names no account (DESIGN 33.3). */
 .mp-gate {
   display: grid;
   align-content: start;
@@ -806,11 +807,28 @@ span.mp-list-row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--mp-space-2);
-  margin-top: var(--mp-space-4);
 }
 
 .mp-gate-other {
   margin-top: var(--mp-space-6);
+}
+
+.mp-dialog-body > * + .mp-list {
+  margin-top: var(--mp-space-3);
+}
+
+/* A text action has no sides of its own, so it keeps its distance from a button before it. */
+.mp-list-item > .mp-button + .mp-button-text {
+  margin-inline-start: var(--mp-space-2);
+}
+
+/*
+ * An issue's card on a sheet takes the height the sheet's own rows leave, so the whole sheet, its
+ * buttons too, is in sight (owner: a dialog never scrolls). What it cuts is the text's last lines.
+ */
+.mp-dialog .mp-pub[data-size='card'] {
+  --pub-cover: calc(var(--f) * 6);
+  max-height: clamp(8rem, 100dvh - 36rem, 18rem);
 }
 
 /* The first run's one field: the publication's name under its title. */
@@ -860,6 +878,11 @@ span.mp-list-row {
   display: grid;
   align-content: start;
   gap: var(--mp-space-3);
+}
+
+/* A list fills the page's width, so a row's controls end under the header's. */
+html:has(.mp-shelf) {
+  --mp-shell-column-end: max(var(--mp-gutter), var(--mp-safe-right));
 }
 
 .mp-shelf > p {
@@ -1019,7 +1042,6 @@ html:has(.mp-settings) {
 
 @media (min-width: 60rem) {
   html:has(.mp-settings) {
-    --mp-shell-width: 72rem;
     --mp-shell-column-end: max(var(--mp-gutter), var(--mp-safe-right));
     scroll-padding-top: var(--mp-space-5);
   }
@@ -1027,7 +1049,7 @@ html:has(.mp-settings) {
   .mp-settings > form {
     display: grid;
     grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
-    column-gap: var(--mp-space-8);
+    column-gap: var(--mp-space-7);
   }
 
   .mp-settings > form > *,
@@ -1041,6 +1063,7 @@ html:has(.mp-settings) {
   }
 
   .mp-settings .mp-look-presets {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     margin-bottom: var(--mp-space-4);
   }
 
@@ -1069,15 +1092,21 @@ html:has(.mp-settings) {
 }
 
 /* A colour's hex code and its picker in one bar: the picker's colour is its own edge, with no line. */
+.mp-colour {
+  height: var(--mp-target);
+}
+
 .mp-colour > .mp-input {
+  min-height: 0;
+  height: 100%;
   text-transform: uppercase;
 }
 
 .mp-colour > input[type='color'] {
   flex: none;
-  width: var(--mp-target);
-  height: var(--mp-target);
-  padding: var(--mp-space-1);
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
   border: 0;
   border-radius: var(--mp-radius-pill);
   background: transparent;

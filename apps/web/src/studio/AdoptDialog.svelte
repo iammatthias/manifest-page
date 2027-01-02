@@ -98,7 +98,6 @@
       <p><button type="button" class="mp-button mp-button-text" disabled={phase === 'opening'} onclick={() => file?.click()}>Choose a file</button></p>
     </div>
     <div class="mp-dialog-actions">
-      <button type="button" class="mp-button" disabled={phase === 'opening'} onclick={() => dialog?.close()}>Cancel</button>
       <button type="submit" class="mp-button mp-button-primary" disabled={phase === 'opening' || !link.trim()} data-part="adopt">{phase === 'opening' ? 'Opening' : 'Open'}</button>
     </div>
   </form>

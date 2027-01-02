@@ -95,19 +95,19 @@ const pages = [...Object.entries(modules).map(([file, module]) => withGenerated(
 
 /** The /docs index: every page of the tree with its description, grouped by kind. Made from the tree, so it cannot miss a page. */
 function docsIndex(): PublicDocument {
-  const blocks = DOC_GROUPS.filter((group) => group.paths.length > 0).flatMap((group): Block[] => [
+  /** `gap`: what stands between a page's name and its description. The page sets them on two lines. */
+  const list = (gap: string) => DOC_GROUPS.flatMap((group): Block[] => [
     { kind: 'heading', level: 2, text: group.label, id: group.id },
-    { kind: 'paragraph', text: group.about },
     {
       kind: 'list',
       items: group.paths.map((path) => {
         const page = pages.find((candidate) => candidate.path === path);
         if (!page) throw new Error(`No Markdown document has path ${path}`);
-        return [{ link: page.title, href: path }, `. ${page.description}`];
+        return [{ link: page.title, href: path }, `${gap}${page.description}`];
       }),
     },
   ]);
-  const html = toHtml(blocks);
+  const html = toHtml(list(' '));
   return {
     path: DOCS_INDEX,
     title: 'Documentation',
@@ -115,7 +115,7 @@ function docsIndex(): PublicDocument {
     nav: 'Documentation',
     ...placeOf(DOCS_INDEX),
     actions: [],
-    body: toMarkdown(blocks),
+    body: toMarkdown(list('. ')),
     html: async () => html,
   };
 }

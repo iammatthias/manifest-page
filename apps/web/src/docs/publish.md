@@ -44,7 +44,7 @@ When Studio shows **Fix these first**, select the link beside a problem, such as
 
 1. Select **Copy link**.
 2. Paste the link into a message, an email or a post. Anyone with the link can read the issue.
-3. Select **Done**.
+3. Close the sheet. Studio goes to its home.
 
 To share later, select **Copy link** beside the issue on Studio's home. To open the issue, select its title. To download its file, select **More**, then **Download file**.
 

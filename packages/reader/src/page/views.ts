@@ -51,10 +51,10 @@ const code = (h: Build, error: ProtocolError) =>
 /** What verified, as a label: the signature and the short fingerprint. */
 const verifiedLine = (h: Build, opened: Opened) => h('p', { class: 'mr-verified-line' }, `Signature valid · ${shortFingerprint(opened.publisherId)}`);
 
-/** `/read` with nothing to open: a link opens itself, so the page offers only a file. */
+/** `/read` with nothing to open: a link opens itself, so the page is its title and the file button. */
 export function emptyView(doc: Document, hooks: OpenHooks): HTMLElement {
   const h = builder(doc);
-  return h('section', { class: 'mr-site mr-empty', 'aria-label': 'Open a file' }, openFile(doc, hooks, true));
+  return h('section', { class: 'mr-site', 'aria-labelledby': 'mr-view-title' }, h('h1', { id: 'mr-view-title', class: 'mr-site-title', tabindex: -1 }, 'Read an issue'), openFile(doc, hooks, true));
 }
 
 /** One line, and nothing from the edition until every check passes. */
