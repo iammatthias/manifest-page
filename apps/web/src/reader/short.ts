@@ -22,9 +22,9 @@ const site = { origin: root.dataset['studioOrigin']!, rpId: root.dataset['rpId']
 const PAGE_TITLE = document.title;
 const FAILED = 'This short link does not open';
 /** The Worker sent no issue, or each one sent has expired. Issues that did not check out are a failure instead: the key may be wrong. */
-const NONE_LISTED = 'No issues are listed here.';
+const NONE_LISTED = 'No issues are listed here';
 /** The row may be there: the request did not get an answer (offline, a rate limit, a server error). */
-const NOT_LOADED = 'This short link did not load. Wait a minute and try again.';
+const NOT_LOADED = 'This short link did not load';
 
 let run = 0;
 let controller: AbortController | null = null;
@@ -78,6 +78,7 @@ function siteView(title: string, ...rest: Node[]) {
   return heading;
 }
 
+const notLoaded = () => siteView(NOT_LOADED, h('p', { class: 'mr-action' }, 'Wait a minute and try again.'));
 const failed = () => siteView(FAILED, h('p', { class: 'mr-action' }, 'Check that you copied all of it.'));
 
 /** The answer, or null for a 404. A 410 carries an answer too: the day the issue expired. Anything else throws: it says nothing about the row. */
@@ -132,7 +133,7 @@ async function recheck(handle: ReaderHandle, source: ReaderSource) {
 
 function renderList(listing: Listing, progress: 'loading' | 'done' | 'cut') {
   const entries = listing.live();
-  if (entries.length === 0 && progress !== 'loading') return void (progress === 'cut' ? siteView(NOT_LOADED) : listing.served > 0 && listing.entries.size === 0 ? failed() : siteView(NONE_LISTED));
+  if (entries.length === 0 && progress !== 'loading') return void (progress === 'cut' ? notLoaded() : listing.served > 0 && listing.entries.size === 0 ? failed() : siteView(NONE_LISTED));
   const newest = entries.at(-1);
   // Nothing has been checked yet: "Checking" stays.
   if (!newest) return;
@@ -199,7 +200,7 @@ async function resolve() {
     if (mine !== run) return;
     return fragment ? showIssue(fragment) : failed();
   } catch {
-    if (mine === run) siteView(NOT_LOADED);
+    if (mine === run) notLoaded();
   }
 }
 

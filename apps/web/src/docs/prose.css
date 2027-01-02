@@ -62,8 +62,8 @@
 }
 
 .doc-menu {
-  /* The arrow's own margin and the line's target stand outside the column, so the page starts where others do. */
-  margin: calc(-1 * var(--mp-space-4)) 0 calc(-1 * var(--mp-space-2)) calc(-1 * var(--mp-space-1));
+  /* The line's target reaches up and down into the gaps round it. */
+  margin-block: calc(-1 * var(--mp-space-4)) calc(-1 * var(--mp-space-2));
   font-size: var(--mp-text-small);
 }
 
@@ -82,6 +82,8 @@
 
 .doc-menu summary > .mp-icon {
   flex: none;
+  /* The arrow's own margin stands outside the column. */
+  margin-inline-start: calc(-1 * var(--mp-space-1));
   width: var(--mp-icon);
   height: var(--mp-icon);
   rotate: -90deg;
@@ -107,16 +109,9 @@
     align-items: start;
   }
 
-  /* It stays beside a long document, and scrolls by itself where the window is shorter than it. */
+  /* It is taller than most windows, so it scrolls with the page: no scrolling box inside a page. */
   .doc-tree {
     display: block;
-    position: sticky;
-    top: var(--mp-space-5);
-    max-height: calc(100dvh - 2 * var(--mp-space-5));
-    margin-inline-start: calc(-1 * var(--mp-space-1));
-    padding-inline-start: var(--mp-space-1);
-    overflow-y: auto;
-    scrollbar-width: thin;
   }
 
   .doc-menu {

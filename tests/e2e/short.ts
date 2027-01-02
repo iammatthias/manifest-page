@@ -237,7 +237,7 @@ async function reads(tab: Tab, url: string): Promise<{ issue: string; list: stri
     line: state ? '' : await textOf(tab, '.mr-site-title'),
   };
 }
-const NONE_LISTED = 'No issues are listed here.';
+const NONE_LISTED = 'No issues are listed here';
 const FAILED = 'This short link does not open';
 
 type Device = { tab: Tab; authenticatorId: string; added?: string };
@@ -392,7 +392,7 @@ try {
   await openShort(admin.tab, 'First walk');
   await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove"]`));
   const words = `${await textOf(admin.tab, `${DIALOG} .mp-dialog-title`)}. ${await textOf(admin.tab, `${DIALOG} .mp-dialog-body > p`)}`;
-  check(words === 'Remove short link. This short link stops working. The full link still works.', `the removal says: ${words}`);
+  check(words === 'Remove this short link? This short link stops working. The full link still works.', `the removal says: ${words}`);
   await shots(admin.tab, 'remove');
   // The sheet left open past its nonce's life: shown again it renews the nonce, and the tap that comes first opens no passkey sheet.
   const confirm = q(`${DIALOG} [data-part="short-remove-confirm"]`);

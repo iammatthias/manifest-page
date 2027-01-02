@@ -1,12 +1,11 @@
 import type { APIRoute } from 'astro';
-import { DOCUMENTS, TREE } from '../docs/registry';
+import { TREE } from '../docs/registry';
 import { SCHEMA_PATH, SCHEMAS } from '../docs/schemas';
 import { originFor } from '../surfaces';
 
 export const GET: APIRoute = ({ locals }) => {
   const origin = originFor('reader', locals.url, locals.profile);
   const link = (title: string, path: string, description: string) => `- [${title}](${origin}${path}): ${description}`;
-  const site = DOCUMENTS.filter((document) => document.section === null && document.group === null && document.path !== '/');
   const text = [
     '# manifest.page',
     '> A zine press with no sign-up. A link holds one whole signed issue in its URL fragment. The browser checks it before showing it. No server stores content.',
@@ -19,7 +18,6 @@ export const GET: APIRoute = ({ locals }) => {
     ['## Docs', link('Documentation', '/docs', 'Every page below, grouped by kind')].join('\n'),
     ...TREE.map(({ group, documents }) => [`## ${group.label}`, ...documents.map((d) => link(d.title, d.path!, d.description))].join('\n')),
     ['## Schemas', `- [operations.json](${origin}/docs/operations.json): every operation, where it runs and whether this build runs it`, ...[...SCHEMAS.keys()].sort().map((name) => `- [${name}](${origin}${SCHEMA_PATH}${name})`)].join('\n'),
-    ['## Optional', ...site.map((d) => link(d.title, d.path!, d.description))].join('\n'),
   ].join('\n\n');
   return new Response(text + '\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

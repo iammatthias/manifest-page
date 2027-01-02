@@ -750,7 +750,7 @@
       >{@html iconMarkup('menu')}{#if alerts.length > 0}<span class="mp-dot" data-part="account-dot"></span>{/if}</button
     >
     <div class="mp-menu" data-size="wide" id="mp-account-menu" popover role="menu" aria-label="Menu" bind:this={accountMenu} data-part="account-menu">
-      <!-- The publisher's name heads what is that publisher's; then the tab's login; then what is the site's. -->
+      <!-- The publisher's name heads what is that publisher's; then the tab's login; then what is the site's; and last what deletes. -->
       <div role="group" aria-label={publisherName || 'Publisher'} data-part="publisher-group">
         {#if publisherName && canRename}
           <button type="button" class="mp-menu-item" role="menuitem" onclick={() => passkeys?.open(accountButton ?? null, 'name')} data-part="publisher"><span data-part="publisher-name">{publisherName}</span><span class="mp-menu-action">Rename</span></button>

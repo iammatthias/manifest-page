@@ -29,7 +29,7 @@ An issue with no publication keeps its settings under **More**, then **Settings*
 
 A look is a layout, a typeface pairing, an accent color and a ground, which is the page's background.
 
-- **Preset** sets all four. You can change any part afterward.
+- A preset, such as **Paper** or **Night**, sets all four. You can change any part afterward.
 - **Accent** takes any color. Pick one, or enter 6 hex digits such as `#8C3B2E`.
 - **Ground**: **Light** and **Dark** follow the accent. **Own color** takes any color.
 

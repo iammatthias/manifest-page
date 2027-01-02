@@ -738,7 +738,7 @@
         {@const armedNow = (view.step === 'ready' && stage !== null) || (view.step === 'read-first' && reading !== null) || view.step === 'continue'}
         {@const unarmed = !armedNow || withdrawnLine !== ''}
         <button type="button" class="mp-button mp-button-primary" disabled={unarmed} aria-disabled={unarmed ? 'true' : undefined} onclick={press} data-part="sign" bind:this={signButton}
-          >{view.step === 'publishing' ? phaseStatus(view.phase) : view.step === 'reading' ? view.line : view.step === 'continue' ? 'Continue' : withdrawnLine || view.step === 'choosing' ? 'Sign and publish' : view.step === 'read-first' ? CHECK_PASSKEY : view.step === 'preparing' || (view.step === 'ready' && !stage) ? 'Getting ready' : 'Sign and publish'}</button
+          >{#if view.step === 'ready' && armedNow && !withdrawnLine}{@html iconMarkup('passkey')}{/if}{view.step === 'publishing' ? phaseStatus(view.phase) : view.step === 'reading' ? view.line : view.step === 'continue' ? 'Continue' : withdrawnLine || view.step === 'choosing' ? 'Sign and publish' : view.step === 'read-first' ? CHECK_PASSKEY : view.step === 'preparing' || (view.step === 'ready' && !stage) ? 'Getting ready' : 'Sign and publish'}</button
         >
       {/if}
     </div>
