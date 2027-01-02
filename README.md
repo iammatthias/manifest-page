@@ -23,7 +23,11 @@ The script installs the newest release to `~/.local/bin/manifest` after checking
 ## Give it to an agent
 
 ```text
-Read https://manifest.page/skill.md and follow it to set up my publisher and publication on manifest.page. Ask me before you publish anything.
+Follow
+https://manifest.page/skill.md
+to set up my publisher and
+publication on manifest.page.
+Ask me before you publish.
 ```
 
 The skill is `skills/manifest-page/SKILL.md`.

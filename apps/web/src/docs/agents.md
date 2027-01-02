@@ -12,7 +12,11 @@ The `manifest` command signs on macOS only. It checks links and files on macOS a
 Give your agent this prompt:
 
 ```text
-Read https://manifest.page/skill.md and follow it to set up my publisher and publication on manifest.page. Ask me before you publish anything.
+Follow
+https://manifest.page/skill.md
+to set up my publisher and
+publication on manifest.page.
+Ask me before you publish.
 ```
 
 The [skill](/skill.md) installs the command and asks you three things: the publication's name, how long issues last, and whether you approve each signature. Then it creates both. To keep it, save the file as `manifest-page/SKILL.md` in your agent's skills folder.

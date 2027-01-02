@@ -191,7 +191,7 @@ describe('machine-readable files', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Type')).toBe('text/markdown; charset=utf-8');
     expect(await response.text()).toBe(readFileSync(join(SPEC, '../skills/manifest-page/SKILL.md'), 'utf8'));
-    expect(await (await get(`${reader}/docs/agents`)).text()).toContain('Read https://manifest.page/skill.md and follow it');
+    expect(await (await get(`${reader}/docs/agents`)).text()).toContain('Follow\nhttps://manifest.page/skill.md\nto set up my publisher');
     expect(await (await get(`${reader}/llms.txt`)).text()).toContain(`](${reader}/skill.md)`);
   });
 
