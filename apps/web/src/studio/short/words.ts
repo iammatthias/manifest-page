@@ -1,5 +1,5 @@
 // What a short-link op that did not happen says.
-import { refusalText } from '../../short/client';
+import { refusalText } from '@manifest/short/client';
 import { PASSKEY_CANCELLED, PasskeyError } from '../passkey';
 
 export function failureText(error: unknown): string {

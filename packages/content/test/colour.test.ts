@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import fixtures from './fixtures/colour.json';
 import {
   accentOnPaper, adjust, contrastRatio, counterpartOf, deriveGround, fromOklch, groundFromColour, groundOf, groundShown, LAYOUT_ORDER, PALETTE_ORDER, PALETTES, PRESETS,
-  resolveLook, shadesFor, tonesFor, toOklch, type Accent, type Ground,
+  resolveLook, shadesFor, tonesFor, toOklch, type Accent, type Ground, type Palette,
 } from '../src/reader';
 
 const tokens = ({ scheme, background, foreground, muted, border }: Ground) => ({ scheme, background, foreground, muted, border });
@@ -129,8 +129,8 @@ describe('the ground in front of the reader', () => {
 });
 
 describe('presets', () => {
-  test('one per named ground, each accent shown as picked on its ground, and every layout offered', () => {
-    expect(PRESETS.map((preset) => preset.palette).sort()).toEqual([...PALETTE_ORDER].sort());
+  test('one per named ground and Plain, each accent shown as picked on its ground, and every layout offered', () => {
+    expect(PRESETS.map((preset) => preset.palette).sort()).toEqual((['#FFFFFF', ...PALETTE_ORDER] satisfies Palette[]).sort());
     for (const preset of PRESETS) expect(resolveLook(preset).accent).toMatchObject({ text: preset.accent, mark: preset.accent });
     expect(new Set(PRESETS.map((preset) => preset.layout))).toEqual(new Set(LAYOUT_ORDER));
   });

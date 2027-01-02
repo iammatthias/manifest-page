@@ -9,8 +9,8 @@
 // rolls back whole, nonce included, and answers 409 "changed". A missing binding or a database error
 // refuses the request; nothing here fails open.
 import { buildMerkleTree, decodeBase64Url, encodeBase64Url, inclusionProof, isValidPublicKey, sha256 } from '@manifest/protocol';
-import { invitedTag } from './invited';
-import { manyLeafHash, proofFits, verifyAssertion } from './proof';
+import { invitedTag } from '@manifest/short/invited';
+import { manyLeafHash, proofFits, verifyAssertion } from '@manifest/short/proof';
 import {
   ITEMS_PAGE_BYTES,
   ITEMS_PAGE_ROWS,
@@ -37,7 +37,7 @@ import {
   type ManyLeaf,
   type ShortKey,
   type WriteRequest,
-} from './shape';
+} from '@manifest/short/shape';
 import type { ShortRoute } from './routes';
 import { EXPIRY_ALLOWANCE_SECONDS } from '@manifest/protocol/v2';
 

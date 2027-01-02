@@ -6,8 +6,8 @@
   import type { StudioStore } from '@manifest/adapters-browser';
   import { iconMarkup, openDialog } from '@manifest/brand';
   import { decodeBase64Url } from '@manifest/protocol';
-  import { ShortError, addToList, canList, isSettled, listState, removeShortLink, shorten, unlist, warm, type KeptShortLink } from '../../short/client';
-  import type { ListState } from '../../short/shape';
+  import { ShortError, addToList, canList, isSettled, listState, removeShortLink, shorten, unlist, warm, type KeptShortLink } from '@manifest/short/client';
+  import type { ListState } from '@manifest/short/shape';
   import type { Author } from '../author';
   import type { EditionSource } from '../shelf';
   import ShortUrl from './ShortUrl.svelte';

@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import type { KeyVault } from '@manifest/core/signer';
 import { EXIT, runCli, type ApprovalRequest } from '../src/cli';
 import { defaultExpiry, entryExpires, shown } from '../src/expires';
+import { offline } from './offline';
 
 function memoryVault(): KeyVault {
   const entries = new Map<string, string>();
@@ -23,7 +24,7 @@ async function project() {
   const run = async (...argv: string[]) => {
     const out: string[] = [];
     const err: string[] = [];
-    const code = await runCli(argv, { cwd, vault, out: (t) => out.push(t), err: (t) => err.push(t), stdin: () => '', approve: async (r) => (prompts.push(r), 'approved'), ...(clock ? { now: clock } : {}) });
+    const code = await runCli(argv, { fetch: offline, cwd, vault, out: (t) => out.push(t), err: (t) => err.push(t), stdin: () => '', approve: async (r) => (prompts.push(r), 'approved'), ...(clock ? { now: clock } : {}) });
     return { code, out: out.join('\n'), err: err.join('\n'), json: () => JSON.parse(out.join('\n')) };
   };
   expect((await run('init')).code).toBe(EXIT.ok);

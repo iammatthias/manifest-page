@@ -2,7 +2,7 @@
 // and as Studio does, so both agree on what the list shows (34.19 item 5).
 import { encodeBase64Url } from '@manifest/protocol';
 import { EXPIRY_ALLOWANCE_SECONDS, type PublicationRecord2 } from '@manifest/protocol/v2';
-import type { OpenedItem } from '../short/item';
+import type { OpenedItem } from '@manifest/short/item';
 
 export interface Entry {
   slug: string;

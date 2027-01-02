@@ -17,7 +17,7 @@ import { approvalView, type ApprovalAnswer, type ApprovalRequest } from './revie
 import { ProjectDirectory, profileFor, readerFor, type SignerReference } from './store';
 import { BEYOND_SURFACE } from './surface';
 
-export const CLI_VERSION = '0.1.0';
+export const CLI_VERSION = '0.2.0';
 
 /**
  * The key this project signs with, as the command line reports it beside the schema's record: the

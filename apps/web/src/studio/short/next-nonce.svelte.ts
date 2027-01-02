@@ -1,6 +1,6 @@
 // The nonce the next short-link prompt signs, kept young while a control that spends it is on screen. A tap
 // with an old one would ask the network first, and iOS may refuse a passkey sheet that has lost its tap.
-import { isReady, warm, type ShortDeps } from '../../short/client';
+import { isReady, warm, type ShortDeps } from '@manifest/short/client';
 import { failureText } from './words';
 
 /** A nonce lapses while a page stays open or sleeps, so it is looked at this often. */

@@ -1,4 +1,4 @@
-// Studio's side of short links (DESIGN 34.4, 34.6): each op asks for a nonce, is signed by one
+// The publisher's side of short links, for Studio and the `manifest` command (DESIGN 34.4, 34.6): each op asks for a nonce, is signed by one
 // passkey sheet and is sent to the Worker on Studio's own origin. Keys are made and kept here: the
 // request carries ciphertext and digests, never an issue key, a list key, a seed or a credential ID.
 // `sign` is the browser's WebAuthn get(), or a software key in tests.
@@ -13,8 +13,8 @@ export interface ShortDeps {
   readerOrigin: string;
   /** The key IDs this device can sign with for the open account, the one it signs with most often first. */
   keys: readonly string[];
-  /** One passkey sheet over `challenge` by the passkey of `keyId`. */
-  sign(challenge: Uint8Array<ArrayBuffer>, keyId: string): Promise<Assertion>;
+  /** One passkey sheet over `challenge` by the passkey of `keyId`. `text` is what `challenge` is the SHA-256 of, for a signer that shows or checks it. */
+  sign(challenge: Uint8Array<ArrayBuffer>, keyId: string, text: string): Promise<Assertion>;
 }
 
 /** A refusal from the Worker by its code, no answer from it, or a browser that could not save a short link. */
@@ -119,7 +119,7 @@ export async function reserve(deps: ShortDeps, publisher: string, within?: reado
 /** One op, signed by one sheet. What it returns sends it. */
 export async function signed<T = Record<string, unknown>>(deps: ShortDeps, publisher: string, { nonce, keyId }: Reserved, op: Op, bytes: { ciphertext?: Uint8Array; wrappedKey?: Uint8Array; items?: ManyItem[] } = {}): Promise<() => Promise<T>> {
   const challenge = challengeJson({ purpose: 'short-write', v: 1, environment: deps.environment, publisher, keyId, nonce, op });
-  const assertion = await deps.sign(await sha256(new TextEncoder().encode(challenge)), keyId);
+  const assertion = await deps.sign(await sha256(new TextEncoder().encode(challenge)), keyId, challenge);
   const body = {
     publisher,
     keyId,

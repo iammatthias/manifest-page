@@ -8,11 +8,11 @@ import { join } from 'node:path';
 import { buildMerkleTree, encodeBase64Url, keyIdOf, sha256 } from '../../packages/protocol/src';
 import { rawSignatureToDer } from '../../packages/protocol/test/software-authenticator';
 import { getPlatformProxy } from '../../apps/web/node_modules/wrangler';
-import { digestOf } from '../../apps/web/src/short/crypto';
+import { digestOf } from '../../packages/short/src/crypto';
 import { classifyShort } from '../../apps/web/src/short/routes';
 import { handleShortApi, type ShortContext, type ShortEnv } from '../../apps/web/src/short/server';
-import { manyLeafHash } from '../../apps/web/src/short/proof';
-import { challengeJson, type Assertion, type Environment, type ManyItem, type Op, type ShortKey } from '../../apps/web/src/short/shape';
+import { manyLeafHash } from '../../packages/short/src/proof';
+import { challengeJson, type Assertion, type Environment, type ManyItem, type Op, type ShortKey } from '../../packages/short/src/shape';
 
 export const STUDIO = 'https://studio.manifest.page';
 export const READER = 'https://manifest.page';

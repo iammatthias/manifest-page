@@ -1,13 +1,14 @@
 <script lang="ts">
   // Who may make short links (DESIGN 34.2, 34.6, 34.13). The grant list shows after `admin-read`.
-  // A grant enrols the keys of an issue link this page verifies itself; revoke stops new writes;
+  // A grant enrols the keys of an issue link this page verifies itself, or the key an approval link names (34.21); revoke stops new writes;
   // "Remove their short links" tombstones everything the publisher shortened. Each is one passkey prompt.
   import { untrack } from 'svelte';
   import type { StudioStore } from '@manifest/adapters-browser';
   import { iconMarkup, showId } from '@manifest/brand';
   import { inspectLink } from '@manifest/protocol/v2';
-  import { ShortError, adminRead, grant, purge, revoke } from '../../short/client';
-  import type { GrantRow, ShortKey } from '../../short/shape';
+  import { ShortError, adminRead, grant, purge, revoke } from '@manifest/short/client';
+  import { readApprovalLink } from '@manifest/short/request';
+  import type { GrantRow, ShortKey } from '@manifest/short/shape';
   import { NextNonce } from '../short/next-nonce.svelte';
   import { shortDeps, shortPage } from '../short/signer';
   import { failureText } from '../short/words';
@@ -16,10 +17,11 @@
   /** `admin`: this tab's publisher, which `SHORT_LINK_ADMINS` names. */
   let { store, projectId, admin }: { store: StudioStore; projectId: string; admin: string } = $props();
 
-  type Checked = { publisher: string; epoch: number; createdAt: string; keys: ShortKey[] };
+  type Checked = { publisher: string; epoch: number; createdAt: string | null; name: string | null; keys: ShortKey[] };
   const page = shortPage();
   let grants = $state.raw<GrantRow[] | null>(null);
-  let link = $state('');
+  /** The address of an approval link is the link itself. */
+  let link = $state(location.hash.length > 1 ? location.href : '');
   let checked = $state.raw<Checked | null>(null);
   let busy = $state(false);
   let problem = $state('');
@@ -56,6 +58,7 @@
   const show = () =>
     act(async () => {
       grants = await adminRead(await shortDeps(store, projectId, page), admin);
+      if (link) await check();
     });
 
   /** The link in the field changed, or is checked again: what an earlier check finds is no longer about it. */
@@ -65,13 +68,17 @@
     checked = null;
   };
 
-  async function check(event: SubmitEvent) {
-    event.preventDefault();
+  async function check(event?: SubmitEvent) {
+    event?.preventDefault();
     forget();
     const mine = checking;
     problem = done = '';
     const url = link.trim();
-    if (!url.startsWith(`${page.readerOrigin}/read#`)) return void (problem = "Paste an issue's full link.");
+    const asked = await readApprovalLink(page.origin, url);
+    if (mine !== checking) return;
+    // Epoch 0 holds exactly the founding key, which is the key an approval link names.
+    if (asked) return void (checked = { publisher: asked.publisher, epoch: 0, createdAt: null, name: asked.name, keys: [asked.key] });
+    if (!url.startsWith(`${page.readerOrigin}/read#`)) return void (problem = "Paste an approval link or an issue's full link.");
     const inspection = await inspectLink({ form: 'url', url }, { profile: page, readerOrigin: page.readerOrigin, now: Date.now() });
     if (mine !== checking) return;
     if (inspection.status === 'expired') return void (problem = 'This link has expired.');
@@ -81,6 +88,7 @@
       publisher: publisher.publisherId,
       epoch: authority.body.epoch,
       createdAt: authority.body.createdAt,
+      name: null,
       keys: [...authority.keys.values()].map(({ keyId, publicKey }) => ({ keyId, x: publicKey.x, y: publicKey.y })),
     };
   }
@@ -94,6 +102,8 @@
       done = 'Granted.';
       checked = null;
       link = '';
+      // A reload must not ask for what is already granted.
+      history.replaceState(null, '', location.pathname);
     });
 
   const stop = (row: GrantRow) =>
@@ -119,7 +129,7 @@
     <p><button type="button" class="mp-button mp-button-primary" disabled={held} onclick={show} data-part="admin-show">{@html iconMarkup('passkey')}Show grants</button></p>
   {:else}
     <form class="mp-field" onsubmit={check} novalidate>
-      <label class="mp-label" for="mp-admin-link">Issue link</label>
+      <label class="mp-label" for="mp-admin-link">Approval link or issue link</label>
       <div class="mp-inline-form">
         <input class="mp-input" id="mp-admin-link" type="url" autocomplete="off" spellcheck="false" bind:value={link} oninput={forget} data-part="admin-link" />
         <button type="submit" class="mp-button" disabled={busy || !link.trim()} data-part="admin-check">Check link</button>
@@ -131,12 +141,18 @@
       <dl class="mp-facts" data-part="admin-checked">
         <dt>Publisher ID</dt>
         <dd {@attach id('Publisher ID', target.publisher)}></dd>
-        <dt>Key set</dt>
-        <dd>{target.epoch}, made {whenText(target.createdAt)}</dd>
+        {#if target.name !== null}
+          <dt>Says it is</dt>
+          <dd data-part="admin-name">{target.name || 'No name'}</dd>
+        {/if}
+        {#if target.createdAt !== null}
+          <dt>Key set</dt>
+          <dd>{target.epoch}, made {whenText(target.createdAt)}</dd>
+        {/if}
         <dt>Key IDs</dt>
         <dd>{#each target.keys as key (key.keyId)}<div {@attach id('Key ID', key.keyId)}></div>{/each}</dd>
       </dl>
-      <p class="mp-hint">These are the keys in this link. If the link is old, they may be retired.</p>
+      <p class="mp-hint">{target.name === null ? 'These are the keys in this link. If the link is old, they may be retired.' : 'Anyone can write any name in an approval link. Grant it only if you know who sent it.'}</p>
       <p><button type="button" class="mp-button mp-button-primary" disabled={held} onclick={() => give(target)} data-part="admin-grant">{@html iconMarkup('passkey')}Grant</button></p>
     {/if}
 

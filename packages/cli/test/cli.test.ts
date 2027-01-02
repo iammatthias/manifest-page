@@ -15,6 +15,7 @@ import { terminalSafe } from '../src/review';
 import { promptText } from '../src/terminal';
 import { ProjectDirectory } from '../src/store';
 import { responseErrors } from '../../core/test/schema';
+import { offline } from './offline';
 
 // Fails to compile when the directory store stops satisfying core's storage port.
 const directorySatisfiesPort = (store: ProjectDirectory): StudioStorePort => store;
@@ -47,7 +48,7 @@ function session(answer: ApprovalAnswer = 'approved', founding: ApprovalAnswer =
   const run = async (...argv: string[]) => {
     const out: string[] = [];
     const err: string[] = [];
-    const code = await runCli(argv, { cwd, vault, out: (t) => out.push(t), err: (t) => err.push(t), stdin: () => stdin, approve: present });
+    const code = await runCli(argv, { fetch: offline, cwd, vault, out: (t) => out.push(t), err: (t) => err.push(t), stdin: () => stdin, approve: present });
     output.push(...out, ...err);
     return { code, out: out.join('\n'), err: err.join('\n'), json: () => JSON.parse(out.join('\n')) };
   };
@@ -504,7 +505,7 @@ describe('approval binds one ceremony', () => {
     expect(refused!.error).toMatchObject({ code: 'STALE_PREPARATION', diagnosticCode: 'draft-changed' });
     // The same from `manifest publish`: a structured failure, and nothing published.
     const writer = session('approved', 'approved', { cwd: s.cwd, vault: s.vault });
-    const run = await runCli(['publish', '--draft', draftId, '--json'], { cwd: s.cwd, vault: s.vault, out: () => {}, err: (t) => void (writer.output.push(t)), stdin: () => '', approve: async () => {
+    const run = await runCli(['publish', '--draft', draftId, '--json'], { fetch: offline, cwd: s.cwd, vault: s.vault, out: () => {}, err: (t) => void (writer.output.push(t)), stdin: () => '', approve: async () => {
       await writer.run('draft', 'write', '--draft', draftId, '--file', 'Two.md', '--title', 'Two again');
       return 'approved';
     } });

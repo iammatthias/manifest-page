@@ -8,10 +8,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Subprocess } from 'bun';
 import { encodeBase64Url } from '../../packages/protocol/src';
-import { invitedTag } from '../../apps/web/src/short/invited';
-import { decryptIssue, encryptIssue, newKey, randomSlug } from '../../apps/web/src/short/crypto';
-import { challengeJson } from '../../apps/web/src/short/shape';
-import { shorten, type LinkStore, type ShortDeps } from '../../apps/web/src/short/client';
+import { invitedTag } from '../../packages/short/src/invited';
+import { decryptIssue, encryptIssue, newKey, randomSlug } from '../../packages/short/src/crypto';
+import { challengeJson } from '../../packages/short/src/shape';
+import { shorten, type LinkStore, type ShortDeps } from '../../packages/short/src/client';
 import { putOp, signer, type Signer } from '../unit/short-fixtures';
 
 type Row = { kind: string; ciphertext: string };

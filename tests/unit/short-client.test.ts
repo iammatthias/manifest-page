@@ -2,8 +2,8 @@
 // local D1: an answer that is lost, a browser that cannot save, and an account the Worker refused.
 import { afterAll, beforeAll, beforeEach, expect, setSystemTime, test } from 'bun:test';
 import { dropLink, keptLinks, linkStore } from '../../apps/web/src/studio/short/kept';
-import { isSettled, listOn, shorten, warm, type ShortDeps, type ShortenInput } from '../../apps/web/src/short/client';
-import { listSecrets } from '../../apps/web/src/short/crypto';
+import { isSettled, listOn, shorten, warm, type ShortDeps, type ShortenInput } from '../../packages/short/src/client';
+import { listSecrets } from '../../packages/short/src/crypto';
 import { adminsText, anyId, client, ENVIRONMENT, localD1, openLimiter, pageStorage, READER, signer, studioFetch, type Client, type Signer } from './short-fixtures';
 
 const PROJECT = 'project';

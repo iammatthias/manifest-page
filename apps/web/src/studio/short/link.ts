@@ -2,8 +2,8 @@
 // keys, the expiry and the list secrets come from the link itself and not from local state.
 import { inspectLink, type VerifiedLink } from '@manifest/protocol/v2';
 import { linkPolicy, verifiedLinkOf } from '@manifest/reader';
-import { listSecretsOf } from '../../short/crypto';
-import type { ListSecrets } from '../../short/client';
+import { listSecretsOf } from '@manifest/short/crypto';
+import type { ListSecrets } from '@manifest/short/client';
 import { AuthorCallError, type Author } from '../author';
 import { editionLink, type EditionSource } from '../shelf';
 import type { ShortPage } from './signer';

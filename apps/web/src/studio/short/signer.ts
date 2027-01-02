@@ -4,8 +4,8 @@
 // client data and signature leave. Used by Studio's short-link controls and by /admin.
 import type { LocalId, StudioStore } from '@manifest/adapters-browser';
 import { decodeBase64Url, encodeBase64Url } from '@manifest/protocol';
-import type { ShortDeps } from '../../short/client';
-import type { Environment } from '../../short/shape';
+import type { ShortDeps } from '@manifest/short/client';
+import type { Environment } from '@manifest/short/shape';
 import { PasskeyError, holdCeremony, refusedPrompt } from '../passkey';
 import { sessions } from '../session';
 import { holdUpdates } from '../update';

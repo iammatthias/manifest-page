@@ -3,10 +3,10 @@
 // authorization branches, a malformed admin configuration, items pages and expiry collection.
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 import { encodeBase64Url } from '../../packages/protocol/src';
-import { digestOf, encryptIssue, newKey, randomSlug, wrapKey } from '../../apps/web/src/short/crypto';
-import { invitedTag } from '../../apps/web/src/short/invited';
+import { digestOf, encryptIssue, newKey, randomSlug, wrapKey } from '../../packages/short/src/crypto';
+import { invitedTag } from '../../packages/short/src/invited';
 import { collectShort, issueNonce, SHORT_SCHEMA } from '../../apps/web/src/short/server';
-import { challengeJson, type Op } from '../../apps/web/src/short/shape';
+import { challengeJson, type Op } from '../../packages/short/src/shape';
 import { adminsText, anyId, client, dumpTables, ENVIRONMENT, interleaved, localD1, openLimiter, putOp, signer, STUDIO, type Client, type Signer } from './short-fixtures';
 
 const NONCE_SECRET = 'nonce key for tests';

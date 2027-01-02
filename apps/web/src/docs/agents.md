@@ -5,7 +5,7 @@ path: /docs/agents
 nav: Publish from the command line
 ---
 
-The `manifest` command signs on macOS only. It checks links and files on macOS and Linux. It does not make or open short links. The command calls an issue an `edition`.
+The `manifest` command signs on macOS only. It checks links and files on macOS and Linux. It makes [short links](#short-links) for publishers approved for them. The command calls an issue an `edition`.
 
 ## Set up with an agent
 
@@ -139,7 +139,7 @@ The command exits 0 when the signature is valid for the publisher with the finge
   - `duotone` or `photo`: an image of at most 16 KB.
 - `draft image --draft <id> --url <https address> --placeholder <map>`: adds an image on another site. The command fetches it once, checks that a reader's browser may load it, and signs its address and SHA-256.
 
-`draft image --url` is the only command that makes a network request.
+Only `draft image --url`, `publish --short` and the `short` commands make network requests.
 
 ### Publish
 
@@ -149,9 +149,25 @@ The command exits 0 when the signature is valid for the publisher with the finge
 - `--format file --out <file>`: writes a `.manifest` file instead of a link.
 - `--include-source`: includes the Markdown in the issue.
 - `--expires`: `1d`, `1w`, `1m` (30 days), `1y` (365 days), `never`, or a date. `publication create` and `publication update` take the same values, without a date.
+- `--short`: also makes a [short link](#short-links). Without approval for short links, nothing is published.
 - `--accept-unsigned <hash>`: also signs what the project holds with no signature. See [What else a signature covers](#what-else-a-signature-covers).
 
 `edition delete --edition <id>` deletes an issue. A published one takes a signature. Links already shared still open.
+
+### Short links
+
+Short links are by invitation. An issue with one is stored on manifest.page, encrypted, and its key stays in the link. The publication can have a public page that lists them. [Privacy](/privacy#short-links) lists what the server holds.
+
+- `short request`: prints a link for the person who approves short links. Send it to them.
+- `short status`: says whether this publisher is approved, and lists the public page and the short links.
+- `short on`: turns the publication's public page on and prints its link. It works before the first issue.
+- `short off`: turns the page off. Short links still open.
+- `short add --edition <id>`: makes a short link for a published issue.
+- `short remove --edition <id>`: removes an issue's short links. The full link still opens.
+
+While the page is on, each new short link joins it. All of these take `--publication <id>` except `short remove`. Short links are kept in `manifest-short-links` beside the project. Back that folder up: the server cannot open or list a link whose key is lost.
+
+If a short link fails after the issue is published, `publish --json` returns the reason in `shortProblem`. Do not publish again. Run `short add`.
 
 ### Check
 

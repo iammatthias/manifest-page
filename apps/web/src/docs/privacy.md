@@ -37,7 +37,7 @@ Short links are invite-only. When Studio opens an account, it downloads a list o
 
 A short link such as `manifest.page/s/apple-brick-cloud#k=…` stands for an issue's full link.
 
-Studio encrypts the full link in your browser with a new key, and the key goes after the `#` in the short link. The server stores the encrypted link, never the key, so it cannot read the issue or the full link. Anyone who has the short link can.
+Studio or the `manifest` command encrypts the full link on your device with a new key, and the key goes after the `#` in the short link. The server stores the encrypted link, never the key, so it cannot read the issue or the full link. Anyone who has the short link can.
 
 For each short link the server keeps:
 
@@ -53,7 +53,7 @@ For each listed issue the server also keeps the issue's key, encrypted under the
 
 Taking an issue off the list, or turning the list off, removes the entries from the server. It cannot take back a key or a copy that someone already has.
 
-A key that opens an issue exists in only three places: the short link itself, this browser's storage on the device that made it, and, for a listed issue, the list's entry, which only the list's key opens.
+A key that opens an issue exists in only three places: the short link itself, the browser storage or the `manifest` command's project that made it, and, for a listed issue, the list's entry, which only the list's key opens.
 
 A publication imported from a file keeps the seed it came with. Whoever made that file knows the seed, and so can open its list.
 

@@ -1,14 +1,15 @@
 /**
- * Presets: ten named looks, one per named ground. A preset is a shortcut in Studio that fills in
+ * Presets: one named look per named ground, and Plain, black on white with the browser's own link blue. A preset is a shortcut in Studio that fills in
  * the ground, accent, type and layout; it is not signed and costs nothing in a link. Each accent is
  * 4.5:1 or more on its ground (test/colour.test.ts).
  */
-import type { Accent, GroundName, Layout, Typeface } from './branding';
+import type { Accent, Layout, Palette, Typeface } from './branding';
 
-export type Preset = { readonly name: string; readonly palette: GroundName; readonly accent: Accent; readonly typeface: Typeface; readonly layout: Layout };
+export type Preset = { readonly name: string; readonly palette: Palette; readonly accent: Accent; readonly typeface: Typeface; readonly layout: Layout };
 
 export const PRESETS: readonly Preset[] = [
   { name: 'Paper', palette: 'paper', accent: '#8C3B2E', typeface: 'serif', layout: 'column' },
+  { name: 'Plain', palette: '#FFFFFF', accent: '#0000EE', typeface: 'sans', layout: 'column' },
   { name: 'Newsprint', palette: 'newsprint', accent: '#1F5FA8', typeface: 'gazette', layout: 'broadsheet' },
   { name: 'Almanac', palette: 'wheat', accent: '#75560A', typeface: 'book', layout: 'chapbook' },
   { name: 'Field notes', palette: 'sage', accent: '#2F5D3F', typeface: 'mono', layout: 'card' },

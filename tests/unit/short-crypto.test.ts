@@ -5,10 +5,10 @@ import { describe, expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { encodeBase64Url } from '../../packages/protocol/src';
-import { decryptIssue, digestOf, encryptIssue, listSecrets, newKey, randomSlug, unwrapKey, wrapKey } from '../../apps/web/src/short/crypto';
-import { parseListingProof, verifyListing } from '../../apps/web/src/short/proof';
-import { challengeJson, isFragmentKey, isSlug, SLUG, type ListingProof, type Op } from '../../apps/web/src/short/shape';
-import { WORDS } from '../../apps/web/src/short/words';
+import { decryptIssue, digestOf, encryptIssue, listSecrets, newKey, randomSlug, unwrapKey, wrapKey } from '../../packages/short/src/crypto';
+import { parseListingProof, verifyListing } from '../../packages/short/src/proof';
+import { challengeJson, isFragmentKey, isSlug, SLUG, type ListingProof, type Op } from '../../packages/short/src/shape';
+import { WORDS } from '../../packages/short/src/words';
 import { render, RESERVED, SOURCE, SOURCE_SHA256, TARGET, vocabulary } from '../../factory/short-words/generate';
 import { anyId, ENVIRONMENT, signer, type Signer } from './short-fixtures';
 

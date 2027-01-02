@@ -4,7 +4,7 @@
 // account per page load. "Not invited" is remembered; any other failure (offline, a limit) shows
 // nothing and is asked again the next time.
 import type { LocalId, StudioStore } from '@manifest/adapters-browser';
-import { invitedTag } from '../short/invited';
+import { invitedTag } from '@manifest/short/invited';
 import type { ShortUi } from './short';
 
 const asked = new Map<string, Promise<ShortUi | null>>();

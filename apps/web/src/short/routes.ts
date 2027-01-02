@@ -3,7 +3,7 @@
 // method check, slash normalization and document negotiation, so an API answer is never replaced by a
 // negotiated document and a slug is matched exactly as sent.
 import type { Surface } from '../surfaces';
-import { isSlug } from './shape';
+import { isSlug } from '@manifest/short/shape';
 
 export type ApiEndpoint =
   | { endpoint: 'read'; slug: string }

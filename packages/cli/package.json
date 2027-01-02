@@ -1,6 +1,6 @@
 {
   "name": "@manifest/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "bin": {
@@ -21,7 +21,8 @@
     "@manifest/content": "workspace:*",
     "@manifest/core": "workspace:*",
     "@manifest/protocol": "workspace:*",
-    "@manifest/adapters-browser": "workspace:*"
+    "@manifest/adapters-browser": "workspace:*",
+    "@manifest/short": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "latest",

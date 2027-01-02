@@ -5582,3 +5582,13 @@ While the list is on, its setting offers **Add all N issues**, the ones of this 
 
 1. The page behind a list's short link is the publication's own, as its newest listed issue signed it: its mark, name, description, colours, type and layout. Its issues follow, newest first, each with its number, date, expiry if it has one, and title. Nothing of manifest.page is on it but the footer line. The site's header and footer stay on the views that are the site's: a failure, an empty list, an expired link.
 2. Every value drawn comes from an issue that passed the checks of 34.13.
+
+### 34.21 Short links from the command, and approval links (owner, 2027-01-01: "yes, add short links to the command and approval links")
+
+1. The command uses Studio's own client code, `packages/short`. The server is unchanged: it takes an op only under an assertion by an enrolled key, and the command sends Studio's origin, which is the origin its key signs for.
+2. An approval link is `<studio>/admin#x=…&y=…&name=…`: the publisher's founding public key and the publication's name. The publisher ID and the key ID are hashes of that key, so the page works them out, and a link cannot name another publisher. Nothing proves that the sender holds the key. A grant to a key nobody holds lets nobody write.
+3. The name is the sender's word. `/admin` says so beside it. The grant enrols that key at epoch 0, which holds exactly the founding key (MP-IDN).
+4. A publication's page can be turned on before its first issue: its secrets come from the publication's seed and identity, and both exist when the publication does.
+5. The software key signs a short-link op only as `signShortWrite`: the text must parse as a short-link challenge of its own environment and key, and an admin's op is refused. A key with `approval-required` asks for each op.
+6. `publish --short` checks the approval before anything is signed. After the issue is published, a short link that fails is reported beside the published link and never fails the command, so nobody publishes twice.
+7. Each short link is one file, mode 0600, in `manifest-short-links` beside the project. It is written before the request is sent.

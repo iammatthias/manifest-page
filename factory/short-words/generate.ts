@@ -1,4 +1,4 @@
-// Writes apps/web/src/short/words.ts, the frozen vocabulary of short-link slugs (DESIGN 34.1), from
+// Writes packages/short/src/words.ts, the frozen vocabulary of short-link slugs (DESIGN 34.1), from
 // the EFF large word list beside this file. The list is CC BY 3.0 US (NOTICE). It keeps every entry
 // that is 3 to 9 lowercase letters and is not a reserved path word, once each, in the list's order.
 //
@@ -10,7 +10,7 @@ import { join } from 'node:path';
 
 export const SOURCE = join(import.meta.dir, 'eff_large_wordlist.txt');
 export const SOURCE_SHA256 = 'addd35536511597a02fa0a9ff1e5284677b8883b83e986e43f15a3db996b903e';
-export const TARGET = join(import.meta.dir, '../../apps/web/src/short/words.ts');
+export const TARGET = join(import.meta.dir, '../../packages/short/src/words.ts');
 /** Path words a slug may never be, so `/s/api/...` stays the API. */
 export const RESERVED = ['api'];
 

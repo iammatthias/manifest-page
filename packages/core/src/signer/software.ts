@@ -15,13 +15,15 @@
  * preparation, publisher, publication, edition, commitment, authority, key and output format),
  * applies the policy stored with the key, works once, and cannot be built or copied by a caller.
  * The commitment and key the signature covers are taken from the approval, never from a later
- * argument. Founding asks the approver before any key exists.
+ * argument. Founding asks the approver before any key exists. A short-link op (`signShortWrite`) is the
+ * one other thing this key signs: its text must parse as such an op, whose purpose no head can have.
  */
 import {
   challengeFor,
   encodeBase64Url,
   encodeUserHandle,
   foundPublisher,
+  keyIdOf,
   sha256,
   verifyProof,
   verifyRegistration,
@@ -32,6 +34,7 @@ import {
   type VerifierProfile,
   type WebAuthnProof,
 } from '@manifest/protocol';
+import { isAdminOp, parseChallenge, type Assertion, type Challenge, type Environment } from '@manifest/short/shape';
 import { SignerError, type SnapshotSigningRequest as SigningRequest } from '../deps';
 import { ApiFailure, type ApiError } from '../envelope';
 import { stale, staleness } from '../publish';
@@ -71,7 +74,9 @@ export type ApprovalSubject =
   | { operation: 'publisher.create'; origin: string; policy: SoftwarePolicy; owner: CredentialOwner }
   | { operation: 'edition.publish'; origin: string; request: SigningRequest }
   /** A version 2 head ceremony the service prepared (DESIGN 24.12, 27): a head of one publication, signed by this identity key. */
-  | { operation: 'ceremony.sign'; origin: string; request: CeremonyRequest };
+  | { operation: 'ceremony.sign'; origin: string; request: CeremonyRequest }
+  /** One short-link op (DESIGN 34.4, 34.21). */
+  | { operation: 'short.write'; origin: string; challenge: Challenge };
 /** `no-terminal`: nobody could be asked, so the action waits. */
 export type ApprovalAnswer = 'approved' | 'denied' | 'no-terminal';
 export type Approver = (subject: ApprovalSubject) => Promise<ApprovalAnswer>;
@@ -123,11 +128,16 @@ async function signWith(entry: VaultEntry, message: Uint8Array): Promise<Uint8Ar
   return rawSignatureToDer(new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, message as Uint8Array<ArrayBuffer>)));
 }
 
-/** An assertion over `input`, which the caller has already copied and frozen. */
-async function assertion(entry: VaultEntry, credentialId: string, input: Readonly<ChallengeInput>, profile: VerifierProfile): Promise<WebAuthnProof> {
-  const clientDataJSON = utf8(JSON.stringify({ type: 'webauthn.get', challenge: encodeBase64Url(await challengeFor(input)), origin: profile.origin, crossOrigin: false }));
+/** The bytes a get() over `challenge` returns. */
+async function getAssertion(entry: VaultEntry, challenge: Uint8Array, profile: VerifierProfile): Promise<Assertion> {
+  const clientDataJSON = utf8(JSON.stringify({ type: 'webauthn.get', challenge: encodeBase64Url(challenge), origin: profile.origin, crossOrigin: false }));
   const data = await authenticatorData(profile.rpId, FLAG_UP | FLAG_UV);
   const signature = await signWith(entry, new Uint8Array([...data, ...(await sha256(clientDataJSON))]));
+  return { clientDataJSON: encodeBase64Url(clientDataJSON), authenticatorData: encodeBase64Url(data), signature: encodeBase64Url(signature) };
+}
+
+/** An assertion over `input`, which the caller has already copied and frozen. */
+async function assertion(entry: VaultEntry, credentialId: string, input: Readonly<ChallengeInput>, profile: VerifierProfile): Promise<WebAuthnProof> {
   return {
     profile: 'webauthn-es256-v1',
     purpose: input.purpose,
@@ -135,9 +145,7 @@ async function assertion(entry: VaultEntry, credentialId: string, input: Readonl
     keyId: input.keyId,
     nonce: input.nonce,
     credentialId,
-    clientDataJSON: encodeBase64Url(clientDataJSON),
-    authenticatorData: encodeBase64Url(data),
-    signature: encodeBase64Url(signature),
+    ...(await getAssertion(entry, await challengeFor(input), profile)),
   };
 }
 
@@ -307,6 +315,19 @@ export class SoftwareCredential {
     const approval = Object.freeze(Object.create(null)) as SigningApproval<'ceremony'>;
     issued.set(approval, { kind: 'ceremony', credentialId: this.credentialId, request: bound, spent: false });
     return approval;
+  }
+
+  /**
+   * One short-link op, under the stored policy. `text` is refused unless it is exactly the challenge of an op
+   * in `environment`, by this key. An admin's ops are refused: only a passkey in Studio grants and revokes.
+   */
+  async signShortWrite(text: string, environment: Environment, approver: Approver): Promise<Assertion> {
+    const challenge = parseChallenge(text, environment);
+    const entry = await this.#entry();
+    const keyId = await keyIdOf({ alg: 'ES256', crv: 'P-256', x: entry.x, y: entry.y });
+    if (!challenge || isAdminOp(challenge.op) || challenge.keyId !== keyId) throw new SignerError('cancelled', 'this is not a short-link op of this key');
+    await ask(entry.policy, approver, Object.freeze({ operation: 'short.write', origin: this.#profile.origin, challenge }));
+    return getAssertion(entry, await sha256(utf8(text)), this.#profile);
   }
 
   /**

@@ -1,8 +1,8 @@
 /**
  * The `manifest` command (API.md MP-API-018, HUMAN-AGENTS.md MP-ACT-008): a publishing client and
  * verifier that runs the same protocol, content and core code as Studio and the reader, with a
- * project directory as its store and a signing key held by this machine as its signer. It makes no network
- * requests. `--json` prints one JSON value on standard output; prompts go to the terminal device.
+ * project directory as its store and a signing key held by this machine as its signer. Only the `short` commands,
+ * `publish --short` and `draft image --url` use the network. `--json` prints one JSON value on standard output; prompts go to the terminal device.
  *
  * The project's publisher is one identity, and its key signs the heads of every publication
  * (DESIGN 27). Every signature is a ceremony core prepares and this command performs with the
@@ -15,6 +15,7 @@ import { compileInProcess } from '@manifest/core/in-process';
 import { foundSoftwarePublisher, type KeyVault, type SoftwarePolicy } from '@manifest/core/signer';
 import { operationStatus } from '@manifest/core/system';
 import { DITHER_METHODS, TREATMENT_LIMITS } from '@manifest/protocol';
+import { ShortError, type KeptShortLink } from '@manifest/short/client';
 import { OLDER_FORMAT_MESSAGE, type WebAuthnProof2 } from '@manifest/protocol/v2';
 import catalog from '../../../spec/operations.json' with { type: 'json' };
 import overlay from '../../../factory/protocol-v2/operations.json' with { type: 'json' };
@@ -24,6 +25,7 @@ import { externalAsset, localAsset, parseTreatmentFlag } from './images';
 import { fingerprint, terminalSafe, type ApprovalAnswer, type ApprovalRequest } from './review';
 import { defaultExpiry, entryExpires, REFUSED, REFUSED_DEFAULT, shown } from './expires';
 import { BEYOND_SURFACE, NOT_IN_RELEASE, servedByCli } from './surface';
+import { approvalLinkOf, isApproved, pageOf, pageOff, pageOn, pageSecrets, removeLink, shortenIssue, shortHost, shortProblem, type ShortHost } from './short';
 import { parseProfile, ProjectDirectory, profileFor, readerFor, type ProfileName } from './store';
 
 /** Exit statuses. Scripts can rely on these. */
@@ -41,6 +43,8 @@ export type Io = {
   now?: () => string;
   vault: KeyVault | null;
   approve: (request: ApprovalRequest) => Promise<ApprovalAnswer>;
+  /** What the short-link commands reach the site with. */
+  fetch: typeof fetch;
 };
 
 type Args = { positional: string[]; flags: Map<string, string | true> };
@@ -61,7 +65,7 @@ function parseArgs(argv: readonly string[]): Args {
   return { positional, flags };
 }
 
-const BOOLEAN_FLAGS = new Set(['json', 'help', 'include-source']);
+const BOOLEAN_FLAGS = new Set(['json', 'help', 'include-source', 'short']);
 
 class Usage extends Error {}
 class Failed extends Error {
@@ -167,6 +171,37 @@ async function project(host: Host) {
   const publisher = read.kind === 'ok' ? (read.value?.publisher ?? null) : null;
   return { projectId, revision: listed.value[0]!.revision, publisher };
 }
+
+/** What a short-link command works on, or the failure that says why this project has none. */
+async function shortOf(host: Host, io: Io): Promise<ShortHost> {
+  const { projectId, publisher } = await project(host);
+  if (!publisher) throw new Usage('This project has no signing key. Run `manifest publisher create` first.');
+  const vault = requireVault(io);
+  const signer = await host.directory.signer();
+  if (signer.kind !== 'ok' || !signer.value) throw new Failed(apiError('PASSKEY_UNAVAILABLE', 'This project has no signing key on this machine.'));
+  const read = await call(host, 'publisher.read', { projectId });
+  const chain = read.selectedAuthorityChain;
+  return shortHost(host, { projectId, publisherId: publisher.publisherId, publicKey: chain.at(-1)!.body.activeKeys.find((key) => key.credentialId === signer.value!.credentialId)!.publicKey, chain }, { ...signer.value, vault }, io.fetch);
+}
+
+/** The same, for a publisher an admin has approved. Otherwise the failure carries the link that asks for it. */
+async function approvedShort(host: Host, io: Io, title: string): Promise<ShortHost> {
+  const short = await shortOf(host, io);
+  if (await isApproved(short)) return short;
+  const approvalUrl = approvalLinkOf(short, title);
+  const text = `This publisher is not approved for short links, so nothing was done. Send this link to the person who approves it:\n${approvalUrl}`;
+  const error = apiError('INTERACTION_REQUIRED', text, { diagnosticCode: 'not-approved', resolution: 'request-approval' });
+  throw Object.assign(new Failed(error, EXIT.interaction), { printed: { json: { ok: false, error, approvalUrl }, text } });
+}
+
+/** The seed of a publication, which its page's key comes from. */
+async function pageKeys(host: Host, short: ShortHost, publicationId: string) {
+  const read = await host.directory.project(short.project.projectId).loadPublication(publicationId);
+  if (read.kind !== 'ok' || !read.value) throw new Failed(apiError('INVALID_ARGUMENT', `This project does not hold the settings of ${publicationId}.`, { fieldPath: '/publication' }));
+  return pageSecrets(short, read.value);
+}
+
+const shortLine = (link: KeptShortLink) => (link.unconfirmed ? `${link.url}\nNo answer came when it was made. Open it to check that it works.` : link.url);
 
 /** The publication a command is for: the one named, or the project's only one. Null when that is not decided yet. */
 async function chosenPublication(host: Host, projectId: string, chosen: string | undefined): Promise<string | null> {
@@ -479,7 +514,7 @@ const COMMANDS: Record<string, { summary: string; run: (args: Args, io: Io, open
   },
 
   publish: {
-    summary: 'publish --draft ID [--publication ID] [--format url|file] [--out FILE] [--include-source] [--expires 1d|1w|1m|1y|never|DATE] [--accept-unsigned HASH]',
+    summary: 'publish --draft ID [--publication ID] [--format url|file] [--out FILE] [--include-source] [--expires 1d|1w|1m|1y|never|DATE] [--short] [--accept-unsigned HASH]',
     async run(args, io, open) {
       const expires = expiresOf(args);
       const host = await open();
@@ -489,6 +524,8 @@ const COMMANDS: Record<string, { summary: string; run: (args: Args, io: Io, open
       const draftId = required(args, 'draft');
       const outputFormat = (flag(args, 'format') ?? 'url') as 'url' | 'file';
       if (outputFormat !== 'url' && outputFormat !== 'file') throw new Usage('--format is url or file');
+      const wantsShort = args.flags.has('short');
+      if (wantsShort && outputFormat === 'file') throw new Usage('--short needs a link, not --format file');
       let { draft } = await call(host, 'draft.read', { projectId, draftId });
       if (draft.publicationId === null) {
         // A draft written before its publication existed is bound to it now.
@@ -510,6 +547,8 @@ const COMMANDS: Record<string, { summary: string; run: (args: Args, io: Io, open
         }
         return prepared;
       };
+      // Before anything is signed: an issue that was to have a short link is not published without the approval for one.
+      const short = wantsShort ? await approvedShort(host, io, (await publicationItem(host, projectId, { ...args, flags: new Map([['publication', publicationId]]) })).title) : null;
       const prepared = await prepare();
       const { ceremony } = prepared;
       const proof = await signed(host, projectId, ceremony, prepared.preparationId);
@@ -519,13 +558,104 @@ const COMMANDS: Record<string, { summary: string; run: (args: Args, io: Io, open
         if (published.outputFormat === 'file') writeFileSync(resolve(io.cwd, out), Buffer.from(published.linkBytes, 'base64url'));
         else writeFileSync(resolve(io.cwd, out), `${published.url}\n`);
       }
+      let made: KeptShortLink | null = null;
+      let problem: string | null = null;
+      if (short && !published.url) problem = 'This issue is too long for a link, so it has no short link.';
+      else if (short) {
+        // The issue is published whatever happens here: a failure is reported, and publishing again would publish it twice.
+        try {
+          made = await shortenIssue(short, host, { publicationId, editionId: published.editionId, url: published.url! });
+        } catch (error) {
+          problem = error instanceof ShortError ? shortProblem(error) : 'The short link could not be made.';
+        }
+      }
       const expiresAt = (prepared.preview.records.find((r) => r.hash === published.editionId)?.record as { expiresAt?: string } | undefined)?.expiresAt;
       const lines = [
         `Published "${draft.title}" as No. ${published.sequence} (${published.editionId}).`,
         ...(expiresAt ? [`The link stops opening after ${shown(expiresAt)}.`] : []),
         published.url ? published.url : out ? `Wrote ${published.compressedByteLength} bytes to ${out}.` : `${published.compressedByteLength} bytes of file output: pass --out FILE to write them.`,
+        ...(made ? [shortLine(made)] : []),
+        ...(problem ? [`Published, with no short link. ${problem} Do not publish it again: run \`manifest short add --edition ${published.editionId}\`.`] : []),
       ];
-      return { json: { ...published, expiresAt: expiresAt ?? null }, text: lines.join('\n') };
+      return { json: { ...published, expiresAt: expiresAt ?? null, ...(short ? { shortUrl: made?.url ?? null, listed: made ? made.listed !== null : false, unconfirmed: made?.unconfirmed ?? false, shortProblem: problem } : {}) }, text: lines.join('\n') };
+    },
+  },
+
+  'short request': {
+    summary: 'short request [--publication ID]   Print the link that asks for short links, for the person who approves it',
+    async run(args, io, open) {
+      const host = await open();
+      const item = await publicationItem(host, (await project(host)).projectId, args);
+      const short = await shortOf(host, io);
+      const approved = await isApproved(short);
+      const approvalUrl = approved ? null : approvalLinkOf(short, item.title);
+      return { json: { approved, approvalUrl, publisherId: short.project.publisherId, fingerprint: fingerprint(short.project.publisherId) }, text: approvalUrl ?? 'This publisher is approved for short links.' };
+    },
+  },
+
+  'short status': {
+    summary: 'short status [--publication ID]   Whether this publisher is approved, the public page and the short links',
+    async run(args, io, open) {
+      const host = await open();
+      const item = await publicationItem(host, (await project(host)).projectId, args);
+      const short = await shortOf(host, io);
+      const approved = await isApproved(short);
+      const page = approved ? await pageOf(short, await pageKeys(host, short, item.publicationId)) : null;
+      const links = short.links.all().filter((link) => link.publicationId === item.publicationId);
+      return {
+        json: { approved, page, links: links.map(({ url, editionId, createdAt, unconfirmed }) => ({ url, editionId, createdAt, unconfirmed: unconfirmed ?? false })) },
+        text: [approved ? 'Approved for short links.' : 'Not approved for short links. Run `manifest short request`.', `Public page: ${page ?? 'off'}`, ...links.map((link) => `${link.editionId}  ${link.url}`)].join('\n'),
+      };
+    },
+  },
+
+  'short on': {
+    summary: 'short on [--publication ID]        Turn on the publication\'s public page, which lists its short links',
+    async run(args, io, open) {
+      const host = await open();
+      const item = await publicationItem(host, (await project(host)).projectId, args);
+      const short = await approvedShort(host, io, item.title);
+      const page = await pageOn(short, await pageKeys(host, short, item.publicationId));
+      return { json: { page }, text: page };
+    },
+  },
+
+  'short off': {
+    summary: 'short off [--publication ID]       Turn the public page off. Short links still open',
+    async run(args, io, open) {
+      const host = await open();
+      const item = await publicationItem(host, (await project(host)).projectId, args);
+      const short = await approvedShort(host, io, item.title);
+      const changed = await pageOff(short, await pageKeys(host, short, item.publicationId));
+      return { json: { page: null, changed }, text: changed ? 'The public page is off.' : 'The public page was off already.' };
+    },
+  },
+
+  'short add': {
+    summary: 'short add --edition ID [--publication ID]   Make a short link for a published issue',
+    async run(args, io, open) {
+      const host = await open();
+      const { projectId } = await project(host);
+      const item = await publicationItem(host, projectId, args);
+      const editionId = required(args, 'edition');
+      const short = await approvedShort(host, io, item.title);
+      const { url } = await call(host, 'link.export', { projectId, publicationId: item.publicationId, editionId, outputFormat: 'url' });
+      if (!url) throw new Failed(apiError('SIZE_LIMIT', 'This issue is too long for a link, so it has no short link.'));
+      const link = await shortenIssue(short, host, { publicationId: item.publicationId, editionId, url });
+      return { json: { shortUrl: link.url, listed: link.listed !== null, unconfirmed: link.unconfirmed ?? false }, text: shortLine(link) };
+    },
+  },
+
+  'short remove': {
+    summary: 'short remove --edition ID          Remove an issue\'s short links. The full link still opens',
+    async run(args, io, open) {
+      const host = await open();
+      const editionId = required(args, 'edition');
+      const short = await shortOf(host, io);
+      const links = short.links.all().filter((link) => link.editionId === editionId);
+      if (links.length === 0) throw new Failed(apiError('INVALID_ARGUMENT', 'This project made no short link for that issue.', { fieldPath: '/edition' }));
+      for (const link of links) await removeLink(short, link);
+      return { json: { removed: links.length }, text: `Removed ${links.length} short ${links.length === 1 ? 'link' : 'links'}.` };
     },
   },
 
@@ -658,7 +788,7 @@ async function openVerifier(host: Host, profileName: ProfileName, now: () => str
 
 export function usage(): string {
   return [
-    'manifest: write, sign and check manifest.page issues on this machine. It makes no network requests.',
+    'manifest: write, sign and check manifest.page issues on this machine. Only the `short` commands, `publish --short` and `draft image --url` use the network.',
     'Signing needs the macOS keychain. On Linux the command checks links and files.',
     '',
     'Usage: manifest <command> [options] [--dir DIR] [--json]',
@@ -701,6 +831,17 @@ export async function runCli(argv: readonly string[], io: Io): Promise<number> {
       if (printed) io.out(json ? JSON.stringify(printed.json, null, 2) : printed.text);
       else io.err(json ? JSON.stringify({ error: error.error }, null, 2) : `${error.error.message} (${error.error.code})`);
       return error.exit;
+    }
+    if (error instanceof ShortError) {
+      const failure = apiError(error.code === 'network' ? 'STORAGE_UNAVAILABLE' : 'INVALID_ARGUMENT', shortProblem(error), { diagnosticCode: `short-${error.code}`, retryable: error.code === 'network' || error.code === 'rate-limited' });
+      io.err(json ? JSON.stringify({ error: failure }, null, 2) : failure.message);
+      return EXIT.failed;
+    }
+    if (error instanceof SignerError) {
+      const waits = error.reason === 'interaction-required';
+      const failure = apiError(waits ? 'INTERACTION_REQUIRED' : error.reason === 'cancelled' ? 'PASSKEY_CANCELLED' : 'PASSKEY_UNAVAILABLE', waits ? 'This key\'s policy needs approval at a terminal, and none is attached. Nothing was signed.' : error.reason === 'cancelled' ? 'The approval was declined. Nothing was signed.' : 'The signing key of this project cannot sign on this machine.');
+      io.err(json ? JSON.stringify({ error: failure }, null, 2) : `${failure.message} (${failure.code})`);
+      return error.reason === 'unavailable' ? EXIT.failed : EXIT.interaction;
     }
     const internal = apiError('INTERNAL_ERROR', error instanceof Error ? error.message : String(error));
     io.err(json ? JSON.stringify({ error: internal }) : `Unexpected failure: ${internal.message}`);

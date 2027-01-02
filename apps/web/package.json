@@ -21,6 +21,7 @@
     "@manifest/print-browser": "workspace:*",
     "@manifest/protocol": "workspace:*",
     "@manifest/reader": "workspace:*",
+    "@manifest/short": "workspace:*",
     "@manifest/rss": "workspace:*",
     "astro": "^7.4.13",
     "@manifest/brand": "workspace:*",

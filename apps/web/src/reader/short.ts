@@ -10,9 +10,9 @@ import { EXPIRY_ALLOWANCE_SECONDS } from '@manifest/protocol/v2';
 import { localPreferences, mountReader, showPublication, verifiedLinkOf, type ReaderHandle, type ReaderSource } from '@manifest/reader';
 import { expiredLine } from '@manifest/reader/verify';
 import Verifier from '@manifest/reader/worker?worker';
-import { decryptIssue } from '../short/crypto';
-import { openItems } from '../short/item';
-import { isFragmentKey, isSlug, type Environment, type ListItem } from '../short/shape';
+import { decryptIssue } from '@manifest/short/crypto';
+import { openItems } from '@manifest/short/item';
+import { isFragmentKey, isSlug, type Environment, type ListItem } from '@manifest/short/shape';
 import { Listing, entryOf } from './short-listing';
 
 showPress(document);

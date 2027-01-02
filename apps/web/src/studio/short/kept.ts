@@ -1,7 +1,7 @@
 // The short links this browser made for one account (DESIGN 34.6, 34.13): the only place outside the
 // link itself that holds an issue key. Each has a storage key of its own, so two tabs never write over
 // each other's (34.17 item 3). They go with the account (accounts.ts `sweepAccount`).
-import { ShortError, type KeptShortLink, type LinkStore } from '../../short/client';
+import { ShortError, type KeptShortLink, type LinkStore } from '@manifest/short/client';
 import { SHORT_LINKS_PREFIX, accountKey, readKey, removeKey, studioStorage, writeKey } from '../local-keys';
 
 const under = (projectId: string) => `${accountKey(SHORT_LINKS_PREFIX, projectId)}.`;

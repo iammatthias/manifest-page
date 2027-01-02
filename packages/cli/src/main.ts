@@ -17,5 +17,6 @@ const code = await runCli(process.argv.slice(2), {
   stdin: () => readFileSync(0, 'utf8'),
   vault: platformVault(),
   approve: terminalApproval,
+  fetch,
 });
 process.exitCode = code;

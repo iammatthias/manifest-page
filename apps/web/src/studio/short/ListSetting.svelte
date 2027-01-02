@@ -6,10 +6,10 @@
   import { untrack } from 'svelte';
   import type { StudioStore } from '@manifest/adapters-browser';
   import { iconMarkup } from '@manifest/brand';
-  import { ShortError, listOff, listOn, listState, shortUrl, warm, type ListSecrets, type ShortDeps } from '../../short/client';
-  import { openItems } from '../../short/item';
+  import { ShortError, listOff, listOn, listState, shortUrl, warm, type ListSecrets, type ShortDeps } from '@manifest/short/client';
+  import { openItems } from '@manifest/short/item';
   import { addMany, isWaiting, lacks, prepareMany, readList, settle, type Missing, type Prepared } from '../../short/many';
-  import type { ListState } from '../../short/shape';
+  import type { ListState } from '@manifest/short/shape';
   import type { Author } from '../author';
   import { readShelf, unstored, type ShelfEdition } from '../shelf';
   import ShortUrl from './ShortUrl.svelte';

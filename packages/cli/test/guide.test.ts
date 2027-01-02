@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { KeyVault } from '@manifest/core/signer';
 import { EXIT, runCli, type ApprovalRequest } from '../src/cli';
+import { offline } from './offline';
 
 const read = (path: string) => readFileSync(join(import.meta.dir, '../../..', path), 'utf8');
 const GUIDE = read('apps/web/src/docs/agents.md');
@@ -33,7 +34,7 @@ test.each([
   const run = async (argv: string[]) => {
     const out: string[] = [];
     const err: string[] = [];
-    const code = await runCli([...argv, '--json'], { cwd, vault, out: (t) => out.push(t), err: (t) => err.push(t), stdin: () => '', approve: async (r) => (prompts.push(r), 'approved') });
+    const code = await runCli([...argv, '--json'], { fetch: offline, cwd, vault, out: (t) => out.push(t), err: (t) => err.push(t), stdin: () => '', approve: async (r) => (prompts.push(r), 'approved') });
     expect({ argv, code, err: err.join('\n') }).toEqual({ argv, code: EXIT.ok, err: '' });
     return JSON.parse(out.join('\n'));
   };

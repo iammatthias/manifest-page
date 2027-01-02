@@ -18,7 +18,8 @@
   "dependencies": {
     "@manifest/content": "workspace:*",
     "@manifest/protocol": "workspace:*",
-    "mdast-util-from-markdown": "2.1.0"
+    "mdast-util-from-markdown": "2.1.0",
+    "@manifest/short": "workspace:*"
   },
   "devDependencies": {
     "@manifest/adapters-browser": "workspace:*",

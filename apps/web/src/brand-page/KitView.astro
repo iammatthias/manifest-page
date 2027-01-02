@@ -1,6 +1,6 @@
 ---
 import { ICON_NAMES, wordmarkMarkup } from '@manifest/brand';
-import { PRESETS } from '@manifest/content/reader';
+import { isGroundName, PRESETS } from '@manifest/content/reader';
 import Mark from '../components/Mark.astro';
 import Icon from './Icon.astro';
 import ModeMenu from './ModeMenu.astro';
@@ -27,7 +27,8 @@ const type = [
 ];
 const spaces = [1, 2, 3, 4, 5, 6, 7, 8];
 // The presets, not every combination: ten grounds, six type pairings and eight layouts make 480 sheets.
-const looks = PRESETS;
+// Plain's ground is its own colour, which a sheet drawn without script cannot show.
+const looks = PRESETS.flatMap(({ palette, ...look }) => (isGroundName(palette) ? [{ ...look, palette }] : []));
 const themes = [
   { label: 'Viewer setting', href: '/brand', current: theme === undefined },
   { label: 'Light', href: '/brand?theme=light', current: theme === 'light' },

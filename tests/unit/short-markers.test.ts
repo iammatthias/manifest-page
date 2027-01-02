@@ -3,9 +3,9 @@
 // link text, an issue key, the list key or the publication's seed, in base64url or in hex.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { encodeBase64Url } from '../../packages/protocol/src';
-import { addToList, adminRead, grant, listOff, listOn, listState, purge, removeShortLink, revoke, shorten, unlist, warm, type LinkStore, type ShortDeps } from '../../apps/web/src/short/client';
+import { addToList, adminRead, grant, listOff, listOn, listState, purge, removeShortLink, revoke, shorten, unlist, warm, type LinkStore, type ShortDeps } from '../../packages/short/src/client';
 import { addMany, prepareMany } from '../../apps/web/src/short/many';
-import { listSecrets } from '../../apps/web/src/short/crypto';
+import { listSecrets } from '../../packages/short/src/crypto';
 import { adminsText, anyId, client, dumpTables, ENVIRONMENT, localD1, openLimiter, READER, signer, studioFetch, type Signer } from './short-fixtures';
 
 let d1: Awaited<ReturnType<typeof localD1>>;

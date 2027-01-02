@@ -21,7 +21,8 @@ const ts: typeof import('typescript') = createRequire(join(ROOT, 'packages/core/
 const ALLOWED: Readonly<Record<string, readonly string[]>> = {
   protocol: [],
   content: ['protocol'],
-  core: ['protocol', 'content'],
+  short: ['protocol'],
+  core: ['protocol', 'content', 'short'],
   print: ['protocol', 'content'],
   rss: ['protocol', 'content'],
 };

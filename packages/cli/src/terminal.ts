@@ -16,6 +16,7 @@ const QUESTIONS: Record<ApprovalRequest['operation'], string> = {
   'edition.publish': 'Sign and publish with the signing key on this machine?',
   'publication.sign': 'Sign this publication’s settings with the signing key on this machine?',
   'edition.delete': 'Delete this issue and sign the deletion with the signing key on this machine?',
+  'short.write': 'Change what manifest.page keeps for this publisher, with the signing key on this machine?',
   'publication.delete': 'Delete this publication and sign the deletion with the signing key on this machine?',
 };
 
@@ -31,7 +32,7 @@ export function promptText(request: ApprovalRequest): string {
     ...(request.commitment ? [row('Commitment', request.commitment)] : []),
     ...(request.content.length ? ['', '  Content:', ...request.content.map((line) => `  | ${line}`)] : []),
     '',
-    `Type "${answerWord(request)}" to ${creating ? 'create it' : 'sign this commitment'}. Anything else cancels: `,
+    `Type "${answerWord(request)}" to ${creating ? 'create it' : request.commitment ? 'sign this commitment' : 'sign this'}. Anything else cancels: `,
   ].join('\n');
 }
 

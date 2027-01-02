@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { KeyVault } from '@manifest/core/signer';
 import { EXIT, runCli, usage } from '../src/cli';
+import { offline } from './offline';
 
 /** The built command: `dist/manifest.mjs` under Node, or the standalone binary that MANIFEST_BIN names. */
 const DIST = join(import.meta.dir, '../dist/manifest.mjs');
@@ -23,7 +24,7 @@ function project() {
   const run = async (...argv: string[]) => {
     const out: string[] = [];
     const err: string[] = [];
-    const code = await runCli(argv, { cwd, vault, out: (t) => out.push(t), err: (t) => err.push(t), stdin: () => '', approve: async () => 'approved' });
+    const code = await runCli(argv, { fetch: offline, cwd, vault, out: (t) => out.push(t), err: (t) => err.push(t), stdin: () => '', approve: async () => 'approved' });
     return { code, out: out.join('\n'), err, json: () => JSON.parse(out.join('\n')) };
   };
   return { cwd, run, keys: () => Object.keys(JSON.parse(readFileSync(join(cwd, 'manifest-project.json'), 'utf8'))) };

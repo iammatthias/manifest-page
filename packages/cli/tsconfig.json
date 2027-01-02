@@ -1,5 +1,17 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "resolveJsonModule": true, "types": ["bun"] },
-  "include": ["src"]
+  "compilerOptions": {
+    "resolveJsonModule": true,
+    "types": [
+      "bun"
+    ],
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ]
+  },
+  "include": [
+    "src"
+  ]
 }

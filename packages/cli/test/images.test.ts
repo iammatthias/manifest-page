@@ -8,6 +8,7 @@ import { deflateSync } from 'node:zlib';
 import { crc32 } from '@manifest/protocol';
 import { EXIT, runCli } from '../src/cli';
 import { externalAsset, localAsset, parseTreatmentFlag } from '../src/images';
+import { offline } from './offline';
 
 /** A real gray PNG, `width` × `height`, of one level. */
 function grayPng(width: number, height: number, level = 128): Uint8Array {
@@ -70,7 +71,7 @@ test('draft image adds a treated image, and publish signs it into the link', asy
   const vault = { kind: 'memory (test only)', put: async (r: string, s: string) => void entries.set(r, s), get: async (r: string) => entries.get(r) ?? null, remove: async (r: string) => void entries.delete(r) };
   const run = async (...argv: string[]) => {
     const out: string[] = [];
-    const code = await runCli(argv, { cwd, vault, out: (t) => out.push(t), err: (t) => out.push(t), stdin: () => '', approve: async () => 'approved' as const });
+    const code = await runCli(argv, { fetch: offline, cwd, vault, out: (t) => out.push(t), err: (t) => out.push(t), stdin: () => '', approve: async () => 'approved' as const });
     return { code, out: out.join('\n') };
   };
   expect((await run('init')).code).toBe(EXIT.ok);

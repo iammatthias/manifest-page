@@ -12,10 +12,11 @@ import { coverLines, expiryLabel, type AuthorService, type CoverSurface, type Da
 import type { ApprovalSubject, CeremonyRequest } from '@manifest/core/signer';
 import { decodeBase64Url, type ContentRecord } from '@manifest/protocol';
 import { parseStoredRecord } from '@manifest/core/records';
+import type { Op } from '@manifest/short/shape';
 import { closeCommitment, epochZeroHash, headCommitment, headHash } from '@manifest/protocol/v2';
 
 /** What a prompt asks to sign. Every head is signed by the identity key. */
-export type ApprovalOperation = 'publisher.create' | 'edition.publish' | 'publication.sign' | 'edition.delete' | 'publication.delete';
+export type ApprovalOperation = 'publisher.create' | 'edition.publish' | 'publication.sign' | 'edition.delete' | 'publication.delete' | 'short.write';
 
 export type ApprovalRequest = {
   operation: ApprovalOperation;
@@ -207,6 +208,34 @@ async function closeView(service: AuthorService, request: CeremonyRequest, origi
   };
 }
 
+const SHORT_OPS: Partial<Record<Op['kind'], string>> = {
+  'put-issue': 'make a short link for one issue',
+  'list-on': 'turn on a public page for one publication',
+  'list-off': 'turn off the public page of one publication',
+  delete: 'remove one short link',
+};
+
+/** One short-link op: what it does and the words of its link. Ops this command never makes are declined. */
+function shortView({ challenge, origin }: Extract<ApprovalSubject, { operation: 'short.write' }>): ApprovalRequest | null {
+  const { op, publisher } = challenge;
+  const does = SHORT_OPS[op.kind];
+  if (!does) return null;
+  return {
+    operation: 'short.write',
+    publisherFingerprint: publisher,
+    lines: [
+      ['Operation', does + (op.kind === 'put-issue' && op.locator !== null ? ', and list it on the publication’s public page' : '')],
+      ['Publisher', `${fingerprint(publisher)} (${publisher})`],
+      ...('slug' in op ? ([['Short link', op.slug]] as [string, string][]) : []),
+      ...(op.kind === 'put-issue' ? ([['Expires', op.expiresAt ?? 'never']] as [string, string][]) : []),
+      ['Signed by', 'the signing key'],
+      ['Signs for', origin],
+    ],
+    content: [],
+    commitment: null,
+  };
+}
+
 /**
  * The review for one approval subject, or null when what it would show no longer matches the
  * request (the approver then declines).
@@ -226,6 +255,7 @@ export async function approvalView(service: AuthorService, subject: ApprovalSubj
       commitment: null,
     };
   }
+  if (subject.operation === 'short.write') return shortView(subject);
   // Version 1 snapshots are never signed here.
   if (subject.operation !== 'ceremony.sign') return null;
   const { request, origin } = subject;

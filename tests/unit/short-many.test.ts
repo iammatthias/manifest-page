@@ -7,13 +7,13 @@ import { buildMerkleTree, encodeBase64Url, inclusionProof, sha256 } from '../../
 import { encodeLinkUrl } from '../../packages/protocol/src/v2/codec';
 import { makeIdentityPress, type IdentityPress } from '../../packages/protocol/test/v2/identity-press';
 import { verifiedLinkOf } from '../../packages/reader/src/verify-link';
-import { isReady, listOn, removeShortLink, shorten, unlist, warm, type KeptShortLink, type ShortDeps } from '../../apps/web/src/short/client';
-import { digestOf, encryptIssue, listSecretsOf, newKey, randomSlug, wrapKey } from '../../apps/web/src/short/crypto';
+import { isReady, listOn, removeShortLink, shorten, unlist, warm, type KeptShortLink, type ShortDeps } from '../../packages/short/src/client';
+import { digestOf, encryptIssue, listSecretsOf, newKey, randomSlug, wrapKey } from '../../packages/short/src/crypto';
 import { exportedLink, verifierOf } from '../../apps/web/src/studio/short/link';
-import { openItems } from '../../apps/web/src/short/item';
+import { openItems } from '../../packages/short/src/item';
 import { addMany, isWaiting, lacks, prepareMany, readList, settle, type Missing } from '../../apps/web/src/short/many';
-import { manyLeafHash, parseListingProof, verifyListing } from '../../apps/web/src/short/proof';
-import { challengeJson, MAX_BODY_BYTES, QUOTA_BYTES, QUOTA_ROWS, type ListingProof, type ListItem, type ManyItem, type ManyLeaf, type Op } from '../../apps/web/src/short/shape';
+import { manyLeafHash, parseListingProof, verifyListing } from '../../packages/short/src/proof';
+import { challengeJson, MAX_BODY_BYTES, QUOTA_BYTES, QUOTA_ROWS, type ListingProof, type ListItem, type ManyItem, type ManyLeaf, type Op } from '../../packages/short/src/shape';
 import { keptLinks, linkStore } from '../../apps/web/src/studio/short/kept';
 import { adminsText, anyId, client, dumpTables, ENVIRONMENT, interleaved, localD1, manyOp, openLimiter, pageStorage, putOp, READER, RP_ID, signer, STUDIO, studioFetch, type Client, type Signer } from './short-fixtures';
 

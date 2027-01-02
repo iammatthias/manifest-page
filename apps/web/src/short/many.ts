@@ -3,11 +3,11 @@
 // the tap: after it, the links are saved and the sheet opens.
 import { buildMerkleTree, decodeBase64Url, encodeBase64Url } from '@manifest/protocol';
 import { Listing, entryOf } from '../reader/short-listing';
-import { ShortError, get, isReady, isSettled, reserve, shortUrl, signed, unanswered, type Access, type KeptShortLink, type LinkStore, type ListSecrets, type ShortDeps } from './client';
-import { digestOf, encryptIssue, newKey, randomSlug, wrapKey } from './crypto';
-import type { OpenedItem } from './item';
-import { manyLeafHash } from './proof';
-import { MANY_ITEMS, MAX_BODY_BYTES, type ListItem, type ManyItem, type ManyLeaf, type Op } from './shape';
+import { ShortError, get, isReady, isSettled, reserve, shortUrl, signed, unanswered, type Access, type KeptShortLink, type LinkStore, type ListSecrets, type ShortDeps } from '@manifest/short/client';
+import { digestOf, encryptIssue, newKey, randomSlug, wrapKey } from '@manifest/short/crypto';
+import type { OpenedItem } from '@manifest/short/item';
+import { manyLeafHash } from '@manifest/short/proof';
+import { MANY_ITEMS, MAX_BODY_BYTES, type ListItem, type ManyItem, type ManyLeaf, type Op } from '@manifest/short/shape';
 
 /** Room in a body for all that is not `items`: the op, the nonce and an assertion no longer than a listing proof may be. */
 const BODY_FRAME = 8_192;
