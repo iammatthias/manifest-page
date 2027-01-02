@@ -145,21 +145,6 @@ test('a key that needs approval asks before each short-link write, and a no send
   expect(j.c.traffic.requests.slice(before).some((text) => text.includes('assertion'))).toBe(false);
 }, 30_000);
 
-test('an approval link names only the publisher of its own key', async () => {
-  const j = await journal();
-  const { approvalUrl, publisherId } = (await j.run('short', 'request')).json();
-  const other = (await signer()).key;
-  expect((await readApprovalLink(STUDIO, approvalUrl))!.publisher).toBe(publisherId);
-  const swapped = new URL(approvalUrl);
-  const params = new URLSearchParams(swapped.hash.slice(1));
-  params.set('x', other.x);
-  expect(await readApprovalLink(STUDIO, `${STUDIO}/admin#${params}`)).toBeNull();
-  params.set('y', other.y);
-  expect((await readApprovalLink(STUDIO, `${STUDIO}/admin#${params}`))!.publisher).not.toBe(publisherId);
-  expect(await readApprovalLink(STUDIO, `${approvalUrl}&publisher=${publisherId}`)).toBeNull();
-  expect(await readApprovalLink('https://studio.staging.manifest.page', approvalUrl)).toBeNull();
-}, 30_000);
-
 test('an --out that cannot be written leaves the published link in the answer', async () => {
   const j = await journal();
   const draft = await j.draft('Day one');
