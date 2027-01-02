@@ -45,16 +45,24 @@ test('a write read back exactly proves its size and the next offer is twice it; 
   const back = afterRead(written, bytes(200 * KB), true);
   expect(back.proven).toBe(200 * KB);
   expect(budgetOf(back)).toBe(400 * KB);
-  // Cut to 64 KB and no longer a value (it starts as this build's writes do, format 8): the next write stays under 200 KB.
-  const cut = afterRead(written, bytes(64 * KB, 8), false);
-  expect(cut.refused).toBe(200 * KB);
-  expect(budgetOf(cut)).toBe(128 * KB);
-  // A shorter value an older Studio wrote (format 7) is another's, not this write cut short: "Replace" stays possible over it (32.20 C2).
-  const older = afterRead(written, Uint8Array.from({ length: 900 }, (_, i) => (i === 0 ? 7 : 3)), false);
-  expect(older.refused).toBeNull();
-  expect(older.read).toBe(900);
+  // Cut to 64 KB and no longer a value: the next write stays under 200 KB.
+  for (const kept of [64 * KB, 700, 100]) {
+    const cut = afterRead(written, bytes(200 * KB).slice(0, kept), false);
+    expect(cut.refused).toBe(200 * KB);
+    expect(budgetOf(cut)).toBe(128 * KB);
+  }
   // Someone else's bytes of the same length are not this browser's write, and rule 6 holds them (MP2-202).
   expect(afterRead(written, bytes(200 * KB, 2), false)).toEqual({ ...written, read: 200 * KB });
+});
+
+test('shorter bytes that are not the start of this browser\'s last write lower no offer, so "Replace" and "Save" can write over them', () => {
+  // The envelope of value format 8: bytes someone altered keep it, and change what follows.
+  const value = (n: number, body: number) => Uint8Array.from({ length: n }, (_, i) => (i < 81 ? 8 : body));
+  const written = afterWrite(empty, value(1_153, 1), true);
+  for (const other of [value(1_140, 2), value(900, 3), bytes(900, 7)]) {
+    const after = afterRead(written, other, false);
+    expect({ refused: after.refused, read: after.read, offer: budgetOf(after) }).toEqual({ refused: null, read: other.length, offer: START });
+  }
 });
 
 test('two browsers, one synced value: the one that was refused smaller never offers less than the value it read until it is refused at that size', () => {

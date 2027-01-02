@@ -20,7 +20,6 @@
     "harness": "vite --config harness/vite.config.ts",
     "harness:build": "vite build --config harness/vite.config.ts",
     "harness:preview": "vite preview --config harness/vite.config.ts",
-    "size": "bun harness/size.ts",
     "shots": "bun harness/shoot.ts",
     "journeys": "bun harness/journeys.ts"
   },

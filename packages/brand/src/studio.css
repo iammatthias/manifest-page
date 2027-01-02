@@ -1,9 +1,8 @@
 /*
  * manifest.page kit, the parts the reader page never draws: the writing column and its text, images
  * and their treatments in Writing, the tool pill, steps, popovers, lists, the gate and the
- * shelf. Studio, the print page, the probe and the kit page load this after kit.css; /read does not,
- * which keeps its stylesheet inside the release budget (packages/reader/harness/size.ts). A part the
- * reader page starts to use moves back to kit.css. Values come from tokens.css only.
+ * shelf. Studio, the print page, the probe and the kit page load this after kit.css; /read does not
+ * need it. A part the reader page starts to use moves back to kit.css. Values come from tokens.css only.
  */
 /* ---------- page: the writing and reading column ---------- */
 

@@ -5,7 +5,7 @@
 //   proven   the largest value this passkey is known to hold: one read back exactly as this browser
 //            wrote it, or any value of ours read from it (another browser wrote it, so it fit there).
 //   refused  the smallest value it refused (`written: false`) or cut short (read back shorter than
-//            written and no longer a value of ours).
+//            written, the same bytes from the start, and no longer a value of ours).
 //   browser  the most a write request may carry: the smallest write this browser failed the whole get()
 //            over (Chromium's own 2 KB check, made before the authenticator is asked; it holds for every
 //            passkey in this browser, so it is also kept once for all of them), or a security key's
@@ -15,7 +15,8 @@
 //            but rule 6 holds it like any other value read (MP2-202): bytes this browser could not
 //            read are never shrunk by a write it cannot fit them in. A value of ours read since clears it.
 //   last     what this browser wrote last, by length and a SHA-256 of all its bytes, to recognise it
-//            when it is read back (design review 32b N6). The caller computes the digest, so this
+//            when it is read back (design review 32b N6), and its first bytes, to tell it cut short
+//            from other bytes that are shorter: those say nothing of what the passkey holds. The caller computes the digest, so this
 //            module stays synchronous.
 //
 // MP2-193: no offer is ever above CAP (rule 1); only a read moves `proven` (rule 2); an offer is the
@@ -24,11 +25,12 @@
 // offer (rule 5); and an offer smaller than the largest value read from the passkey becomes 0, so
 // this browser signs without writing and never shrinks what another browser stored (rule 6).
 // All of it is public, like the credential id.
+import { encodeBase64Url } from '@manifest/protocol';
 import { readKey, writeKey, BLOB_WRITE_LIMIT, CAPACITY_PREFIX } from './local-keys';
 
 export const KB = 1024;
-/** The first byte of every value this build writes (DESIGN 32.19, format 8). */
-const WRITTEN_FORMAT = 8;
+/** How much of the last write `last.head` keeps: past the envelope, which bytes altered by someone else can share (DESIGN 32.19). */
+const HEAD = 512;
 /** No value is ever offered above this, on any device (MP2-193 rule 1). */
 export const CAP = 512 * KB;
 /** The sizes a write is offered at: under 1 KB for a security key's shared array (about 960 bytes usable), up to the cap. */
@@ -42,9 +44,20 @@ export const RETRY_AFTER = 8;
 /** The most a browser that fails the whole get() over a write is offered next: such a browser checks the size against a small authenticator. */
 export const WHOLE_REFUSAL = 2 * KB;
 
-/** `last.hash`: base64url SHA-256 of every byte this browser wrote last (`bytesDigest` in passkey-value.ts). */
-export type Capacity = { proven: number; refused: number | null; last: { length: number; hash: string } | null; since?: number; browser?: number | null; read?: number | null };
+/** `hash`: base64url SHA-256 of every byte this browser wrote last (`bytesDigest` in passkey-value.ts). `head`: its first bytes, base64url, absent from a record an older Studio kept. */
+type LastWrite = { length: number; hash: string; head?: string };
+export type Capacity = { proven: number; refused: number | null; last: LastWrite | null; since?: number; browser?: number | null; read?: number | null };
 const EMPTY: Capacity = { proven: 0, refused: null, last: null };
+
+const headOf = (bytes: Uint8Array) => encodeBase64Url(bytes.subarray(0, HEAD));
+
+/** `value` is the start of this browser's last write and nothing else. */
+function isCutShort(last: LastWrite, value: Uint8Array): boolean {
+  if (last.head === undefined || value.length >= last.length) return false;
+  // Whole groups of three bytes: the last characters of a shorter value's base64url also depend on where it ends.
+  const whole = Math.floor(Math.min(HEAD, value.length) / 3) * 4;
+  return whole > 0 && headOf(value).slice(0, whole) === last.head.slice(0, whole);
+}
 
 const below = (limit: number) => TIERS.filter((t) => t < limit).at(-1) ?? 0;
 
@@ -83,7 +96,7 @@ export const heldBefore = (c: Capacity) => c.proven > 0 || c.last !== null || (c
 
 /** After a signature offered `bytes`, whose SHA-256 is `digest`: `written` as the browser reported it. `written: true` moves nothing but `last` (rule 2). */
 export function afterWrite(c: Capacity, bytes: Uint8Array, written: boolean, digest: string): Capacity {
-  if (written) return { ...c, last: { length: bytes.length, hash: digest } };
+  if (written) return { ...c, last: { length: bytes.length, hash: digest, head: headOf(bytes) } };
   return { ...c, refused: Math.min(c.refused ?? Infinity, bytes.length), since: 0 };
 }
 
@@ -108,9 +121,8 @@ export function afterRead(c: Capacity, value: Uint8Array | null, ours: boolean, 
     return { ...c, proven: Math.max(c.proven, value.length), since, read: null };
   }
   if (mine || ours) return { ...c, proven: Math.max(c.proven, value.length), refused: c.refused !== null && c.refused <= value.length ? null : c.refused, read: null };
-  // Shorter than this browser's last write and no longer a value: the passkey cut it short. Those bytes are this browser's own, so rule 6 does not hold them.
-  // Only bytes that start as this build's writes do (format 8) can be one cut short; an older or newer Studio's value is another's.
-  if (c.last !== null && value.length < c.last.length && value[0] === WRITTEN_FORMAT) return { ...c, refused: Math.min(c.refused ?? Infinity, c.last.length) };
+  // The passkey cut this browser's last write short. Those bytes are this browser's own, so rule 6 does not hold them.
+  if (c.last !== null && isCutShort(c.last, value)) return { ...c, refused: Math.min(c.refused ?? Infinity, c.last.length) };
   return { ...c, read: Math.max(c.read ?? 0, value.length) };
 }
 
@@ -136,7 +148,7 @@ function ownCapacity(credentialId: string): Capacity {
     return {
       proven: parsed.proven,
       refused: typeof parsed.refused === 'number' ? parsed.refused : null,
-      last: parsed.last && typeof parsed.last.length === 'number' && typeof parsed.last.hash === 'string' ? parsed.last : null,
+      last: parsed.last && typeof parsed.last.length === 'number' && typeof parsed.last.hash === 'string' ? { length: parsed.last.length, hash: parsed.last.hash, ...(typeof parsed.last.head === 'string' ? { head: parsed.last.head } : {}) } : null,
       since: typeof parsed.since === 'number' ? parsed.since : 0,
       browser: typeof parsed.browser === 'number' ? parsed.browser : null,
       read: typeof parsed.read === 'number' ? parsed.read : null,

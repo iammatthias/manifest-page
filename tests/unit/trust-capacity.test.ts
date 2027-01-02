@@ -1,6 +1,6 @@
 // Saves release-review finding V2 (Studio's capacity rule): a value this browser cannot read still counts as a value read from the passkey. Synthetic bytes only.
 import { expect, test } from 'bun:test';
-import { afterRead, afterReplaceChoice, budgetOf, cannotReplace, cannotSave, START, type Capacity } from '../../apps/web/src/studio/capacity';
+import { afterRead, afterReplaceChoice, afterWrite, budgetOf, cannotReplace, cannotSave, START, type Capacity } from '../../apps/web/src/studio/capacity';
 
 const empty: Capacity = { proven: 0, refused: null, last: null };
 /** 500,000 bytes this browser cannot unpack: the merge did not take them as ours. */
@@ -20,9 +20,9 @@ test('V2: after reading a 500,000-byte value it cannot unpack, this browser offe
 test('V2: a value of ours read after the unreadable one releases it, and bytes cut short of this browser’s own write are not held', () => {
   const ours = read(unreadable, new Uint8Array(4_000).fill(1), true);
   expect({ budget: budgetOf(ours), cannotSave: cannotSave(ours) }).toEqual({ budget: START, cannotSave: false });
-  const wrote: Capacity = { proven: 0, refused: null, last: { length: 200_000, hash: 'x' } };
-  // A write of this build cut short still starts with its format byte, 8 (capacity.ts).
-  const cut = read(wrote, Uint8Array.from({ length: 150_000 }, (_, i) => (i === 0 ? 8 : 3)), false);
+  const value = new Uint8Array(200_000).fill(3);
+  const cut = read(afterWrite(empty, value, true, 'x'), value.slice(0, 150_000), false);
+  expect(cut.refused).toBe(200_000);
   expect(cannotSave(cut)).toBe(false);
 });
 

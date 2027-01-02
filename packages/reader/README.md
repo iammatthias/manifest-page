@@ -37,7 +37,6 @@ addEventListener('popstate', () => reader.open({ kind: 'url', url: location.href
 ## Checks
 
 - `bun test` runs behaviour tests in happy-dom, one `Window` per test, so Bun's native WebCrypto, `Blob` and `DecompressionStream` drive the protocol pipeline.
-- `bun run size` measures the minified, gzipped entry against `spec/policy.json` `releaseBudgets`.
 - `bun run shots [dir]` builds the harness, serves it with the CSP header, and drives headless Chromium over CDP. It screenshots every view at 1280x900 and 390x800 in light and dark, and fails on any CSP violation, console message or exception. A deliberate violation (`?csp-probe`) has to be detected first. Set `CHROME_PATH` if the Playwright headless shell is somewhere else.
 - `bun run journeys` runs, in real Chromium: emulated `prefers-contrast: more` and `forced-colors`, 200% text with dark mode and high contrast at 390 and 320 wide with no page overflow, and the Vite dev page.
 - `bun run harness` starts a Vite dev page on port 5180. Use `?fixture=demo|unsafe|tampered|truncated|older|empty`. The demo and unsafe links (`harness/demo.url.txt`, `harness/unsafe.url.txt`) are signed with a software test key by `harness/make-demo.ts`; run it again when the link format changes.

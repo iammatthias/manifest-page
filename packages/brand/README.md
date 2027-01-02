@@ -5,7 +5,7 @@ The one kit every manifest.page screen is built from. See every part at `/brand`
 ## Load it
 
 - Every app screen: `import '@manifest/brand/kit.css'` (it brings `tokens.css`, `chrome.css` and `forms.css`). Put `class="mp-app"` on `<body>`. The chrome loads no face: its type is the system's, and the lockup's words are outlines. No page loads a face for a publication either: its typefaces are system stacks.
-- Every app screen except `/read`: also `src/studio.css`, straight after `kit.css`. It holds the parts the reader page never draws (the writing column and its text and editor, images in Writing, the tool pill, steps, popovers, lists and panels, the look chooser, the gate, the shelf), which keeps `/read` inside its stylesheet budget. It is imported by its path in the repository (`packages/brand/src/studio.css`) because it has no entry in the package's `exports` yet. A part the reader page starts to use moves back to `kit.css`.
+- Every app screen except `/read`: also `src/studio.css`, straight after `kit.css`. It holds the parts the reader page never draws (the writing column and its text and editor, images in Writing, the tool pill, steps, popovers, lists and panels, the look chooser, the gate, the shelf). It is imported by its path in the repository (`packages/brand/src/studio.css`) because it has no entry in the package's `exports` yet. A part the reader page starts to use moves back to `kit.css`.
 - Preview and the reader page only: also `import '@manifest/brand/publication.css'`. Nothing else loads it.
 - Helpers: `import { … } from '@manifest/brand'`. Each takes the element it works on and returns a function that stops it. None touches `window` or `document` at import, so they are safe in the Worker.
 

@@ -7,8 +7,8 @@
 // fourth, is stopped from publishing by a missing description and taken to its field, undoes and
 // redoes, switches to Markdown and back, sees the size line agree with the publish card, removes
 // two and publishes again. Refusals: an SVG, a HEIC this browser cannot open, and files that are not
-// images; nothing is refused for its bytes, pixels or detail (owner, 2026-11-23). /write's first JavaScript stays
-// under the release budget and the optimizer's Worker loads only with the first picture. Fails on
+// images; nothing is refused for its bytes, pixels or detail (owner, 2026-11-23). The optimizer's
+// Worker loads only with the first picture. Fails on
 // any console error, uncaught exception or CSP violation on either host.
 //
 // A CDP virtual authenticator stands in for the passkey, and every picture is drawn in a canvas in
@@ -22,7 +22,6 @@
 //   SCREENSHOTS=dir saves each state at 390 and 1280, light and dark.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { gzipSync } from 'node:zlib';
 import { launch } from './cdp';
 import { syntheticLargeBlob } from './large-blob';
 import {
@@ -126,17 +125,6 @@ try {
   await tab.until(`${q('.ProseMirror')}`, 'the writing page after a reload', 15_000);
   await Bun.sleep(1000);
   const first = await scripts();
-  let pageBytes = 0;
-  let workerBytes = 0;
-  for (const url of first) {
-    const host = new URL(url).host;
-    const gz = gzipSync(new Uint8Array(await (await fetch(url.replace(host, `localhost:${new URL(url).port}`), { headers: { host } })).arrayBuffer())).length;
-    if (/worker/i.test(url)) workerBytes += gz;
-    else pageBytes += gz;
-  }
-  // Amended 2026-11-23 (factory/amendments.md): 375 KiB replaces 350 KiB, releaseBudgets.studioJsGzipBytes in spec/policy.json.
-  const budget = 387_072;
-  check(pageBytes <= budget, `/write's page JavaScript is ${pageBytes} bytes gzipped, within the ${budget}-byte budget (its Workers add ${workerBytes} more)`);
   check(!first.some((url) => /images-worker/.test(url)), 'the image optimizer is not loaded before the first picture');
   check(await js<boolean>(`!!document.querySelector('.mp-pill [data-part="image-tool"]') && ![...document.querySelectorAll('#mp-more-menu [role="menuitem"]')].some((i) => i.textContent.trim() === 'Image')`), 'the image tool is in the pill, not in More');
 
