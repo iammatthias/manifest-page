@@ -18,7 +18,7 @@ const studio = `http://studio.manifest.localhost:${PORT}`;
 const SPEC = join(import.meta.dir, '../../spec');
 
 const DOCUMENTS = [...DOCUMENT_PATHS];
-const MACHINE_FILES = ['/llms.txt', '/sitemap.xml', '/robots.txt', '/docs/operations.json'];
+const MACHINE_FILES = ['/llms.txt', '/skill.md', '/sitemap.xml', '/robots.txt', '/docs/operations.json'];
 const SCHEMA_FILES = readdirSync(join(SPEC, 'schemas')).filter((name) => name.endsWith('.json'));
 const STUDIO_ROUTES = ['/write', '/publications', '/settings', '/import'];
 const MARKDOWN = { Accept: 'text/markdown' };
@@ -184,6 +184,15 @@ describe('machine-readable files', () => {
     for (const path of DOCUMENTS.filter((p) => p !== '/')) expect(body).toContain(`](${reader}${path})`);
     for (const name of SCHEMA_FILES) expect(body).toContain(`](${reader}/schemas/v1/${name})`);
     expect(new Set(absoluteUrls(body).map((url) => url.origin))).toEqual(new Set([reader]));
+  });
+
+  test('/skill.md is the skill in the repository, and the docs and llms.txt lead to it', async () => {
+    const response = await get(`${reader}/skill.md`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Type')).toBe('text/markdown; charset=utf-8');
+    expect(await response.text()).toBe(readFileSync(join(SPEC, '../skills/manifest-page/SKILL.md'), 'utf8'));
+    expect(await (await get(`${reader}/docs/agents`)).text()).toContain('Read https://manifest.page/skill.md and follow it');
+    expect(await (await get(`${reader}/llms.txt`)).text()).toContain(`](${reader}/skill.md)`);
   });
 
   test('sitemap.xml lists every public page and no Studio address', async () => {

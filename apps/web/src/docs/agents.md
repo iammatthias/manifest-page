@@ -7,6 +7,18 @@ nav: Publish from the command line
 
 The `manifest` command signs on macOS only. It checks links and files on macOS and Linux. It does not make or open short links. The command calls an issue an `edition`.
 
+## Set up with an agent
+
+Give your agent this prompt:
+
+```text
+Read https://manifest.page/skill.md and follow it to set up my publisher and publication on manifest.page. Ask me before you publish anything.
+```
+
+The [skill](/skill.md) installs the command and asks you three things: the publication's name, how long issues last, and whether you approve each signature. Then it creates both. To keep it, save the file as `manifest-page/SKILL.md` in your agent's skills folder.
+
+To do it yourself, follow the steps below.
+
 An agent can also publish in a browser. See [Publish an issue](/docs/publish). Studio and the command do not share a publisher, and a reader cannot tell their links apart. See [What a signature proves](/docs/signatures#passkeys-and-software-keys).
 
 ## Install the command

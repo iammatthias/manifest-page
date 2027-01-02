@@ -45,6 +45,7 @@ const READER_ROUTES = [
   ...DOCUMENT_PATHS.filter((path) => path !== '/'),
   '/docs/operations.json',
   '/llms.txt',
+  '/skill.md',
   '/sitemap.xml',
   '/robots.txt',
 ];

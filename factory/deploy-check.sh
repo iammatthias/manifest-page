@@ -121,6 +121,9 @@ expect_body_has "reader /sitemap.xml" "<loc>$READER/</loc>"
 case "$BODY" in *localhost* | *ts.net* | *'<loc>http://'*) bad "reader /sitemap.xml names a development origin" ;; *) ok "reader /sitemap.xml names no development origin" ;; esac
 request "$READER/llms.txt"
 expect_status "reader /llms.txt" 200
+request "$READER/skill.md"
+expect_status "reader /skill.md" 200
+expect_header_has "reader /skill.md" Content-Type text/markdown
 request "$READER/docs/operations.json"
 expect_status "reader /docs/operations.json" 200
 

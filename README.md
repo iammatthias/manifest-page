@@ -20,6 +20,14 @@ curl -fsSL https://raw.githubusercontent.com/iammatthias/manifest-page/main/inst
 
 The script installs the newest release to `~/.local/bin/manifest` after checking it against the release's `SHA256SUMS`. To install somewhere else, set `MANIFEST_INSTALL_DIR`.
 
+## Give it to an agent
+
+```text
+Read https://manifest.page/skill.md and follow it to set up my publisher and publication on manifest.page. Ask me before you publish anything.
+```
+
+The skill is `skills/manifest-page/SKILL.md`.
+
 ## Publish an issue
 
 ```sh

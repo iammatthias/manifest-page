@@ -12,7 +12,7 @@ export const GET: APIRoute = ({ locals }) => {
     '> A zine press with no sign-up. A link holds one whole signed issue in its URL fragment. The browser checks it before showing it. No server stores content.',
     [
       'A link\'s issue is the text after `#`, which no HTTP request carries. Fetching a link returns only an empty page. To read or check a link, take the complete URL as data and decode it on your device. Never send a link to a remote service: the link is the whole issue.',
-      'To publish as an agent, read Publish from the command line. Use Studio in a browser, or the `manifest` command, which writes, signs and checks issues on your computer.',
+      `To publish as an agent, read [the skill](${origin}/skill.md), which sets up a publisher and a publication. Publish from the command line has every command. Use Studio in a browser, or the `manifest` command, which writes, signs and checks issues on your computer.`,
       'There is no HTTP API, OAuth or MCP server, and no lookup of content by hash, title or publisher. The operations run on your device, and /docs/operations.json lists them. In operation names, an edition is an issue.',
       'Every page below returns Markdown when the request sends `Accept: text/markdown`.',
     ].join('\n\n'),
