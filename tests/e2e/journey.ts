@@ -259,7 +259,7 @@ try {
   const details = await textOf(tab, '[data-part="details"]');
   check(/[\d,]+ of [\d,]+ characters/.test(details) && details.includes('First issue') && !details.includes('Draft revision'), 'Details hold the review facts');
   check(/Fingerprint [0-9a-f]{4} [0-9a-f]{4} [0-9a-f]{4}/.test(details), 'Details show the publisher fingerprint');
-  const publisherId = await textOf(tab, '[data-part="publisher-id"]');
+  const publisherId = await textOf(tab, '[data-part="publisher-id"] .mp-id-value');
 
   await js('window.__prompts = 0');
   const firstLink = await publish(tab);
@@ -632,7 +632,7 @@ try {
   await newDraft(tab);
   await writeDraft(tab, { title: 'After the clear-out', body: 'Signed with the same passkey.' });
   check((await pressPublish(tab)) === 'publish', 'Publish goes straight to the publication the passkey brought back');
-  check((await textOf(tab, '[data-part="publisher-id"]')) === publisherId, 'the publisher is the same one as before the removal');
+  check((await textOf(tab, '[data-part="publisher-id"] .mp-id-value')) === publisherId, 'the publisher is the same one as before the removal');
   const againLink = await publish(tab);
   await closePublish(tab);
   const again = await readEdition(tab, againLink);

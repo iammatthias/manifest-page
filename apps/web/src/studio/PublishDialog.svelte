@@ -694,7 +694,9 @@
           <summary>{@html iconMarkup('caret')}Details</summary>
           <dl class="mp-facts" data-part="details">
             <dt>Fingerprint</dt>
-            <dd><span class="mp-mono">{shortPrint(review.publisherFingerprint)}</span><br /><span class="mp-mono" data-part="publisher-id">{review.publisherFingerprint}</span></dd>
+            <dd>{shortPrint(review.publisherFingerprint)}</dd>
+            <dt>Publisher ID</dt>
+            <dd data-part="publisher-id" {@attach (element) => showId(element, { label: 'Publisher ID', value: review.publisherFingerprint })}></dd>
             <dt>Publication</dt>
             <dd>{opened.alone ? 'None' : review.publication.title}</dd>
             <dt>Issue</dt>

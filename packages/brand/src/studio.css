@@ -1,6 +1,6 @@
 /*
  * manifest.page kit, the parts the reader page never draws: the writing column and its text, images
- * and their treatments in Writing, the tool pill, facts, steps, popovers, lists, the gate and the
+ * and their treatments in Writing, the tool pill, steps, popovers, lists, the gate and the
  * shelf. Studio, the print page, the probe and the kit page load this after kit.css; /read does not,
  * which keeps its stylesheet inside the release budget (packages/reader/harness/size.ts). A part the
  * reader page starts to use moves back to kit.css. Values come from tokens.css only.
@@ -48,7 +48,7 @@
 /* Writing and app text. A publication's own text uses publication.css instead. */
 .mp-prose {
   font-size: var(--mp-text-body);
-  line-height: var(--mp-leading);
+  line-height: var(--mp-leading-read);
   overflow-wrap: break-word;
 }
 
@@ -108,7 +108,9 @@
   padding: 0 var(--mp-space-1);
   border-radius: var(--mp-radius-box);
   background: var(--mp-sunken);
+  /* Monospace is wide: code is one step under the text around it. */
   font-family: var(--mp-font-mono);
+  font-size: var(--mp-text-small);
 }
 
 .mp-prose pre {
@@ -116,7 +118,7 @@
   padding: var(--mp-space-3) var(--mp-space-4);
   border-radius: var(--mp-radius-box);
   background: var(--mp-sunken);
-  line-height: 1.45;
+  line-height: var(--mp-leading);
 }
 
 .mp-prose pre code {
@@ -191,7 +193,7 @@
   display: none;
   margin-top: var(--mp-space-1);
   font-family: var(--mp-font-body);
-  font-size: var(--mp-text-caption);
+  font-size: var(--mp-text-label);
   color: var(--mp-ink-muted);
 }
 .mp-prose .mp-image.ProseMirror-selectednode > .mp-image-choices,
@@ -236,7 +238,7 @@
 .mp-prose .mp-treat-size,
 .mp-prose .mp-treat-over {
   font-variant-numeric: tabular-nums;
-  line-height: 1.3;
+  line-height: var(--mp-leading-tight);
   white-space: nowrap;
 }
 .mp-prose .mp-treat-size {
@@ -268,7 +270,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  line-height: 1.3;
+  line-height: var(--mp-leading-tight);
 }
 .mp-prose .mp-treat-bounds {
   display: flex;
@@ -421,7 +423,7 @@ body:has(.mp-corner-end > .mp-corner-note) .mp-page {
   margin-top: var(--mp-space-2);
   color: var(--mp-ink-muted);
   font-family: var(--mp-font-body);
-  font-size: var(--mp-text-caption);
+  font-size: var(--mp-text-label);
 }
 /* The empty-text hint is drawn from a class, never an inline style. */
 .mp-rich .ProseMirror > p:only-child:has(> br.ProseMirror-trailingBreak:only-child)::before,
@@ -517,7 +519,7 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   border: 0;
   background: transparent;
   color: inherit;
-  font: 500 var(--mp-text-small) / 1 var(--mp-font-body);
+  font: 500 var(--mp-text-small) / var(--mp-leading-tight) var(--mp-font-body);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -540,53 +542,11 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   outline-offset: -4px;
 }
 
-/* Facts inside Details: a term and its value per row, small. Long values such as ids wrap anywhere. */
-.mp-facts {
-  display: grid;
-  grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr);
-  gap: var(--mp-space-1) var(--mp-space-3);
-  margin: 0;
-  font-size: var(--mp-text-small);
-}
-
-.mp-facts > dt {
-  color: var(--mp-ink-muted);
-}
-
-.mp-facts > dd {
-  min-width: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
+/* Facts (kit.css) whose value is a list. */
 .mp-facts ol,
 .mp-facts ul {
   margin: 0;
   padding-inline-start: var(--mp-space-5);
-}
-
-/* An identifier among facts (.mp-id): its term is its label, so the control's own is not drawn twice,
-   and the term sits on the value's line. */
-.mp-facts:has(.mp-id) {
-  align-items: baseline;
-}
-
-.mp-facts .mp-id {
-  margin: 0;
-}
-
-.mp-facts .mp-id-label {
-  display: none;
-}
-
-@media (max-width: 399px) {
-  .mp-facts {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .mp-facts > dd + dt {
-    margin-top: var(--mp-space-2);
-  }
 }
 
 /* An identifier as a menu item (.mp-id): the whole row copies. The value's width is set here, so a
@@ -595,7 +555,7 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   display: grid;
   grid-template-columns: minmax(0, 12rem) auto;
   justify-content: space-between;
-  line-height: 1.3;
+  line-height: var(--mp-leading-tight);
   text-align: start;
 }
 
@@ -683,7 +643,7 @@ html[data-keyboard='open']:has(.mp-corner-end) .mp-pill-dock > .mp-pill-note {
   border: 1px solid transparent;
   border-radius: var(--mp-radius-box);
   color: var(--mp-ink);
-  font: 400 var(--mp-text-small) / 1.4 var(--mp-font-body);
+  font: 400 var(--mp-text-small) / var(--mp-leading) var(--mp-font-body);
 }
 
 .mp-popover *,
@@ -782,7 +742,7 @@ span.mp-list-row {
 .mp-list-meta {
   overflow: hidden;
   color: var(--mp-ink-muted);
-  font-size: var(--mp-text-caption);
+  font-size: var(--mp-text-label);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -876,7 +836,7 @@ span.mp-list-row {
   /* A group's label starts where the text of its panel's rows does. */
   padding-inline: var(--mp-space-4);
   color: var(--mp-ink-muted);
-  font-size: var(--mp-text-caption);
+  font-size: var(--mp-text-label);
   font-weight: 500;
 }
 
@@ -951,12 +911,12 @@ span.mp-list-row {
  * swatch and a name, all ten in sight at once. Each choice stands on the sheet, with no panel under them.
  */
 .mp-look-presets {
-  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
 }
 
 .mp-look-presets > .mp-choice {
   padding: var(--mp-space-1) var(--mp-space-1) var(--mp-space-2);
-  font-size: var(--mp-text-caption);
+  font-size: var(--mp-text-label);
   text-align: center;
 }
 
@@ -978,7 +938,7 @@ span.mp-list-row {
   height: 3rem;
   border-radius: calc(var(--mp-radius-box) - var(--mp-space-1));
   font-family: var(--pub-head);
-  font-size: 1.25rem;
+  font-size: var(--mp-text-body);
   font-weight: var(--pub-title-weight);
 }
 

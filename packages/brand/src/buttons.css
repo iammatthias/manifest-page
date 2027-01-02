@@ -30,7 +30,7 @@
   border: 1px solid transparent;
   border-radius: var(--mp-radius-pill);
   color: var(--mp-ink);
-  font: 500 var(--mp-text-small) / 1.2 var(--mp-font-body);
+  font: 500 var(--mp-text-small) / var(--mp-leading-tight) var(--mp-font-body);
   text-align: center;
   text-decoration: none;
   cursor: pointer;
@@ -40,7 +40,7 @@
 
 /* An icon is taller than a line of label, so it lends its overflow to the padding: a button is 44px with an icon or without, and a row of them lines up. */
 .mp-button > .mp-icon {
-  margin-block: min(0px, (1.2em - var(--mp-icon)) / 2);
+  margin-block: min(0px, (1lh - var(--mp-icon)) / 2);
 }
 
 .mp-button-primary {

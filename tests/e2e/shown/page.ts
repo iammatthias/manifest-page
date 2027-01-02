@@ -64,14 +64,14 @@ const SURFACES: Record<SurfaceName, (title: string, layout: string) => Host> = {
     const named = () => (name.isConnected ? name : null);
     const heading = document.createDocumentFragment();
     heading.append('Sign ', name, '?');
-    const body = h('div', { class: 'mp-dialog-body' }, h('p', {}, 'A script on this page asks for this.'), h('dl', { class: 'mp-facts' }, h('dt', {}, 'Fingerprint'), h('dd', { class: 'mp-mono' }, 'a1b2 c3d4 e5f6')));
+    const body = h('div', { class: 'mp-dialog-body' }, h('p', {}, 'A script on this page asks for this.'), h('dl', { class: 'mp-facts' }, h('dt', {}, 'Fingerprint'), h('dd', {}, 'a1b2 c3d4 e5f6')));
     return dialogHost(heading, body, actions('Cancel', 'Sign'), { kind: 'sign', anchor: null, props: { block: true, named }, named });
   },
   // BridgeReview.svelte, a script's publish: the name is a fact under "Publication".
   'bridge-publish'(title) {
     const name = h('dd', {}, title);
     const named = () => (name.isConnected ? name : null);
-    const body = h('div', { class: 'mp-dialog-body' }, h('p', {}, 'A script on this page asks for this.'), h('dl', { class: 'mp-facts' }, h('dt', {}, 'Fingerprint'), h('dd', { class: 'mp-mono' }, 'a1b2 c3d4 e5f6'), h('dt', {}, 'Publication'), name));
+    const body = h('div', { class: 'mp-dialog-body' }, h('p', {}, 'A script on this page asks for this.'), h('dl', { class: 'mp-facts' }, h('dt', {}, 'Fingerprint'), h('dd', {}, 'a1b2 c3d4 e5f6'), h('dt', {}, 'Publication'), name));
     return dialogHost('Publish “Notes from the river path”?', body, actions('Cancel', 'Sign and publish'), { kind: 'publish', anchor: null, props: { block: true, named }, named });
   },
   // EditionRow.svelte's confirm: nothing on it names the publication.

@@ -49,13 +49,13 @@
 .bp-caption {
   margin: 0;
   color: var(--mp-ink-muted);
-  font-size: var(--mp-text-caption);
+  font-size: var(--mp-text-label);
 }
 
 .bp-code {
   color: var(--mp-ink-muted);
   font-family: var(--mp-font-mono);
-  font-size: var(--mp-text-caption);
+  font-size: var(--mp-text-label);
   overflow-wrap: anywhere;
 }
 
@@ -153,7 +153,6 @@
 .bp-type[data-token='mp-text-body'] { font-size: var(--mp-text-body); }
 .bp-type[data-token='mp-text-small'] { font-size: var(--mp-text-small); color: var(--mp-ink-muted); }
 .bp-type[data-token='mp-text-label'] { font-size: var(--mp-text-label); font-weight: 500; }
-.bp-type[data-token='mp-text-caption'] { font-size: var(--mp-text-caption); color: var(--mp-ink-muted); }
 
 .bp-space {
   display: block;

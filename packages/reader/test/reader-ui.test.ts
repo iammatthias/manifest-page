@@ -76,7 +76,7 @@ describe('the tab title', () => {
 });
 
 describe('verification wording', () => {
-  test('Details lead with the full fingerprint to compare, one line of meaning, and the identifiers behind Technical details', async () => {
+  test('Details lead with what was signed and the whole identifiers, with the rest behind Technical details', async () => {
     const copied: string[] = [];
     const page = (open = await mount({ source: { kind: 'url', url: valid.url }, clipboard: { writeText: async (text) => void copied.push(text) } }));
     await page.settled();
@@ -86,27 +86,22 @@ describe('verification wording', () => {
     const { link } = valid;
     const authorityHash = state.session.opened.facts.flatMap((group) => group.facts).find((fact) => fact.key === 'authorityHash')!.value;
     const details = page.root.querySelector('dialog.mr-details')!;
-    expect(details.querySelector('.mr-details-head .mr-mark')).not.toBeNull();
     expect(page.text('#mr-details-title')).toBe('Signature valid');
-    // The fingerprint in groups of four, whose text is the fingerprint itself.
-    const groups = [...details.querySelectorAll('#mr-full-fingerprint > span')].map((span) => span.textContent);
-    expect(groups.join('')).toBe(publisherId);
-    expect(groups.slice(0, -1).every((group) => group!.length === 4)).toBe(true);
-    button(page, 'Copy').click();
-    await tick();
-    expect(copied.at(-1)).toBe(publisherId);
-    expect(page.text('.mr-fingerprint-row [role="status"]')).toBe('Copied');
     // The three identifiers, whole, each with its own Copy.
-    expect(page.text('.mr-details-label')).toBe('Publisher ID');
     const opened = state.session.opened;
     const edition = opened.listings.get(state.edition)!;
-    expect([...details.querySelectorAll('.mp-id')].map((row) => [row.querySelector('.mp-id-label')!.textContent, row.querySelector('.mp-id-value')!.textContent])).toEqual([
+    expect([...details.querySelectorAll('.mp-dialog-body > .mp-id')].map((row) => [row.querySelector('.mp-id-label')!.textContent, row.querySelector('.mp-id-value')!.textContent])).toEqual([
+      ['Publisher ID', publisherId],
       ['Publication ID', edition.publicationId],
       ['Issue ID', state.edition],
     ]);
-    details.querySelector<HTMLButtonElement>('[aria-label="Copy Issue ID"]')!.click();
-    await tick();
-    expect(copied.at(-1)).toBe(state.edition);
+    for (const [label, value] of [['Publisher ID', publisherId], ['Issue ID', state.edition]] as const) {
+      const copy = details.querySelector<HTMLButtonElement>(`[aria-label="Copy ${label}"]`)!;
+      copy.click();
+      await tick();
+      expect(copied.at(-1)).toBe(value);
+      expect(copy.textContent).toBe('Copied');
+    }
     // What was signed, and one line of what it means, with the rest in the docs.
     expect(page.text('.mr-details-signed')).toContain(page.text('h1.mr-title'));
     expect(page.text('.mr-details-meaning')).toBe('What this proves');
@@ -119,10 +114,9 @@ describe('verification wording', () => {
       'Issue date', 'Publication settings', 'Version', 'Version number', 'Version date', 'Issues', 'Parts received', 'Key list', 'Key list number', 'Signing key',
     ]);
     for (const value of [stateHash, authorityHash, link.authorization.keyId]) {
-      expect([...technical.querySelectorAll('.mp-visually-hidden')].map((e) => e.textContent)).toContain(value);
+      expect([...technical.querySelectorAll('.mp-id-value')].map((e) => e.textContent)).toContain(value);
     }
-    expect([...technical.querySelectorAll('code.mr-id')].every((code) => code.textContent!.length <= 19 && code.getAttribute('aria-hidden') === 'true')).toBe(true);
-    technical.querySelector<HTMLButtonElement>('[aria-label="Copy version"]')!.click();
+    technical.querySelector<HTMLButtonElement>('[aria-label="Copy Version"]')!.click();
     await tick();
     expect(copied.at(-1)).toBe(stateHash);
     button(page, 'Copy all as JSON').click();
@@ -151,7 +145,7 @@ describe('the publisher mark and fingerprint', () => {
     expect(dialog.open).toBe(false);
     button.click();
     expect(dialog.open).toBe(true);
-    expect(page.text('#mr-full-fingerprint')).toBe(signed.publisherId);
+    expect(page.text('dialog.mr-details .mp-id-value')).toBe(signed.publisherId);
     const sheet = page.root.querySelector('.mr-sheet')!;
     expect([sheet.getAttribute('data-palette'), sheet.getAttribute('data-typeface'), sheet.getAttribute('data-layout')]).toEqual(['night', 'mono', 'folio']);
   });
@@ -266,7 +260,7 @@ describe('application chrome stays outside author markup', () => {
     const page = (open = await mount({ source: { kind: 'file', bytes: signed.file } }));
     await page.settled();
     const body = page.root.querySelector('.mr-body')!;
-    for (const selector of ['.mr-details', '.mr-verdict', '.mr-fingerprint', '#mr-full-fingerprint', '.mr-actions', '.mr-masthead', '.mr-title', '.mr-status']) {
+    for (const selector of ['.mr-details', '.mr-verdict', '.mr-fingerprint', '.mr-actions', '.mr-masthead', '.mr-title', '.mr-status']) {
       const element = page.root.querySelector(selector)!;
       expect(element).not.toBeNull();
       expect(body.contains(element)).toBe(false);
@@ -276,7 +270,7 @@ describe('application chrome stays outside author markup', () => {
   });
 
   test('an author link aimed at a reader control is refused as content', async () => {
-    const signed = await signEntry({ title: 'Aim', html: '<p><a href="#mr-full-fingerprint">fingerprint</a></p>' });
+    const signed = await signEntry({ title: 'Aim', html: '<p><a href="#mr-details-title">fingerprint</a></p>' });
     const page = (open = await mount({ source: { kind: 'file', bytes: signed.file } }));
     expect((await page.settled()).kind).toBe('content-rejected');
     expect(page.root.querySelector('.mr-body')).toBeNull();

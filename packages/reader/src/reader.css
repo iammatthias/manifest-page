@@ -95,11 +95,6 @@
   color: var(--mp-ink-muted);
 }
 
-.mr-eyebrow {
-  color: var(--mp-ink-muted);
-  font-size: var(--mp-text-small);
-}
-
 .mr-verified-line {
   color: var(--mp-ink-muted);
   font-size: var(--mp-text-small);
@@ -125,164 +120,61 @@
   margin-top: var(--mp-space-4);
 }
 
-.mr-signature {
-  font-size: var(--mp-text-small);
-}
-
-/* Identifiers: long, monospaced, and allowed to break anywhere. */
-.mr-id,
-.mr-code code {
-  font-family: var(--mp-font-mono);
-  overflow-wrap: anywhere;
-  word-break: break-all;
-}
-
 .mr-code {
   color: var(--mp-ink-muted);
-  font-size: var(--mp-text-small);
 }
 
-.mr-ids {
-  display: grid;
-  grid-template-columns: minmax(8rem, auto) 1fr;
-  align-items: center;
-  gap: 0 var(--mp-space-3);
-  margin: 0;
-  font-size: var(--mp-text-small);
+.mr-code code {
+  font-family: var(--mp-font-mono);
+  font-size: var(--mp-text-label);
+  overflow-wrap: anywhere;
 }
 
-.mr-ids dt {
-  color: var(--mp-ink-muted);
-}
+/* ---------- Signature details ---------- */
 
-.mr-ids dd {
-  min-width: 0;
-  margin: 0;
-}
-
-@media (max-width: 479px) {
-  .mr-ids {
-    grid-template-columns: 1fr;
-  }
-
-  .mr-ids dd {
-    margin-bottom: var(--mp-space-2);
-  }
-}
-
-/* ---------- Signature details: the fingerprint to compare first, identifiers behind a disclosure ---------- */
-
-.mr-details-head {
-  display: flex;
-  align-items: center;
-  gap: var(--mp-space-3);
-  margin: 0 0 var(--mp-space-4);
-  padding-inline-end: var(--mp-target);
-}
-
-.mr-details-head .mp-dialog-title {
+/* The tick starts where the text does. */
+.mr-details-title {
   display: flex;
   align-items: center;
   gap: var(--mp-space-2);
-  margin: 0;
+  margin-inline-start: -3px;
 }
 
-.mr-details-head .mr-mark {
-  flex: none;
-}
-
-.mr-details-label {
-  margin: 0;
-  color: var(--mp-ink-muted);
-  font-size: var(--mp-text-label);
-}
-
-.mr-fingerprint-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--mp-space-3);
-  margin: var(--mp-space-1) 0 var(--mp-space-4);
-}
-
-.mr-fingerprint-full {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  justify-content: start;
-  gap: 0 1ch;
-  font-family: var(--mp-font-mono);
-  font-size: var(--mp-text-heading);
-  line-height: 1.5;
-}
-
-.mr-details-signed {
-  margin: 0 0 var(--mp-space-2);
-}
-
-.mr-details-meaning {
-  margin: 0 0 var(--mp-space-4);
-  color: var(--mp-ink-muted);
-  font-size: var(--mp-text-small);
-}
-
-.mr-details-meaning a {
-  color: var(--mp-ink);
-  text-underline-offset: 0.2em;
-}
-
-.mr-details-head .mp-dialog-title:focus {
+.mr-details-title:focus {
   outline: none;
 }
 
-.mr-facts {
-  margin-top: var(--mp-space-4);
+.mr-details-title .mp-icon {
+  color: var(--mp-success);
+}
+
+.mr-details-signed > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mr-details-signed > :first-child:not(.mp-hint) {
+  font-weight: 500;
+}
+
+.mr-details-meaning {
+  margin-bottom: 0;
+}
+
+.mr-details-meaning a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+/* The sheet ends at the words, as it does at a text action's (kit.css). */
+.mr-technical:not([open]) {
+  margin-block: calc((1lh - var(--mp-target)) / 2 + var(--mp-space-3)) calc((1lh - var(--mp-target)) / 2);
 }
 
 .mr-facts-title {
-  margin: 0 0 var(--mp-space-1);
-  font-size: var(--mp-text-small);
+  margin: var(--mp-space-4) 0 var(--mp-space-2);
+  font-size: inherit;
   font-weight: 600;
-}
-
-.mr-technical .mr-ids {
-  grid-template-columns: 10.5rem minmax(0, 1fr);
-}
-
-.mr-technical .mr-ids > * {
-  display: flex;
-  align-items: center;
-  min-height: var(--mp-target);
-}
-
-@media (max-width: 479px) {
-  .mr-technical .mr-ids {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .mr-technical .mr-ids > dt {
-    min-height: 0;
-    margin-top: var(--mp-space-2);
-  }
-
-  .mr-technical .mr-ids > dd {
-    margin-bottom: 0;
-  }
-}
-
-.mr-ids .mr-id {
-  overflow-wrap: normal;
-  word-break: normal;
-  white-space: nowrap;
-}
-
-.mr-id-line {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--mp-space-2);
 }
 
 .mr-copy-all {
@@ -290,10 +182,8 @@
 }
 
 .mr-details-status {
-  min-height: 1.5em;
-  margin: var(--mp-space-2) 0 0;
   color: var(--mp-ink-muted);
-  font-size: var(--mp-text-small);
+  font-size: var(--mp-text-label);
 }
 
 /* ---------- a publication's page ---------- */
@@ -318,10 +208,6 @@
   }
 }
 
-.mr-sheet > dialog {
-  font-size: var(--mp-text-body);
-}
-
 /* The page's last line clears the browser's bottom bar and the phone's home indicator. */
 @media screen {
   .mr-sheet > .mp-pub-footer {
@@ -336,7 +222,7 @@
  */
 .mr-actions {
   font-family: var(--mp-font-body);
-  font-size: var(--mp-text-body);
+  font-size: var(--mp-text-small);
   line-height: var(--mp-leading);
 }
 

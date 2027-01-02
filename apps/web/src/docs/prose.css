@@ -39,8 +39,10 @@
 
 .doc-group-label {
   display: block;
-  margin-bottom: var(--mp-space-2);
-  font-weight: 600;
+  margin-bottom: var(--mp-space-1);
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-label);
+  font-weight: 500;
 }
 
 .doc-groups a {
@@ -101,7 +103,7 @@
 .doc-crumb {
   display: flex;
   gap: var(--mp-space-2);
-  font-size: var(--mp-text-small);
+  font-size: var(--mp-text-label);
   color: var(--mp-ink-muted);
 }
 
@@ -130,6 +132,8 @@
 .doc-pager span {
   display: block;
   color: var(--mp-ink-muted);
+  font-size: var(--mp-text-label);
+  font-weight: 500;
 }
 
 .doc-pager-next {
@@ -150,14 +154,11 @@
   margin-top: var(--mp-space-4);
 }
 
-/* A document's headings are its text's size in the body face at 600, apart by space. */
-.prose h2,
+/* A document's headings are Writing's: a section is a heading (base.css), a part of one is its text's size in bold. */
 .prose h3 {
-  font-family: var(--mp-font-body);
   font-size: var(--mp-text-body);
   font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: 0;
+  line-height: var(--mp-leading-tight);
 }
 
 .prose h2 {
@@ -177,9 +178,10 @@
   margin-top: var(--mp-space-2);
 }
 
-/* Code is set at the size of the text around it, so it adds no size to the scale. */
+/* Monospace is wide: code is one step under the text around it. */
 .prose code {
   font-family: var(--mp-font-mono);
+  font-size: var(--mp-text-small);
   overflow-wrap: anywhere;
 }
 
@@ -190,7 +192,7 @@
   border-radius: var(--mp-radius-box);
   background: var(--mp-sunken);
   font-size: var(--mp-text-small);
-  line-height: 1.5;
+  line-height: var(--mp-leading);
 }
 
 .prose pre code {
@@ -225,6 +227,7 @@ main:has(.doc) {
 
 /* An identifier in a table stays on one line. A wide table scrolls inside its own box. */
 .prose td code {
+  font-size: var(--mp-text-label);
   overflow-wrap: normal;
   white-space: nowrap;
 }

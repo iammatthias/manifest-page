@@ -120,7 +120,7 @@ html[data-settling~='dock'] .mp-pill-dock {
   border-radius: var(--mp-radius-pill);
   background: transparent;
   color: var(--mp-ink);
-  font: 500 var(--mp-text-small) / 1 var(--mp-font-body);
+  font: 500 var(--mp-text-small) / var(--mp-leading-tight) var(--mp-font-body);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -269,7 +269,7 @@ html[data-settling~='dock'] .mp-pill-dock {
   border-radius: var(--mp-radius-box);
   background: var(--mp-ink);
   color: var(--mp-ground);
-  font: 500 var(--mp-text-caption) / 1.4 var(--mp-font-body);
+  font: 500 var(--mp-text-label) / var(--mp-leading) var(--mp-font-body);
   white-space: pre;
   pointer-events: none;
   transform: translateX(-50%);
@@ -324,7 +324,7 @@ html[data-settling~='dock'] .mp-pill-dock {
   overflow-wrap: anywhere;
   color: var(--mp-ink);
   font-size: var(--mp-text-small);
-  line-height: 1.4;
+  line-height: var(--mp-leading);
 }
 
 .mp-notice > span {
@@ -347,7 +347,7 @@ html[data-settling~='dock'] .mp-pill-dock {
 
 .mp-notice .mp-button-text {
   min-height: var(--mp-target);
-  margin-block: calc((var(--mp-target) - 1.4em) / -2);
+  margin-block: calc((1lh - var(--mp-target)) / 2);
   color: var(--mp-ink);
 }
 
@@ -372,7 +372,9 @@ html[data-settling~='dock'] .mp-pill-dock {
   color: var(--mp-ink);
 }
 
+/* The caret's empty side stands outside the column, so its point starts where the text does. */
 .mp-disclosure > summary .mp-icon {
+  margin-inline-start: -6px;
   rotate: -90deg;
   transition: rotate var(--mp-quick) var(--mp-ease);
 }
@@ -397,34 +399,83 @@ html[data-settling~='dock'] .mp-pill-dock {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--mp-space-3);
-  margin: 0 0 var(--mp-space-2);
+  margin: 0;
 }
 
 .mp-id-label,
 .mp-id-note {
   grid-column: 1 / -1;
   color: var(--mp-ink-muted);
-  font-size: var(--mp-text-small);
-}
-
-/* Its label is a field's label. */
-.mp-id-label {
   font-size: var(--mp-text-label);
 }
 
-/* The start gives way and ends in an ellipsis; the last characters stay. */
+.mp-id-label {
+  font-weight: 500;
+}
+
 .mp-id-value {
   display: flex;
   min-width: 0;
   font-family: var(--mp-font-mono);
-  font-size: var(--mp-text-small);
+  font-size: var(--mp-text-label);
   white-space: nowrap;
   user-select: all;
 }
 
+/* The start gives way, cut between characters, so its ellipsis touches the 6 that stay (id.ts). */
 .mp-id-value > :first-child {
+  max-width: calc(round(down, 100% - 6ch, 1ch) + 0.5px);
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Copy's target reaches over the lines above and below, so it adds no height. */
+.mp-id > .mp-id-copy.mp-button {
+  justify-content: flex-end;
+  min-width: 3.5rem;
+  margin-block: calc((var(--mp-text-label) * var(--mp-leading) - var(--mp-target)) / 2);
+}
+
+/* ---------- facts: a term and its value per row ---------- */
+
+.mp-facts {
+  display: grid;
+  grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--mp-space-1) var(--mp-space-3);
+  margin: 0;
+}
+
+.mp-facts > dt {
+  color: var(--mp-ink-muted);
+  font-size: var(--mp-text-label);
+  font-weight: 500;
+}
+
+.mp-facts > dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mp-facts .mp-id-label {
+  display: none;
+}
+
+/* One identifier after another: each Copy keeps its whole target. */
+.mp-facts .mp-id + .mp-id,
+.mp-facts > .mp-id + dt:has(+ .mp-id, + dd .mp-id) {
+  margin-top: var(--mp-space-5);
+}
+
+@media (max-width: 399px) {
+  .mp-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mp-facts > dd + dt {
+    margin-top: var(--mp-space-2);
+  }
 }
 
 /* Copying was refused: the whole value shows, to be selected by hand. */
@@ -444,7 +495,7 @@ html[data-settling~='dock'] .mp-pill-dock {
   border-radius: var(--mp-radius-pill);
   background: var(--mp-sunken);
   color: var(--mp-ink-muted);
-  font: 500 var(--mp-text-caption) / 1 var(--mp-font-body);
+  font: 500 var(--mp-text-label) / var(--mp-leading-tight) var(--mp-font-body);
   white-space: nowrap;
 }
 
@@ -463,7 +514,7 @@ html[data-settling~='dock'] .mp-pill-dock {
   border: 1px solid transparent;
   border-radius: var(--mp-radius-box);
   color: var(--mp-ink);
-  font: 400 var(--mp-text-small) / 1.3 var(--mp-font-body);
+  font: 400 var(--mp-text-small) / var(--mp-leading-tight) var(--mp-font-body);
 }
 
 .mp-menu-item {
@@ -518,7 +569,7 @@ html[data-settling~='dock'] .mp-pill-dock {
   margin-inline-start: auto;
   padding-inline-start: var(--mp-space-4);
   color: var(--mp-ink-muted);
-  font-size: var(--mp-text-caption);
+  font-size: var(--mp-text-label);
 }
 
 /* A gap between a menu's groups: space does the work, with no line (language 3). */
@@ -541,7 +592,7 @@ html[data-settling~='dock'] .mp-pill-dock {
   margin: 0;
   padding: var(--mp-space-2) var(--mp-space-3) var(--mp-space-2) var(--mp-space-2);
   color: var(--mp-ink-muted);
-  font-size: var(--mp-text-caption);
+  font-size: var(--mp-text-label);
   overflow-wrap: anywhere;
 }
 
@@ -553,7 +604,7 @@ html[data-settling~='dock'] .mp-pill-dock {
 /* A menu item that warns: its line wraps, and its action word sits at its end. */
 .mp-menu-item[data-tone='warning'] {
   padding-block: var(--mp-space-2);
-  line-height: 1.3;
+  line-height: var(--mp-leading-tight);
 }
 
 .mp-menu-item[data-tone='warning'] > .mp-icon {
@@ -738,12 +789,12 @@ html[data-settling~='dock'] .mp-pill-dock {
 
 /* ---------- published with: the one line of manifest.page on a publication's pages ---------- */
 
-/* Words only. On a sheet it follows the layout's alignment, as the closing line above it does; alone it is centred. */
+/* On issues already published, so it keeps its 13px, off the scale. On a sheet it follows the layout's alignment; alone it is centred. */
 .mp-published-with {
   margin: 0;
   text-align: var(--pub-align, center);
   color: var(--pub-muted, var(--mp-ink-muted));
-  font: 400 var(--mp-text-caption) / 1.4 var(--mp-font-body);
+  font: 400 0.8125rem / 1.4 var(--mp-font-body);
 }
 
 .mp-published-with a {

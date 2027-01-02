@@ -55,7 +55,7 @@ export function showId(host: HTMLElement, { label, value, copy }: { label: strin
   const whole = make('code', 'mp-id-value', make('span', '', value.slice(0, -TAIL)), make('span', '', value.slice(-TAIL)));
   whole.title = value;
   const row = host.tagName === 'BUTTON';
-  const word = row ? make('span', 'mp-id-copy', 'Copy') : make('button', 'mp-button mp-id-copy', 'Copy');
+  const word = row ? make('span', 'mp-id-copy mp-menu-action', 'Copy') : make('button', 'mp-button mp-button-text mp-id-copy', 'Copy');
   if (!row) {
     word.setAttribute('type', 'button');
     word.setAttribute('aria-label', `Copy ${label}`);

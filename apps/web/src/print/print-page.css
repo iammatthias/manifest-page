@@ -113,8 +113,8 @@
   gap: 0 var(--mp-space-1);
   margin: 0;
   color: var(--mp-ink-muted);
-  font-size: var(--mp-text-caption);
-  line-height: 1.4;
+  font-size: var(--mp-text-label);
+  line-height: var(--mp-leading);
 }
 
 .pp-mark {
@@ -273,7 +273,7 @@
 .pp-position {
   min-width: 4.5rem;
   color: var(--mp-ink-muted);
-  font-size: var(--mp-text-caption);
+  font-size: var(--mp-text-label);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -341,7 +341,7 @@
 .pp-step-count {
   margin-inline-end: auto;
   color: var(--mp-ink-muted);
-  font-size: var(--mp-text-caption);
+  font-size: var(--mp-text-label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -360,7 +360,7 @@
 .pp-text-head {
   margin: var(--mp-space-2) 0 0;
   color: var(--mp-ink-muted);
-  font-size: var(--mp-text-caption);
+  font-size: var(--mp-text-label);
 }
 
 /* ---- Crop editor ---- */

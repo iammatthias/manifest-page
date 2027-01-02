@@ -79,16 +79,17 @@
   /* Type (README, "Type"). The system's own faces: no page loads one. --mp-text-mark is the lockup's alone. */
   --mp-font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mp-font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
-  /* Three weights: 400; 500 for a label and a control; 600 for a primary's label, a title, a heading and bold. */
+  /* Three weights: 400; 500 for a label, a control and a row's title; 600 for a primary's label, a title, a heading and bold. */
   --mp-text-title: 1.875rem; /* 30: a page's title */
-  --mp-text-heading: 1.375rem; /* 22: a sheet's or a step's title, a heading in Writing and in a document */
+  --mp-text-heading: 1.375rem; /* 22: a sheet's or a step's title, a message that is the page, a heading in Writing and in a document */
   --mp-text-body: 1.125rem; /* 18: writing and a document's text */
   --mp-text-small: 1rem; /* 16: the app's one size: controls, fields, menus, the app's text (16 or more, so iOS does not zoom into a field) */
-  --mp-text-label: 0.875rem; /* 14: a field's label */
-  --mp-text-caption: 0.8125rem; /* 13: dates, hints in a menu, chips */
+  --mp-text-label: 0.875rem; /* 14: what stands beside the app's text: a label, a hint, a date, a chip, an identifier */
   --mp-text-mark: 1.25rem; /* 20: the wordmark */
-  --mp-leading: 1.5;
-  --mp-leading-tight: 1.2;
+  /* Three leadings. */
+  --mp-leading-tight: 1.2; /* titles, headings and what a control says */
+  --mp-leading: 1.5; /* the app's text, at 16 and 14 */
+  --mp-leading-read: 1.6; /* writing and a document's text, at 18 */
   --mp-tracking-title: -0.02em;
   --mp-tracking-heading: -0.015em;
 

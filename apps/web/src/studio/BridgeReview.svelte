@@ -124,7 +124,7 @@
       <p>A script on this page asks for this.</p>
       <dl class="mp-facts" data-part="review-facts">
         <dt>Fingerprint</dt>
-        <dd class="mp-mono">{shown.fingerprint}</dd>
+        <dd>{shown.fingerprint}</dd>
         <!-- The title names the entry, or the publication it signs or deletes: neither is repeated. -->
         {#if (shown.kind === 'publish' || shown.kind === 'delete') && shown.publication}<dt>Publication</dt><dd bind:this={nameElement}>{shown.publication}</dd>{/if}
       </dl>

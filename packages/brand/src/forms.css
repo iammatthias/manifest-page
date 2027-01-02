@@ -35,7 +35,7 @@
   min-width: 0;
 }
 
-/* A label is the scale's label size (14px) at the label weight. */
+/* A label is 14px at 500: ink over what a person changes, muted over what they only read (kit.css). */
 .mp-label {
   color: var(--mp-ink);
   font-size: var(--mp-text-label);
@@ -45,7 +45,7 @@
 .mp-hint {
   margin: 0;
   color: var(--mp-ink-muted);
-  font-size: var(--mp-text-small);
+  font-size: var(--mp-text-label);
 }
 
 .mp-field-error {
@@ -54,7 +54,7 @@
   align-items: flex-start;
   margin: 0;
   color: var(--mp-danger);
-  font-size: var(--mp-text-small);
+  font-size: var(--mp-text-label);
 }
 
 .mp-field-error > span {
@@ -126,7 +126,7 @@
   background-color: var(--mp-field);
   color: var(--mp-ink);
   /* The app's size (16px), readonly too: 16px or more, so phones do not zoom into the field. */
-  font: 400 var(--mp-text-small) / 1.4 var(--mp-font-body);
+  font: 400 var(--mp-text-small) / var(--mp-leading) var(--mp-font-body);
   -webkit-appearance: none;
   appearance: none;
 }
@@ -355,7 +355,7 @@ select.mp-input {
   border: 1px solid transparent;
   border-radius: var(--mp-radius-pill);
   color: var(--mp-ink-muted);
-  font: 500 var(--mp-text-small) / 1 var(--mp-font-body);
+  font: 500 var(--mp-text-small) / var(--mp-leading-tight) var(--mp-font-body);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -497,8 +497,8 @@ textarea.mp-title-field {
   border: 0;
   background: transparent;
   color: var(--mp-ink);
-  /* The size of writing (18px): 16px or more, so phones do not zoom into the field. */
-  font: 400 var(--mp-text-body) / 1.6 var(--mp-font-mono);
+  /* One step under writing, as code is, and still 16px, so phones do not zoom into the field. */
+  font: 400 var(--mp-text-small) / var(--mp-leading-read) var(--mp-font-mono);
   tab-size: 4;
   resize: none;
   overflow: hidden;

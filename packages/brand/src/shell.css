@@ -316,7 +316,7 @@ html[data-settling~='corners'] .mp-shell-header[data-bare] > .mp-shell-inner {
   color: var(--mp-ink);
   font-family: var(--mp-font-body);
   font-size: var(--mp-text-small);
-  line-height: 1.35;
+  line-height: var(--mp-leading);
   transform: translateX(-50%);
 }
 

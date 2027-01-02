@@ -12,7 +12,7 @@ body {
   margin: 0;
   font-family: var(--mp-font-body);
   font-size: var(--mp-text-body);
-  line-height: 1.6;
+  line-height: var(--mp-leading-read);
   background: var(--mp-ground);
   color: var(--mp-ink);
 }
@@ -20,7 +20,7 @@ body {
 h1,
 h2 {
   font-weight: 600;
-  line-height: 1.15;
+  line-height: var(--mp-leading-tight);
   letter-spacing: var(--mp-tracking-heading);
   text-wrap: balance;
   margin: 0;
