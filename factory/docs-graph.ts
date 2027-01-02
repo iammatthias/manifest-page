@@ -242,7 +242,7 @@ for (const page of pages.values()) {
   if (page.path === DOCS_INDEX) continue;
   for (const link of linksIn(page.body)) {
     if (!pages.has(link.path)) {
-      if (!/^\/(schemas|read|llms\.txt|sitemap\.xml|robots\.txt|docs\/operations\.json)/.test(link.path)) fail(`${page.path} links to ${name(link)}, which is not a document`);
+      if (!/^\/(schemas|read|llms\.txt|skill\.md|sitemap\.xml|robots\.txt|docs\/operations\.json)/.test(link.path)) fail(`${page.path} links to ${name(link)}, which is not a document`);
       continue;
     }
     const at = landing(link.path, link.hash);

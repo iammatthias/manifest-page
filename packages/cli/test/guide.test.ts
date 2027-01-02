@@ -23,8 +23,8 @@ function block(text: string, heading: string): string[] {
 const words = (line: string) => [...line.matchAll(/"([^"]*)"|(\S+)/g)].map((m) => m[1] ?? m[2]!);
 
 test.each([
-  { name: 'the guide', first: 'mkdir zine && cd zine', lines: block(GUIDE, '## Publish an issue'), verify: block(GUIDE, '## Check a link or file')[0]!, asks: ['publisher.create', 'edition.publish'] },
-  { name: 'the skill', first: 'mkdir -p ~/manifest-page && cd ~/manifest-page', lines: [...block(SKILL, '### 4. Create'), ...block(SKILL, '## Publish an issue')], verify: block(SKILL, '4. Check the link')[0]!, asks: [] },
+  { name: 'the guide', first: 'mkdir zine && cd zine', lines: block(GUIDE, '## Publish an issue'), verify: block(GUIDE, '## Check a link or file')[0]!, asks: ['publisher.create', 'edition.publish'] as const },
+  { name: 'the skill', first: 'mkdir -p ~/manifest-page && cd ~/manifest-page', lines: [...block(SKILL, '### 4. Create'), ...block(SKILL, '## Publish an issue')], verify: block(SKILL, '4. Check the link')[0]!, asks: [] as const },
 ])('$name publishes from an empty directory, and its link verifies', async ({ first, lines, verify, asks }) => {
   const cwd = mkdtempSync(join(tmpdir(), 'manifest-guide-'));
   const entries = new Map<string, string>();
@@ -49,7 +49,7 @@ test.each([
     if (argv[0] === 'draft') draftId = result.draft.id;
     if (argv[0] === 'publish') published = result;
   }
-  expect(prompts.map((p) => p.operation)).toEqual(asks);
+  expect(prompts.map((p) => p.operation)).toEqual([...asks]);
 
   const [command, ...argv] = words(verify.replace(/"[^"]*"/, `"${published!.url}"`));
   expect(command).toBe('manifest');
