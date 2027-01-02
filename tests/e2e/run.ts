@@ -97,6 +97,10 @@ const queue = STEPS.filter(wanted);
 const last = LAST.filter(wanted);
 if (queue.length + last.length === 0) throw new Error(`no step is named ${words.join(' or ')}`);
 
+// A staging or production build answers every local request with a redirect to https.
+const { environment } = (await Bun.file(join(ROOT, 'apps/web/dist/server/deployment-record.json')).json()) as { environment: string };
+if (environment !== 'local') throw new Error(`apps/web/dist is a ${environment} build: run \`bun run build\` first`);
+
 const serverLog = join(LOGS, 'worker.log');
 const log = openSync(serverLog, 'w');
 // The layout steps name the commit they measured, and read it from a line of this shape.

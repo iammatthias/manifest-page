@@ -2,6 +2,7 @@
   "name": "@manifest/short",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     "./client": "./src/client.ts",
     "./crypto": "./src/crypto.ts",
