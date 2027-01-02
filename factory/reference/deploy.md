@@ -35,7 +35,7 @@ Then add a row to `factory/trail.md` with the version, the commit and the build 
 - Never pass `--env` to `wrangler deploy`. Wrangler deploys whatever was built last, and the preflight checks which build that is.
 - Staging is behind Cloudflare Access. The checks need its service token, read from 1Password when they run.
 - For production, compare `dig +short MX manifest.page` and `dig +short TXT manifest.page` before and after. A deploy must not change the email records.
-- Staging and production builds of one commit share a build id. The Worker name and the origins in the `deploy-check.sh` output tell them apart.
+- Staging and production builds of one commit have different build ids, because only staging has the passkey probe page. The id also depends on the folder the build ran in, so read it from the build you deploy.
 - Workers Logs are off in every environment, and turning them on is the owner's decision. To watch a live error, run `wrangler tail --name <worker>`.
 
 To run step 4 before you deploy, serve the build locally under its real host names. Stop the server by its PID afterward.
@@ -76,13 +76,6 @@ The build and the preflight refuse any binding or secret that is not in this tab
 - Changing `SHORT_NONCE_KEY` only voids the one-time codes of the last five minutes. Without it the server refuses every short-link write, and reads still work.
 - `SHORT_LINK_ADMINS` is public. It holds each admin's publisher ID and public keys. To add or remove an admin, edit `wrangler.jsonc` and deploy.
 - To read the usage counts, run `bun factory/usage-report.ts staging` or `production`.
-
-Production has no short-link database or secret until the owner approves the first release with short links. That deploy needs both first:
-
-```sh
-(cd apps/web && bunx wrangler d1 create manifest-short)
-(cd apps/web && bunx wrangler secret put SHORT_NONCE_KEY --name manifest-page)
-```
 
 ## What can never change
 
