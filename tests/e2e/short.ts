@@ -391,7 +391,7 @@ try {
 
   await openShort(admin.tab, 'First walk');
   await pointerClick(admin.tab, q(`${DIALOG} [data-part="short-remove"]`));
-  const words = `${await textOf(admin.tab, `${DIALOG} .mp-dialog-title`)}. ${await textOf(admin.tab, `${DIALOG} .mp-dialog-body > p`)}`;
+  const words = `${await textOf(admin.tab, `${DIALOG} .mp-dialog-title`)} ${await textOf(admin.tab, `${DIALOG} .mp-dialog-body > p`)}`;
   check(words === 'Remove this short link? This short link stops working. The full link still works.', `the removal says: ${words}`);
   await shots(admin.tab, 'remove');
   // The sheet left open past its nonce's life: shown again it renews the nonce, and the tap that comes first opens no passkey sheet.
@@ -564,7 +564,7 @@ try {
   check(!(await reader.evaluate<string>('document.title')).includes('Second walk'), 'a changed address shows nothing of the issue before it');
   await shots(reader, 'checking-page');
   await reader.send('Network.setBlockedURLs', { urls: ['*/s/api/*'] });
-  check((await reads(reader, second)).line === 'This short link did not load. Wait a minute and try again.', 'a request that fails is not called a wrong link');
+  check((await reads(reader, second)).line === 'This short link did not load', 'a request that fails is not called a wrong link');
   await reader.send('Network.setBlockedURLs', { urls: [] });
   await sentCarriesNoSecret(admin, [first, second, list]);
 
