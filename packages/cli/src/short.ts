@@ -4,16 +4,16 @@
  * publisher's key. Each short link's key is kept here, one file to a link, so two commands never write
  * the same file: without it nobody, the server included, can open the link again.
  */
-import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { linkSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SoftwareCredential, type Approver, type KeyVault } from '@manifest/core/signer';
-import { keyIdOf, type PublicKey } from '@manifest/protocol';
+import { SoftwareCredential, type Approver, type KeyVault, type ShortWriteAbout } from '@manifest/core/signer';
+import { keyIdOf, publisherIdOf, type PublicKey } from '@manifest/protocol';
 import { epochZeroHash, inspectLink, publicationIdentity } from '@manifest/protocol/v2';
 import { ShortError, isSettled, listOff, listOn, listState, removeShortLink, shorten, shortUrl, warm, type KeptShortLink, type LinkStore, type ListSecrets, type ShortDeps } from '@manifest/short/client';
 import { listSecrets, listSecretsOf } from '@manifest/short/crypto';
 import { invitedTag } from '@manifest/short/invited';
 import { approvalLink } from '@manifest/short/request';
-import type { Environment } from '@manifest/short/shape';
+import { environmentOf } from '@manifest/short/shape';
 import type { Host } from './host';
 import { profileFor, readerFor, type ProfileName } from './store';
 
@@ -38,16 +38,20 @@ export function keptLinks(directory: string): LinkStore & { all(): KeptShortLink
         mkdirSync(folder, { recursive: true, mode: 0o700 });
         const temporary = join(folder, `.${link.slug}.${crypto.randomUUID()}`);
         writeFileSync(temporary, JSON.stringify(link, null, 2) + '\n', { mode: 0o600, flag: 'wx' });
-        renameSync(temporary, fileOf(link.slug));
-      } catch {
-        throw new ShortError('not-kept', 0);
+        if (!link.unconfirmed) return renameSync(temporary, fileOf(link.slug));
+        // The first save claims the words: another command that chose the same ones must not lose its only key to this one.
+        try {
+          linkSync(temporary, fileOf(link.slug));
+        } finally {
+          rmSync(temporary);
+        }
+      } catch (error) {
+        throw new ShortError((error as NodeJS.ErrnoException).code === 'EEXIST' ? 'slug-taken' : 'not-kept', 0);
       }
     },
     drop: (slug) => rmSync(fileOf(slug), { force: true }),
   };
 }
-
-export const environmentOf = (profile: ProfileName): Environment => (profile === 'production' || profile === 'staging' ? profile : 'local');
 
 /** What the commands need of one project: its publisher, its key and where its links go. */
 export interface ShortProject {
@@ -65,9 +69,9 @@ export interface ShortHost {
   links: ReturnType<typeof keptLinks>;
 }
 
-export async function shortHost(host: Host, project: ShortProject, signer: { vault: KeyVault; credentialId: string; profile: ProfileName }, network: typeof fetch): Promise<ShortHost> {
+export async function shortHost(host: Host, project: ShortProject, signer: { vault: KeyVault; credentialId: string; profile: ProfileName }, network: typeof fetch, about: ShortWriteAbout): Promise<ShortHost> {
   const profile = profileFor(signer.profile);
-  const environment = environmentOf(signer.profile);
+  const environment = environmentOf(profile.origin);
   const credential = new SoftwareCredential({ vault: signer.vault, credentialId: signer.credentialId, profile, store: host.directory });
   const approver: Approver = host.approver;
   return {
@@ -80,12 +84,12 @@ export async function shortHost(host: Host, project: ShortProject, signer: { vau
       environment,
       readerOrigin: readerFor(signer.profile),
       keys: [await keyIdOf(project.publicKey)],
-      sign: (_challenge, _keyId, text) => credential.signShortWrite(text, environment, approver),
+      sign: (_challenge, _keyId, text) => credential.signShortWrite(text, about, approver),
     },
   };
 }
 
-/** Whether an admin has approved this publisher. The list names nobody, and asking it does not say who asks (34.15). */
+/** Whether an admin has approved this publisher with the key this project signs with. The list names nobody, and asking it does not say who asks (34.15). */
 export async function isApproved({ deps, project }: ShortHost): Promise<boolean> {
   let list: Response;
   try {
@@ -95,11 +99,16 @@ export async function isApproved({ deps, project }: ShortHost): Promise<boolean>
   }
   if (!list.ok) throw new ShortError(list.status === 429 ? 'rate-limited' : 'unavailable', list.status);
   const { invited } = (await list.json()) as { invited: string[] };
-  return invited.includes(await invitedTag(project.publisherId)) && (await warm(deps, project.publisherId)) !== null;
+  if (!invited.includes(await invitedTag(project.publisherId))) return false;
+  const granted = await warm(deps, project.publisherId);
+  return granted !== null && deps.keys.some((key) => granted.keyIds.includes(key));
 }
 
-/** The link an admin opens to approve this publisher, before or after it has published anything. */
-export const approvalLinkOf = ({ studioOrigin, project }: ShortHost, title: string) => approvalLink(studioOrigin, project.publicKey, title);
+/** The link an admin opens to approve this publisher, before or after it has published anything. Null when this project signs with a later key. */
+export async function approvalLinkOf({ studioOrigin, project }: ShortHost, title: string): Promise<string | null> {
+  // The link names the publisher by its founding key, so any other key would name another publisher.
+  return (await publisherIdOf(project.publicKey)) === project.publisherId ? approvalLink(studioOrigin, project.publicKey, title) : null;
+}
 
 /** A publication's page: its secrets come from its seed, which a publication has before its first issue. */
 export async function pageSecrets({ project }: ShortHost, publication: { publicationId: string; seed: string }): Promise<ListSecrets> {

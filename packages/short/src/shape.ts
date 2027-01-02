@@ -26,6 +26,9 @@ function decodes(value: string, bytes: number): boolean {
 }
 
 export type Environment = 'local' | 'staging' | 'production';
+/** The environment whose Studio is at `origin`, as its Worker names itself. */
+export const environmentOf = (studioOrigin: string): Environment =>
+  studioOrigin === 'https://studio.manifest.page' ? 'production' : studioOrigin === 'https://studio.staging.manifest.page' ? 'staging' : 'local';
 
 /** Sizes (DESIGN 34.4, 34.13): a request body, an issue ciphertext, a wrapped key, a whole listing proof as JSON. */
 export const MAX_BODY_BYTES = 1_500_000;
@@ -86,7 +89,7 @@ export type Op =
   | { kind: 'admin-read' };
 
 export type OpKind = Op['kind'];
-export const ADMIN_OPS: readonly OpKind[] = ['grant', 'revoke', 'purge', 'admin-read'];
+export const ADMIN_OPS: readonly OpKind[] = Object.freeze<OpKind[]>(['grant', 'revoke', 'purge', 'admin-read']);
 export const isAdminOp = (op: Op): op is Extract<Op, { kind: 'grant' | 'revoke' | 'purge' | 'admin-read' }> => ADMIN_OPS.includes(op.kind);
 
 /** What a passkey signs: SHA-256 of this object's canonical JSON is the WebAuthn challenge (34.4 step 2). */

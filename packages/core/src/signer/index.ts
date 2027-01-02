@@ -8,6 +8,7 @@ export {
   vaultReference,
   type ApprovalAnswer,
   type ApprovalSubject,
+  type ShortWriteAbout,
   type CeremonyRequest,
   type CredentialOptions,
   type Approver,

@@ -13,6 +13,7 @@
 //      refused until the admin revokes, removes and grants again. Removing Studio from that browser
 //      takes what it kept.
 //      Before the list goes off, an answer is lost: the short link it was for stays, unconfirmed.
+//   g. A project of the `manifest` command asks for approval by link, is granted, turns its page on and publishes to it.
 //   f. An issue signed to expire: its short link and its full link show the same notice, before and
 //      after the Worker collects the row, and Studio can still remove the short link.
 //
@@ -20,9 +21,10 @@
 // authenticator and a local D1. Screenshots go to tests/e2e/out/short-*.png.
 //
 //   bun run build && CHROME_PATH=... CDP_PORT_OFFSET=... SHORT_PORT=8885 bun tests/e2e/short.ts
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { runCli } from '../../packages/cli/src/cli';
 import { inspectLink } from '../../packages/protocol/src/v2';
 import { launch, type Tab } from './cdp';
 import { countPrompts, prompts } from './prompts';
@@ -125,6 +127,29 @@ async function publishIssue(tab: Tab, title: string, first = false): Promise<str
   await S.closePublish(tab);
   await tab.until(`${row(title)}?.dataset.link`, `the link of ${title}`, 20_000);
   return tab.evaluate<string>(`${row(title)}.dataset.link`);
+}
+
+/** A project of the `manifest` command, signing for this Worker. Its key stays in memory: SYNTHETIC, never the login keychain. */
+async function commandProject() {
+  const cwd = mkdtempSync(join(STATE, 'command-'));
+  const keys = new Map<string, string>();
+  const vault = { kind: 'memory (test only)', put: async (r: string, s: string) => void keys.set(r, s), get: async (r: string) => keys.get(r) ?? null, remove: async (r: string) => void keys.delete(r) };
+  const site = ((url: URL, init: RequestInit) => fetch(`http://127.0.0.1:${PORT}${url.pathname}`, { ...init, headers: { ...(init.headers as Record<string, string>), host: url.host, 'CF-Connecting-IP': '10.2.0.1' } })) as unknown as typeof globalThis.fetch;
+  const run = async (...argv: string[]) => {
+    const said: string[] = [];
+    const code = await runCli([...argv, '--json'], { cwd, vault, fetch: site, out: (t) => said.push(t), err: (t) => said.push(t), stdin: () => '', approve: async () => 'approved' });
+    if (code !== 0) throw new Error(`FAIL manifest ${argv.join(' ')}: ${said.join(' ')}`);
+    return JSON.parse(said.join('\n'));
+  };
+  await run('init');
+  await run('publisher', 'create', '--policy', 'unattended', '--owner', 'agent', '--profile', `local:${PORT}`);
+  await run('publication', 'create', '--title', 'Night Shift');
+  const publish = async (title: string) => {
+    writeFileSync(join(cwd, 'issue.md'), `# ${title}\n\nWritten by a command.\n`);
+    const { draft } = await run('draft', 'create', '--title', title, '--file', 'issue.md');
+    return run('publish', '--draft', draft.id, '--short');
+  };
+  return { run, publish };
 }
 
 async function home(tab: Tab) {
@@ -754,6 +779,29 @@ try {
   await admin.tab.until(`${q('[data-part="admin-show"]')} && !${q('[data-part="admin-show"]')}.disabled`, '/admin again', 20_000);
   await adminPress('[data-part="admin-show"]', q('[data-part="admin-grant-row"]'), 'showing the grants again');
   check((await admin.tab.evaluate<number>(`document.querySelectorAll('[data-part="admin-grant-row"]:not([data-revoked])').length`)) === 1, 'the server answers the one grant, not revoked');
+
+  // ---- g ----
+  await step('g. a command asks for approval, and its page is on before its first issue', admin.tab, reader);
+  const command = await commandProject();
+  const { approvalUrl } = await command.run('short', 'request');
+  // Another page first: from /admin itself the link would change only the fragment.
+  await home(admin.tab);
+  await admin.tab.send('Page.navigate', { url: approvalUrl });
+  await admin.tab.until(`${q('[data-part="admin-show"]')} && !${q('[data-part="admin-show"]')}.disabled`, '/admin from an approval link', 20_000);
+  await adminPress('[data-part="admin-show"]', q('[data-part="admin-checked"]'), 'showing what the approval link asks');
+  check((await textOf(admin.tab, '[data-part="admin-name"]')) === 'Night Shift', "the approval link's name is shown");
+  check((await textOf(admin.tab, 'main[data-admin]')).includes('Anyone can write any name in an approval link, and its key may be retired.'), 'the name is not vouched for');
+  await shots(admin.tab, 'admin-approval', [320, 390, 768, 1280]);
+  await adminPress('[data-part="admin-grant"]', told('Granted'), 'granting from an approval link');
+  check(!(await admin.tab.evaluate<string>('location.hash')), 'after the grant the address no longer asks');
+  const { page: nightShift } = await command.run('short', 'on');
+  const shifted = await command.publish('The first night');
+  check(shifted.listed === true, 'the issue joins the page that was on before it');
+  check((await reads(reader, shifted.shortUrl)).issue === 'The first night', "the command's short link opens in the reader");
+  check((await reads(reader, nightShift)).list.join().includes('The first night'), 'the page lists it');
+  check((await reader.evaluate<string>('document.body.innerText')).includes('Night Shift'), 'the public page is the publication the command named');
+  await shots(reader, 'command-page', [390, 1280]);
+  await home(admin.tab);
 
   // Grant, revoke, purge and admin-read too: the admin's whole record.
   await sentCarriesNoSecret(admin, [first, second, list]);

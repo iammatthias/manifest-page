@@ -2,6 +2,7 @@
   "start": [
     "Preset",
     "Paper",
+    "Plain",
     "Newsprint",
     "Almanac",
     "Field notes",
@@ -50,6 +51,7 @@
   "start-bad-hex": [
     "Preset",
     "Paper",
+    "Plain",
     "Newsprint",
     "Almanac",
     "Field notes",
@@ -99,6 +101,7 @@
   "start-own-ground": [
     "Preset",
     "Paper",
+    "Plain",
     "Newsprint",
     "Almanac",
     "Field notes",
@@ -149,6 +152,7 @@
   "settings": [
     "Preset",
     "Paper",
+    "Plain",
     "Newsprint",
     "Almanac",
     "Field notes",

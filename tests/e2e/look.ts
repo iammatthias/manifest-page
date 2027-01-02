@@ -1,7 +1,7 @@
 // A writer's own accent and ground, from Studio's look chooser to the reader and print, in headless
 // Chromium against the owner's preview (BASE_PORT, default 8787):
 //
-//   1. "Choose a look" when starting a publication: the preview shows the draft, ten presets, Dusk
+//   1. "Choose a look" when starting a publication: the preview shows the draft, eleven presets, Dusk
 //      sets its layout and ground, a typed accent moves the preview at 4.5:1, a bad hex is refused
 //      in one line and changes nothing, Ground Light is the Tint rule's ground, Own color moves a
 //      mid-tone until ink reads on it.
@@ -362,7 +362,7 @@ try {
     await tab.screenshot(lastShot);
     check(pictureInPreview, 'the preview holds the draft\'s treated picture', { selector: c.canvas, measured: `${pictureInPreview}; body: ${body}`, expected: true });
     const presets = await tab.evaluate<string[]>(`[...document.querySelectorAll(${JSON.stringify(`${c.presets} input[type="radio"]`)})].map((r) => r.value)`);
-    check(presets.join() === 'paper,newsprint,wheat,sage,mist,clay,night,dusk,deep,ember', 'ten presets, one per named ground', { selector: `${c.presets} input`, measured: presets, expected: 'paper..ember (10)' });
+    check(presets.join() === 'paper,#FFFFFF,newsprint,wheat,sage,mist,clay,night,dusk,deep,ember', 'eleven presets, one per named ground and Plain', { selector: `${c.presets} input`, measured: presets, expected: 'paper..ember (11)' });
     strings['start'] = await chooserStrings(tab, START);
     await shots(tab, 'start-look');
     await shots(tab, 'start-look-fields', WIDTHS, `${q(c.fields)}.scrollIntoView({ block: 'start' })`);
@@ -370,12 +370,19 @@ try {
       await size(tab, width);
       await Bun.sleep(300);
       const m = await tab.evaluate<{ sw: number; cw: number; overflowX: string; preview: number; vh: number; fieldsTop: number }>(`(() => { const p = ${q(c.presets)}; const r = ${q(`${START} .mp-look-preview`)}.getBoundingClientRect(); return { sw: p.scrollWidth, cw: p.clientWidth, overflowX: getComputedStyle(p).overflowX, preview: Math.round(r.height), vh: innerHeight, fieldsTop: Math.round(${q(c.fields)}.getBoundingClientRect().top - ${q(START)}.getBoundingClientRect().top + ${q(START)}.scrollTop) }; })()`);
-      check(m.sw <= m.cw, `all ten presets are in sight at ${width}px, with no sideways scroll`, { selector: c.presets, measured: m, expected: 'scrollWidth <= clientWidth' });
+      check(m.sw <= m.cw, `all eleven presets are in sight at ${width}px, with no sideways scroll`, { selector: c.presets, measured: m, expected: 'scrollWidth <= clientWidth' });
       note(`at ${width}px the preview is ${m.preview} px tall in a ${m.vh} px window; the Layout field starts ${m.fieldsTop} px down the dialog`);
     }
     await size(tab, 1280);
     order['start'] = await focusOrder(tab, `${START} #mp-start-title`, 12);
     note(`Tab order from the heading: ${order['start'].join(' > ')}`);
+
+    // Plain
+    await pointerClick(tab, q(`${START} input[value="#FFFFFF"]`));
+    await Bun.sleep(300);
+    const plain = await previewColours(tab, c);
+    check(plain.lookBg === '#FFFFFF' && plain.lookAccent === '#0000EE' && plain.typeface === 'sans' && plain.layout === 'column', 'Plain is white, with link blue, the system face and the column layout', { selector: c.preview, measured: plain, expected: ['#FFFFFF', '#0000EE', 'sans', 'column'] });
+    await shots(tab, 'start-plain');
 
     // Dusk
     await pointerClick(tab, q(`${START} input[value="dusk"]`));

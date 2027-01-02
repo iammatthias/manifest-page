@@ -10,9 +10,9 @@
  */
 import { coverLines, expiryLabel, type AuthorService, type CoverSurface, type DataOf2, type HeadCeremony } from '@manifest/core';
 import type { ApprovalSubject, CeremonyRequest } from '@manifest/core/signer';
-import { decodeBase64Url, type ContentRecord } from '@manifest/protocol';
+import { decodeBase64Url, encodeBase64Url, sha256, type ContentRecord } from '@manifest/protocol';
 import { parseStoredRecord } from '@manifest/core/records';
-import type { Op } from '@manifest/short/shape';
+import { challengeJson, type Op } from '@manifest/short/shape';
 import { closeCommitment, epochZeroHash, headCommitment, headHash } from '@manifest/protocol/v2';
 
 /** What a prompt asks to sign. Every head is signed by the identity key. */
@@ -216,8 +216,8 @@ const SHORT_OPS: Partial<Record<Op['kind'], string>> = {
 };
 
 /** One short-link op: what it does and the words of its link. Ops this command never makes are declined. */
-function shortView({ challenge, origin }: Extract<ApprovalSubject, { operation: 'short.write' }>): ApprovalRequest | null {
-  const { op, publisher } = challenge;
+async function shortView({ challenge, origin, about }: Extract<ApprovalSubject, { operation: 'short.write' }>): Promise<ApprovalRequest | null> {
+  const { op, publisher, keyId } = challenge;
   const does = SHORT_OPS[op.kind];
   if (!does) return null;
   return {
@@ -226,13 +226,15 @@ function shortView({ challenge, origin }: Extract<ApprovalSubject, { operation: 
     lines: [
       ['Operation', does + (op.kind === 'put-issue' && op.locator !== null ? ', and list it on the publication’s public page' : '')],
       ['Publisher', `${fingerprint(publisher)} (${publisher})`],
+      ['Publication', about.title === null ? about.publicationId : `${terminalSafe(about.title)} (${about.publicationId})`],
+      ...(about.editionId ? ([['Issue', about.editionId]] as [string, string][]) : []),
       ...('slug' in op ? ([['Short link', op.slug]] as [string, string][]) : []),
       ...(op.kind === 'put-issue' ? ([['Expires', op.expiresAt ?? 'never']] as [string, string][]) : []),
-      ['Signed by', 'the signing key'],
+      ['Signed by', `the signing key (${keyId})`],
       ['Signs for', origin],
     ],
     content: [],
-    commitment: null,
+    commitment: encodeBase64Url(await sha256(new TextEncoder().encode(challengeJson(challenge)))),
   };
 }
 

@@ -220,7 +220,7 @@ try {
   await cancelStart('name');
   await newPublication(tab, { name: 'Second Paper', until: 'look' });
   check(await js<boolean>(`${q(`${START} input[value="paper"]`)}.checked`) && !/Step \d/.test(await textOf(tab, START)), 'the look step has a default chosen, with no step count');
-  check((await js<number>(`document.querySelectorAll(${JSON.stringify(`${START} .mp-look-swatch`)}).length`)) === 10 && (await js<number>(`document.querySelectorAll(${JSON.stringify(`${START} .mp-look-preview .mp-pub-title`)}).length`)) === 1, 'ten presets as swatches, and the draft as one live page');
+  check((await js<number>(`document.querySelectorAll(${JSON.stringify(`${START} .mp-look-swatch`)}).length`)) === 11 && (await js<number>(`document.querySelectorAll(${JSON.stringify(`${START} .mp-look-preview .mp-pub-title`)}).length`)) === 1, 'eleven presets as swatches, and the draft as one live page');
   await cancelStart('look');
   // A reload at the look step keeps the name and look, and made no publication.
   await newPublication(tab, { name: 'Second Paper', until: 'look' });

@@ -145,14 +145,12 @@
           <dt>Says it is</dt>
           <dd data-part="admin-name">{target.name || 'No name'}</dd>
         {/if}
-        {#if target.createdAt !== null}
-          <dt>Key set</dt>
-          <dd>{target.epoch}, made {whenText(target.createdAt)}</dd>
-        {/if}
+        <dt>Key set</dt>
+        <dd>{target.epoch}{target.createdAt === null ? ', its first' : `, made ${whenText(target.createdAt)}`}</dd>
         <dt>Key IDs</dt>
         <dd>{#each target.keys as key (key.keyId)}<div {@attach id('Key ID', key.keyId)}></div>{/each}</dd>
       </dl>
-      <p class="mp-hint">{target.name === null ? 'These are the keys in this link. If the link is old, they may be retired.' : 'Anyone can write any name in an approval link. Grant it only if you know who sent it.'}</p>
+      <p class="mp-hint">{target.name === null ? 'These are the keys in this link. If the link is old, they may be retired.' : 'Anyone can write any name in an approval link, and its key may be retired. Grant it only if you know who sent it.'}</p>
       <p><button type="button" class="mp-button mp-button-primary" disabled={held} onclick={() => give(target)} data-part="admin-grant">{@html iconMarkup('passkey')}Grant</button></p>
     {/if}
 

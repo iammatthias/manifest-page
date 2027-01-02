@@ -5,8 +5,12 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { EXIT, runCli, type ApprovalRequest } from '../../packages/cli/src/cli';
-import { LINKS_DIRECTORY } from '../../packages/cli/src/short';
+import { LINKS_DIRECTORY, keptLinks } from '../../packages/cli/src/short';
+import { ProjectDirectory } from '../../packages/cli/src/store';
+import { SoftwareCredential } from '../../packages/core/src/signer';
+import type { KeptShortLink } from '../../packages/short/src/client';
 import { readApprovalLink } from '../../packages/short/src/request';
+import { challengeJson, type Environment, type Op } from '../../packages/short/src/shape';
 import { READER, STUDIO, adminsText, anyId, client, localD1, signer, type Client } from './short-fixtures';
 import type { ShortEnv } from '../../apps/web/src/short/server';
 
@@ -50,7 +54,8 @@ async function journal(policy: 'unattended' | 'approval-required' = 'unattended'
     return request!;
   };
   for (const argv of [['init'], ['publisher', 'create', '--policy', policy, '--owner', 'agent'], ['publication', 'create', '--title', 'Night Shift']]) expect((await run(...argv)).code).toBe(EXIT.ok);
-  return { c, cwd, run, draft, approve, asked };
+  const ownKey = () => ({ vault, credentialId: JSON.parse(readFileSync(join(cwd, 'manifest-project.json'), 'utf8')).signer.credentialId as string });
+  return { c, cwd, run, draft, approve, asked, admin, ownKey };
 }
 
 test('a publisher asks, is approved, turns its page on before its first issue, and each issue joins the page', async () => {
@@ -132,7 +137,11 @@ test('a key that needs approval asks before each short-link write, and a no send
   await j.approve();
   const before = j.c.traffic.requests.length;
   expect((await j.run('short', 'on')).code).toBe(EXIT.interaction);
-  expect(j.asked.at(-1)).toMatchObject({ operation: 'short.write' });
+  const shown = j.asked.at(-1)!;
+  expect(shown.operation).toBe('short.write');
+  const { publicationId } = (await j.run('publication', 'list')).json().items[0];
+  expect(Object.fromEntries(shown.lines)).toMatchObject({ Operation: 'turn on a public page for one publication', Publication: `Night Shift (${publicationId})` });
+  expect(shown.commitment).toBeString();
   expect(j.c.traffic.requests.slice(before).some((text) => text.includes('assertion'))).toBe(false);
 }, 30_000);
 
@@ -149,4 +158,64 @@ test('an approval link names only the publisher of its own key', async () => {
   expect((await readApprovalLink(STUDIO, `${STUDIO}/admin#${params}`))!.publisher).not.toBe(publisherId);
   expect(await readApprovalLink(STUDIO, `${approvalUrl}&publisher=${publisherId}`)).toBeNull();
   expect(await readApprovalLink('https://studio.staging.manifest.page', approvalUrl)).toBeNull();
+}, 30_000);
+
+test('an --out that cannot be written leaves the published link in the answer', async () => {
+  const j = await journal();
+  const draft = await j.draft('Day one');
+  const bare = await j.run('publish', '--draft', draft, '--out');
+  expect(bare.code).toBe(EXIT.usage);
+  const run = await j.run('publish', '--draft', draft, '--out', 'missing/link.txt');
+  expect(run.code).toBe(EXIT.ok);
+  expect(run.json()).toMatchObject({ outProblem: 'missing/link.txt could not be written.' });
+  expect(run.json().url).toStartWith(`${READER}/read#`);
+  expect((await j.run('publication', 'list')).json().items[0].log.size).toBe(1);
+}, 30_000);
+
+test('a publisher approved with another key only is not approved, and nothing is published', async () => {
+  const j = await journal();
+  const { approvalUrl } = (await j.run('short', 'request')).json();
+  const { publisher } = (await readApprovalLink(STUDIO, approvalUrl))!;
+  expect((await j.c.write(j.admin, { kind: 'grant', publisher, keys: [(await signer()).key], epoch: 0, expectedGeneration: 0 })).status).toBe(200);
+  const draft = await j.draft('Day one');
+  expect((await j.run('publish', '--draft', draft, '--short')).code).toBe(EXIT.interaction);
+  expect((await j.run('publication', 'list')).json().items[0].log?.size ?? 0).toBe(0);
+}, 30_000);
+
+test('two commands that chose the same words: the second save is refused and the first key stays', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'manifest-short-kept-'));
+  folders.push(cwd);
+  const link = (key: string): KeptShortLink => ({ slug: 'apple-brick-cloud', key, url: `${READER}/s/apple-brick-cloud#k=${key}`, publicationId: 'p', editionId: 'e', ciphertext: 'c', linkKeys: [], createdAt: new Date().toISOString(), listed: null, unconfirmed: true });
+  keptLinks(cwd).keep(link('first'));
+  expect(() => keptLinks(cwd).keep(link('second'))).toThrow('slug-taken');
+  const { unconfirmed: _, ...confirmed } = link('first');
+  keptLinks(cwd).keep(confirmed);
+  expect(keptLinks(cwd).all()).toEqual([confirmed]);
+  expect(readdirSync(join(cwd, LINKS_DIRECTORY))).toEqual(['apple-brick-cloud.json']);
+});
+
+test('a page answer cut short makes no unlisted link', async () => {
+  const j = await journal();
+  await j.approve();
+  await j.run('short', 'on');
+  const draft = await j.draft('Day one');
+  const before = j.c.handle.bind(j.c);
+  j.c.handle = async (host, request) => (new URL(request.url).pathname === '/s/api/list-state' ? Response.json({}, { headers: { 'Cache-Control': 'no-store' } }) : before(host, request));
+  expect((await j.run('publish', '--draft', draft, '--short')).json()).toMatchObject({ shortUrl: null, listed: false });
+}, 30_000);
+
+test('the software key signs only its own publisher ops, for its own environment', async () => {
+  const j = await journal();
+  const { vault, credentialId } = j.ownKey();
+  const { key, publisher } = (await readApprovalLink(STUDIO, (await j.run('short', 'request')).json().approvalUrl))!;
+  const credential = new SoftwareCredential({ vault, credentialId, profile: { origin: STUDIO, rpId: 'studio.manifest.page' }, store: new ProjectDirectory(j.cwd) });
+  await j.approve();
+  const nonce = await j.c.nonce(publisher);
+  const sign = (op: Op, environment: Environment = 'production', keyId = key.keyId) =>
+    credential.signShortWrite(challengeJson({ purpose: 'short-write', v: 1, environment, publisher, keyId, nonce, op }), { publicationId: 'p', title: null, editionId: null }, async () => 'approved').then(() => 'signed', () => 'refused');
+  const remove: Op = { kind: 'delete', slug: 'apple-brick-cloud' };
+  expect(await sign(remove)).toBe('signed');
+  expect(await sign(remove, 'staging')).toBe('refused');
+  expect(await sign(remove, 'production', anyId())).toBe('refused');
+  for (const op of [{ kind: 'admin-read' }, { kind: 'revoke', publisher, expectedGeneration: 1 }, { kind: 'purge', publisher, expectedGeneration: 1 }, { kind: 'grant', publisher, keys: [key], epoch: 0, expectedGeneration: 1 }] satisfies Op[]) expect(await sign(op)).toBe('refused');
 }, 30_000);

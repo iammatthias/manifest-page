@@ -229,7 +229,12 @@ export async function shorten(deps: ShortDeps, input: ShortenInput, store: LinkS
       if (error instanceof ShortError && error.code === 'slug-taken' && attempt < SLUG_TRIES) continue;
       throw error;
     }
-    store.keep(link);
+    try {
+      store.keep(link);
+    } catch {
+      // The link works and the unconfirmed copy has its key: it must not read as a link that was never made.
+      return unconfirmed;
+    }
     return link;
   }
 }
@@ -250,7 +255,12 @@ export const unlist = (deps: ShortDeps, publisher: string, slug: string) => writ
 export const removeShortLink = (deps: ShortDeps, publisher: string, slug: string) => write(deps, publisher, { kind: 'delete', slug });
 
 /** The list's state, which every device reads before it shows the setting. */
-export const listState = (deps: ShortDeps, publisher: string, locator: string) => post<ListState>(deps, '/s/api/list-state', { publisher, locator });
+export async function listState(deps: ShortDeps, publisher: string, locator: string): Promise<ListState> {
+  const state = await post<ListState>(deps, '/s/api/list-state', { publisher, locator });
+  // An answer cut short must not read as a list that is off.
+  if (typeof state.on !== 'boolean' || !Number.isSafeInteger(state.generation)) throw new ShortError('unavailable', 0);
+  return state;
+}
 
 /** "On": a new list row and its short link, one sheet. */
 export async function listOn(deps: ShortDeps, publisher: string, list: ListSecrets, expectedGeneration: number): Promise<ListState & { url: string }> {

@@ -2,7 +2,7 @@
 // local D1: an answer that is lost, a browser that cannot save, and an account the Worker refused.
 import { afterAll, beforeAll, beforeEach, expect, setSystemTime, test } from 'bun:test';
 import { dropLink, keptLinks, linkStore } from '../../apps/web/src/studio/short/kept';
-import { isSettled, listOn, shorten, warm, type ShortDeps, type ShortenInput } from '../../packages/short/src/client';
+import { isSettled, listOn, ShortError, shorten, warm, type ShortDeps, type ShortenInput } from '../../packages/short/src/client';
 import { listSecrets } from '../../packages/short/src/crypto';
 import { adminsText, anyId, client, ENVIRONMENT, localD1, openLimiter, pageStorage, READER, signer, studioFetch, type Client, type Signer } from './short-fixtures';
 
@@ -132,6 +132,14 @@ test('each attempt is timed once its nonce is here, so a slow nonce, or new word
   } finally {
     setSystemTime();
   }
+});
+
+test('a link whose second save fails is given as unconfirmed, with its key kept', async () => {
+  const real = store();
+  const link = await shorten(deps(), issue(), { ...real, keep: (kept) => { if (!kept.unconfirmed) throw new ShortError('not-kept', 0); real.keep(kept); } });
+  expect(link.unconfirmed).toBe(true);
+  expect(kept()).toEqual([[link.slug, true]]);
+  expect((await rows()).length).toBe(1);
 });
 
 test('a cancelled passkey sheet leaves nothing', async () => {

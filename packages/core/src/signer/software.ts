@@ -34,7 +34,7 @@ import {
   type VerifierProfile,
   type WebAuthnProof,
 } from '@manifest/protocol';
-import { isAdminOp, parseChallenge, type Assertion, type Challenge, type Environment } from '@manifest/short/shape';
+import { environmentOf, parseChallenge, type Assertion, type Challenge, type OpKind } from '@manifest/short/shape';
 import { SignerError, type SnapshotSigningRequest as SigningRequest } from '../deps';
 import { ApiFailure, type ApiError } from '../envelope';
 import { stale, staleness } from '../publish';
@@ -76,7 +76,13 @@ export type ApprovalSubject =
   /** A version 2 head ceremony the service prepared (DESIGN 24.12, 27): a head of one publication, signed by this identity key. */
   | { operation: 'ceremony.sign'; origin: string; request: CeremonyRequest }
   /** One short-link op (DESIGN 34.4, 34.21). */
-  | { operation: 'short.write'; origin: string; challenge: Challenge };
+  | { operation: 'short.write'; origin: string; challenge: Challenge; about: ShortWriteAbout };
+
+/** What a short-link op is about, in the project's words: an op itself names only hashes and the words of a link. */
+export type ShortWriteAbout = { publicationId: string; title: string | null; editionId: string | null };
+
+/** The ops a software key signs. Who may make short links is changed only with a passkey, in Studio. */
+const signsShort = (kind: OpKind) => kind === 'put-issue' || kind === 'list-on' || kind === 'list-off' || kind === 'delete';
 /** `no-terminal`: nobody could be asked, so the action waits. */
 export type ApprovalAnswer = 'approved' | 'denied' | 'no-terminal';
 export type Approver = (subject: ApprovalSubject) => Promise<ApprovalAnswer>;
@@ -319,14 +325,14 @@ export class SoftwareCredential {
 
   /**
    * One short-link op, under the stored policy. `text` is refused unless it is exactly the challenge of an op
-   * in `environment`, by this key. An admin's ops are refused: only a passkey in Studio grants and revokes.
+   * this key signs, in the environment the key is for.
    */
-  async signShortWrite(text: string, environment: Environment, approver: Approver): Promise<Assertion> {
-    const challenge = parseChallenge(text, environment);
+  async signShortWrite(text: string, about: ShortWriteAbout, approver: Approver): Promise<Assertion> {
+    const challenge = parseChallenge(text, environmentOf(this.#profile.origin));
     const entry = await this.#entry();
     const keyId = await keyIdOf({ alg: 'ES256', crv: 'P-256', x: entry.x, y: entry.y });
-    if (!challenge || isAdminOp(challenge.op) || challenge.keyId !== keyId) throw new SignerError('cancelled', 'this is not a short-link op of this key');
-    await ask(entry.policy, approver, Object.freeze({ operation: 'short.write', origin: this.#profile.origin, challenge }));
+    if (!challenge || !signsShort(challenge.op.kind) || challenge.keyId !== keyId) throw new SignerError('cancelled', 'this is not a short-link op of this key');
+    await ask(entry.policy, approver, Object.freeze({ operation: 'short.write', origin: this.#profile.origin, challenge, about }));
     return getAssertion(entry, await sha256(utf8(text)), this.#profile);
   }
 

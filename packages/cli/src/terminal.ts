@@ -32,7 +32,7 @@ export function promptText(request: ApprovalRequest): string {
     ...(request.commitment ? [row('Commitment', request.commitment)] : []),
     ...(request.content.length ? ['', '  Content:', ...request.content.map((line) => `  | ${line}`)] : []),
     '',
-    `Type "${answerWord(request)}" to ${creating ? 'create it' : request.commitment ? 'sign this commitment' : 'sign this'}. Anything else cancels: `,
+    `Type "${answerWord(request)}" to ${creating ? 'create it' : 'sign this commitment'}. Anything else cancels: `,
   ].join('\n');
 }
 

@@ -15,6 +15,7 @@ import { compileInProcess } from '@manifest/core/in-process';
 import { foundSoftwarePublisher, type KeyVault, type SoftwarePolicy } from '@manifest/core/signer';
 import { operationStatus } from '@manifest/core/system';
 import { DITHER_METHODS, TREATMENT_LIMITS } from '@manifest/protocol';
+import type { ShortWriteAbout } from '@manifest/core/signer';
 import { ShortError, type KeptShortLink } from '@manifest/short/client';
 import { OLDER_FORMAT_MESSAGE, type WebAuthnProof2 } from '@manifest/protocol/v2';
 import catalog from '../../../spec/operations.json' with { type: 'json' };
@@ -25,7 +26,7 @@ import { externalAsset, localAsset, parseTreatmentFlag } from './images';
 import { fingerprint, terminalSafe, type ApprovalAnswer, type ApprovalRequest } from './review';
 import { defaultExpiry, entryExpires, REFUSED, REFUSED_DEFAULT, shown } from './expires';
 import { BEYOND_SURFACE, NOT_IN_RELEASE, servedByCli } from './surface';
-import { approvalLinkOf, isApproved, pageOf, pageOff, pageOn, pageSecrets, removeLink, shortenIssue, shortHost, shortProblem, type ShortHost } from './short';
+import { approvalLinkOf, isApproved, keptLinks, pageOf, pageOff, pageOn, pageSecrets, removeLink, shortenIssue, shortHost, shortProblem, type ShortHost } from './short';
 import { parseProfile, ProjectDirectory, profileFor, readerFor, type ProfileName } from './store';
 
 /** Exit statuses. Scripts can rely on these. */
@@ -173,7 +174,7 @@ async function project(host: Host) {
 }
 
 /** What a short-link command works on, or the failure that says why this project has none. */
-async function shortOf(host: Host, io: Io): Promise<ShortHost> {
+async function shortOf(host: Host, io: Io, about: ShortWriteAbout): Promise<ShortHost> {
   const { projectId, publisher } = await project(host);
   if (!publisher) throw new Usage('This project has no signing key. Run `manifest publisher create` first.');
   const vault = requireVault(io);
@@ -181,14 +182,20 @@ async function shortOf(host: Host, io: Io): Promise<ShortHost> {
   if (signer.kind !== 'ok' || !signer.value) throw new Failed(apiError('PASSKEY_UNAVAILABLE', 'This project has no signing key on this machine.'));
   const read = await call(host, 'publisher.read', { projectId });
   const chain = read.selectedAuthorityChain;
-  return shortHost(host, { projectId, publisherId: publisher.publisherId, publicKey: chain.at(-1)!.body.activeKeys.find((key) => key.credentialId === signer.value!.credentialId)!.publicKey, chain }, { ...signer.value, vault }, io.fetch);
+  return shortHost(host, { projectId, publisherId: publisher.publisherId, publicKey: chain.at(-1)!.body.activeKeys.find((key) => key.credentialId === signer.value!.credentialId)!.publicKey, chain }, { ...signer.value, vault }, io.fetch, about);
+}
+
+async function approvalUrlOf(short: ShortHost, title: string): Promise<string> {
+  const link = await approvalLinkOf(short, title);
+  if (!link) throw new Failed(apiError('INVALID_ARGUMENT', 'This project signs with a later key of its publisher, which an approval link cannot name. Send the person who approves short links its newest full link instead.', { diagnosticCode: 'not-founding-key' }));
+  return link;
 }
 
 /** The same, for a publisher an admin has approved. Otherwise the failure carries the link that asks for it. */
-async function approvedShort(host: Host, io: Io, title: string): Promise<ShortHost> {
-  const short = await shortOf(host, io);
+async function approvedShort(host: Host, io: Io, about: ShortWriteAbout & { title: string }): Promise<ShortHost> {
+  const short = await shortOf(host, io, about);
   if (await isApproved(short)) return short;
-  const approvalUrl = approvalLinkOf(short, title);
+  const approvalUrl = await approvalUrlOf(short, about.title);
   const text = `This publisher is not approved for short links, so nothing was done. Send this link to the person who approves it:\n${approvalUrl}`;
   const error = apiError('INTERACTION_REQUIRED', text, { diagnosticCode: 'not-approved', resolution: 'request-approval' });
   throw Object.assign(new Failed(error, EXIT.interaction), { printed: { json: { ok: false, error, approvalUrl }, text } });
@@ -524,6 +531,7 @@ const COMMANDS: Record<string, { summary: string; run: (args: Args, io: Io, open
       const draftId = required(args, 'draft');
       const outputFormat = (flag(args, 'format') ?? 'url') as 'url' | 'file';
       if (outputFormat !== 'url' && outputFormat !== 'file') throw new Usage('--format is url or file');
+      const out = flag(args, 'out');
       const wantsShort = args.flags.has('short');
       if (wantsShort && outputFormat === 'file') throw new Usage('--short needs a link, not --format file');
       let { draft } = await call(host, 'draft.read', { projectId, draftId });
@@ -548,21 +556,24 @@ const COMMANDS: Record<string, { summary: string; run: (args: Args, io: Io, open
         return prepared;
       };
       // Before anything is signed: an issue that was to have a short link is not published without the approval for one.
-      const short = wantsShort ? await approvedShort(host, io, (await publicationItem(host, projectId, { ...args, flags: new Map([['publication', publicationId]]) })).title) : null;
+      const short = wantsShort ? await approvedShort(host, io, { ...(await publicationItem(host, projectId, { ...args, flags: new Map([['publication', publicationId]]) })), editionId: null }) : null;
       const prepared = await prepare();
       const { ceremony } = prepared;
       const proof = await signed(host, projectId, ceremony, prepared.preparationId);
       const published = await call(host, 'edition.publish', { projectId, preparationId: prepared.preparationId, ceremonyId: ceremony.ceremonyId, proof, written: null });
-      const out = flag(args, 'out');
+      // The issue is published whatever happens from here: a failure is reported beside it, because publishing again would publish it twice.
+      let unwritten: string | null = null;
       if (out) {
-        if (published.outputFormat === 'file') writeFileSync(resolve(io.cwd, out), Buffer.from(published.linkBytes, 'base64url'));
-        else writeFileSync(resolve(io.cwd, out), `${published.url}\n`);
+        try {
+          writeFileSync(resolve(io.cwd, out), published.outputFormat === 'file' ? Buffer.from(published.linkBytes, 'base64url') : `${published.url}\n`);
+        } catch {
+          unwritten = `${out} could not be written.`;
+        }
       }
       let made: KeptShortLink | null = null;
       let problem: string | null = null;
       if (short && !published.url) problem = 'This issue is too long for a link, so it has no short link.';
       else if (short) {
-        // The issue is published whatever happens here: a failure is reported, and publishing again would publish it twice.
         try {
           made = await shortenIssue(short, host, { publicationId, editionId: published.editionId, url: published.url! });
         } catch (error) {
@@ -573,11 +584,12 @@ const COMMANDS: Record<string, { summary: string; run: (args: Args, io: Io, open
       const lines = [
         `Published "${draft.title}" as No. ${published.sequence} (${published.editionId}).`,
         ...(expiresAt ? [`The link stops opening after ${shown(expiresAt)}.`] : []),
-        published.url ? published.url : out ? `Wrote ${published.compressedByteLength} bytes to ${out}.` : `${published.compressedByteLength} bytes of file output: pass --out FILE to write them.`,
+        published.url ? published.url : out && !unwritten ? `Wrote ${published.compressedByteLength} bytes to ${out}.` : `${published.compressedByteLength} bytes of file output: pass --out FILE to write them.`,
+        ...(unwritten ? [`${unwritten} The issue is published: do not publish it again. \`manifest call link.export\` prints it.`] : []),
         ...(made ? [shortLine(made)] : []),
         ...(problem ? [`Published, with no short link. ${problem} Do not publish it again: run \`manifest short add --edition ${published.editionId}\`.`] : []),
       ];
-      return { json: { ...published, expiresAt: expiresAt ?? null, ...(short ? { shortUrl: made?.url ?? null, listed: made ? made.listed !== null : false, unconfirmed: made?.unconfirmed ?? false, shortProblem: problem } : {}) }, text: lines.join('\n') };
+      return { json: { ...published, expiresAt: expiresAt ?? null, ...(unwritten ? { outProblem: unwritten } : {}), ...(short ? { shortUrl: made?.url ?? null, listed: made ? made.listed !== null : false, unconfirmed: made?.unconfirmed ?? false, shortProblem: problem } : {}) }, text: lines.join('\n') };
     },
   },
 
@@ -586,9 +598,9 @@ const COMMANDS: Record<string, { summary: string; run: (args: Args, io: Io, open
     async run(args, io, open) {
       const host = await open();
       const item = await publicationItem(host, (await project(host)).projectId, args);
-      const short = await shortOf(host, io);
+      const short = await shortOf(host, io, { ...item, editionId: null });
       const approved = await isApproved(short);
-      const approvalUrl = approved ? null : approvalLinkOf(short, item.title);
+      const approvalUrl = approved ? null : await approvalUrlOf(short, item.title);
       return { json: { approved, approvalUrl, publisherId: short.project.publisherId, fingerprint: fingerprint(short.project.publisherId) }, text: approvalUrl ?? 'This publisher is approved for short links.' };
     },
   },
@@ -598,7 +610,7 @@ const COMMANDS: Record<string, { summary: string; run: (args: Args, io: Io, open
     async run(args, io, open) {
       const host = await open();
       const item = await publicationItem(host, (await project(host)).projectId, args);
-      const short = await shortOf(host, io);
+      const short = await shortOf(host, io, { ...item, editionId: null });
       const approved = await isApproved(short);
       const page = approved ? await pageOf(short, await pageKeys(host, short, item.publicationId)) : null;
       const links = short.links.all().filter((link) => link.publicationId === item.publicationId);
@@ -614,7 +626,7 @@ const COMMANDS: Record<string, { summary: string; run: (args: Args, io: Io, open
     async run(args, io, open) {
       const host = await open();
       const item = await publicationItem(host, (await project(host)).projectId, args);
-      const short = await approvedShort(host, io, item.title);
+      const short = await approvedShort(host, io, { ...item, editionId: null });
       const page = await pageOn(short, await pageKeys(host, short, item.publicationId));
       return { json: { page }, text: page };
     },
@@ -625,7 +637,7 @@ const COMMANDS: Record<string, { summary: string; run: (args: Args, io: Io, open
     async run(args, io, open) {
       const host = await open();
       const item = await publicationItem(host, (await project(host)).projectId, args);
-      const short = await approvedShort(host, io, item.title);
+      const short = await approvedShort(host, io, { ...item, editionId: null });
       const changed = await pageOff(short, await pageKeys(host, short, item.publicationId));
       return { json: { page: null, changed }, text: changed ? 'The public page is off.' : 'The public page was off already.' };
     },
@@ -638,7 +650,7 @@ const COMMANDS: Record<string, { summary: string; run: (args: Args, io: Io, open
       const { projectId } = await project(host);
       const item = await publicationItem(host, projectId, args);
       const editionId = required(args, 'edition');
-      const short = await approvedShort(host, io, item.title);
+      const short = await approvedShort(host, io, { ...item, editionId });
       const { url } = await call(host, 'link.export', { projectId, publicationId: item.publicationId, editionId, outputFormat: 'url' });
       if (!url) throw new Failed(apiError('SIZE_LIMIT', 'This issue is too long for a link, so it has no short link.'));
       const link = await shortenIssue(short, host, { publicationId: item.publicationId, editionId, url });
@@ -651,9 +663,9 @@ const COMMANDS: Record<string, { summary: string; run: (args: Args, io: Io, open
     async run(args, io, open) {
       const host = await open();
       const editionId = required(args, 'edition');
-      const short = await shortOf(host, io);
-      const links = short.links.all().filter((link) => link.editionId === editionId);
+      const links = keptLinks(host.directory.directory).all().filter((link) => link.editionId === editionId);
       if (links.length === 0) throw new Failed(apiError('INVALID_ARGUMENT', 'This project made no short link for that issue.', { fieldPath: '/edition' }));
+      const short = await shortOf(host, io, { publicationId: links[0]!.publicationId, title: null, editionId });
       for (const link of links) await removeLink(short, link);
       return { json: { removed: links.length }, text: `Removed ${links.length} short ${links.length === 1 ? 'link' : 'links'}.` };
     },

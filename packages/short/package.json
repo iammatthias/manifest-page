@@ -3,7 +3,14 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./*": "./src/*.ts"
+    "./client": "./src/client.ts",
+    "./crypto": "./src/crypto.ts",
+    "./invited": "./src/invited.ts",
+    "./item": "./src/item.ts",
+    "./proof": "./src/proof.ts",
+    "./request": "./src/request.ts",
+    "./shape": "./src/shape.ts",
+    "./words": "./src/words.ts"
   },
   "scripts": {
     "test": "bun test",
